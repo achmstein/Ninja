@@ -25,6 +25,8 @@ import 'package:pos_app/features/ticket/dialogs/refund_dialog.dart';
 import 'package:pos_app/features/ticket/dialogs/void_dialog.dart';
 import 'package:pos_app/features/ticket/screens/settle_screen.dart';
 import 'package:pos_app/features/ticket/screens/ticket_screen.dart';
+import 'package:pos_app/features/ticket/widgets/ticket_action_bar.dart';
+import 'package:pos_app/features/ticket/widgets/ticket_header.dart';
 import 'package:pos_app/features/ticket/tenders.dart';
 import 'package:pos_app/features/tickets/models/enums.dart';
 import 'package:pos_app/features/tickets/models/online_payment.dart';
