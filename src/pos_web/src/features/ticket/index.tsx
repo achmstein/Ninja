@@ -21,7 +21,6 @@ import {
   UserPlus,
 } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
-import type { TicketLineView } from '@ninja/api/sales/types.gen'
 import { useLanguage, useLocale, useLocalized, useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
 import { orderIdsOn } from '@/lib/stock-disposition'
@@ -64,6 +63,7 @@ import { ChangeTenderDialog, CORRECTABLE_TENDERS, type TenderFix } from './chang
 import { DiscardTicketDialog } from './discard-dialog'
 import { DiscountDialog } from './discount-dialog'
 import { KitchenReprintDialog, useCanReprintKitchen } from './kitchen-reprint'
+import { assignmentFor, billActions, groupByPerson, hasParts, oneCustomer } from './model/bill'
 import { MoveTargetDialog, type MoveTarget } from './move-target-dialog'
 import { onlineSummary } from './online-payments'
 import { OnlinePaymentsPanel } from './online-payments-panel'
@@ -328,42 +328,8 @@ export function TicketScreen({
   const endedStay = liveStay && !isRunning(liveStay) ? liveStay : undefined
   const onlinePaid = onlineSummary(ticket.total, online.payments)
 
-  // Lines in arrival order, grouped by whoever they were rung up for. Insertion
-  // order keeps the first person named at the top instead of reshuffling the
-  // bill every time someone orders again.
-  const groups = lines.reduce<
-    {
-      key: string | null
-      name: string | null
-      lines: typeof lines
-      total: number
-    }[]
-  >((acc, line) => {
-    // One person is one group however they were named: an account holder by
-    // their account, a guest by the id Ordering gave them, and a name the
-    // till was only told by the name itself
-    const key = line.customerId
-      ? `account:${line.customerId}`
-      : line.guestId
-        ? `guest:${line.guestId}`
-        : line.customerName
-          ? `name:${line.customerName}`
-          : null
-    const group = acc.find((g) => g.key === key)
-    if (group) {
-      group.lines.push(line)
-      group.total += toNumber(line.total)
-      group.name ??= line.customerName || null
-    } else {
-      acc.push({
-        key,
-        name: line.customerName || null,
-        lines: [line],
-        total: toNumber(line.total),
-      })
-    }
-    return acc
-  }, [])
+  // Lines in arrival order, grouped by whoever they were rung up for (model/bill.ts)
+  const groups = groupByPerson(lines)
 
   const BackIcon = language === 'ar' ? ArrowRight : ArrowLeft
 
@@ -426,21 +392,7 @@ export function TicketScreen({
   // lines — the bill grouping, the receipt, an Account tender — and the
   // points stay where they are.
   const assignSelected = () => {
-    const byOrder = new Map<number, TicketLineView[]>()
-    for (const line of lines) {
-      if (line.orderId == null) continue
-      const key = toNumber(line.orderId)
-      byOrder.set(key, [...(byOrder.get(key) ?? []), line])
-    }
-    const orderIds: number[] = []
-    const lineIds: number[] = []
-    for (const [orderId, orderLines] of byOrder) {
-      const chosen = orderLines.filter((l) => selectedIds.has(toNumber(l.id)))
-      if (chosen.length === 0) continue
-      const whole = chosen.length === orderLines.length
-      if (whole) orderIds.push(orderId)
-      else lineIds.push(...chosen.map((l) => toNumber(l.id)))
-    }
+    const { orderIds, lineIds } = assignmentFor(lines, selectedIds)
     setAssignOrderIds(orderIds)
     setAssignLineIds(lineIds)
   }
@@ -458,16 +410,18 @@ export function TicketScreen({
   // has ended with nothing on it — while it runs, there is time still to
   // come. Once a line lands, only an owner's void (with its reason) takes it
   // off the floor.
-  const canDiscard =
-    lines.length === 0 && mySends.length === 0 && (ticket.type !== 'Room' || ticket.sessionEndedAt != null)
-  const canVoid = !canDiscard && isOwner
-  // An open bill with something on it can go on paper before it is paid
-  const canPrintBill = isOpen && (ticket.lines?.length ?? 0) > 0
+  const { canDiscard, canVoid, canPrintBill } = billActions({
+    type: ticket.type,
+    sessionEndedAt: ticket.sessionEndedAt,
+    lineCount: lines.length,
+    sendsCount: mySends.length,
+    isOpen,
+    isOwner,
+  })
   const hasMenu = isOpen || canReprint
   // The bill's parts (menu money, discount, service, VAT, what went back)
   // are one tap away; the bar carries the total
-  const hasParts =
-    discount > 0 || toNumber(ticket.serviceCharge) > 0 || toNumber(ticket.vat) > 0 || toNumber(ticket.refundedTotal) > 0
+  const showParts = hasParts(ticket)
   const total =
     onTheirWay.length > 0 && !isSettled
       ? totalWith(
@@ -868,7 +822,7 @@ export function TicketScreen({
             <span className='text-muted-foreground type-detail truncate'>
               {choosing ? t('selectedLinesCount', { count: selectedIds.size }) : t('total')}
             </span>
-            {hasParts && (
+            {showParts && (
               <Button
                 variant='ghost'
                 className='text-muted-foreground h-10 px-2 text-sm'
@@ -1082,19 +1036,4 @@ export function TicketScreen({
       )}
     </div>
   )
-}
-
-/** The one customer every given line is for, by name: none when a line is nobody's or there are two */
-function oneCustomer(lines: { customerId?: string | null; customerName?: string | null }[]): string | null {
-  let key: string | null = null
-  let name: string | null = null
-  for (const line of lines) {
-    const n = (line.customerName ?? '').trim()
-    if (!n) return null
-    const k = line.customerId ? String(line.customerId) : n
-    if (key !== null && k !== key) return null
-    key = k
-    name = n
-  }
-  return name
 }
