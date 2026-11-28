@@ -2,25 +2,6 @@ part of 'menu_screen.dart';
 
 /// The menu's first-visit cues and the demo's veil, drawn from the menu screen's state
 extension _HintsPart on _MenuScreenState {
-  void _onHints() {
-    if (!mounted) return;
-    // The deck acts the swipe or the pinch out with the fingertip, twice
-    final showing = _swipeHint.showing
-        ? HintKey.swipe
-        : _zoomHint.showing
-        ? HintKey.zoom
-        : null;
-    if (showing != _demoOf) {
-      _demoOf = showing;
-      if (showing != null && !reduceMotion(context)) {
-        _demo.duration = gestureRun(showing == HintKey.swipe ? GestureKind.swipe : GestureKind.pinch);
-        _demo.forward(from: 0);
-      } else {
-        _demo.value = 0;
-      }
-    }
-    _update(() {});
-  }
 
   /// One timer for the cues: waiting for the deck to sit idle before one shows, or for one shown to
   /// run its course. Asked for on every build; a new ask replaces the old, the same one carries on

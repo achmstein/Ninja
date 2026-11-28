@@ -269,6 +269,26 @@ class _MenuScreenState extends ConsumerState<MenuScreen> with TickerProviderStat
     });
   }
 
+  void _onHints() {
+    if (!mounted) return;
+    // The deck acts the swipe or the pinch out with the fingertip, twice
+    final showing = _swipeHint.showing
+        ? HintKey.swipe
+        : _zoomHint.showing
+        ? HintKey.zoom
+        : null;
+    if (showing != _demoOf) {
+      _demoOf = showing;
+      if (showing != null && !reduceMotion(context)) {
+        _demo.duration = gestureRun(showing == HintKey.swipe ? GestureKind.swipe : GestureKind.pinch);
+        _demo.forward(from: 0);
+      } else {
+        _demo.value = 0;
+      }
+    }
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) => _screen(context);
 
