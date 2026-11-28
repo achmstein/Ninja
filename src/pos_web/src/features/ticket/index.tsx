@@ -1,36 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { getRealmRoles } from '@/config/oidc-config'
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowRightLeft,
-  Ban,
-  BadgePercent,
-  Clock,
-  Ellipsis,
-  ListChecks,
-  Loader2,
-  Printer,
-  ShoppingCart,
-  Trash2,
-  Undo2,
-  UserPlus,
-} from 'lucide-react'
+import { ArrowRightLeft, Clock, Loader2, Printer, Undo2, UserPlus } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
-import { useLanguage, useLocalized, useT } from '@/lib/i18n'
+import { useLocalized, useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
 import { orderIdsOn } from '@/lib/stock-disposition'
 import { cn } from '@/lib/utils'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { useTakenByText } from '@/features/branch/use-branch-name'
 import { CustomerCard, type CardCustomer } from '@/features/customer/customer-card'
 import { CustomerSearch } from '@/features/customer/customer-search'
-import { BillTitle } from '@/features/deliveries/bill-title'
 import { billLabel } from '@/features/deliveries/delivery-format'
 import { PendingOrders } from '@/features/orders/pending-orders'
 import { pendingForTicket, usePendingOrders } from '@/features/orders/use-pending-orders'
@@ -45,6 +27,7 @@ import { ReceiptSheet, type ReceiptPayment } from '@/features/receipt/receipt-sh
 import { saleTotal } from '@/features/sale/cart'
 import { totalWith } from '@/features/sending/bill'
 import { SendingLines } from '@/features/sending/sending-lines'
+import { BillHeader, BillMenu } from './bill-header'
 import { BillLineGroups } from './bill-line-groups'
 import { CreditNotes, PaidPayments, VoidedRecord } from './bill-record'
 import { BreakdownDialog } from './breakdown-dialog'
@@ -78,7 +61,6 @@ export function TicketScreen({
   const t = useT()
   const localized = useLocalized()
   const money = useMoney()
-  const language = useLanguage((s) => s.language)
   const navigate = useNavigate()
   const auth = useAuth()
   const takenByText = useTakenByText()
@@ -213,8 +195,6 @@ export function TicketScreen({
   // Lines in arrival order, grouped by whoever they were rung up for (model/bill.ts)
   const groups = groupByPerson(lines)
 
-  const BackIcon = language === 'ar' ? ArrowRight : ArrowLeft
-
   // The place is the headline: a cashier arrives here from a tile that said
   // "Table 1" and is standing in front of that table. The kind of place is
   // only spelled out when the name does not already say it — the fallback for
@@ -326,125 +306,37 @@ export function TicketScreen({
   // the lines; a narrow screen puts it over them.
   return (
     <div className='flex h-[calc(100svh-4rem)] flex-col'>
-      {/* The header row, ruled off like the sale pad's: the way back, the
-          place, then the two things a cashier does most (add, select) as
-          buttons and the rest (discount, the kitchen's paper, discard or
-          void) in ⋯, far from Settle in the bar so none of them can be
-          fat-fingered */}
-      <div className='flex h-16 shrink-0 items-center gap-2 border-b px-3 max-sm:px-2'>
-        <Button asChild variant='ghost' size='icon' className='size-12 shrink-0'>
-          <Link to={backTo} aria-label={backTo === '/' ? t('backToFloor') : t('goBack')}>
-            <BackIcon className='size-6' />
-          </Link>
-        </Button>
-        {/* Flex + gap rather than a margin on an inline span: with a Latin
-            place name in Arabic the bidi algorithm lays the whole line out
-            left-to-right and an inline start margin ends up on the outer
-            edge, not between the two */}
-        <h1 className='type-title flex min-w-0 flex-1 items-baseline gap-2'>
-          <BillTitle title={title} className='truncate' />
-          <span className='text-muted-foreground type-detail shrink-0 font-medium tabular-nums'>
-            #{toNumber(ticket.id)}
-          </span>
-        </h1>
-        {isSettled ? (
-          <Badge className='h-8 shrink-0 px-3 text-sm' variant='secondary'>
-            {t('settledBadge')}
-            {ticket.receiptNumber != null && ` · ${t('receiptNumber', { number: toNumber(ticket.receiptNumber) })}`}
-          </Badge>
-        ) : isVoided ? (
-          <Badge className='h-8 shrink-0 px-3 text-sm' variant='destructive'>
-            {t('voidedBadge')}
-          </Badge>
-        ) : (
-          <>
-            {/* The pad, pointed at this bill — same flow as a new sale, the
-                money just comes later */}
-            <Button
-              className='h-12 shrink-0 gap-2 px-3'
-              aria-label={t('addItems')}
-              onClick={() => navigate({ to: '/order/$ticketId', params: { ticketId: String(ticketId) } })}
-            >
-              <ShoppingCart className='size-5' />
-              <span className='max-sm:hidden'>{t('addItems')}</span>
-            </Button>
-            <Button
-              variant={selecting ? 'secondary' : 'outline'}
-              className='h-12 shrink-0 gap-2 px-3'
-              aria-label={t('selectLines')}
-              disabled={lines.length === 0}
-              onClick={toggleSelecting}
-            >
-              <ListChecks className='size-5' />
-              <span className='max-sm:hidden'>{t('selectLines')}</span>
-            </Button>
-          </>
-        )}
-        {hasMenu && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant='outline' size='icon' className='size-12 shrink-0' aria-label={t('moreActions')}>
-                <Ellipsis className='size-5' />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align='end' className='min-w-56'>
-              {isOpen && (
-                <DropdownMenuItem
-                  className='h-12 gap-3 px-3 text-base'
-                  disabled={lines.length === 0 || (toNumber(ticket.subtotal) <= 0 && toNumber(ticket.discount) <= 0)}
-                  onSelect={() => setDiscountOpen(true)}
-                >
-                  <BadgePercent className='size-5' />
-                  <span className='flex-1'>{t('discount')}</span>
-                  {/* Once applied, the row reads the amount; the bar repeats
-                      it under the total */}
-                  {discount > 0 && (
-                    <span className='text-emerald-600 tabular-nums dark:text-emerald-400'>
-                      −{money(ticket.discount)}
-                    </span>
-                  )}
-                </DropdownMenuItem>
-              )}
-              {/* The bill on paper before it is paid: the customer looks it
-                  over, then says how they pay */}
-              {canPrintBill && (
-                <DropdownMenuItem className='h-12 gap-3 px-3 text-base' onSelect={() => void printSheets()}>
-                  <Printer className='size-5' />
-                  {t('printBill')}
-                </DropdownMenuItem>
-              )}
-              {canReprint && (
-                <DropdownMenuItem className='h-12 gap-3 px-3 text-base' onSelect={() => setReprintOpen(true)}>
-                  <Printer className='size-5' />
-                  {t('kitchenTickets')}
-                </DropdownMenuItem>
-              )}
-              {isOpen && canDiscard ? (
-                <DropdownMenuItem
-                  variant='destructive'
-                  className='h-12 gap-3 px-3 text-base'
-                  onSelect={() => setDiscardOpen(true)}
-                >
-                  <Trash2 className='size-5' />
-                  {t('discardTicket')}
-                </DropdownMenuItem>
-              ) : (
-                isOpen &&
-                canVoid && (
-                  <DropdownMenuItem
-                    variant='destructive'
-                    className='h-12 gap-3 px-3 text-base'
-                    onSelect={() => (runningStay ? setVoidGuardOpen(true) : setVoidOpen(true))}
-                  >
-                    <Ban className='size-5' />
-                    {t('voidTicket')}
-                  </DropdownMenuItem>
-                )
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-      </div>
+      <BillHeader
+        backTo={backTo}
+        title={title}
+        ticketNumber={toNumber(ticket.id)}
+        status={isSettled ? 'settled' : isVoided ? 'voided' : 'open'}
+        receiptNumber={ticket.receiptNumber != null ? toNumber(ticket.receiptNumber) : null}
+        selecting={selecting}
+        canSelect={lines.length > 0}
+        onAddItems={() => navigate({ to: '/order/$ticketId', params: { ticketId: String(ticketId) } })}
+        onToggleSelecting={toggleSelecting}
+        menu={
+          hasMenu && (
+            <BillMenu
+              isOpen={isOpen}
+              discountEnabled={
+                !(lines.length === 0 || (toNumber(ticket.subtotal) <= 0 && toNumber(ticket.discount) <= 0))
+              }
+              discountApplied={discount > 0 ? money(ticket.discount) : null}
+              canPrintBill={canPrintBill}
+              canReprint={canReprint}
+              canDiscard={canDiscard}
+              canVoid={canVoid}
+              onDiscount={() => setDiscountOpen(true)}
+              onPrintBill={() => void printSheets()}
+              onReprint={() => setReprintOpen(true)}
+              onDiscard={() => setDiscardOpen(true)}
+              onVoid={() => (runningStay ? setVoidGuardOpen(true) : setVoidOpen(true))}
+            />
+          )
+        }
+      />
 
       <div className='flex min-h-0 flex-1 flex-col overflow-y-auto min-[900px]:flex-row min-[900px]:overflow-hidden'>
         {room && (
