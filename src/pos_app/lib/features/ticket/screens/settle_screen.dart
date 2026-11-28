@@ -22,6 +22,7 @@ import '../widgets/tender_grid.dart';
 import '../../../core/theme/type_roles.dart';
 import '../settle_paper.dart';
 import '../widgets/settle_parts.dart';
+import '../widgets/settle_frame.dart';
 import '../widgets/settle_sections.dart';
 import '../application/settle_service.dart';
 
