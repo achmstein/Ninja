@@ -11,7 +11,7 @@ import 'package:pos_app/features/call_centre/call_centre_mode.dart';
 import 'package:pos_app/features/customers/data/customer_search_repository.dart';
 import 'package:pos_app/features/deliveries/models/delivery_order.dart';
 import 'package:pos_app/features/deliveries/data/delivery_repository.dart';
-import 'package:pos_app/features/deliveries/widgets/delivery_form_dialog.dart';
+import 'package:pos_app/features/deliveries/widgets/delivery_form_parts.dart';
 import 'package:pos_app/features/sale/models/sale_delivery.dart';
 import 'package:pos_app/features/sale/models/sale_line.dart';
 import 'package:pos_app/features/sale/providers/sale_provider.dart';

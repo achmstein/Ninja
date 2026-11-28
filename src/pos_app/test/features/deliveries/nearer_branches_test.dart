@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:ninja_app_core/theme/app_theme.dart';
 import 'package:pos_app/features/deliveries/models/delivery_order.dart';
-import 'package:pos_app/features/deliveries/widgets/delivery_form_dialog.dart';
+import 'package:pos_app/features/deliveries/widgets/delivery_form_parts.dart';
 import 'package:pos_app/l10n/app_localizations.dart';
 
 Widget _host(Widget child) => ProviderScope(
