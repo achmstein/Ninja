@@ -5,7 +5,7 @@ import 'package:rider_app/core/auth/auth_service.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'package:rider_app/features/deliveries/models/delivery_order.dart';
 import 'package:rider_app/features/deliveries/providers/deliveries_provider.dart';
-import 'package:rider_app/features/deliveries/services/delivery_service.dart';
+import 'package:rider_app/features/deliveries/data/delivery_repository.dart';
 import 'package:rider_app/features/deliveries/services/hand_over_locator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -29,7 +29,7 @@ class _FakeLocator implements HandOverLocator {
   Future<HandOverFix?> current() async => fix;
 }
 
-class _FakeDeliveries implements DeliveryService {
+class _FakeDeliveries implements DeliveryRepository {
   List<DeliveryOrder> orders = [];
   bool fail = false;
   bool failDuty = false;
@@ -80,7 +80,7 @@ Future<(ProviderContainer, _FakeDeliveries)> _container({String userId = 'rider-
   final fake = _FakeDeliveries();
   final container = ProviderContainer(overrides: [
     authServiceProvider.overrideWith(() => _FakeAuth(userId)),
-    deliveryServiceProvider.overrideWithValue(fake),
+    deliveryRepositoryProvider.overrideWithValue(fake),
     handOverLocatorProvider.overrideWithValue(_locator),
     selectedBranchIdProvider.overrideWithValue(1),
   ]);

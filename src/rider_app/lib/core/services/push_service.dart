@@ -8,6 +8,7 @@ import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'package:ninja_app_core/providers/locale_provider.dart';
 import '../auth/auth_service.dart';
 import '../config/app_config.dart';
+import '../data/push_subscription_repository.dart';
 
 /// Notifications: the rider's push registration; the Rider policy wants the branch too
 final notificationsApiProvider = Provider<ApiClient>((ref) {
@@ -91,11 +92,11 @@ class PushService {
 
   Future<void> _send(String token) async {
     try {
-      await _ref.read(notificationsApiProvider).post<void>('subscriptions/rider-deliveries', data: {
-        'fcmToken': token,
-        'preferredLanguage': _ref.read(localeProvider).languageCode,
-        'branchId': _ref.read(selectedBranchIdProvider),
-      });
+      await _ref.read(pushSubscriptionRepositoryProvider).subscribe(
+        fcmToken: token,
+        language: _ref.read(localeProvider).languageCode,
+        branchId: _ref.read(selectedBranchIdProvider),
+      );
     } catch (e) {
       debugPrint('Push token not sent: $e');
     }
@@ -105,7 +106,7 @@ class PushService {
   Future<void> unregister() async {
     if (!pushAvailable) return;
     try {
-      await _ref.read(notificationsApiProvider).delete<void>('subscriptions/rider-deliveries');
+      await _ref.read(pushSubscriptionRepositoryProvider).unsubscribe();
     } catch (e) {
       debugPrint('Push unregister failed: $e');
     }

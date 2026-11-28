@@ -7,7 +7,7 @@ import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'package:rider_app/core/services/push_service.dart';
 import 'package:rider_app/features/deliveries/models/delivery_order.dart';
 import 'package:rider_app/features/deliveries/providers/deliveries_provider.dart';
-import 'package:rider_app/features/deliveries/services/delivery_service.dart';
+import 'package:rider_app/features/deliveries/data/delivery_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeAuth extends AuthService {
@@ -37,7 +37,7 @@ class _FakePush implements PushService {
 }
 
 /// Ordering that never answers duty: sign-out must not wait on it
-class _SlowDeliveries implements DeliveryService {
+class _SlowDeliveries implements DeliveryRepository {
   @override
   Future<List<DeliveryOrder>> mine() async => [];
 
@@ -59,7 +59,7 @@ void main() {
       overrides: [
         authServiceProvider.overrideWith(() => auth),
         pushServiceProvider.overrideWithValue(push),
-        deliveryServiceProvider.overrideWithValue(_SlowDeliveries()),
+        deliveryRepositoryProvider.overrideWithValue(_SlowDeliveries()),
         selectedBranchIdProvider.overrideWithValue(1),
       ],
       child: Consumer(builder: (context, ref, _) {

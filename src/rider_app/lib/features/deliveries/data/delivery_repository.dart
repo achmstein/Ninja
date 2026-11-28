@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ninja_app_core/network/api_client.dart';
 import '../models/delivery_order.dart';
-import 'hand_over_locator.dart';
+import '../services/hand_over_locator.dart';
 
 /// The rider's side of Ordering's delivery endpoints: their deliveries, the
 /// moves a rider makes, and saying when they are on duty.
-class DeliveryService {
+class DeliveryRepository {
   final ApiClient _orders;
 
-  DeliveryService(this._orders);
+  DeliveryRepository(this._orders);
 
   /// Given to this rider and not yet done with, then those done in the last day
   Future<List<DeliveryOrder>> mine() async {
@@ -43,6 +43,6 @@ class DeliveryService {
   Future<void> setOnDuty(bool onDuty) => _orders.put<void>('riders/me', data: {'onDuty': onDuty});
 }
 
-final deliveryServiceProvider = Provider<DeliveryService>((ref) {
-  return DeliveryService(ref.watch(ordersApiProvider));
+final deliveryRepositoryProvider = Provider<DeliveryRepository>((ref) {
+  return DeliveryRepository(ref.watch(ordersApiProvider));
 });

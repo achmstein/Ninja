@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
-import 'delivery_service.dart';
+import '../data/delivery_repository.dart';
 import 'hand_over_locator.dart';
 
 /// What the phone's ongoing notification says while the rider's way is being told
@@ -30,7 +30,7 @@ class WayReporter {
   /// Reports are never sent closer together than this, however fast fixes come
   static const _gap = Duration(seconds: 15);
 
-  final DeliveryService Function() _service;
+  final DeliveryRepository Function() _service;
   // Cancelled in stop(), which the provider calls when it goes
   // ignore: cancel_subscriptions
   StreamSubscription<Position>? _positions;
@@ -111,7 +111,7 @@ class WayReporter {
 }
 
 final wayReporterProvider = Provider<WayReporter>((ref) {
-  final reporter = WayReporter(() => ref.read(deliveryServiceProvider));
+  final reporter = WayReporter(() => ref.read(deliveryRepositoryProvider));
   ref.onDispose(reporter.stop);
   return reporter;
 });

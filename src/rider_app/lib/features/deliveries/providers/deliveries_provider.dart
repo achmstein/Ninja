@@ -8,7 +8,7 @@ import '../../../core/config/app_config.dart';
 import '../../../core/network/api_errors.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import '../models/delivery_order.dart';
-import '../services/delivery_service.dart';
+import '../data/delivery_repository.dart';
 import '../services/hand_over_locator.dart';
 
 /// The rider's deliveries, refetched on every hub nudge and push, and on a
@@ -28,7 +28,7 @@ class DeliveriesNotifier extends AsyncNotifier<RiderDay> {
     return _load();
   }
 
-  Future<RiderDay> _load() async => RiderDay.of(await ref.read(deliveryServiceProvider).mine());
+  Future<RiderDay> _load() async => RiderDay.of(await ref.read(deliveryRepositoryProvider).mine());
 
   void _startPolling() {
     _poll?.cancel();
@@ -70,20 +70,20 @@ class DeliveriesNotifier extends AsyncNotifier<RiderDay> {
 
   /// Left with it, or handed it over; the list follows the server's word
   Future<void> markOut(int orderId) async {
-    await ref.read(deliveryServiceProvider).markOut(orderId);
+    await ref.read(deliveryRepositoryProvider).markOut(orderId);
     await refresh();
   }
 
   /// Handed over, with where the phone was when it can say quickly; never held up for it
   Future<void> markDelivered(int orderId) async {
     final at = await ref.read(handOverLocatorProvider).current();
-    await ref.read(deliveryServiceProvider).markDelivered(orderId, at: at);
+    await ref.read(deliveryRepositoryProvider).markDelivered(orderId, at: at);
     await refresh();
   }
 
   /// Could not hand it over: the bag goes back to the branch
   Future<void> markFailed(int orderId, String reason) async {
-    await ref.read(deliveryServiceProvider).markFailed(orderId, reason);
+    await ref.read(deliveryRepositoryProvider).markFailed(orderId, reason);
     await refresh();
   }
 }
@@ -160,7 +160,7 @@ class DutyNotifier extends Notifier<DutyState> {
     final before = state.onDuty;
     state = DutyState(onDuty: onDuty, pending: true);
     try {
-      await ref.read(deliveryServiceProvider).setOnDuty(onDuty);
+      await ref.read(deliveryRepositoryProvider).setOnDuty(onDuty);
     } catch (_) {
       if (ref.mounted) state = DutyState(onDuty: before);
       rethrow;
@@ -179,7 +179,7 @@ class DutyNotifier extends Notifier<DutyState> {
   Future<void> announce() async {
     if (ref.read(selectedBranchIdProvider) == null) return;
     try {
-      await ref.read(deliveryServiceProvider).setOnDuty(state.onDuty);
+      await ref.read(deliveryRepositoryProvider).setOnDuty(state.onDuty);
     } catch (e) {
       debugPrint('Duty announce failed: $e');
     }
