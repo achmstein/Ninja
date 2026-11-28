@@ -1,134 +1,36 @@
-import { useEffect, useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
-import {
-  Armchair,
-  Bike,
-  Clock,
-  DoorOpen,
-  PackageCheck,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Plus,
-  ReceiptText,
-  Search,
-  ShoppingBag,
-  X,
-  ShoppingCart,
-  IdCard,
-  type LucideIcon,
-} from 'lucide-react'
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { Clock, Search, X } from 'lucide-react'
 import { TimerReset } from 'lucide-react'
 import type { TicketSummary } from '@ninja/api/sales/types.gen'
-import type { PlaceViewModel, StayViewModel } from '@ninja/api/spaces/types.gen'
 import { useFreshBills } from '@/stores/fresh-bills'
 import { useFeatures, useIsCloudKitchen } from '@/lib/brand'
 import { useLocale, useLocalized, useT } from '@/lib/i18n'
-import { useMoney, toNumber } from '@/lib/money'
-import { TICKET_TYPE_TABLE } from '@/lib/ticket-types'
-import { cn } from '@/lib/utils'
+import { toNumber } from '@/lib/money'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CustomerCard, type CardCustomer } from '@/features/customer/customer-card'
 import { CustomerSearch } from '@/features/customer/customer-search'
-import { BillTitle } from '@/features/deliveries/bill-title'
 import { DeliveriesSummary } from '@/features/deliveries/deliveries-summary'
-import { billLabel, deliveryOrderOfLabel } from '@/features/deliveries/delivery-format'
+import { deliveryOrderOfLabel } from '@/features/deliveries/delivery-format'
 import { useDeliveries } from '@/features/deliveries/use-deliveries'
 import { PendingOrdersStrip } from '@/features/orders/pending-orders'
 import { pendingForTicket, usePendingOrders } from '@/features/orders/use-pending-orders'
 import { PlacePanel } from '@/features/places/place-panel'
 import { StartStayDialog } from '@/features/places/start-stay-dialog'
-import {
-  PLACE_AVAILABLE,
-  elapsedSeconds,
-  expiresInSeconds,
-  formatClock,
-  isHolding,
-  isRunning,
-  isTimed,
-} from '@/features/places/status'
+import { expiresInSeconds, formatClock, isHolding, isRunning } from '@/features/places/status'
 import { usePlaces, useSecondsClock } from '@/features/places/use-places'
 import { ServiceRequestsStrip } from '@/features/requests/service-requests-strip'
-import { useSale } from '@/features/sale/cart'
-import { openTicketMutation } from './api/mutations'
 import { getOpenTicketsOptions } from './api/queries'
+import { FloorHeader } from './floor-header'
+import { BillCard, Heading } from './index-parts'
+import { billCounts, filterBills, sortBills } from './model/floor'
 import { NewTicketDialog } from './new-ticket-dialog'
 import { PlaceList, PlaceSearch } from './place-list'
-
-const typeIcon: Record<string, LucideIcon> = {
-  Room: DoorOpen,
-  Table: Armchair,
-  Counter: ShoppingBag,
-}
-
-function Heading({ children }: { children: React.ReactNode }) {
-  return <h2 className='text-muted-foreground type-label'>{children}</h2>
-}
-
-/** One card per open bill: the place, its total, the running clock for a
- *  room, and a dot when an order is still waiting to be confirmed onto it. */
-function BillCard({
-  ticket,
-  stay,
-  waiting,
-  delivery,
-  nowMs,
-  fresh,
-  onClick,
-}: {
-  ticket: TicketSummary
-  stay: StayViewModel | undefined
-  waiting: boolean
-  /** The bill of an order going out with a rider */
-  delivery: boolean
-  nowMs: number
-  /** Just opened, or just had something added: the card pops once */
-  fresh: boolean
-  onClick: () => void
-}) {
-  const t = useT()
-  const localized = useLocalized()
-  const money = useMoney()
-
-  const type = ticket.type ?? ''
-  const Icon = delivery ? Bike : (typeIcon[type] ?? ShoppingBag)
-  const typeLabel = type === 'Room' ? t('room') : type === 'Table' ? t('table') : t('counter')
-  const title = localized(ticket.locationName) || billLabel(ticket.label).text || typeLabel
-
-  const active = isRunning(stay)
-
-  return (
-    <button
-      type='button'
-      onClick={onClick}
-      className={cn(
-        'bg-card hover:bg-accent/50 flex min-h-28 flex-col gap-2 rounded-xl border p-3 text-start',
-        fresh && 'animate-arrived'
-      )}
-    >
-      <div className='flex items-start gap-2'>
-        <Icon className='text-muted-foreground mt-0.5 size-4 shrink-0' />
-        {/* Two lines for a name, laid out in the name's own script so a long
-            English name in an Arabic till is cut at its end, not its start */}
-        <BillTitle title={title} className='type-heading line-clamp-2 min-w-0 flex-1 ltr:text-left rtl:text-right' />
-        {waiting && (
-          <span className='mt-1.5 size-2.5 shrink-0 rounded-full bg-amber-500' aria-label={t('waitingToConfirm')} />
-        )}
-      </div>
-
-      {active && (
-        <span className='text-muted-foreground type-detail font-mono tabular-nums'>
-          {formatClock(elapsedSeconds(stay, nowMs))}
-        </span>
-      )}
-
-      <span className='type-heading mt-auto tabular-nums'>{money(ticket.total)}</span>
-    </button>
-  )
-}
+import { useOpenPlace } from './use-open-place'
+import { usePlacesColumn } from './use-places-column'
 
 /**
  * Two columns. The narrow one is the searchable list of places with no bill
@@ -142,15 +44,9 @@ export function Floor() {
   const t = useT()
   const localized = useLocalized()
   const locale = useLocale()
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const [newTabOpen, setNewTabOpen] = useState(false)
   const [findOpen, setFindOpen] = useState(false)
   const [cardFor, setCardFor] = useState<CardCustomer | null>(null)
-  const [selectedPlaceId, setSelectedPlaceId] = useState<number | null>(null)
-  // A free timed place has one thing to do: start the clock. It opens the
-  // rate choice directly; the panel is for places with more to see
-  const [startPlaceId, setStartPlaceId] = useState<number | null>(null)
   // A clock just started at this place: its bill is being opened by Sales
   // on the event, and the till goes there the moment it shows up
   const [startedPlaceId, setStartedPlaceId] = useState<number | null>(null)
@@ -158,26 +54,7 @@ export function Floor() {
   const [searchOpen, setSearchOpen] = useState(false)
   // The places' search, drawn as the column's header
   const [placeSearch, setPlaceSearch] = useState('')
-  // The places column collapses so a busy floor gets the whole width; the
-  // choice is remembered on this till (localStorage may be blocked — default open)
-  const [placesOpen, setPlacesOpen] = useState(() => {
-    try {
-      return localStorage.getItem('pos.floor.places') !== 'closed'
-    } catch {
-      return true
-    }
-  })
-  const togglePlaces = () => {
-    setPlacesOpen((open) => {
-      const next = !open
-      try {
-        localStorage.setItem('pos.floor.places', next ? 'open' : 'closed')
-      } catch {
-        // A private window or blocked storage — the toggle still works this session
-      }
-      return next
-    })
-  }
+  const { placesOpen, togglePlaces } = usePlacesColumn()
   const features = useFeatures()
   const { deliveries } = useDeliveries()
   // No tables to open or seat: the till is the open bills and the counter
@@ -201,40 +78,8 @@ export function Floor() {
   } = usePlaces()
   const { pending } = usePendingOrders()
 
-  const openTable = useMutation({
-    ...openTicketMutation(),
-    onSuccess: (result) => {
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getOpenTickets' }] })
-      // A new bill has nothing on it yet: straight to the pad, pointed at it
-      navigate({ to: '/order/$ticketId', params: { ticketId: String(result.ticketId) } })
-    },
-  })
-
-  // An open bill opens as the sale screen, its lines beside the menu: the
-  // next round is one tap, and Settle is at its foot. A delivery's bill is
-  // never added to, so it opens on its own page
-  const toTicket = (ticket: TicketSummary) =>
-    billLabel(ticket.label).delivery
-      ? navigate({
-          to: '/ticket/$ticketId',
-          params: { ticketId: String(toNumber(ticket.id)) },
-        })
-      : navigate({ to: '/order/$ticketId', params: { ticketId: String(toNumber(ticket.id)) } })
-
-  useEffect(() => {
-    if (startedPlaceId == null) return
-    const bill = tickets.find((ticket) => toNumber(ticket.placeId) === startedPlaceId && ticket.sessionId != null)
-    if (bill) {
-      setStartedPlaceId(null)
-      toTicket(bill)
-      return
-    }
-    // The bill never came (Sales down, event lost): stop the quick poll and
-    // leave the cashier on the floor, where the place now shows as occupied
-    const giveUp = setTimeout(() => setStartedPlaceId(null), 15_000)
-    return () => clearTimeout(giveUp)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [startedPlaceId, tickets])
+  const { toTicket, openBill, pickPlace, opening, selectedPlaceId, setSelectedPlaceId, startPlaceId, setStartPlaceId } =
+    useOpenPlace({ tickets, stayForPlace, reservationForPlace, startedPlaceId, setStartedPlaceId })
 
   const stayForTicket = (ticket: TicketSummary) =>
     ticket.sessionId == null ? undefined : stays.find((s) => toNumber(s.id) === toNumber(ticket.sessionId))
@@ -250,33 +95,10 @@ export function Floor() {
       minute: '2-digit',
     })
 
-  // Bills in the order of their places: rooms, then tables, then counter
-  // tabs, each in place order, oldest first within a place
-  const placeOrder = new Map(places.map((p, i) => [toNumber(p.id), i]))
-  const typeRank = (type?: string) => (type === 'Room' ? 0 : type === 'Table' ? 1 : 2)
-  const placeRank = (ticket: TicketSummary) =>
-    ticket.type === 'Counter' ? 0 : (placeOrder.get(toNumber(ticket.placeId)) ?? places.length)
-  const bills = [...tickets].sort(
-    (a, b) =>
-      typeRank(a.type) - typeRank(b.type) ||
-      placeRank(a) - placeRank(b) ||
-      new Date(a.openedAt ?? 0).getTime() - new Date(b.openedAt ?? 0).getTime()
-  )
-
-  const counts = {
-    all: bills.length,
-    Room: bills.filter((b) => b.type === 'Room').length,
-    Table: bills.filter((b) => b.type === 'Table').length,
-    Counter: bills.filter((b) => b.type === 'Counter').length,
-  }
-  const billQuery = billSearch.trim().toLowerCase()
-  const shownBills = bills
-    .filter((b) => filter === 'all' || b.type === filter)
-    .filter((b) => {
-      if (!billQuery) return true
-      const name = (localized(b.locationName) || b.label || '').toLowerCase()
-      return name.includes(billQuery) || String(toNumber(b.id)).includes(billQuery)
-    })
+  // Bills in the order of their places, counted per chip, then filtered and searched (model/floor)
+  const bills = sortBills(tickets, places)
+  const counts = billCounts(bills)
+  const shownBills = filterBills(bills, filter, billSearch, (b) => localized(b.locationName) || b.label || '')
   const waitingIds = new Set(bills.filter((b) => pendingForTicket(pending, b).length > 0).map((b) => toNumber(b.id)))
   // Which bills are deliveries: Sales names a delivery's bill by its order
   // ("#42 · Mona"), and the deliveries board says which orders are ones
@@ -284,27 +106,6 @@ export function Floor() {
 
   const selectedPlace = placeById(selectedPlaceId ?? undefined) ?? null
   const startPlace = placeById(startPlaceId ?? undefined) ?? null
-
-  // A place with no clock opens a bill; one with a clock and nothing on it
-  // starts the clock; one that is reserved or has a running clock opens
-  // its panel
-  const openBill = (place: PlaceViewModel) =>
-    openTable.mutate({
-      // A retry on business Wi-Fi must not become a second command
-      headers: { 'x-requestid': crypto.randomUUID() },
-      body: {
-        // Which table, by its id: what it is called is the server's to say
-        type: TICKET_TYPE_TABLE,
-        placeId: toNumber(place.id),
-      },
-    })
-  const pickPlace = (place: PlaceViewModel) => {
-    const id = toNumber(place.id)
-    const reservedNow = isHolding(reservationForPlace(place.id))
-    if (!isTimed(place, features.timeBilling) && !reservedNow) openBill(place)
-    else if (Number(place.status) === PLACE_AVAILABLE && !stayForPlace(place.id) && !reservedNow) setStartPlaceId(id)
-    else setSelectedPlaceId(id)
-  }
 
   return (
     // A tablet rules the floor off like the sale pad: a 4rem header over each
@@ -335,7 +136,7 @@ export function Floor() {
               stayForPlace={stayForPlace}
               reservationForPlace={reservationForPlace}
               tickets={tickets}
-              busy={openTable.isPending}
+              busy={opening}
               onNewTab={() => setNewTabOpen(true)}
               loading={placesLoading}
               onPick={pickPlace}
@@ -346,88 +147,13 @@ export function Floor() {
       )}
 
       <section className='order-1 flex min-w-0 flex-col gap-5 md:order-2 md:gap-0'>
-        {/* A phone puts the buttons on a row of their own under the title */}
-        <div className='flex flex-wrap items-center justify-between gap-3 md:h-16 md:flex-nowrap md:border-b md:px-4'>
-          <div className='flex items-center gap-2'>
-            {!cloudKitchen && (
-              <Button
-                size='icon'
-                variant='ghost'
-                className='text-muted-foreground size-10'
-                aria-label={placesOpen ? t('hidePlaces') : t('showPlaces')}
-                aria-pressed={placesOpen}
-                onClick={togglePlaces}
-              >
-                {placesOpen ? (
-                  <PanelLeftClose className='size-5 rtl:-scale-x-100' />
-                ) : (
-                  <PanelLeftOpen className='size-5 rtl:-scale-x-100' />
-                )}
-              </Button>
-            )}
-            <h1 className='type-title'>{t('openBills')}</h1>
-          </div>
-          <div className='flex flex-wrap gap-2 max-sm:w-full'>
-            <Button
-              size='lg'
-              className='h-12 gap-2 px-5 text-base max-sm:flex-1'
-              onClick={() => {
-                // A new sale starts empty: nothing and nobody carried over from one left unfinished
-                useSale.getState().clear()
-                navigate({ to: '/sale' })
-              }}
-            >
-              <ShoppingCart className='size-5' />
-              {t('newSale')}
-            </Button>
-            {/* The places column is where a named counter tab opens; with
-                no places it opens from here */}
-            {cloudKitchen && (
-              <Button
-                size='lg'
-                variant='outline'
-                className='h-12 gap-2 px-5 text-base max-sm:flex-1'
-                onClick={() => setNewTabOpen(true)}
-              >
-                <Plus className='size-5' />
-                {t('newTab')}
-              </Button>
-            )}
-            <Button
-              size='lg'
-              variant='outline'
-              className='size-12'
-              aria-label={t('receipts')}
-              onClick={() => navigate({ to: '/receipts' })}
-            >
-              <ReceiptText className='size-5' />
-            </Button>
-            {/* The customer who walked in only to pay their tab: search, then
-                their card — no sale, no list of everyone. Their card holds a
-                tab and points: nothing to find them for without either */}
-            {(features.tabs || features.loyalty) && (
-              <Button
-                size='lg'
-                variant='outline'
-                className='size-12'
-                aria-label={t('findCustomer')}
-                title={t('findCustomer')}
-                onClick={() => setFindOpen(true)}
-              >
-                <IdCard className='size-5' />
-              </Button>
-            )}
-            <Button
-              size='lg'
-              variant='outline'
-              className='size-12'
-              aria-label={t('availability')}
-              onClick={() => navigate({ to: '/availability' })}
-            >
-              <PackageCheck className='size-5' />
-            </Button>
-          </div>
-        </div>
+        <FloorHeader
+          cloudKitchen={cloudKitchen}
+          placesOpen={placesOpen}
+          onTogglePlaces={togglePlaces}
+          onNewTab={() => setNewTabOpen(true)}
+          onFindCustomer={() => setFindOpen(true)}
+        />
 
         <div className='flex flex-col gap-5 md:p-4'>
           {/* A customer in a room is waiting on each of these, so they lead the
