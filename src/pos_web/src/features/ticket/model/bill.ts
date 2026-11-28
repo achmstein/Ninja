@@ -1,5 +1,8 @@
 import { toNumber } from '@/lib/money'
 
+/** A stored rate (0.125) as the percent a cashier reads (12.5), to two places */
+export const ratePercent = (rate: number | string | undefined) => Math.round(toNumber(rate) * 10000) / 100
+
 /**
  * The bill's rules, with no screen in them (docs/frontend-architecture-plan.md,
  * "rules are pure and tested"): who its lines are for, what may be done to it,

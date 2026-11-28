@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { assignmentFor, billActions, groupByPerson, hasParts, oneCustomer } from './bill'
+import { assignmentFor, billActions, groupByPerson, hasParts, oneCustomer, ratePercent } from './bill'
 
 const line = (id: number, extra: Record<string, unknown> = {}) => ({ id, total: 10, ...extra })
 
@@ -74,5 +74,13 @@ describe('hasParts', () => {
   it('is any discount, service, VAT or refund', () => {
     expect(hasParts({ discount: 0, serviceCharge: '0', vat: null, refundedTotal: 0 })).toBe(false)
     expect(hasParts({ discount: 0, serviceCharge: 0, vat: '1.5', refundedTotal: 0 })).toBe(true)
+  })
+})
+
+describe('ratePercent', () => {
+  it('reads a stored rate as a percent to two places', () => {
+    expect(ratePercent(0.125)).toBe(12.5)
+    expect(ratePercent('0.33333')).toBe(33.33)
+    expect(ratePercent(undefined)).toBe(0)
   })
 })

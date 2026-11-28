@@ -5,44 +5,32 @@ import { Clock } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
 import { useLocalized, useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
-import { orderIdsOn } from '@/lib/stock-disposition'
 import { useTakenByText } from '@/features/branch/use-branch-name'
-import { CustomerCard } from '@/features/customer/customer-card'
-import { CustomerSearch } from '@/features/customer/customer-search'
 import { billLabel } from '@/features/deliveries/delivery-format'
 import { PendingOrders } from '@/features/orders/pending-orders'
 import { pendingForTicket, usePendingOrders } from '@/features/orders/use-pending-orders'
-import { isRunning, stayRoster } from '@/features/places/status'
+import { isRunning } from '@/features/places/status'
 import { useStay, useStayActions } from '@/features/places/use-places'
 import { printSheets } from '@/features/printing/print-sheets'
-import { ReceiptSheet, type ReceiptPayment } from '@/features/receipt/receipt-sheet'
+import { type ReceiptPayment } from '@/features/receipt/receipt-sheet'
 import { saleTotal } from '@/features/sale/cart'
 import { totalWith } from '@/features/sending/bill'
 import { SendingLines } from '@/features/sending/sending-lines'
 import { BillBar } from './bill-bar'
+import { BillDialogs } from './bill-dialogs'
 import { BillHeader, BillMenu } from './bill-header'
 import { BillLineGroups } from './bill-line-groups'
 import { CreditNotes, PaidPayments, VoidedRecord } from './bill-record'
 import { BillRoom } from './bill-room'
-import { BillGuards, BillNotFound, BillSkeleton } from './bill-states'
-import { BreakdownDialog } from './breakdown-dialog'
-import { ChangeTenderDialog } from './change-tender-dialog'
-import { DiscardTicketDialog } from './discard-dialog'
-import { DiscountDialog } from './discount-dialog'
-import { KitchenReprintDialog, useCanReprintKitchen } from './kitchen-reprint'
-import { assignmentFor, billActions, groupByPerson, hasParts, oneCustomer } from './model/bill'
-import { MoveTargetDialog } from './move-target-dialog'
+import { BillNotFound, BillSkeleton } from './bill-states'
+import { useCanReprintKitchen } from './kitchen-reprint'
+import { assignmentFor, billActions, groupByPerson, hasParts, ratePercent } from './model/bill'
 import { onlineSummary } from './online-payments'
 import { OnlinePaymentsPanel } from './online-payments-panel'
-import { RefundDialog } from './refund-dialog'
-import { SettleDialog } from './settle-dialog'
 import { useBill } from './use-bill'
 import { useBillDialogs } from './use-bill-dialogs'
 import { useBillMoves } from './use-bill-moves'
 import { useOnlinePayments } from './use-online-payments'
-import { VoidTicketDialog } from './void-dialog'
-
-const percent = (rate: number | string | undefined) => Math.round(toNumber(rate) * 10000) / 100
 
 export function TicketScreen({
   ticketId,
@@ -332,7 +320,7 @@ export function TicketScreen({
         onBreakdown={showParts ? () => d.setBreakdownOpen(true) : null}
         total={total}
         discount={discount > 0 ? (ticket.discount ?? null) : null}
-        discountPercent={ticket.discountRate != null ? percent(ticket.discountRate) : null}
+        discountPercent={ticket.discountRate != null ? ratePercent(ticket.discountRate) : null}
         online={isOpen ? onlinePaid : null}
         runningStay={runningStay}
         mode={
@@ -371,79 +359,25 @@ export function TicketScreen({
         }
       />
 
-      <DiscardTicketDialog ticketId={ticketId} open={d.discardOpen} onOpenChange={d.setDiscardOpen} />
-      <MoveTargetDialog
-        open={d.moving}
-        onOpenChange={d.setMoving}
+      <BillDialogs
+        d={d}
         ticket={ticket}
-        count={selectedIds.size}
-        allSelected={selectedIds.size >= movableCount}
-        suggestedName={oneCustomer((ticket.lines ?? []).filter((line) => selectedIds.has(toNumber(line.id))))}
-        isPending={moves.movePending}
-        onPick={(target) => moves.move(Array.from(selectedIds), target)}
-      />
-      <RefundDialog ticket={ticket} open={d.refundOpen} onOpenChange={d.setRefundOpen} />
-      <ChangeTenderDialog
-        ticketId={toNumber(ticket.id)}
-        payment={d.tenderFix}
-        onOpenChange={(open) => !open && d.setTenderFix(null)}
-      />
-      <BillGuards
-        pendingOpen={d.settleGuardOpen}
-        onPendingOpenChange={d.setSettleGuardOpen}
-        onSettleAnyway={() => d.setSettleOpen(true)}
-        settleSessionOpen={d.sessionGuardOpen}
-        onSettleSessionOpenChange={d.setSessionGuardOpen}
-        voidSessionOpen={d.voidGuardOpen}
-        onVoidSessionOpenChange={d.setVoidGuardOpen}
+        title={title}
+        lines={lines}
+        selectedIds={selectedIds}
+        movableCount={movableCount}
+        moves={moves}
+        stay={stay}
+        liveStay={liveStay}
+        onlinePayments={online.payments}
+        isSettled={isSettled}
+        canPrintBill={canPrintBill}
+        paymentsOverride={paymentsOverride}
         onEndSession={() => {
           if (runningStay) stayActions.endStay(toNumber(runningStay.id))
         }}
+        onPaidAndClosed={() => navigate({ to: '/' })}
       />
-      <BreakdownDialog ticket={ticket} open={d.breakdownOpen} onOpenChange={d.setBreakdownOpen} percent={percent} />
-      <SettleDialog
-        ticket={ticket}
-        title={title}
-        onlinePayments={online.payments}
-        members={liveStay?.members}
-        open={d.settleOpen}
-        onOpenChange={(open) => {
-          d.setSettleOpen(open)
-          // Paid, the bill is done: Done (or the way back) from the settled
-          // page goes on to the open bills, not back to a closed bill with
-          // nothing left to do on it. Left unpaid, the cashier is back on it
-          if (!open && d.settleOutcome) navigate({ to: '/' })
-        }}
-        onSettled={d.setSettleOutcome}
-      />
-      <VoidTicketDialog
-        ticketId={ticketId}
-        orderIds={orderIdsOn(ticket?.lines ?? [])}
-        open={d.voidOpen}
-        onOpenChange={d.setVoidOpen}
-      />
-      <DiscountDialog ticket={ticket} open={d.discountOpen} onOpenChange={d.setDiscountOpen} />
-      <KitchenReprintDialog lines={lines} open={d.reprintOpen} onOpenChange={d.setReprintOpen} />
-      {/* The sale pad's own picker, reused: an account, or just a name —
-          with the room's people first when this is a room's bill */}
-      <CustomerSearch
-        open={d.assignOrderIds !== null || d.assignLineIds !== null}
-        onOpenChange={(open) => {
-          if (!open) d.closeAssign()
-        }}
-        onPick={(customer) => moves.assign(customer, d.assignOrderIds ?? [], d.assignLineIds ?? [])}
-        offered={stayRoster(stay)}
-      />
-      <CustomerCard customer={d.cardFor} onOpenChange={(open) => !open && d.setCardFor(null)} />
-      {isSettled || d.settleOutcome ? (
-        <ReceiptSheet
-          ticket={ticket}
-          paymentsOverride={paymentsOverride}
-          receiptNumberOverride={d.settleOutcome?.receiptNumber}
-        />
-      ) : (
-        canPrintBill && <ReceiptSheet ticket={ticket} unpaid />
-      )}
     </div>
   )
 }
