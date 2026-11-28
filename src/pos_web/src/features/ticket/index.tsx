@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { getRealmRoles } from '@/config/oidc-config'
-import { ArrowRightLeft, Clock, Loader2, Printer, Undo2, UserPlus } from 'lucide-react'
+import { Clock } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
 import { useLocalized, useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
 import { orderIdsOn } from '@/lib/stock-disposition'
-import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ConfirmDialog } from '@/components/confirm-dialog'
@@ -20,13 +19,13 @@ import { EndedTime } from '@/features/places/ended-time'
 import { isRunning, stayRoster } from '@/features/places/status'
 import { StayBar } from '@/features/places/stay-bar'
 import { StayMembers } from '@/features/places/stay-members'
-import { TimeSoFar } from '@/features/places/time-so-far'
 import { useStay, useStayActions } from '@/features/places/use-places'
 import { printSheets } from '@/features/printing/print-sheets'
 import { ReceiptSheet, type ReceiptPayment } from '@/features/receipt/receipt-sheet'
 import { saleTotal } from '@/features/sale/cart'
 import { totalWith } from '@/features/sending/bill'
 import { SendingLines } from '@/features/sending/sending-lines'
+import { BillBar } from './bill-bar'
 import { BillHeader, BillMenu } from './bill-header'
 import { BillLineGroups } from './bill-line-groups'
 import { CreditNotes, PaidPayments, VoidedRecord } from './bill-record'
@@ -291,14 +290,6 @@ export function TicketScreen({
     </div>
   ) : null
 
-  // Side by side in the bar, every action the main action's height; the
-  // main one wide enough to be the obvious one
-  const actionClass = (main = false) =>
-    cn(
-      'h-14 gap-2 max-sm:min-w-0 max-sm:flex-1 max-sm:px-3 max-sm:text-base',
-      main ? 'min-w-60 px-6 text-lg' : 'min-w-40 px-5 text-base'
-    )
-
   // Every bill is laid out the same: the header across the top, the money
   // and what is done with it in the bar across the foot, so Settle, the
   // Select actions and Print are always in the same place. A room adds only
@@ -398,127 +389,50 @@ export function TicketScreen({
         </div>
       </div>
 
-      {/* The bar across every bill's foot, room or table alike: the money at
-          the start, and at the end what is done with the bill — Settle;
-          while lines are picked, where they go; once paid, Print and an
-          owner's Refund. A phone puts several actions on a row of their own */}
-      <div className='flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-t px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]'>
-        <div className='min-w-0 flex-1'>
-          <div className='flex h-10 items-center gap-1'>
-            {/* While lines are picked, how many, where the actions for them are */}
-            <span className='text-muted-foreground type-detail truncate'>
-              {choosing ? t('selectedLinesCount', { count: selectedIds.size }) : t('total')}
-            </span>
-            {showParts && (
-              <Button
-                variant='ghost'
-                className='text-muted-foreground h-10 px-2 text-sm'
-                onClick={() => setBreakdownOpen(true)}
-              >
-                {t('breakdown')}
-              </Button>
-            )}
-          </div>
-          <div className='type-figure truncate'>{money(total)}</div>
-          {discount > 0 && (
-            <div className='type-caption truncate font-medium text-emerald-600 tabular-nums dark:text-emerald-400'>
-              {t('discount')} −{money(ticket.discount)}
-              {ticket.discountRate != null && ` (${percent(ticket.discountRate)}%)`}
-            </div>
-          )}
-          {/* Guests paid part (or all) of it from their phones: what the
-              till still takes is the rest */}
-          {isOpen && onlinePaid.paid > 0 && (
-            <div className='type-detail truncate font-medium tabular-nums'>
-              {onlinePaid.covered
-                ? t('paidOnlineClosing')
-                : t('remainingAfterOnline', {
-                    amount: money(onlinePaid.remaining),
-                  })}
-            </div>
-          )}
-          {isOpen && onlinePaid.pending && (
-            <div className='type-caption flex items-center gap-1 text-amber-600 dark:text-amber-500'>
-              <Loader2 className='size-3 animate-spin' />
-              {t('guestPayingOnline')}
-            </div>
-          )}
-          {runningStay && (
-            <div className='text-muted-foreground type-caption truncate tabular-nums'>
-              + {t('timeSoFar')} ≈ <TimeSoFar stay={runningStay} />
-            </div>
-          )}
-        </div>
-
-        {isVoided ? null : isSettled ? (
-          <div className='flex gap-2 max-sm:w-full'>
-            <Button size='lg' className={actionClass(true)} onClick={() => void printSheets()}>
-              <Printer className='size-5' />
-              {t('print')}
-            </Button>
-            {/* Owner-only, like void: money goes back, so an owner says so.
-                Gone once the whole receipt has been credited. */}
-            {isOwner && toNumber(ticket.refundedTotal) < toNumber(ticket.total) && (
-              <Button
-                size='lg'
-                variant='outline'
-                className={cn(actionClass(), 'text-destructive hover:text-destructive')}
-                onClick={() => setRefundOpen(true)}
-              >
-                <Undo2 className='size-5' />
-                {t('refundTicket')}
-              </Button>
-            )}
-          </div>
-        ) : choosing ? (
-          <div className='flex gap-2 max-sm:grid max-sm:w-full max-sm:grid-cols-2'>
-            <Button
-              variant='outline'
-              size='lg'
-              className={cn(actionClass(), 'max-sm:col-span-2')}
-              disabled={noneChosen || moves.assignPending}
-              onClick={assignSelected}
-            >
-              <UserPlus className='size-5' />
-              {t('assignCustomer')}
-            </Button>
-            <Button
-              size='lg'
-              className={actionClass(true)}
-              disabled={noneChosen || moves.movePending}
-              onClick={() => setMoving(true)}
-            >
-              {moves.movePending ? <Loader2 className='size-5 animate-spin' /> : <ArrowRightLeft className='size-5' />}
-              {t('moveItems')}
-            </Button>
-          </div>
-        ) : (
-          <Button
-            size='lg'
-            className={actionClass(true)}
-            // Not while a guest is at the provider's checkout, nor before
-            // every line charged here is in: the money is never taken
-            // against a bill the server has not got all of
-            disabled={lines.length === 0 || mySends.length > 0 || onlinePaid.pending}
-            onClick={() =>
-              runningStay
-                ? setSessionGuardOpen(true)
-                : waiting.length > 0
-                  ? setSettleGuardOpen(true)
-                  : setSettleOpen(true)
-            }
-          >
-            {onTheirWay.length > 0 ? (
-              <>
-                <Loader2 className='size-5 animate-spin' />
-                {t('confirming')}
-              </>
-            ) : (
-              t('settleAction')
-            )}
-          </Button>
-        )}
-      </div>
+      <BillBar
+        choosing={choosing}
+        selectedCount={selectedIds.size}
+        onBreakdown={showParts ? () => setBreakdownOpen(true) : null}
+        total={total}
+        discount={discount > 0 ? (ticket.discount ?? null) : null}
+        discountPercent={ticket.discountRate != null ? percent(ticket.discountRate) : null}
+        online={isOpen ? onlinePaid : null}
+        runningStay={runningStay}
+        mode={
+          isVoided
+            ? { kind: 'voided' }
+            : isSettled
+              ? {
+                  kind: 'settled',
+                  canRefund: isOwner && toNumber(ticket.refundedTotal) < toNumber(ticket.total),
+                  onPrint: () => void printSheets(),
+                  onRefund: () => setRefundOpen(true),
+                }
+              : choosing
+                ? {
+                    kind: 'choosing',
+                    noneChosen,
+                    assignPending: moves.assignPending,
+                    movePending: moves.movePending,
+                    onAssign: assignSelected,
+                    onMove: () => setMoving(true),
+                  }
+                : {
+                    kind: 'open',
+                    // Not while a guest is at the provider's checkout, nor before every line
+                    // charged here is in: the money is never taken against a bill the server
+                    // has not got all of
+                    settleDisabled: lines.length === 0 || mySends.length > 0 || onlinePaid.pending,
+                    confirming: onTheirWay.length > 0,
+                    onSettle: () =>
+                      runningStay
+                        ? setSessionGuardOpen(true)
+                        : waiting.length > 0
+                          ? setSettleGuardOpen(true)
+                          : setSettleOpen(true),
+                  }
+        }
+      />
 
       <DiscardTicketDialog ticketId={ticketId} open={discardOpen} onOpenChange={setDiscardOpen} />
       <MoveTargetDialog
