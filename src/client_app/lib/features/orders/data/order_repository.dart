@@ -23,6 +23,9 @@ abstract class OrderRepository {
   /// A delivery being made or on its way, as the server says it live (`GET {id}/delivery/live`)
   Future<DeliveryLive?> getDeliveryLive(int orderId);
 
+  /// The customer is coming down for their delivery (`PUT {id}/delivery/coming`)
+  Future<void> sayComing(int orderId);
+
   Future<PaginatedOrders> getOrders({int pageIndex = 0, int pageSize = 10, DateTime? fromDate, DateTime? toDate});
   Future<Order> getOrder(int id);
   /// The order's number; null when the same request came again and was answered as made
@@ -71,6 +74,9 @@ class ApiOrderRepository implements OrderRepository {
     final data = response.data;
     return data == null ? null : DeliveryLive.fromJson(data);
   }
+
+  @override
+  Future<void> sayComing(int orderId) => _apiClient.put<void>('$orderId/delivery/coming');
 
   /// Get user's orders with pagination
   @override

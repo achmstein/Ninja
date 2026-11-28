@@ -7,7 +7,7 @@ import '../../../core/theme/theme_provider.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
-import '../services/address_search.dart';
+import '../data/address_search_repository.dart';
 
 /// A street to type above the map, for a customer who would rather name it
 /// than find it (client_web's address-search.tsx): Google's suggestions,
@@ -65,7 +65,7 @@ class _AddressSearchFieldState extends ConsumerState<AddressSearchField> {
       _asked = q;
       _searching = true;
     });
-    final found = await ref.read(addressSearchProvider).suggest(q, session: _session!, language: language, near: widget.near);
+    final found = await ref.read(addressSearchRepositoryProvider).suggest(q, session: _session!, language: language, near: widget.near);
     if (!mounted || _asked != q) return;
     setState(() {
       _suggestions = found;
@@ -78,7 +78,7 @@ class _AddressSearchFieldState extends ConsumerState<AddressSearchField> {
     final language = Localizations.localeOf(context).languageCode;
     final session = _session ?? newSearchSession();
     setState(() => _picking = suggestion.placeId);
-    final place = await ref.read(addressSearchProvider).pick(suggestion, session: session, language: language);
+    final place = await ref.read(addressSearchRepositoryProvider).pick(suggestion, session: session, language: language);
     if (!mounted) return;
     setState(() {
       _picking = null;

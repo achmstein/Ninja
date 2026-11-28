@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/providers/branch_provider.dart';
 import '../../../core/utils/business_day.dart';
-import '../../receipts/services/receipt_service.dart';
+import '../../receipts/data/receipt_repository.dart';
 import '../models/bill.dart';
 
 /// How far back the bills reach. One read, no paging: a regular's three

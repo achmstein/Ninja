@@ -11,7 +11,6 @@ import '../../l10n/app_localizations.dart';
 import '../auth/auth_service.dart';
 import '../brand/brand_provider.dart';
 import '../config/app_config.dart';
-import '../network/api_client.dart';
 import '../providers/branch_provider.dart';
 import '../providers/locale_provider.dart';
 import '../router/app_router.dart';
@@ -232,10 +231,8 @@ class DeliveryCardService {
     }
     _reading = true;
     try {
-      final response = await _ref.read(ordersApiProvider).get<Map<String, dynamic>>('$orderId/delivery/live');
-      final data = response.data;
-      if (data == null) return;
-      final live = DeliveryLive.fromJson(data);
+      final live = await _ref.read(orderRepositoryProvider).getDeliveryLive(orderId);
+      if (live == null) return;
       await _invoke('show', {
         ...live.toCard(),
         // For "I'm coming down" said from the card itself, without opening the app
@@ -278,7 +275,7 @@ class DeliveryCardService {
         // The card could not say it by itself (its token was too old): said from here
         if (orderId == null) return;
         try {
-          await _ref.read(ordersApiProvider).put<void>('$orderId/delivery/coming');
+          await _ref.read(orderRepositoryProvider).sayComing(orderId);
         } catch (e) {
           debugPrint('Delivery card: coming down not said: $e');
         }

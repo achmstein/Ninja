@@ -13,7 +13,7 @@ import '../../bills/data/bills_repository.dart';
 import '../../bills/widgets/bill_slip.dart';
 import '../models/receipt.dart';
 import '../../../core/ui/skeleton.dart';
-import '../services/receipt_service.dart';
+import '../data/receipt_repository.dart';
 
 /// The bill, on its own page. Paid, it is the customer's copy of the
 /// printed receipt: what the till printed, laid out the same way, with the

@@ -11,10 +11,10 @@ final ticketsApiProvider = Provider<ApiClient>((ref) {
   return appApiClient(authService, AppConfig.ticketsApiUrl);
 });
 
-class ReceiptService {
+class ReceiptRepository {
   final ApiClient _apiClient;
 
-  ReceiptService(this._apiClient);
+  ReceiptRepository(this._apiClient);
 
   Future<Receipt> getReceipt(int ticketId) async {
     final response = await _apiClient.get<Map<String, dynamic>>('$ticketId/receipt');
@@ -25,11 +25,11 @@ class ReceiptService {
   }
 }
 
-final receiptServiceProvider = Provider<ReceiptService>(
-  (ref) => ReceiptService(ref.read(ticketsApiProvider)),
+final receiptRepositoryProvider = Provider<ReceiptRepository>(
+  (ref) => ReceiptRepository(ref.read(ticketsApiProvider)),
 );
 
 /// One receipt, cached for the screen's life
 final receiptProvider = FutureProvider.autoDispose.family<Receipt, int>(
-  (ref, ticketId) => ref.read(receiptServiceProvider).getReceipt(ticketId),
+  (ref, ticketId) => ref.read(receiptRepositoryProvider).getReceipt(ticketId),
 );

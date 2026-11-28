@@ -66,10 +66,10 @@ class PickedPlace {
 double? _number(Object? v) => v is num ? v.toDouble() : double.tryParse('$v');
 
 /// `GET /api/tenant/places/…`: anonymous, as guests check out too
-class AddressSearchService {
+class AddressSearchRepository {
   final ApiClient _api;
 
-  AddressSearchService(this._api);
+  AddressSearchRepository(this._api);
 
   /// Google's suggestions for [query]; none when it is too short, the business has no search, or the server fails
   Future<List<PlaceSuggestion>> suggest(String query, {required String session, required String language, LatLng? near}) async {
@@ -109,7 +109,7 @@ class AddressSearchService {
   }
 }
 
-final addressSearchProvider = Provider<AddressSearchService>((ref) {
+final addressSearchRepositoryProvider = Provider<AddressSearchRepository>((ref) {
   final auth = ref.read(authServiceProvider.notifier);
-  return AddressSearchService(appApiClient(auth, '${AppConfig.tenantApiUrl}/places/'));
+  return AddressSearchRepository(appApiClient(auth, '${AppConfig.tenantApiUrl}/places/'));
 });

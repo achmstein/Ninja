@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
-import '../../core/network/api_client.dart';
+import 'data/promotions_repository.dart';
 import '../../core/providers/branch_provider.dart';
 import '../../core/ui/ui.dart';
 import '../../l10n/app_localizations.dart';
@@ -56,11 +56,9 @@ const promotionFresh = Duration(minutes: 2);
 /// the next is on its way.
 final livePromotionProvider = FutureProvider.autoDispose<Promotion?>((ref) async {
   final branchId = ref.watch(selectedBranchIdProvider);
-  final api = ref.watch(catalogApiProvider);
+  final promotions = ref.watch(promotionsRepositoryProvider);
   try {
-    final response = await api.get<dynamic>('promotions/live', queryParameters: {'branchId': ?branchId});
-    final data = response.data;
-    return data is Map<String, dynamic> && data['id'] != null ? Promotion.fromJson(data) : null;
+    return await promotions.live(branchId);
   } catch (_) {
     // Nothing to promote is never an error the customer sees
     return null;

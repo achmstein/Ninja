@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ninja_client/core/brand/tenant_brand.dart';
-import 'package:ninja_client/features/delivery/services/address_search.dart';
+import 'package:ninja_client/features/delivery/data/address_search_repository.dart';
 
 void main() {
   group('address search', () {

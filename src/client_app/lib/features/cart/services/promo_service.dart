@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/network/api_client.dart';
+import '../data/promo_repository.dart';
 
 /// A promo code typed at checkout, and what Catalog says it is worth
 /// against the cart right now. Nothing is redeemed here: the order
@@ -47,17 +47,9 @@ class PromoNotifier extends Notifier<PromoState> {
   Future<void> _quote(String code, double subtotal) async {
     final seq = ++_seq;
     try {
-      final response = await ref.read(catalogApiProvider).get<Map<String, dynamic>>(
-        'promos/quote',
-        queryParameters: {'code': code, 'subtotal': subtotal},
-      );
+      final quote = await ref.read(promoRepositoryProvider).quote(code, subtotal);
       if (seq != _seq) return;
-      final data = response.data ?? const {};
-      state = PromoState(
-        code: code,
-        discount: ((data['discount'] ?? 0) as num).toDouble(),
-        reason: data['reason'] as String?,
-      );
+      state = PromoState(code: code, discount: quote.discount, reason: quote.reason);
     } catch (_) {
       if (seq != _seq) return;
       state = PromoState(code: code, reason: 'error');
