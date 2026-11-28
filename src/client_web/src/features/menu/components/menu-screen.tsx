@@ -1,70 +1,32 @@
-import {
-  memo,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentProps,
-  type CSSProperties,
-  type ReactNode,
-  type RefObject,
-} from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
-import {
-  animate,
-  AnimatePresence,
-  LayoutGroup,
-  motion,
-  MotionConfig,
-  useMotionValue,
-  useMotionValueEvent,
-  useReducedMotion,
-  useTransform,
-} from 'motion/react'
+import { animate, LayoutGroup, motion, MotionConfig, useMotionValue, useReducedMotion } from 'motion/react'
 import { useStore } from 'zustand'
 import type { CatalogItemDto, PromotionDto } from '@ninja/api/catalog'
-import { useIsCloudKitchen } from '@/lib/brand'
-import { useLocalized, useT } from '@/lib/i18n'
-import { toast } from '@/lib/toast'
+import { useT } from '@/lib/i18n'
 import { useHandler } from '@/lib/use-handler'
 import { cn } from '@/lib/utils'
 import { NearestBranchPrimer } from '@/components/nearest-branch-primer'
 import { useTimeout } from '@/components/ninja/gestures/use-hint'
-import { DECK_COMPACT_TOP, DECK_TOP, DOCK_INSET, DOCK_SIDE, TABS_H } from '@/components/ninja/shell/chrome'
-import { DockBill } from '@/components/ninja/shell/dock-bill'
-import { TuckedTabs } from '@/components/ninja/shell/nav'
+import { DECK_COMPACT_TOP, DECK_TOP, TABS_H } from '@/components/ninja/shell/chrome'
 import { NinjaTopBar } from '@/components/ninja/shell/top-bar'
-import { useDockRowShown } from '@/components/ninja/shell/use-dock-row'
-import { useTuck, useTuckOnScroll } from '@/components/ninja/shell/use-tuck'
-import { takeOrderResume } from '@/features/auth/components/phone-gate'
-import { SignInSheet } from '@/features/auth/components/sign-in-options'
-import { useLiveBills } from '@/features/bills/live-bills'
-import { useCart, type CartLine } from '@/features/order/cart'
-import { Tray } from '@/features/order/components/tray/tray'
-import { useOrderPill } from '@/features/order/order-pill'
-import { useCheckoutExtras } from '@/features/order/use-checkout-extras'
-import { usePlaceOrder } from '@/features/order/use-place-order'
 import { PromoChip, PromoPopup, useLivePromotion } from '@/features/promotions/components/promo-popup'
 import { LiquidTabs } from './category-tabs'
-import { useItemPreferences } from './data/use-item-preferences'
 import type { HomeProps } from './data/use-menu'
 import { Deck, type DeckPosition } from './deck/deck'
-import { buildDeck, canQuickAdd, pickUsual, positionOf, quickAddChoice, TONE_CLASS } from './deck/deck-model'
-import { FlightLayer, type Flight } from './flights'
-import { itemPictureUrl } from './item-picture'
-import { MenuGrid } from './list/menu-grid'
-import { createMenuScreenStore, type MenuScreenStore, type Tuning } from './menu-screen-store'
+import { buildDeck, pickUsual, positionOf } from './deck/deck-model'
+import { MenuDock } from './menu-dock'
+import { Announcer, Flights, GridStage, GridTabs, TuneLayer } from './menu-screen-parts'
+import { createMenuScreenStore } from './menu-screen-store'
 import { MenuSearch } from './menu-search'
 import { MenuSkeleton } from './menu-skeleton'
 import { useMenuStyle } from './menu-style'
-import { MAX_ON_SHEET, menuById, pairedFor } from './paired-items'
+import { menuById } from './paired-items'
 import { OrderingPausedNote } from './paused-note'
-import { cornerOf } from './photo-corner'
-import { FLIGHT_SPRING, FlyingPhoto, planFlight, type Flight as PhotoFlight } from './photo-flight'
-import { Tune, type TuneResult } from './tune'
+import { FlyingPhoto } from './photo-flight'
+import { useMenuAdding } from './use-menu-adding'
+import { useMenuZoom } from './use-menu-zoom'
 
 /**
  * The menu tab: ordering as one surface that never leaves the page, in the
@@ -87,9 +49,7 @@ import { Tune, type TuneResult } from './tune'
  */
 export function MenuScreen({ menu }: HomeProps) {
   const t = useT()
-  const localized = useLocalized()
   const reduced = useReducedMotion()
-  const add = useCart((s) => s.add)
   const [store] = useState(createMenuScreenStore)
 
   const columns = useMemo(() => buildDeck(menu.sections), [menu.sections])
@@ -124,26 +84,7 @@ export function MenuScreen({ menu }: HomeProps) {
   // The item the deck was on, which the whole menu opens scrolled to
   const [gridFocus, setGridFocus] = useState<number | null>(null)
 
-  // Between the deck and the whole menu, both are on screen for the move: the one left fades out as
-  // the one arrived fades in, and the photos of the cards on screen fly to their tiles (or back from
-  // them), all on the one spring. The one left goes once it settles. `zooming` is the view being
-  // left, until its flights are planned (after the render that brings the other in)
-  const stage = useRef<HTMLDivElement>(null)
-  const [leaving, setLeaving] = useState<'deck' | 'grid' | null>(null)
-  const [zoomFlights, setZoomFlights] = useState<PhotoFlight[]>([])
-  const zooming = useRef<'deck' | 'grid' | null>(null)
-  const zoomProgress = useMotionValue(1)
-  const arriving = useTransform(zoomProgress, [0, 0.5], [0, 1])
-  const going = useTransform(zoomProgress, [0, 0.4], [1, 0])
-  /** Starts a move away from `from`; false while one is still under way (they go one at a time) */
-  const beginZoom = (from: 'deck' | 'grid') => {
-    if (leaving) return false
-    if (!reduced) {
-      zooming.current = from
-      setLeaving(from)
-    }
-    return true
-  }
+  const { stage, leaving, zoomFlights, zoomProgress, arriving, going, beginZoom } = useMenuZoom(reduced, mode)
 
   // The whole menu scrolls like a page: the top bar goes up with it, and scrolling down tucks the
   // dock's tabs (the tray staying), scrolling back up brings them back. The dock follows that
@@ -177,13 +118,10 @@ export function MenuScreen({ menu }: HomeProps) {
     return () => run.stop()
   }, [gridScroller, compact, barY, reduced])
   const target = useRef<HTMLDivElement>(null)
-  const flightId = useRef(0)
   const canOrder = menu.orderingEnabled
   const loading = menu.isLoading && columns.length === 0
 
-  // The customer's saved way of each item: what a quick add puts in, and whether it may
-  const preferences = useItemPreferences()
-  const quickFor = (item: CatalogItemDto) => canQuickAdd(item, preferences.get(Number(item.id)))
+  const { onSuggest, openItem, onQuickAdd, addFromTune } = useMenuAdding({ store, target, reduced, canOrder })
   // The promotion running at the branch: shown once on its own as the menu settles, with nothing open over
   // it; after that its chip in the top bar opens it again
   const live = useLivePromotion()
@@ -241,36 +179,6 @@ export function MenuScreen({ menu }: HomeProps) {
     setMode('deck')
   })
 
-  // The move planned once the view arrived is on screen, before it is painted: the photos of the deck's
-  // cards in view, each with its tile, measured where both are now
-  useLayoutEffect(() => {
-    const from = zooming.current
-    const room = stage.current
-    if (!from || !room) return
-    zooming.current = null
-    const deckView = room.querySelector('[data-view=deck]')
-    const gridView = room.querySelector('[data-view=grid]')
-    const box = room.getBoundingClientRect()
-    const flights = Array.from(deckView?.querySelectorAll<HTMLElement>('[data-photo]') ?? [])
-      .filter((card) => {
-        const r = card.getBoundingClientRect()
-        return r.bottom > box.top && r.top < box.bottom && r.right > box.left && r.left < box.right
-      })
-      .flatMap((card) => {
-        const tile = gridView?.querySelector<HTMLElement>(`[data-photo='${card.dataset.photo}']`) ?? null
-        const flight = from === 'deck' ? planFlight(card, tile, room) : planFlight(tile, card, room)
-        return flight ? [flight] : []
-      })
-    setZoomFlights(flights)
-    zoomProgress.set(0)
-    const run = animate(zoomProgress, 1, FLIGHT_SPRING)
-    run.finished.then(() => {
-      setLeaving(null)
-      setZoomFlights([])
-    })
-    return () => run.stop()
-  }, [mode, zoomProgress])
-
   const onZoom = useHandler((direction: 'out' | 'in') => (direction === 'out' ? zoomOut() : zoomIn()))
   const zoomInFromGrid = useHandler(() => (classic ? undefined : zoomIn()))
   // Back to the cards at the category in view, or where the deck was if that is the one
@@ -278,43 +186,6 @@ export function MenuScreen({ menu }: HomeProps) {
     const shown = gridCategories[store.getState().section]
     zoomIn(shown && shown.id !== columns[column]?.id ? shown.items[0] : undefined)
   })
-
-  /** A photo lifts off where it is and flies into the tray; `land` runs as it gets there */
-  const fly = useHandler((item: CatalogItemDto, from: HTMLElement | null, land: () => void) => {
-    store.setState({ announce: t('ninjaAdded', { name: localized(item.name) }) })
-    const to = target.current?.getBoundingClientRect()
-    const box = from?.getBoundingClientRect()
-    if (reduced || !to || !box || box.width === 0) {
-      land()
-      store.setState((s) => ({ bump: s.bump + 1 }))
-      return
-    }
-    const flight: Flight = {
-      id: ++flightId.current,
-      from: { x: box.x, y: box.y, width: box.width, height: box.height },
-      // The first thumbnail's slot
-      to: { x: to.x, y: to.y, width: 44, height: 44 },
-      src: item.pictureUri ? itemPictureUrl(item, 640) : null,
-      toneClass: TONE_CLASS.primary,
-      radius: cornerOf(from),
-      land,
-    }
-    store.setState((s) => ({ flights: [...s.flights, flight] }))
-  })
-
-  const addLine = useHandler((item: CatalogItemDto, result: TuneResult, suggestion?: CartLine['suggestion']) =>
-    add({
-      productId: Number(item.id),
-      nameEn: item.name?.en ?? '',
-      nameAr: item.name?.ar ?? '',
-      price: result.unitPrice,
-      pictureUrl: item.pictureUri ? itemPictureUrl(item, 320) : undefined,
-      quantity: result.quantity,
-      specialInstructions: result.instructions || undefined,
-      customizations: result.customizations,
-      suggestion,
-    })
-  )
 
   // Every item by id, for what an item goes well with
   const byId = useMemo(() => menuById(menu.sections.flatMap((s) => s.items)), [menu.sections])
@@ -343,49 +214,6 @@ export function MenuScreen({ menu }: HomeProps) {
       const index = of(gridCategories)
       if (index >= 0) store.setState((s) => ({ jump: { index, n: (s.jump?.n ?? 0) + 1 } }))
     }
-  })
-
-  // An item the open one goes well with: in with its defaults when nothing needs choosing, else open it in its place
-  const onSuggest = useHandler((item: CatalogItemDto, photo: HTMLElement | null) => {
-    if (!quickFor(item)) {
-      store.setState({ tuning: { item, from: photo, suggestion: 'Pairing' } })
-      return
-    }
-    navigator.vibrate?.(8)
-    const { customizations, unitPrice } = quickAddChoice(item, preferences.get(Number(item.id)))
-    fly(item, photo, () => addLine(item, { customizations, unitPrice, quantity: 1, instructions: '' }, 'Pairing'))
-  })
-
-  const openItem = useHandler((item: CatalogItemDto, from: HTMLElement | null) =>
-    store.setState({ tuning: { item, from } })
-  )
-
-  const onQuickAdd = useHandler((item: CatalogItemDto, photo: HTMLElement | null) => {
-    if (!canOrder) {
-      toast.warning(t('orderingUnavailable'))
-      return
-    }
-    if (item.isAvailable === false) {
-      toast.warning(t('ninjaSoldOut', { name: localized(item.name) }))
-      return
-    }
-    // Something to choose first: open it instead
-    if (!quickFor(item)) {
-      store.setState({ tuning: { item, from: photo } })
-      return
-    }
-    navigator.vibrate?.(8)
-    const { customizations, unitPrice } = quickAddChoice(item, preferences.get(Number(item.id)))
-    fly(item, photo, () => addLine(item, { customizations, unitPrice, quantity: 1, instructions: '' }))
-  })
-
-  const addFromTune = useHandler((tuning: Tuning, result: TuneResult, photo: HTMLElement | null) => {
-    // The photo itself goes to the tray: the open card lets go of it and fades,
-    // rather than folding back into its card while a copy flies
-    const item = tuning.item
-    fly(item, photo, () => addLine(item, result, tuning.suggestion))
-    store.setState({ tuning: { ...tuning, leaving: true } })
-    requestAnimationFrame(() => afterThisFrame(() => store.setState({ tuning: null })))
   })
 
   const notice = useMemo(() => (canOrder ? undefined : <OrderingPausedNote />), [canOrder])
@@ -549,246 +377,4 @@ export function MenuScreen({ menu }: HomeProps) {
       <Announcer store={store} />
     </MotionConfig>
   )
-}
-
-/** The whole menu, with what it follows from the store: the category asked for, and the one in view */
-function GridStage({
-  store,
-  ...props
-}: Omit<ComponentProps<typeof MenuGrid>, 'jump' | 'onSection'> & { store: MenuScreenStore }) {
-  const jump = useStore(store, (s) => s.jump)
-  const onSection = useCallback((index: number) => store.setState({ section: index }), [store])
-  return <MenuGrid {...props} jump={jump} onSection={onSection} />
-}
-
-/** On the whole menu the categories are a jump bar: the pill follows the one in view, a tap scrolls to one */
-function GridTabs({ store, labels, onZoomOut }: { store: MenuScreenStore; labels: string[]; onZoomOut?: () => void }) {
-  const active = useStore(store, (s) => s.section)
-  return (
-    <LiquidTabs
-      zoomed
-      labels={labels}
-      active={active}
-      onSelect={(index) => store.setState((s) => ({ jump: { index, n: (s.jump?.n ?? 0) + 1 } }))}
-      onZoomOut={onZoomOut}
-    />
-  )
-}
-
-/** The item open in place, over the menu */
-function TuneLayer({
-  store,
-  canOrder,
-  onAdd,
-  menu,
-  onSuggest,
-}: {
-  store: MenuScreenStore
-  canOrder: boolean
-  onAdd: (tuning: Tuning, result: TuneResult, photo: HTMLElement | null) => void
-  menu: ReadonlyMap<string, CatalogItemDto>
-  onSuggest: (item: CatalogItemDto, photo: HTMLElement | null) => void
-}) {
-  const tuning = useStore(store, (s) => s.tuning)
-  const lines = useCart((s) => s.lines)
-  return (
-    <AnimatePresence>
-      {tuning && (
-        <Tune
-          key={String(tuning.item.id)}
-          item={tuning.item}
-          canOrder={canOrder}
-          from={tuning.from ?? null}
-          onClose={() => store.setState({ tuning: null })}
-          leaving={tuning.leaving}
-          onAdd={(result, photo) => onAdd(tuning, result, photo)}
-          // None on an item that was itself a suggestion: taking one never brings on the next
-          suggestions={tuning.suggestion ? [] : pairedFor(tuning.item, menu, lines).slice(0, MAX_ON_SHEET)}
-          onSuggest={onSuggest}
-        />
-      )}
-    </AnimatePresence>
-  )
-}
-
-/** The photos in the air; each lands its item in the order and gives the tray its nudge */
-function Flights({ store }: { store: MenuScreenStore }) {
-  const flights = useStore(store, (s) => s.flights)
-  const onLand = useCallback(
-    (id: number) => {
-      store
-        .getState()
-        .flights.find((x) => x.id === id)
-        ?.land()
-      store.setState((s) => ({ flights: s.flights.filter((x) => x.id !== id), bump: s.bump + 1 }))
-    },
-    [store]
-  )
-  return <FlightLayer flights={flights} onLand={onLand} />
-}
-
-function Announcer({ store }: { store: MenuScreenStore }) {
-  const announce = useStore(store, (s) => s.announce)
-  return (
-    <p aria-live='polite' className='sr-only'>
-      {announce}
-    </p>
-  )
-}
-
-/**
- * One dock: the tray over the app's tabs, a single dark slab floating off
- * the edges. It keeps the order's own state (open or not, the nudge as a
- * item lands, the note and the code going with it, the cart it sends), so
- * opening the order or a line changing renders the dock, not the menu.
- */
-const MenuDock = memo(function MenuDock({
-  store,
-  target,
-  canOrder,
-  scroller,
-  deckTucked,
-}: {
-  store: MenuScreenStore
-  target: RefObject<HTMLDivElement | null>
-  canOrder: boolean
-  /** The whole menu's scroller while it is on screen: its scroll tucks the dock's tabs */
-  scroller: HTMLDivElement | null
-  /** On the deck: the chrome has made way for the cards past the first one */
-  deckTucked: boolean
-}) {
-  const t = useT()
-  const cloudKitchen = useIsCloudKitchen()
-  const trayEmpty = useCart((s) => s.lines.length === 0)
-  const live = useLiveBills()
-  // An empty tray with nothing to show in its place (no bill, order, table or room) takes no row until an item is on its way
-  const dockRow = useDockRowShown(live)
-  const inFlight = useStore(store, (s) => s.flights.length > 0)
-  const bare = trayEmpty && !dockRow && !inFlight
-  const bump = useStore(store, (s) => s.bump)
-  const expanded = useStore(store, (s) => s.expanded)
-  const setExpanded = useCallback((open: boolean) => store.setState({ expanded: open }), [store])
-  useTuckOnScroll(scroller, scroller != null && !expanded)
-  // How far the order sheet is open (it follows a finger), and so how dark the page behind it is
-  const openness = useMotionValue(0)
-  const [scrim, setScrim] = useState(false)
-  useMotionValueEvent(openness, 'change', (v) => setScrim(v > 0.001))
-  const [signInOpen, setSignInOpen] = useState(false)
-
-  // The note, the code and the points, set in the tray's order and sent with it
-  const extras = useCheckoutExtras()
-
-  const order = usePlaceOrder({
-    onPlaced: (finish) => {
-      setExpanded(false)
-      extras.reset()
-      store.setState({ announce: t('orderPlacedSuccessfully') })
-      // In one render the tray empties (the hold button goes) and the pill at
-      // the top grows out of it, to follow the order from here
-      useOrderPill.getState().follow()
-      finish()
-    },
-  })
-
-  // Back from proving their number (components/auth/phone-gate): the order they were sending is open again
-  useEffect(() => {
-    if (takeOrderResume() && !trayEmpty) setExpanded(true)
-    // Asked once, as the menu comes up
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  return (
-    <>
-      {/* The order opened darkens what is behind it, not the dock itself */}
-      {scrim && (
-        <motion.div
-          aria-hidden
-          className='fixed inset-0 z-30 bg-black/40'
-          style={{ opacity: openness }}
-          onClick={() => setExpanded(false)}
-        />
-      )}
-
-      <DockFrame scroller={scroller} deckTucked={deckTucked} bare={bare}>
-        <Tray
-          targetRef={target}
-          bump={bump}
-          expanded={expanded}
-          onExpandedChange={setExpanded}
-          openness={openness}
-          canOrder={canOrder}
-          // The hold sends the note, the code and the points set in the order with it
-          order={{ ...order, submit: () => order.submit(extras.payload()) }}
-          extras={extras}
-          bare={bare}
-          cloudKitchen={cloudKitchen}
-          onSignIn={() => setSignInOpen(true)}
-        />
-        {/* The bill running now, in the tray's row while the tray is empty */}
-        <DockBill live={live} trayEmpty={trayEmpty} />
-      </DockFrame>
-
-      {order.dialogs}
-      <SignInSheet open={signInOpen} onOpenChange={setSignInOpen} />
-    </>
-  )
-})
-
-/**
- * The dock's slab, the one part of the menu that follows the tuck: it reads
- * the flag itself, so a scroll that flips it restyles the slab and folds the
- * tabs while the tray inside (`children`, made by the dock) is passed by.
- */
-function DockFrame({
-  scroller,
-  deckTucked,
-  bare,
-  children,
-}: {
-  scroller: HTMLDivElement | null
-  deckTucked: boolean
-  bare: boolean
-  children: ReactNode
-}) {
-  const scrolledDown = useTuck((s) => s.tucked)
-  const tucked = scroller ? scrolledDown : deckTucked
-  // Nothing in the tray's row and the tabs tucked: the dock is gone, the categories left at the bottom
-  const docked = !(tucked && bare)
-  // The tabs tucked with the tray's row kept: the row settles onto the screen's bottom edge, full
-  // width, rounded on top only, rather than floating over a strip of page
-  const stuck = tucked && !bare
-  return (
-    <div
-      className={cn(
-        'slab relative z-40 shrink-0 transition-[margin,padding,border-radius,box-shadow] duration-300 ease-out motion-reduce:transition-none',
-        stuck ? 'rounded-t-[1.75rem] rounded-b-none' : 'rounded-[1.75rem]',
-        docked && 'shadow-(--slab-shadow)'
-      )}
-      style={{
-        marginInline: stuck ? 0 : DOCK_SIDE,
-        marginBottom: stuck
-          ? 0
-          : docked
-            ? `max(${DOCK_INSET}px, env(safe-area-inset-bottom))`
-            : 'env(safe-area-inset-bottom)',
-        paddingBottom: stuck ? 'env(safe-area-inset-bottom)' : undefined,
-      }}
-      // A sheet grows out of it (components/ui/ninja-sheet.tsx)
-      data-dock-slab
-    >
-      {children}
-      {/* Scrolling down the whole menu folds the tabs, the tray staying: the order is what is at hand */}
-      <TuckedTabs tucked={tucked} className={bare ? undefined : 'border-background/10 border-t'} />
-    </div>
-  )
-}
-
-/**
- * Runs `fn` once the frame in progress has been painted. The store's updates render at once, so one
- * made in a frame callback would render before that frame's paint, where React state set there
- * rendered just after it; the one place that waits a frame on purpose (an added item's sheet letting go)
- * hands its update on to this, which keeps the frame between its two renders
- */
-function afterThisFrame(fn: () => void) {
-  window.setTimeout(fn, 0)
 }
