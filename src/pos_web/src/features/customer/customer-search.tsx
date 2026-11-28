@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ArrowLeft, Pencil, UserPlus, X } from 'lucide-react'
+import { Pencil, UserPlus, X } from 'lucide-react'
 import { apiClient } from '@/lib/api-client'
 import { Highlight, matchRanges } from '@/lib/highlight'
 import { useLanguage, useT } from '@/lib/i18n'
@@ -9,12 +9,11 @@ import { editablePhone } from '@/lib/phone'
 import { toast } from '@/lib/toast'
 import { useDebounced } from '@/lib/use-debounced'
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Skeleton } from '@/components/ui/skeleton'
 import type { SaleCustomer } from '@/features/sale/cart'
 import { getRecentCustomersOptions } from './api/queries'
 import { customerName, type IdentityCustomer } from './counter-customers'
+import { Caption, Frame, Nothing, RowSkeletons, TopRow } from './customer-search-parts'
 import { looksLikePhone, NewCustomerForm } from './new-customer-form'
 import { readRecentCustomers, rememberRecentCustomer } from './recent-customers'
 
@@ -367,44 +366,5 @@ function SearchBody({
       </div>
       <div className='min-h-0 flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]'>{body}</div>
     </Frame>
-  )
-}
-
-/** A column down the middle: across a whole tablet a row would run from one edge to the other */
-function Frame({ children }: { children: React.ReactNode }) {
-  return <div className='bg-background flex h-full w-full max-w-2xl flex-col sm:border-x'>{children}</div>
-}
-
-function TopRow({ onBack, children }: { onBack: () => void; children: React.ReactNode }) {
-  const t = useT()
-  return (
-    <div className='flex min-h-16 shrink-0 items-center gap-2 border-b px-2 py-1.5'>
-      <Button variant='ghost' size='icon' className='size-12 shrink-0' aria-label={t('goBack')} onClick={onBack}>
-        <ArrowLeft className='size-6 rtl:rotate-180' />
-      </Button>
-      {children}
-    </div>
-  )
-}
-
-function Caption({ children }: { children: React.ReactNode }) {
-  return <div className='text-muted-foreground type-label px-4 pt-3 pb-1'>{children}</div>
-}
-
-function Nothing({ children }: { children: React.ReactNode }) {
-  return <p className='text-muted-foreground type-detail px-4 py-6 text-center'>{children}</p>
-}
-
-function RowSkeletons() {
-  return (
-    <>
-      {Array.from({ length: 6 }).map((_, i) => (
-        // A name and a number: a customer row's shape
-        <div key={i} className='flex min-h-14 items-center gap-3 border-b px-4 py-2'>
-          <Skeleton className='h-4 w-2/5' />
-          <Skeleton className='ms-auto h-3 w-24' />
-        </div>
-      ))}
-    </>
   )
 }

@@ -12,7 +12,7 @@ import { PLACE_AVAILABLE, PlaceIcon, STAY_RUNNING } from '@/features/places/plac
 import { joinStayMutation } from '../api/mutations'
 import { getPlaceOptions, scanPlaceOptions } from '../api/queries'
 import { HoldSheet } from './hold-sheet'
-import { TariffLine } from './place-card'
+import { TariffLine } from './place-card-parts'
 
 /**
  * What a timed place's code opens, on the places tab rather than a page of

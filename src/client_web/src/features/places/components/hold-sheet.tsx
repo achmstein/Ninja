@@ -3,7 +3,7 @@ import { useLocalized, useT } from '@/lib/i18n'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { PlaceIcon } from '@/features/places/places'
 import { HoldForm } from './hold-form'
-import { TariffLine } from './place-card'
+import { TariffLine } from './place-card-parts'
 
 /**
  * Booking a place whose code was just scanned: the place on a card at the
