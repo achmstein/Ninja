@@ -15,11 +15,10 @@ import {
   ShoppingCart,
   Trash2,
   Undo2,
-  User,
   UserPlus,
 } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
-import { useLanguage, useLocale, useLocalized, useT } from '@/lib/i18n'
+import { useLanguage, useLocalized, useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
 import { orderIdsOn } from '@/lib/stock-disposition'
 import { cn } from '@/lib/utils'
@@ -46,9 +45,10 @@ import { ReceiptSheet, type ReceiptPayment } from '@/features/receipt/receipt-sh
 import { saleTotal } from '@/features/sale/cart'
 import { totalWith } from '@/features/sending/bill'
 import { SendingLines } from '@/features/sending/sending-lines'
-import { LineRow, mergeIdenticalLines } from './bill-lines'
+import { BillLineGroups } from './bill-line-groups'
+import { CreditNotes, PaidPayments, VoidedRecord } from './bill-record'
 import { BreakdownDialog } from './breakdown-dialog'
-import { ChangeTenderDialog, CORRECTABLE_TENDERS, type TenderFix } from './change-tender-dialog'
+import { ChangeTenderDialog, type TenderFix } from './change-tender-dialog'
 import { DiscardTicketDialog } from './discard-dialog'
 import { DiscountDialog } from './discount-dialog'
 import { KitchenReprintDialog, useCanReprintKitchen } from './kitchen-reprint'
@@ -58,7 +58,6 @@ import { onlineSummary } from './online-payments'
 import { OnlinePaymentsPanel } from './online-payments-panel'
 import { RefundDialog } from './refund-dialog'
 import { SettleDialog, type SettleOutcome } from './settle-dialog'
-import { tenderLabelKey } from './tenders'
 import { useBill } from './use-bill'
 import { useBillMoves } from './use-bill-moves'
 import { useOnlinePayments } from './use-online-payments'
@@ -80,7 +79,6 @@ export function TicketScreen({
   const localized = useLocalized()
   const money = useMoney()
   const language = useLanguage((s) => s.language)
-  const locale = useLocale()
   const navigate = useNavigate()
   const auth = useAuth()
   const takenByText = useTakenByText()
@@ -482,195 +480,29 @@ export function TicketScreen({
             // the bill so far; nor while lines are on their way
             !runningStay &&
             mySends.length === 0 && <p className='text-muted-foreground py-16 text-center'>{t('emptyTicket')}</p>
-          ) : groups.length === 1 && groups[0].key === null ? (
-            <div className='flex flex-col divide-y'>
-              {/* Selecting moves individual lines to another ticket, so the
-                  rounds come back apart the moment the cashier is choosing
-                  between them */}
-              {(choosing ? lines : mergeIdenticalLines(lines)).map((line) => (
-                <LineRow
-                  key={String(line.id)}
-                  line={line}
-                  selecting={choosing}
-                  selected={selectedIds.has(toNumber(line.id))}
-                  onToggle={() => toggleLine(toNumber(line.id))}
-                  landed={landed.includes(toNumber(line.orderId))}
-                />
-              ))}
-            </div>
           ) : (
-            /* Shared bill: one heading per person, each with its own
-               subtotal, so the cashier can read (and split) who owes what.
-               Lines nobody was named for stay together under the table's own
-               heading. */
-            <div className='flex flex-col gap-4'>
-              {groups.map((group) => (
-                <div key={group.key ?? '__unattributed__'}>
-                  <div className='bg-muted/50 flex items-center justify-between gap-2 rounded-lg px-3 py-2'>
-                    {group.lines[0]?.customerId ? (
-                      /* An account holder: tap the name for their card */
-                      <button
-                        type='button'
-                        className='type-heading flex min-w-0 items-center gap-2 underline-offset-4 hover:underline'
-                        onClick={() =>
-                          setCardFor({
-                            id: String(group.lines[0].customerId),
-                            name: group.name ?? '',
-                          })
-                        }
-                      >
-                        <User className='size-4 shrink-0' />
-                        <span className='truncate'>{group.name ?? t('guest')}</span>
-                      </button>
-                    ) : (
-                      <span className='type-heading flex min-w-0 items-center gap-2'>
-                        <User className='size-4 shrink-0' />
-                        <span className='truncate'>{group.name ?? (group.key ? t('guest') : location)}</span>
-                      </span>
-                    )}
-                    <span className='shrink-0 tabular-nums'>{money(group.total)}</span>
-                  </div>
-                  <div className='flex flex-col divide-y'>
-                    {(choosing ? group.lines : mergeIdenticalLines(group.lines)).map((line) => (
-                      <LineRow
-                        key={String(line.id)}
-                        line={line}
-                        selecting={choosing}
-                        selected={selectedIds.has(toNumber(line.id))}
-                        onToggle={() => toggleLine(toNumber(line.id))}
-                        landed={landed.includes(toNumber(line.orderId))}
-                      />
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
+            <BillLineGroups
+              groups={groups}
+              choosing={choosing}
+              selectedIds={selectedIds}
+              onToggle={toggleLine}
+              landed={landed}
+              location={location}
+              onOpenCard={setCardFor}
+            />
           )}
 
           {isOpen && <SendingLines ref={sendingRef} sends={mySends} />}
 
           {isOpen && <OnlinePaymentsPanel payments={online.payments} summary={onlinePaid} billOpen />}
 
-          {/* A voided ticket keeps its lines for the record but loses every
-              action — what remains is the audit trail */}
-          {isVoided && (
-            <div className='type-body mt-4 divide-y rounded-lg border'>
-              <div className='text-destructive flex items-center gap-2 px-3 py-2 font-semibold'>
-                <Ban className='size-5' />
-                {t('voidedBadge')}
-              </div>
-              {ticket.voidReason && (
-                <div className='flex items-baseline justify-between gap-4 px-3 py-2'>
-                  <span className='text-muted-foreground'>{t('reason')}</span>
-                  <span className='text-end'>{ticket.voidReason}</span>
-                </div>
-              )}
-              {(ticket.voidedBy || ticket.voidedAt) && (
-                <div className='flex items-baseline justify-between gap-4 px-3 py-2'>
-                  <span className='text-muted-foreground'>{t('voidedBy')}</span>
-                  <span className='text-end tabular-nums'>
-                    {[
-                      ticket.voidedBy,
-                      ticket.voidedAt &&
-                        new Intl.DateTimeFormat(locale, {
-                          dateStyle: 'medium',
-                          timeStyle: 'short',
-                        }).format(new Date(ticket.voidedAt)),
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </span>
-                </div>
-              )}
-            </div>
-          )}
+          {isVoided && <VoidedRecord ticket={ticket} />}
 
-          {/* How a paid bill was paid; a cash, card or InstaPay payment can be
-              put right while the shift is open (Cash pressed, InstaPay sent) */}
           {ticket.settledAt && (ticket.payments?.length ?? 0) > 0 && (
-            <div className='mt-4 flex flex-col gap-2'>
-              <h2 className='text-muted-foreground type-label'>{t('paymentsTitle')}</h2>
-              <div className='divide-y rounded-lg border'>
-                {ticket.payments!.map((payment, i) => (
-                  <div key={String(payment.id ?? i)} className='flex flex-col gap-0.5 px-3 py-2'>
-                    <div className='flex items-center justify-between gap-4'>
-                      <span className='font-medium'>
-                        {[t(tenderLabelKey[payment.tender ?? ''] ?? 'cash'), payment.customerName]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </span>
-                      <div className='flex items-center gap-2'>
-                        <span className='font-semibold tabular-nums'>{money(payment.amount)}</span>
-                        {payment.id != null &&
-                          (ticket.refunds?.length ?? 0) === 0 &&
-                          CORRECTABLE_TENDERS.includes(payment.tender ?? '') && (
-                            <Button
-                              size='sm'
-                              variant='ghost'
-                              onClick={() =>
-                                setTenderFix({
-                                  paymentId: toNumber(payment.id),
-                                  tender: payment.tender ?? '',
-                                  amount: money(payment.amount),
-                                })
-                              }
-                            >
-                              {t('changeTender')}
-                            </Button>
-                          )}
-                      </div>
-                    </div>
-                    {payment.tenderChangedFrom && (
-                      <p className='text-muted-foreground type-caption tabular-nums'>
-                        {t('tenderChangedFrom', {
-                          from: t(tenderLabelKey[payment.tenderChangedFrom] ?? 'cash'),
-                          name: payment.tenderChangedBy ?? '',
-                          time: payment.tenderChangedAt
-                            ? new Intl.DateTimeFormat(locale, {
-                                dateStyle: 'medium',
-                                timeStyle: 'short',
-                              }).format(new Date(payment.tenderChangedAt))
-                            : '',
-                        })}
-                      </p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
+            <PaidPayments ticket={ticket} onFix={setTenderFix} />
           )}
 
-          {/* Credit notes: money that went back, each with its reason */}
-          {(ticket.refunds?.length ?? 0) > 0 && (
-            <div className='mt-4 flex flex-col gap-2'>
-              <h2 className='text-muted-foreground type-label'>{t('refundsTitle')}</h2>
-              <div className='divide-y rounded-lg border'>
-                {ticket.refunds!.map((refund) => (
-                  <div key={String(refund.id)} className='flex flex-col gap-0.5 px-3 py-2'>
-                    <div className='flex items-baseline justify-between gap-4'>
-                      <span className='font-medium'>{t('creditNote', { number: toNumber(refund.number) })}</span>
-                      <span className='text-destructive font-semibold tabular-nums'>−{money(refund.amount)}</span>
-                    </div>
-                    <p className='type-detail'>{refund.reason}</p>
-                    <p className='text-muted-foreground type-caption tabular-nums'>
-                      {[
-                        refund.tender === 'Account' ? t('account') : t('cash'),
-                        refund.customerName,
-                        refund.refundedBy,
-                        refund.refundedAt &&
-                          new Intl.DateTimeFormat(locale, {
-                            dateStyle: 'medium',
-                            timeStyle: 'short',
-                          }).format(new Date(refund.refundedAt)),
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          {(ticket.refunds?.length ?? 0) > 0 && <CreditNotes ticket={ticket} />}
         </div>
       </div>
 
