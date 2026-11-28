@@ -4,7 +4,7 @@ import type { TranslationKey } from '@/lib/i18n'
 // Account=3, Online=4, Talabat=5).
 export type TenderName = 'Cash' | 'Card' | 'InstaPay' | 'Account' | 'Online' | 'Talabat'
 
-type Tender = {
+export type Tender = {
   value: number
   name: TenderName
   labelKey: TranslationKey
