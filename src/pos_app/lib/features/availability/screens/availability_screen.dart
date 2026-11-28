@@ -10,6 +10,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../catalog/models/catalog_item.dart';
 import '../../catalog/providers/catalog_provider.dart';
 import '../../../core/theme/type_roles.dart';
+import 'availability_screen_parts.dart';
 
 /// One entry of the list: what is off now (id null), or a category
 typedef _Entry = ({int? id, String name, int off, int all});
@@ -204,7 +205,7 @@ class _AvailabilityScreenState extends ConsumerState<AvailabilityScreen> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final item in visible) _ItemRow(item: item, rule: rule, onChange: (on) => _setAvailable(item, on)),
+              for (final item in visible) ItemRow(item: item, rule: rule, onChange: (on) => _setAvailable(item, on)),
             ],
           );
         }
@@ -218,12 +219,12 @@ class _AvailabilityScreenState extends ConsumerState<AvailabilityScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Expanded(
-                      child: _ItemRow(
+                      child: ItemRow(
                           item: visible[i], rule: rule, divided: true, onChange: (on) => _setAvailable(visible[i], on)),
                     ),
                     Expanded(
                       child: i + 1 < visible.length
-                          ? _ItemRow(
+                          ? ItemRow(
                               item: visible[i + 1], rule: rule, onChange: (on) => _setAvailable(visible[i + 1], on))
                           : DecoratedBox(decoration: BoxDecoration(border: Border(bottom: rule))),
                     ),
@@ -378,63 +379,6 @@ class _AvailabilityScreenState extends ConsumerState<AvailabilityScreen> {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// The whole row is the label, so a tap anywhere on it flips the switch:
-/// no hunting for the control with a wet thumb
-class _ItemRow extends StatelessWidget {
-  final CatalogItem item;
-  final BorderSide rule;
-
-  /// A rule down its end edge: the first of two on a row
-  final bool divided;
-  final ValueChanged<bool> onChange;
-
-  const _ItemRow({required this.item, required this.rule, required this.onChange, this.divided = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    final l10n = AppLocalizations.of(context)!;
-    final available = item.isAvailable;
-    return FTappable(
-      onPress: () => onChange(!available),
-      builder: (context, states, child) => Container(
-        constraints: const BoxConstraints(minHeight: Sizes.header),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: states.contains(FTappableVariant.pressed) ? theme.colors.secondary.withValues(alpha: 0.5) : null,
-          border: BorderDirectional(bottom: rule, end: divided ? rule : BorderSide.none),
-        ),
-        child: child,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // The name whole: it wraps, it is never cut
-                Text(
-                  item.name.localized(context),
-                  style: theme.type.heading.copyWith(
-                    color: available ? null : theme.colors.mutedForeground,
-                    decoration: available ? null : TextDecoration.lineThrough,
-                  ),
-                ),
-                // Off is said under the name
-                if (!available)
-                  Text(l10n.soldOut, style: theme.type.detail.copyWith(color: theme.colors.destructive)),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          FSwitch(value: available, onChange: onChange),
-        ],
-      ),
     );
   }
 }

@@ -5,11 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/widgets/skeleton.dart';
-import '../../../core/models/dates.dart';
 import '../../../core/models/friendly_day.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
-import '../../../core/models/money.dart';
-import '../../../core/utils/bidi.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
 import '../../../l10n/app_localizations.dart';
@@ -19,6 +16,7 @@ import '../widgets/receipt_pane.dart';
 import '../../tickets/models/settled_ticket_summary.dart';
 import '../../tickets/data/tickets_repository.dart';
 import '../../../core/theme/type_roles.dart';
+import 'receipts_screen_parts.dart';
 
 const _pageSize = 50;
 const _searchDebounce = Duration(milliseconds: 250);
@@ -263,12 +261,12 @@ class _ReceiptsScreenState extends ConsumerState<ReceiptsScreen> {
                                 if (day.first.settledAt != null)
                                   SliverPersistentHeader(
                                     pinned: true,
-                                    delegate: _DayHeading(friendlyDay(context, day.first.settledAt!), theme),
+                                    delegate: DayHeading(friendlyDay(context, day.first.settledAt!), theme),
                                   ),
                                 SliverList.list(
                                   children: [
                                     for (final bill in day)
-                                      _ReceiptRow(
+                                      ReceiptRow(
                                         bill: bill,
                                         reading: wide && bill.id == shown?.id,
                                         opensOver: !wide,
@@ -330,120 +328,6 @@ class _ReceiptsScreenState extends ConsumerState<ReceiptsScreen> {
                 ),
         ),
       ],
-    );
-  }
-}
-
-/// The day over its receipts: a quiet band that stays at the top of the list while they pass
-class _DayHeading extends SliverPersistentHeaderDelegate {
-  final String day;
-  final FThemeData theme;
-
-  const _DayHeading(this.day, this.theme);
-
-  static const double _height = 36;
-
-  @override
-  double get minExtent => _height;
-
-  @override
-  double get maxExtent => _height;
-
-  @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
-    return Container(
-      height: _height,
-      alignment: AlignmentDirectional.bottomStart,
-      padding: const EdgeInsetsDirectional.only(start: 16, end: 16, bottom: 4),
-      decoration: BoxDecoration(
-        color: theme.colors.muted,
-        border: Border(bottom: BorderSide(color: theme.colors.border)),
-      ),
-      child: TypeLabel(day),
-    );
-  }
-
-  @override
-  bool shouldRebuild(_DayHeading oldDelegate) => oldDelegate.day != day || oldDelegate.theme != theme;
-}
-
-class _ReceiptRow extends StatelessWidget {
-  final SettledTicketSummary bill;
-  final VoidCallback onTap;
-
-  /// The receipt showing beside the list
-  final bool reading;
-
-  /// A tap opens the receipt over the list (a narrow screen): the arrow says so
-  final bool opensOver;
-
-  const _ReceiptRow({required this.bill, required this.onTap, this.reading = false, this.opensOver = true});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    final l10n = AppLocalizations.of(context)!;
-    const tabular = [FontFeature.tabularFigures()];
-    final placeName = bill.locationName?.localized(context) ?? '';
-    final title = placeName.isNotEmpty ? placeName : (bill.label ?? ticketTypeLabel(l10n, bill.type));
-    final muted = theme.type.detail.copyWith(color: theme.colors.mutedForeground, fontFeatures: tabular);
-    final meta = [
-      hashNumber(bill.receiptNumber),
-      if (bill.settledAt != null) formatTime(context, bill.settledAt!),
-    ].join(' · ');
-
-    return FTappable(
-      onPress: onTap,
-      builder: (context, states, child) => Container(
-        constraints: const BoxConstraints(minHeight: Sizes.header),
-        padding: const EdgeInsetsDirectional.only(start: 13, end: 16, top: 8, bottom: 8),
-        // The one being read: tinted, and marked down its start edge
-        decoration: BoxDecoration(
-          color: reading
-              ? theme.colors.secondary
-              : states.contains(FTappableVariant.pressed)
-                  ? theme.colors.secondary.withValues(alpha: 0.5)
-                  : null,
-          border: BorderDirectional(
-            start: BorderSide(color: reading ? theme.colors.primary : Colors.transparent, width: 3),
-            bottom: BorderSide(color: theme.colors.border),
-          ),
-        ),
-        child: child,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // The name first and whole: it wraps, it is never cut
-                Text(billTitleText(title), style: theme.type.heading),
-                Text.rich(
-                  TextSpan(
-                    text: meta,
-                    children: [
-                      if (bill.refundedTotal > 0)
-                        TextSpan(
-                          text: ' · ${l10n.refundedSoFar} −${money(context, bill.refundedTotal)}',
-                          style: TextStyle(color: theme.colors.destructive),
-                        ),
-                    ],
-                  ),
-                  style: muted,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Text(money(context, bill.total), style: theme.type.heading.copyWith(fontFeatures: tabular)),
-          if (opensOver) ...[
-            const SizedBox(width: 8),
-            Icon(FIcons.chevronRight, size: Sizes.icon, color: theme.colors.mutedForeground),
-          ],
-        ],
-      ),
     );
   }
 }
