@@ -9,9 +9,7 @@ import '../../../core/brand/brand_provider.dart';
 import 'package:ninja_app_core/motion/motion.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import '../../../core/models/money.dart';
-import '../../../core/offline/offline_queue.dart';
 import '../../../core/offline/offline_sale.dart';
-import 'package:ninja_app_core/providers/branch_provider.dart';
 import '../../../core/printing/print_service.dart';
 import '../../../core/printing/printer_settings.dart';
 import 'package:ninja_app_core/theme/app_theme.dart';
@@ -20,40 +18,20 @@ import '../../../core/widgets/numeric_keypad.dart';
 import '../../../core/widgets/paid_tag.dart';
 import '../../../core/widgets/pos_toast.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../customers/providers/customer_providers.dart';
-import '../../floor/just_settled.dart';
 import '../../receipt/receipt_sheet.dart';
 import '../../tickets/models/enums.dart';
 import '../../tickets/models/settle.dart';
 import '../../places/models/place.dart';
-import '../../shifts/providers/shifts_provider.dart';
 import '../../tickets/models/ticket_detail.dart';
-import '../../tickets/providers/tickets_provider.dart';
 import '../../tickets/data/tickets_repository.dart';
 import '../settle_action.dart';
 import '../tenders.dart';
 import '../widgets/tender_grid.dart';
 import '../../../core/theme/type_roles.dart';
+import '../widgets/settle_parts.dart';
+import '../application/settle_service.dart';
 
-/// Someone on this bill with an account, and what their share comes to.
-class _AccountHolder {
-  final String id;
-  // Filled in from a line when the roster only had the id
-  String name;
-  double subtotal;
-  _AccountHolder({required this.id, required this.name, required this.subtotal});
-}
-
-class SettleOutcome {
-  /// 0 for a sale kept on the till — its number comes when it is replayed
-  final int receiptNumber;
-
-  /// What the till printed instead, while offline
-  final String? provisionalReceiptNumber;
-  final double change;
-  final List<SettlePayment> payments;
-  const SettleOutcome({required this.receiptNumber, this.provisionalReceiptNumber, required this.change, required this.payments});
-}
+export '../application/settle_service.dart' show SettleOutcome, settleDue, receiptPayments;
 
 /// Take one or more payments against the ticket total, then settle: a page of
 /// its own over the bill, framed as the bill is (the header across the top,
@@ -116,11 +94,11 @@ class _SettleScreen extends ConsumerStatefulWidget {
 
 class _SettleScreenState extends ConsumerState<_SettleScreen> {
   final List<SettlePayment> _payments = [];
-  _AccountHolder? _accountHolder;
+  SettleHolder? _accountHolder;
 
   // Lines this dialog named, by line id: the ticket it was given is a
   // snapshot, so the holders' shares and the unnamed list follow from here
-  final Map<int, _AccountHolder> _named = {};
+  final Map<int, SettleHolder> _named = {};
   bool _naming = false;
   PaymentTender _tender = PaymentTender.cash;
   String _amountStr = '';
@@ -132,19 +110,21 @@ class _SettleScreenState extends ConsumerState<_SettleScreen> {
   // One idempotency key per dialog: a retried settle is the same settle
   final String _requestId = const Uuid().v4();
 
+  SettleService get _service => ref.read(settleServiceProvider);
+
   double get _total => widget.ticket.total;
   // What the till takes: the total less what guests paid online, and less
   // what the till itself took earlier, in parts, while the bill stayed open
   double get _due => settleDue(_total, onlinePaid: widget.onlinePaid, partPaid: widget.ticket.partPaid);
   double get _paid => _payments.fold(0, (sum, p) => sum + p.amount);
-  double get _remaining => _round2(math.max(0, _due - _paid));
+  double get _remaining => round2(math.max(0, _due - _paid));
   double get _entered => double.tryParse(_amountStr.isEmpty ? '0' : _amountStr) ?? 0;
 
   // What the one button does now. Nothing typed is all that is left: the
   // one-payment happy path is open, tap. Never for a tab, whose share is typed
   SettleAction get _action => settleActionFor(_tender, _amountStr.isEmpty ? null : _entered, _remaining);
   // Live preview: the payments taken plus whatever the tap would take
-  double get _changeDue => _round2(math.max(0, _paid + _action.amount - _due));
+  double get _changeDue => round2(math.max(0, _paid + _action.amount - _due));
 
   // Account joins when someone on the bill has one — and the tenant runs tabs
   List<PaymentTender> get _tenders => _holders.isNotEmpty && widget.offline == null && ref.read(featuresProvider).tabs
@@ -152,81 +132,24 @@ class _SettleScreenState extends ConsumerState<_SettleScreen> {
       : baseTenders;
 
   // One account holder needs no choosing
-  _AccountHolder? get _chosenHolder => _accountHolder ?? (_holders.length == 1 ? _holders.first : null);
+  SettleHolder? get _chosenHolder => _accountHolder ?? (_holders.length == 1 ? _holders.first : null);
 
-  // Everyone this bill can go on, with their share. The people in the
-  // room come first: a group splits the time between them however they
-  // agree, and someone who ordered nothing still owes their part. Then
-  // whoever has lines, with what those come to. A shared table can put
-  // Ahmed's items on his tab and Sara's on hers, so the tab is chosen per
-  // payment rather than fixed to the ticket.
-  List<_AccountHolder> get _holders {
-    final holders = <String, _AccountHolder>{};
-    for (final member in widget.members) {
-      if (member.customerId.isEmpty) continue;
-      holders[member.customerId] = _AccountHolder(id: member.customerId, name: member.customerName ?? '', subtotal: 0);
-    }
-    for (final line in widget.ticket.lines) {
-      final named = _named[line.id];
-      final id = named?.id ?? line.customerId;
-      final name = named?.name ?? line.customerName;
-      // The room's time is nobody's share: the group splits it as they say
-      if (id == null || id.isEmpty || line.source == 'SessionTime') continue;
-      final holder = holders[id];
-      if (holder != null) {
-        holder.subtotal += line.total;
-        if (holder.name.isEmpty && (name ?? '').isNotEmpty) holder.name = name!;
-      } else {
-        holders[id] = _AccountHolder(id: id, name: name ?? '', subtotal: line.total);
-      }
-    }
-    return holders.values.toList();
-  }
+  List<SettleHolder> get _holders => settleHolders(widget.ticket, widget.members, _named);
 
-  // A round the till named nobody for. The room's time is nobody's and
-  // never asked about; a loyalty line is money off, not a round.
-  List<TicketLineView> get _unnamed => [
-        for (final line in widget.ticket.lines)
-          if ((line.customerId ?? '').isEmpty &&
-              (line.customerName ?? '').isEmpty &&
-              line.source != 'SessionTime' &&
-              line.total > 0 &&
-              !_named.containsKey(line.id))
-            line,
-      ];
+  List<TicketLineView> get _unnamed => unnamedLines(widget.ticket, _named);
 
-  // The same call as naming lines on the ticket screen; the screen behind
-  // refetches, this dialog remembers
-  Future<void> _nameLine(TicketLineView line, _AccountHolder holder) async {
+  // The bill behind is read again; this page remembers
+  Future<void> _nameLine(TicketLineView line, SettleHolder holder) async {
     if (_naming) return;
     setState(() => _naming = true);
     try {
-      await ref.read(ticketsRepositoryProvider).assignLinesCustomer(
-            widget.ticket.id,
-            lineIds: [line.id],
-            customerId: holder.id,
-            customerName: holder.name,
-            requestId: const Uuid().v4(),
-          );
-      ref.invalidate(ticketProvider(widget.ticket.id));
+      await _service.nameLine(widget.ticket.id, line.id, holder);
       if (mounted) setState(() => _named[line.id] = holder);
     } catch (e) {
       if (mounted) showPosToast(context, PosToastType.error, e.toString());
     } finally {
       if (mounted) setState(() => _naming = false);
     }
-  }
-
-  // Cash opens the drawer even though the receipt no longer prints by
-  // itself — the cashier needs to make change. Quiet if there is no printer
-  // (the drawer kicks through it) or it cannot be reached.
-  Future<void> _openDrawerForCash(List<SettlePayment> payments) async {
-    final service = ref.read(printServiceProvider);
-    if (!service.isConfigured) return;
-    if (!payments.any((p) => p.tender == PaymentTender.cash)) return;
-    try {
-      await service.kickDrawer();
-    } catch (_) {}
   }
 
   Future<void> _print(SettleOutcome outcome, {bool auto = false}) async {
@@ -259,31 +182,9 @@ class _SettleScreenState extends ConsumerState<_SettleScreen> {
       _phase = MorphPhase.busy;
     });
     try {
-      final number = await nextProvisionalReceiptNumber();
-      final payments = List.of(_payments);
-      // The drawer the cash went into: the shift this till last knew open
-      // (kept through the outage), so the replay credits it and not
-      // whichever shift is open when the network is back
-      final shift = ref.read(currentShiftProvider).value;
-      final sale = OfflineSale(
-        id: draft.requestId,
-        settleRequestId: const Uuid().v4(),
-        placedAt: draft.placedAt,
-        branchId: ref.read(selectedBranchIdProvider),
-        shiftId: shift != null && !shift.isClosed ? shift.id : null,
-        provisionalReceiptNumber: number,
-        lines: draft.lines,
-        note: draft.note,
-        customer: draft.customer,
-        payments: payments,
-        subtotal: widget.ticket.subtotal,
-        vat: widget.ticket.vat,
-        total: widget.ticket.total,
-        change: _round2(math.max(0, _paid - _total)),
-      );
-      await ref.read(offlineQueueProvider.notifier).enqueue(sale);
+      final (outcome, sale) = await _service.keepOffline(draft, widget.ticket, List.of(_payments));
       if (!mounted) return;
-      final outcome = SettleOutcome(receiptNumber: 0, provisionalReceiptNumber: number, change: sale.change, payments: payments);
+      final number = outcome.provisionalReceiptNumber!;
       // The sale is safe in the queue: paper that fails only says so
       unawaited(_printOffline(outcome, sale));
       await _land(outcome, AppLocalizations.of(context)!.provisionalReceipt(number));
@@ -336,18 +237,10 @@ class _SettleScreenState extends ConsumerState<_SettleScreen> {
 
   bool get _canSettle => (_payments.isNotEmpty || widget.onlinePaid > 0) && _remaining <= 0 && !_settling;
 
-  static String _fmt(double v) {
-    final s = v.toStringAsFixed(2);
-    return s.endsWith('.00') ? s.substring(0, s.length - 3) : s;
-  }
+  // A person's own items, capped at what is still owed (holderShare)
+  String _shareOf(SettleHolder? holder) => holderShare(holder, _remaining);
 
-  // A person's own items, capped at what is still owed. Never the
-  // remainder: someone who ordered nothing owes only the part of the time
-  // the group says, and that is typed.
-  String _shareOf(_AccountHolder? holder) =>
-      holder != null && holder.subtotal > 0 ? _fmt(holder.subtotal < _remaining ? holder.subtotal : _remaining) : '';
-
-  void _chooseHolder(_AccountHolder holder) {
+  void _chooseHolder(SettleHolder holder) {
     setState(() {
       _accountHolder = holder;
       _amountStr = _shareOf(holder);
@@ -401,30 +294,10 @@ class _SettleScreenState extends ConsumerState<_SettleScreen> {
       _phase = MorphPhase.busy;
     });
     try {
-      final result = await ref
-          .read(ticketsRepositoryProvider)
-          .settle(widget.ticket.id, SettleRequest(payments: List.of(_payments)), requestId: _requestId);
-      unawaited(ref.read(openTicketsProvider.notifier).refresh());
-      ref.invalidate(ticketProvider(widget.ticket.id));
-      // Whatever went on a tab changed what its holder owes
-      for (final p in _payments) {
-        if (p.customerId case final id? when id.isNotEmpty) invalidateCustomerFrom(ref, id);
-      }
+      final outcome = await _service.settle(widget.ticket, List.of(_payments),
+          requestId: _requestId, onlinePaid: widget.onlinePaid);
       if (!mounted) return;
-      // The receipt lists what was taken earlier in parts and what guests
-      // paid online beside the till's tenders
-      final outcome = SettleOutcome(
-        receiptNumber: result.receiptNumber,
-        change: result.change,
-        payments: receiptPayments(_payments, partPayments: widget.ticket.partPayments, onlinePaid: widget.onlinePaid),
-      );
-      // The floor folds this bill away when it is next shown
-      ref.read(justSettledProvider.notifier).settled(widget.ticket);
-      // No paper by default — many single-item orders never need one. Cash
-      // still opens the drawer; the receipt waits for the Print button. Only
-      // cash taken now: a part's cash went in when it was taken.
-      unawaited(_openDrawerForCash(_payments));
-      await _land(outcome, AppLocalizations.of(context)!.receiptNumber(result.receiptNumber));
+      await _land(outcome, AppLocalizations.of(context)!.receiptNumber(outcome.receiptNumber));
     } catch (e) {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context)!;
@@ -511,7 +384,7 @@ class _SettleScreenState extends ConsumerState<_SettleScreen> {
                           key: const ValueKey('settled'),
                           child: Center(
                             child: SingleChildScrollView(
-                              child: _SettledView(result: result, onPrint: () => _print(result), onDone: _close),
+                              child: SettledView(result: result, onPrint: () => _print(result), onDone: _close),
                             ),
                           ),
                         )
@@ -542,7 +415,7 @@ class _SettleScreenState extends ConsumerState<_SettleScreen> {
         Text(l10n.whoseAccount, style: theme.type.detail.copyWith(color: theme.colors.mutedForeground)),
         const SizedBox(height: Sizes.gapSm),
         for (final holder in _holders) ...[
-          _HolderButton(
+          HolderButton(
             holder: holder,
             chosen: _chosenHolder?.id == holder.id,
             showBalance: widget.offline == null,
@@ -570,7 +443,7 @@ class _SettleScreenState extends ConsumerState<_SettleScreen> {
             child: Text(
               _amountStr.isNotEmpty
                   ? _amountStr
-                  : (_tender != PaymentTender.account && _remaining > 0 ? _fmt(_remaining) : '0'),
+                  : (_tender != PaymentTender.account && _remaining > 0 ? amountText(_remaining) : '0'),
               maxLines: 1,
               // The figures sit in the middle of their line: the font keeps more room over them than
               // under, which read as a gap above the amount
@@ -604,11 +477,11 @@ class _SettleScreenState extends ConsumerState<_SettleScreen> {
                     onPress: _settling
                         ? null
                         : () => setState(
-                            () => _amountStr = _amountStr.isNotEmpty && _entered == note ? '' : _fmt(note)),
+                            () => _amountStr = _amountStr.isNotEmpty && _entered == note ? '' : amountText(note)),
                     child: Flexible(
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text(_fmt(note),
+                        child: Text(amountText(note),
                             maxLines: 1, style: theme.type.button.copyWith(fontFeatures: tabular)),
                       ),
                     ),
@@ -916,7 +789,7 @@ class _SettleScreenState extends ConsumerState<_SettleScreen> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _TotalsRow(
+        SettleTotalsRow(
           label: l10n.remaining,
           value: money(context, _remaining),
           amount: _remaining,
@@ -926,7 +799,7 @@ class _SettleScreenState extends ConsumerState<_SettleScreen> {
           duration: Motion.base,
           curve: Motion.enter,
           child: _changeDue > 0
-              ? _TotalsRow(
+              ? SettleTotalsRow(
                   label: l10n.changeDue,
                   value: money(context, _changeDue),
                   amount: _changeDue,
@@ -979,227 +852,3 @@ class _SettleScreenState extends ConsumerState<_SettleScreen> {
     );
   }
 }
-
-/// One tab the bill can go on: the person, what they already owe (so the
-/// cashier is never adding to a tab blind), and their share of this bill.
-class _HolderButton extends ConsumerWidget {
-  final _AccountHolder holder;
-  final bool chosen;
-  final bool showBalance;
-  final VoidCallback onChoose;
-
-  const _HolderButton({required this.holder, required this.chosen, required this.showBalance, required this.onChoose});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = context.theme;
-    final l10n = AppLocalizations.of(context)!;
-    const tabular = [FontFeature.tabularFigures()];
-    final tab = showBalance ? ref.watch(tabAccountProvider(holder.id)) : null;
-    final owed = tab?.value?.balance ?? 0;
-    final owedText = tab?.when(
-      loading: () => '…',
-      error: (_, _) => null,
-      data: (account) => account == null ? l10n.noTab : l10n.owesAmount(money(context, owed > 0 ? owed : 0)),
-    );
-    final small = theme.type.buttonSmall.copyWith(fontFeatures: tabular);
-
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: Sizes.control),
-      child: FButton(
-        variant: chosen ? null : FButtonVariant.outline,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        onPress: onChoose,
-        suffix: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (owedText != null) Text(owedText, style: small.copyWith(color: !chosen && owed > 0 ? theme.colors.destructive : null)),
-            if (holder.subtotal > 0) Text(l10n.thisBill(money(context, holder.subtotal)), style: small),
-          ],
-        ),
-        // The name gives way to the figures beside it: on a phone a long one
-        // is wider than what they leave, and only as part of the button's row
-        // does it shorten instead of pushing them off the edge
-        child: Flexible(
-          child: Text(
-            holder.name.isNotEmpty ? holder.name : l10n.guest,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.type.button,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _TotalsRow extends StatelessWidget {
-  final String label;
-  final String value;
-  final double amount;
-  final Color color;
-
-  const _TotalsRow({required this.label, required this.value, required this.amount, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: [
-          Text(label, style: theme.type.body.copyWith(color: theme.colors.mutedForeground)),
-          const Spacer(),
-          // Rolls as tenders come and go; the colour eases red to green
-          TweenAnimationBuilder<Color?>(
-            tween: ColorTween(end: color),
-            duration: Motion.base,
-            builder: (context, ink, _) => RollingNumber(
-              value,
-              value: amount,
-              style: theme.type.heading.copyWith(color: ink),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The settled view: receipt number, change due, and a way out or to paper.
-class _SettledView extends StatelessWidget {
-  final SettleOutcome result;
-  final VoidCallback onPrint;
-  final VoidCallback onDone;
-  const _SettledView({required this.result, required this.onPrint, required this.onDone});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    final l10n = AppLocalizations.of(context)!;
-    final accountAmount = result.payments.where((p) => p.tender == PaymentTender.account).fold<double>(0, (sum, p) => sum + p.amount);
-
-    Widget box(String label, String value, TextStyle valueStyle) => Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: theme.colors.secondary, borderRadius: BorderRadius.circular(Sizes.radiusCard)),
-      child: Column(
-        children: [
-          Text(label, style: theme.type.detail.copyWith(color: theme.colors.mutedForeground)),
-          Text(value, style: valueStyle),
-        ],
-      ),
-    );
-
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 448),
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Icon(FIcons.circleCheck, size: Sizes.iconHero, color: AppColors.emerald500),
-            const SizedBox(height: 12),
-            Text(
-              l10n.ticketSettled,
-              textAlign: TextAlign.center,
-              style: theme.type.title,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              result.provisionalReceiptNumber != null
-                  ? l10n.provisionalReceipt(result.provisionalReceiptNumber!)
-                  : l10n.receiptNumber(result.receiptNumber),
-              textAlign: TextAlign.center,
-              style: theme.type.figure,
-            ),
-            if (result.provisionalReceiptNumber != null) ...[
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.amber500.withValues(alpha: 0.1),
-                  border: Border.all(color: AppColors.amber500.withValues(alpha: 0.5)),
-                  borderRadius: BorderRadius.circular(Sizes.radius),
-                ),
-                child: Column(
-                  children: [
-                    Text(l10n.savedOffline, style: theme.type.heading),
-                  ],
-                ),
-              ),
-            ],
-            if (result.change > 0) ...[
-              const SizedBox(height: 12),
-              box(
-                l10n.changeDue,
-                money(context, result.change),
-                theme.type.figure,
-              ),
-            ],
-            if (accountAmount > 0) ...[
-              const SizedBox(height: 12),
-              box(
-                l10n.onCustomerTab,
-                money(context, accountAmount),
-                theme.type.figure,
-              ),
-            ],
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: SizedBox(
-                    height: Sizes.controlLarge,
-                    child: FButton(
-                      variant: FButtonVariant.outline,
-                      onPress: onDone,
-                      child: Text(l10n.done, style: theme.type.button),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: SizedBox(
-                    height: Sizes.controlLarge,
-                    child: FButton(
-                      onPress: onPrint,
-                      prefix: const Icon(FIcons.printer, size: Sizes.icon),
-                      child: Text(l10n.print, style: theme.type.button),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// What the till takes at the settle: the bill's total less what guests
-/// paid online and less what the till took earlier in parts (the ticket's
-/// `partPaid`), never below nothing.
-double settleDue(double total, {double onlinePaid = 0, double partPaid = 0}) =>
-    _round2(math.max(0, total - onlinePaid - partPaid));
-
-/// The payments on the receipt printed right after a settle, as pos_web
-/// lists them: the tenders just taken, then the part payments taken while
-/// the bill was open (as the payments they were, under who paid), then what
-/// guests paid online, which the server adds to the settle by itself.
-List<SettlePayment> receiptPayments(
-  List<SettlePayment> taken, {
-  List<PartPayment> partPayments = const [],
-  double onlinePaid = 0,
-}) =>
-    [
-      ...taken,
-      for (final part in partPayments) SettlePayment(tender: part.tender, amount: part.amount, customerName: part.payerName),
-      if (onlinePaid > 0) SettlePayment(tender: PaymentTender.online, amount: onlinePaid),
-    ];
-
-/// Two decimals, like pos_web's `+(x).toFixed(2)`
-double _round2(num value) => (value * 100).roundToDouble() / 100;
