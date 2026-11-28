@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { AxiosError } from 'axios'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { getRealmRoles } from '@/config/oidc-config'
 import {
@@ -24,8 +22,6 @@ import { useAuth } from 'react-oidc-context'
 import { useLanguage, useLocale, useLocalized, useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
 import { orderIdsOn } from '@/lib/stock-disposition'
-import { TICKET_TYPE_COUNTER, TICKET_TYPE_TABLE } from '@/lib/ticket-types'
-import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -47,16 +43,9 @@ import { TimeSoFar } from '@/features/places/time-so-far'
 import { useStay, useStayActions } from '@/features/places/use-places'
 import { printSheets } from '@/features/printing/print-sheets'
 import { ReceiptSheet, type ReceiptPayment } from '@/features/receipt/receipt-sheet'
-import { saleTotal, type SaleCustomer } from '@/features/sale/cart'
+import { saleTotal } from '@/features/sale/cart'
 import { totalWith } from '@/features/sending/bill'
-import { landSend, sendsFor, useSending } from '@/features/sending/sending'
 import { SendingLines } from '@/features/sending/sending-lines'
-import {
-  assignOrderCustomerMutation,
-  assignTicketLinesCustomerMutation,
-  moveTicketLinesMutation,
-} from './api/mutations'
-import { getTicketOptions } from './api/queries'
 import { LineRow, mergeIdenticalLines } from './bill-lines'
 import { BreakdownDialog } from './breakdown-dialog'
 import { ChangeTenderDialog, CORRECTABLE_TENDERS, type TenderFix } from './change-tender-dialog'
@@ -64,12 +53,14 @@ import { DiscardTicketDialog } from './discard-dialog'
 import { DiscountDialog } from './discount-dialog'
 import { KitchenReprintDialog, useCanReprintKitchen } from './kitchen-reprint'
 import { assignmentFor, billActions, groupByPerson, hasParts, oneCustomer } from './model/bill'
-import { MoveTargetDialog, type MoveTarget } from './move-target-dialog'
+import { MoveTargetDialog } from './move-target-dialog'
 import { onlineSummary } from './online-payments'
 import { OnlinePaymentsPanel } from './online-payments-panel'
 import { RefundDialog } from './refund-dialog'
 import { SettleDialog, type SettleOutcome } from './settle-dialog'
 import { tenderLabelKey } from './tenders'
+import { useBill } from './use-bill'
+import { useBillMoves } from './use-bill-moves'
 import { useOnlinePayments } from './use-online-payments'
 import { VoidTicketDialog } from './void-dialog'
 
@@ -91,7 +82,6 @@ export function TicketScreen({
   const language = useLanguage((s) => s.language)
   const locale = useLocale()
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const auth = useAuth()
   const takenByText = useTakenByText()
 
@@ -124,60 +114,8 @@ export function TicketScreen({
   // Voiding is Owner-only (the server enforces the same rule)
   const isOwner = getRealmRoles(auth.user).includes('Owner')
 
-  // Lines charged onto this bill that the server has not confirmed yet
-  // (features/sending): shown faded under the bill's own, in its total, and
-  // holding the payment until they are in
-  const sends = useSending((s) => s.sends)
-  const landed = useSending((s) => s.landed)
-  const mySends = sendsFor(sends, ticketId)
-  const onTheirWay = mySends.filter((x) => x.status !== 'failed')
-  const placedHere = mySends.some((x) => x.status === 'placed')
-
-  const ticketQuery = useQuery({
-    ...getTicketOptions({
-      path: { id: ticketId },
-    }),
-    // A discarded or deleted ticket 404s — don't retry that, so the screen
-    // learns at once that the bill is gone instead of retrying a dead one
-    retry: (count, error) => !(error instanceof AxiosError && error.response?.status === 404) && count < 3,
-    // Poll fallback in case the SignalR connection is silently dead; quick
-    // while an order the server took is still to show its lines here
-    refetchInterval: placedHere ? 700 : 20_000,
-  })
-  const ticket = ticketQuery.data
+  const { ticket, isLoading, ticketGone, mySends, onTheirWay, landed, sendingRef } = useBill(ticketId, backTo)
   const canReprint = useCanReprintKitchen(ticket?.lines ?? [])
-
-  // Lines just charged to this bill sit at its end: brought into view as
-  // they arrive, so the cashier sees them breathe and land without scrolling
-  const sendingRef = useRef<HTMLDivElement>(null)
-  const shownSends = useRef(0)
-  useEffect(() => {
-    const grew = mySends.length > shownSends.current
-    shownSends.current = mySends.length
-    if (grew) sendingRef.current?.scrollIntoView({ block: 'end', behavior: 'smooth' })
-  }, [mySends.length])
-
-  // An order's lines are on the bill: its faded copy goes, the real ones tick
-  useEffect(() => {
-    if (!ticket) return
-    const orderIds = new Set((ticket.lines ?? []).map((l) => toNumber(l.orderId)))
-    for (const send of mySends) {
-      if (send.status === 'placed' && send.orderId != null && orderIds.has(send.orderId)) {
-        landSend(send.requestId, send.orderId)
-      }
-    }
-  }, [ticket, mySends])
-  const isLoading = ticketQuery.isLoading
-  // Gone: an empty room ticket auto-discarded when its session ended, or any
-  // ticket deleted out from under the screen. react-query keeps the last data
-  // on error, so a 404 is the only honest signal that the bill no longer exists.
-  const ticketGone =
-    ticketQuery.isError && ticketQuery.error instanceof AxiosError && ticketQuery.error.response?.status === 404
-
-  // Nothing to do here once the bill is gone — hand the cashier back to the floor
-  useEffect(() => {
-    if (ticketGone) navigate({ to: backTo })
-  }, [ticketGone, navigate, backTo])
 
   // What guests paid from their phones (online payments), while the bill is
   // open: the till takes only what is left
@@ -210,73 +148,19 @@ export function TicketScreen({
     }
   }, [autoSettle, ticket])
 
-  const moveLines = useMutation({
-    ...moveTicketLinesMutation(),
-    onSuccess: (result) => {
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] })
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getOpenTickets' }] })
-      toast.success(t('linesMoved'))
+  const moves = useBillMoves({
+    ticketId,
+    stay,
+    onMoved: () => {
       setMoving(false)
       setSelecting(false)
       setSelectedIds(new Set())
-      navigate({
-        to: '/ticket/$ticketId',
-        params: { ticketId: String(result.ticketId) },
-      })
     },
-  })
-
-  // "Forgot the customer": Ordering owns who an order is for, so the name (or
-  // account) goes there — one call per order behind the unattributed lines.
-  // Sales re-tags the lines off the event Ordering publishes and nudges the
-  // hub; the invalidation below just does not wait for it.
-  const assignCustomer = useMutation({ ...assignOrderCustomerMutation() })
-  const assignLines = useMutation({ ...assignTicketLinesCustomerMutation() })
-
-  const doAssignCustomer = async (customer: SaleCustomer) => {
-    const orderIds = assignOrderIds ?? []
-    const lineIds = assignLineIds ?? []
-    // Somebody with an account named on a room's lines is in the room:
-    // onto the roster, so their share of the time has a tab at settle
-    if (stay && customer.id && !stayRoster(stay).some((m) => m.id === customer.id)) {
-      stayActions.addMember(toNumber(stay.id), customer.id, customer.name)
-    }
-    try {
-      await Promise.all(
-        orderIds.map((orderId) =>
-          assignCustomer.mutateAsync({
-            path: { orderId },
-            // A fresh id per call: the server deduplicates a retried request,
-            // and a later assignment is a new one
-            headers: { 'x-requestid': crypto.randomUUID() },
-            body: { customerUserId: customer.id, customerName: customer.name },
-          })
-        )
-      )
-      // Part of an order (or several): the snapshot on just those lines
-      if (lineIds.length > 0) {
-        await assignLines.mutateAsync({
-          // A retry on business Wi-Fi must not become a second command
-          headers: { 'x-requestid': crypto.randomUUID() },
-          path: { id: ticketId },
-          body: {
-            lineIds,
-            customerId: customer.id ?? null,
-            customerName: customer.name,
-          },
-        })
-      }
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] })
+    onAssigned: () => {
       setSelecting(false)
       setSelectedIds(new Set())
-      toast.success(t('customerAssigned'))
-    } catch (error) {
-      // A 400 carries the domain's own words (cancelled, already somebody's)
-      const detail =
-        error instanceof AxiosError && typeof error.response?.data === 'string' ? error.response.data : undefined
-      toast.error(t('failedToAssignCustomer'), detail ? { description: detail } : undefined)
-    }
-  }
+    },
+  })
 
   // Redirecting to the floor — don't flash the stale bill on the way out
   if (ticketGone) {
@@ -360,27 +244,6 @@ export function TicketScreen({
     setSelectedIds(new Set())
   }
 
-  // Where the lines go: an open bill, a new tab or table, or a fresh ticket
-  // for the same place (the split) when nothing else is named
-  const doMoveLines = (target: MoveTarget) =>
-    moveLines.mutate({
-      // A retry on business Wi-Fi must not become a second command
-      headers: { 'x-requestid': crypto.randomUUID() },
-      path: { id: ticketId },
-      body: {
-        lineIds: Array.from(selectedIds),
-        targetTicketId: target.kind === 'ticket' ? target.ticketId : null,
-        newTicket:
-          target.kind === 'counter'
-            ? { type: TICKET_TYPE_COUNTER, label: target.label }
-            : target.kind === 'table'
-              ? {
-                  type: TICKET_TYPE_TABLE,
-                  placeId: target.placeId,
-                }
-              : null,
-      },
-    })
   const movableCount = lines.filter((l) => l.source !== 'SessionTime').length
 
   // Order lines nobody was named for can still be told whose they are —
@@ -889,7 +752,7 @@ export function TicketScreen({
               variant='outline'
               size='lg'
               className={cn(actionClass(), 'max-sm:col-span-2')}
-              disabled={noneChosen || assignCustomer.isPending || assignLines.isPending}
+              disabled={noneChosen || moves.assignPending}
               onClick={assignSelected}
             >
               <UserPlus className='size-5' />
@@ -898,14 +761,10 @@ export function TicketScreen({
             <Button
               size='lg'
               className={actionClass(true)}
-              disabled={noneChosen || moveLines.isPending}
+              disabled={noneChosen || moves.movePending}
               onClick={() => setMoving(true)}
             >
-              {moveLines.isPending ? (
-                <Loader2 className='size-5 animate-spin' />
-              ) : (
-                <ArrowRightLeft className='size-5' />
-              )}
+              {moves.movePending ? <Loader2 className='size-5 animate-spin' /> : <ArrowRightLeft className='size-5' />}
               {t('moveItems')}
             </Button>
           </div>
@@ -945,8 +804,8 @@ export function TicketScreen({
         count={selectedIds.size}
         allSelected={selectedIds.size >= movableCount}
         suggestedName={oneCustomer((ticket.lines ?? []).filter((line) => selectedIds.has(toNumber(line.id))))}
-        isPending={moveLines.isPending}
-        onPick={doMoveLines}
+        isPending={moves.movePending}
+        onPick={(target) => moves.move(Array.from(selectedIds), target)}
       />
       <RefundDialog ticket={ticket} open={refundOpen} onOpenChange={setRefundOpen} />
       <ChangeTenderDialog
@@ -1021,7 +880,7 @@ export function TicketScreen({
         onOpenChange={(open) => {
           if (!open) closeAssign()
         }}
-        onPick={doAssignCustomer}
+        onPick={(customer) => moves.assign(customer, assignOrderIds ?? [], assignLineIds ?? [])}
         offered={stayRoster(stay)}
       />
       <CustomerCard customer={cardFor} onOpenChange={(open) => !open && setCardFor(null)} />
