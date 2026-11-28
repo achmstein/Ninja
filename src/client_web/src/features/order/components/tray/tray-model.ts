@@ -1,4 +1,9 @@
+import type { StoredPlace } from '@/stores/place-store'
+import type { DeliveryState } from '@/features/delivery/delivery'
+import type { OrderDestination } from '@/features/delivery/order-destination'
 import { cartCount, cartTotal, lineKey, type CartLine } from '@/features/order/cart'
+import type { CheckoutBlock } from '@/features/order/order-payload'
+import type { PayAhead } from '@/features/pay/pay-ahead'
 
 /** What the docked tray shows: the latest lines' photos, how many more there are, and the running count and total. */
 export type TraySummary = {
@@ -63,3 +68,27 @@ export function flightPath(from: Box, to: Box): { dx: number; dy: number; scale:
 }
 
 export { DOCK_H } from '../../../../components/ninja/shell/chrome'
+
+/** The tray's spring: the sheet, the photos and the total move on it */
+export const SPRING = { type: 'spring', stiffness: 420, damping: 40 } as const
+
+/** How long a removed line takes to fold shut, ms */
+export const FOLD_MS = 240
+
+/** What the tray needs to send the order, and how it may go */
+export type TrayOrder = {
+  submit: () => Promise<boolean>
+  isPending: boolean
+  block: CheckoutBlock
+  isGuest: boolean
+  destination: OrderDestination
+  tableUnconfirmed: boolean
+  activePlace: StoredPlace | null
+  /** Brought by the branch's rider: offered where it delivers and the order is not for a place */
+  delivery: DeliveryState
+  /** Paid ahead online: offered for a door or the counter where the business takes it */
+  payAhead: PayAhead
+}
+
+/** How far the order sheet reaches down into the dock, px: it rises from inside it */
+export const TUCK = 28
