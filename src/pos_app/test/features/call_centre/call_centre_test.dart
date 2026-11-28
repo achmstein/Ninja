@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ninja_app_core/storage/key_value_store.dart';
 import 'package:ninja_app_core/auth/auth_service.dart';
 import 'package:ninja_app_core/models/branch.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
@@ -85,7 +86,7 @@ const _hotline = AuthState(
 
 Future<(ProviderContainer, _FakeDeliveries)> _container() async {
   SharedPreferences.setMockInitialValues({});
-  await initializeBranch();
+  await KeyValueStore.load();
   final deliveries = _FakeDeliveries();
   final container = ProviderContainer(overrides: [
     authServiceProvider.overrideWith(() => _FakeAuth(_hotline)),

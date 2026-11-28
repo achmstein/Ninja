@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ninja_app_core/storage/key_value_store.dart';
 import 'package:rider_app/core/auth/auth_service.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'package:rider_app/features/deliveries/models/delivery_order.dart';
@@ -76,7 +77,7 @@ final _locator = _FakeLocator();
 
 Future<(ProviderContainer, _FakeDeliveries)> _container({String userId = 'rider-1', Map<String, Object> prefs = const {}}) async {
   SharedPreferences.setMockInitialValues(prefs);
-  await initializeBranch();
+  await KeyValueStore.load();
   final fake = _FakeDeliveries();
   final container = ProviderContainer(overrides: [
     authServiceProvider.overrideWith(() => _FakeAuth(userId)),

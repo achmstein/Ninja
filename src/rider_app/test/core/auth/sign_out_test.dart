@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ninja_app_core/storage/key_value_store.dart';
 import 'package:rider_app/core/auth/auth_service.dart';
 import 'package:rider_app/core/auth/sign_out.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
@@ -51,7 +52,7 @@ class _SlowDeliveries implements DeliveryRepository {
 void main() {
   testWidgets('signing out ends the session even when the till never answers, and leaves nothing of the rider', (tester) async {
     SharedPreferences.setMockInitialValues({'rider_on_duty:rider-1': true});
-    await initializeBranch();
+    await KeyValueStore.load();
     final auth = _FakeAuth();
     final push = _FakePush();
     late WidgetRef captured;

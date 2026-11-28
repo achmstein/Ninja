@@ -2,32 +2,27 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../storage/key_value_store.dart';
 import 'brand_repository.dart';
 import 'tenant_brand.dart';
 
 /// Same key the web apps use for their localStorage copy
 const String _brandKey = 'ninja-brand';
 
-/// The cached brand, read before the first frame
-TenantBrand? _initialBrand;
-
-/// Call this before runApp() so the first frame already carries the brand
-/// this device saw last time
-Future<void> initializeBrand() async {
+/// The brand this device saw last time, so the first frame already carries it
+/// (the store is read before the first frame)
+TenantBrand? _cachedBrand(KeyValueStore store) {
   try {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_brandKey);
-    if (raw != null) {
-      _initialBrand = TenantBrand.fromJson(jsonDecode(raw) as Map<String, dynamic>);
-    }
+    final raw = store.getString(_brandKey);
+    return raw == null ? null : TenantBrand.fromJson(jsonDecode(raw) as Map<String, dynamic>);
   } catch (e) {
     debugPrint('Failed to read the cached brand: $e');
+    return null;
   }
 }
 
 /// Drop the cached brand: the device is leaving this business
 Future<void> forgetBrand() async {
-  _initialBrand = null;
   try {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_brandKey);
@@ -40,7 +35,7 @@ class BrandNotifier extends Notifier<TenantBrand> {
   @override
   TenantBrand build() {
     refresh();
-    return _initialBrand ?? TenantBrand.neutral;
+    return _cachedBrand(ref.read(keyValueStoreProvider)) ?? TenantBrand.neutral;
   }
 
   /// Re-read the brand; the screen follows and the cache is updated
@@ -48,7 +43,6 @@ class BrandNotifier extends Notifier<TenantBrand> {
     try {
       final brand = await ref.read(tenantRepositoryProvider).getBrand();
       state = brand;
-      _initialBrand = brand;
       await _save(brand);
     } catch (e) {
       debugPrint('Failed to load the brand: $e');

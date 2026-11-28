@@ -7,12 +7,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ninja_app_core/storage/key_value_store.dart';
 import 'package:ninja_app_core/config.dart';
 import 'app.dart';
 import 'core/config/app_config.dart';
-import 'package:ninja_app_core/brand/brand_provider.dart';
 import 'package:ninja_app_core/tenant_connection.dart';
-import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'package:ninja_app_core/providers/locale_provider.dart';
 import 'core/services/push_service.dart';
 import 'features/connect/connect_screen.dart';
@@ -30,8 +29,8 @@ void main() async {
 
   // Initialize locale and branch before app starts
   await initializeLocale();
-  await initializeBranch();
-  await initializeBrand();
+  // What the device kept between runs: the branch and the brand start from it
+  await KeyValueStore.load();
   // Which business this phone serves; the connect screen asks when none is known
   await TenantConnection.initialize();
 

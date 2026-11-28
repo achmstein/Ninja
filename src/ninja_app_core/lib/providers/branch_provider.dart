@@ -7,6 +7,7 @@ import '../auth/auth_service.dart';
 import '../config.dart';
 import '../models/branch.dart';
 import '../data/branch_repository.dart';
+import '../storage/key_value_store.dart';
 
 String get _branchKey => '${NinjaCore.config.appKey}_selected_branch_id';
 
@@ -14,18 +15,8 @@ String get _branchKey => '${NinjaCore.config.appKey}_selected_branch_id';
 /// internet still knows its branch (a till prints its name on receipts)
 String get _branchesKey => '${NinjaCore.config.appKey}_branches';
 
-/// Cached initial branch ID loaded before app starts
-int? _initialBranchId;
-
-/// Call this before runApp() to preload the saved branch
-Future<void> initializeBranch() async {
-  final prefs = await SharedPreferences.getInstance();
-  _initialBranchId = prefs.getInt(_branchKey);
-}
-
 /// Drop the remembered branch: the device is leaving this business
 Future<void> forgetBranch() async {
-  _initialBranchId = null;
   final prefs = await SharedPreferences.getInstance();
   await prefs.remove(_branchKey);
   await prefs.remove(_branchesKey);
@@ -86,7 +77,8 @@ class BranchNotifier extends Notifier<BranchState> {
       if (previous != null && previous != next && !state.isLoading) loadBranches();
     });
     return BranchState(
-      selectedBranchId: _initialBranchId,
+      // The branch this device last worked in (the store is read before the first frame)
+      selectedBranchId: ref.read(keyValueStoreProvider).getInt(_branchKey),
       isLoading: true,
     );
   }

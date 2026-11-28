@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ninja_app_core/storage/key_value_store.dart';
 import 'package:ninja_app_core/auth/auth_service.dart';
 import 'package:ninja_app_core/models/branch.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
@@ -42,7 +43,7 @@ AuthState signedIn({required bool owner, List<int> branches = const [], bool all
 
 Future<ProviderContainer> containerFor(AuthState auth) async {
   SharedPreferences.setMockInitialValues({});
-  await initializeBranch();
+  await KeyValueStore.load();
   final container = ProviderContainer(overrides: [
     authServiceProvider.overrideWith(() => _FakeAuth(auth)),
     branchRepositoryProvider.overrideWithValue(_FakeBranches()),
