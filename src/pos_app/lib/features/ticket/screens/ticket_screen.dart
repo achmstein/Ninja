@@ -9,12 +9,10 @@ import 'package:ninja_app_core/models/localized_text.dart';
 import '../../../core/services/branch_names.dart';
 import '../../../core/sending/sending.dart';
 import '../../../core/sending/sending_lines.dart';
-import 'package:ninja_app_core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../floor/widgets/bill_card.dart' show ticketTypeLabel;
 import '../../orders/models/order.dart';
 import '../../orders/providers/pending_orders_provider.dart';
-import '../../orders/widgets/pending_orders.dart';
 import '../../places/providers/places_provider.dart';
 import '../../places/status.dart';
 import '../../places/widgets/stay_bar.dart';
@@ -27,9 +25,9 @@ import '../widgets/online_payments_card.dart';
 import '../../tickets/models/ticket_detail.dart';
 import '../../tickets/providers/tickets_provider.dart';
 import '../../tickets/data/tickets_repository.dart';
-import '../dialogs/change_tender_dialog.dart';
 import '../lines.dart';
 import '../../../core/theme/type_roles.dart';
+import '../bill_sending.dart';
 import '../ticket_actions.dart';
 import '../widgets/ticket_header.dart';
 import '../widgets/ticket_lines.dart';
@@ -54,81 +52,29 @@ class TicketScreen extends ConsumerStatefulWidget {
   ConsumerState<TicketScreen> createState() => _TicketScreenState();
 }
 
-class _TicketScreenState extends ConsumerState<TicketScreen> {
+class _TicketScreenState extends ConsumerState<TicketScreen> with BillSending {
   ProviderSubscription<AsyncValue<TicketDetail>>? _subscription;
   bool _autoSettleConsumed = false;
   bool _leaving = false;
   bool _selecting = false;
   final Set<int> _selected = {};
   bool _busy = false;
-  // Quick refreshes while an order the server took is still to show its lines here
-  Timer? _landingPoll;
-
-  // Lines just charged to this bill sit at its end: brought into view as
-  // they arrive, so the cashier sees them breathe and land without scrolling
-  final _sendingKey = GlobalKey();
-  int _shownSends = 0;
-
-  void _revealSends(int count) {
-    if (count <= _shownSends) {
-      _shownSends = count;
-      return;
-    }
-    _shownSends = count;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final target = _sendingKey.currentContext;
-      if (target == null || !mounted) return;
-      Scrollable.ensureVisible(target,
-          alignment: 1, duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic);
-    });
-  }
 
   @override
   void initState() {
     super.initState();
     _subscription = ref.listenManual(ticketProvider(widget.ticketId), _onTicket, fireImmediately: true);
-    ref.listenManual(sendingProvider, (_, _) {
-      _landArrived();
-      _syncLandingPoll();
-    }, fireImmediately: true);
+    followSending();
   }
 
   @override
   void dispose() {
     _subscription?.close();
-    _landingPoll?.cancel();
     super.dispose();
   }
 
-  /// Lines charged onto this bill that the server has not confirmed yet
-  /// (core/sending): shown faded under the bill's own, in its total, and
-  /// holding the payment until they are in
-  List<Sending> _sends(List<Sending> all) => all.where((s) => s.ticketId == widget.ticketId).toList();
-
-  /// An order's lines are on the bill: its faded copy goes, the real ones tick
-  void _landArrived() {
-    final ticket = ref.read(ticketProvider(widget.ticketId)).value;
-    if (ticket == null) return;
-    final orderIds = {for (final line in ticket.lines) ?line.orderId};
-    for (final send in _sends(ref.read(sendingProvider))) {
-      final orderId = send.orderId;
-      if (send.status == SendStatus.placed && orderId != null && orderIds.contains(orderId)) {
-        unawaited(ref.read(sendingProvider.notifier).land(send.requestId, orderId));
-      }
-    }
-  }
-
-  void _syncLandingPoll() {
-    final placed = _sends(ref.read(sendingProvider)).any((s) => s.status == SendStatus.placed);
-    if (!placed) {
-      _landingPoll?.cancel();
-      _landingPoll = null;
-    } else {
-      _landingPoll ??= Timer.periodic(const Duration(milliseconds: 700), (_) {
-        if (mounted) ref.invalidate(ticketProvider(widget.ticketId));
-      });
-    }
-  }
+  @override
+  int get billId => widget.ticketId;
 
   void _onTicket(AsyncValue<TicketDetail>? previous, AsyncValue<TicketDetail> next) {
     // Gone: an empty room ticket auto-discarded when its session ended, or
@@ -138,7 +84,7 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
       _leave();
       return;
     }
-    _landArrived();
+    landArrived();
     final ticket = next.value;
     if (ticket == null || !widget.autoSettle || _autoSettleConsumed) return;
     _autoSettleConsumed = true;
@@ -223,8 +169,8 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
     }
 
     final lines = ticket.lines;
-    final sends = ticket.isOpen ? _sends(ref.watch(sendingProvider)) : const <Sending>[];
-    _revealSends(sends.length);
+    final sends = ticket.isOpen ? sendsFor(ref.watch(sendingProvider)) : const <Sending>[];
+    revealSends(sends.length);
     final onTheirWay = sends.where((s) => s.status != SendStatus.failed).toList();
     final landed = ref.watch(landedOrdersProvider);
     // App orders for this table or session that have not been accepted yet —
@@ -261,12 +207,7 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
     final location = placeName.isNotEmpty ? placeName : typeLabel;
     final title = placeName.isNotEmpty ? placeName : (ticket.label ?? typeLabel);
 
-    // Nothing on the ticket yet means nothing to audit, so any cashier can
-    // discard it. A room ticket is discardable too, but only once its
-    // session has ended with nothing on it — while it runs, there is time
-    // still to come. Once a line lands, only an owner's void (with its
-    // reason) takes it off the floor.
-    final canDiscard = lines.isEmpty && sends.isEmpty && (ticket.sessionId == null || ticket.sessionEndedAt != null);
+    final canDiscard = canDiscardBill(ticket, sendsCount: sends.length);
     final canVoid = !canDiscard && isOwner;
 
     // The bill on the start side, the panel on the end side, ruled off like
@@ -328,31 +269,7 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
       // Confirmed here, they land on this bill — which is why the guard
       // stops a settle while any are still waiting
       if (waiting.isNotEmpty) ...[
-        Container(
-          padding: const EdgeInsets.all(Sizes.gap),
-          decoration: BoxDecoration(
-            color: AppColors.amber500.withValues(alpha: 0.1),
-            border: Border.all(color: AppColors.amber500.withValues(alpha: 0.5)),
-            borderRadius: BorderRadius.circular(Sizes.radiusCard),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Icon(FIcons.clock, size: Sizes.icon, color: AppColors.amber(theme.colors.brightness)),
-                  const SizedBox(width: Sizes.gapSm),
-                  Expanded(
-                    child: Text(l10n.ticketPendingOrders(waiting.length),
-                        style: theme.type.heading),
-                  ),
-                ],
-              ),
-              const SizedBox(height: Sizes.gapSm),
-              PendingOrders(orders: waiting),
-            ],
-          ),
-        ),
+        WaitingOrdersCard(orders: waiting),
         const SizedBox(height: Sizes.gapLg),
       ],
       if (lines.isEmpty)
@@ -369,30 +286,16 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
       else if (!shared)
         BillLineList(lines: shown(lines), selecting: selecting, selected: _selected, onToggle: _toggleLine, landed: landed)
       else
-        // Shared bill: one heading per person, each with its own subtotal,
-        // so the cashier can read (and split) who owes what. Lines nobody
-        // was named for stay together under the table's own heading.
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (index, group) in groups.indexed) ...[
-              if (index > 0) const SizedBox(height: Sizes.gapLg),
-              BillGroupHeading(
-                name: group.name ?? (group.unattributed ? location : l10n.guest),
-                total: group.total,
-                customerId: group.lines.isNotEmpty ? group.lines.first.customerId : null,
-              ),
-              BillLineList(
-                lines: shown(group.lines),
-                selecting: selecting,
-                selected: _selected,
-                onToggle: _toggleLine,
-                landed: landed,
-              ),
-            ],
-          ],
+        BillLineGroups(
+          groups: groups,
+          location: location,
+          shown: shown,
+          selecting: selecting,
+          selected: _selected,
+          onToggle: _toggleLine,
+          landed: landed,
         ),
-      KeyedSubtree(key: _sendingKey, child: SendingLines(sends: sends)),
+      KeyedSubtree(key: sendingKey, child: SendingLines(sends: sends)),
       if (online.isNotEmpty && !ticket.isVoided) ...[
         const SizedBox(height: Sizes.gapLg),
         OnlinePaymentsCard(
@@ -406,29 +309,7 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
         const SizedBox(height: Sizes.gapLg),
         VoidTombstone(ticket: ticket),
       ],
-      // What it was paid with; a Cash, Card or InstaPay payment recorded
-      // under the wrong one can be put right, until a refund leans on it
-      if (ticket.isSettled && ticket.payments.isNotEmpty) ...[
-        const SizedBox(height: Sizes.gapLg),
-        TypeLabel(l10n.payments),
-        for (final payment in ticket.payments) ...[
-          const SizedBox(height: Sizes.gapSm),
-          PaidPaymentCard(
-            payment: payment,
-            onChangeTender: ticket.refunds.isEmpty && payment.canChangeTender
-                ? () => showChangeTenderDialog(context, ticket, payment)
-                : null,
-          ),
-        ],
-      ],
-      if (ticket.refunds.isNotEmpty) ...[
-        const SizedBox(height: Sizes.gapLg),
-        TypeLabel(l10n.refundsTitle),
-        for (final refund in ticket.refunds) ...[
-          const SizedBox(height: Sizes.gapSm),
-          RefundCard(refund: refund),
-        ],
-      ],
+      BillRecord(ticket: ticket),
     ];
 
     // Every bill is laid out the same: the header across the top, the money

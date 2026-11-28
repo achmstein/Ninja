@@ -100,3 +100,11 @@ List<LineGroup> groupLinesByCustomer(List<TicketLineView> lines) {
   }
   return groups;
 }
+
+/// Nothing on the bill yet means nothing to audit, so any cashier can
+/// discard it. A room's bill too, but only once its session has ended with
+/// nothing on it: while it runs, there is time still to come. Once a line
+/// lands (or is on its way, [sendsCount]), only an owner's void, with its
+/// reason, takes it off the floor.
+bool canDiscardBill(TicketDetail ticket, {int sendsCount = 0}) =>
+    ticket.lines.isEmpty && sendsCount == 0 && (ticket.sessionId == null || ticket.sessionEndedAt != null);

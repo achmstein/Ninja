@@ -232,3 +232,43 @@ class RefundCard extends StatelessWidget {
     );
   }
 }
+
+/// A finished bill's money: what it was paid with (a Cash, Card or InstaPay
+/// payment recorded under the wrong one can be put right, until a refund
+/// leans on it), and the credit notes written against it
+class BillRecord extends StatelessWidget {
+  final TicketDetail ticket;
+
+  const BillRecord({super.key, required this.ticket});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (ticket.isSettled && ticket.payments.isNotEmpty) ...[
+          const SizedBox(height: Sizes.gapLg),
+          TypeLabel(l10n.payments),
+          for (final payment in ticket.payments) ...[
+            const SizedBox(height: Sizes.gapSm),
+            PaidPaymentCard(
+              payment: payment,
+              onChangeTender: ticket.refunds.isEmpty && payment.canChangeTender
+                  ? () => showChangeTenderDialog(context, ticket, payment)
+                  : null,
+            ),
+          ],
+        ],
+        if (ticket.refunds.isNotEmpty) ...[
+          const SizedBox(height: Sizes.gapLg),
+          TypeLabel(l10n.refundsTitle),
+          for (final refund in ticket.refunds) ...[
+            const SizedBox(height: Sizes.gapSm),
+            RefundCard(refund: refund),
+          ],
+        ],
+      ],
+    );
+  }
+}

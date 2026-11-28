@@ -9,6 +9,9 @@ import '../../../l10n/app_localizations.dart';
 import '../../places/models/place.dart';
 import '../../places/status.dart';
 import '../../../core/theme/type_roles.dart';
+import 'package:ninja_app_core/theme/app_theme.dart';
+import '../../orders/models/order.dart';
+import '../../orders/widgets/pending_orders.dart';
 
 /// An ended session's time where its clock stood, stopped at the whole
 /// stay: when it ended under it, and the split by rate once more than one
@@ -128,6 +131,45 @@ class BillNotFound extends StatelessWidget {
               child: Text(backTo == '/' ? l10n.backToFloor : l10n.goBack, style: theme.type.button),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Orders still waiting to be confirmed for this bill. Confirmed here, they
+/// land on it, which is why the guard stops a settle while any are waiting
+class WaitingOrdersCard extends StatelessWidget {
+  final List<Order> orders;
+
+  const WaitingOrdersCard({super.key, required this.orders});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final l10n = AppLocalizations.of(context)!;
+    return Container(
+      padding: const EdgeInsets.all(Sizes.gap),
+      decoration: BoxDecoration(
+        color: AppColors.amber500.withValues(alpha: 0.1),
+        border: Border.all(color: AppColors.amber500.withValues(alpha: 0.5)),
+        borderRadius: BorderRadius.circular(Sizes.radiusCard),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(FIcons.clock, size: Sizes.icon, color: AppColors.amber(theme.colors.brightness)),
+              const SizedBox(width: Sizes.gapSm),
+              Expanded(
+                child: Text(l10n.ticketPendingOrders(orders.length),
+                    style: theme.type.heading),
+              ),
+            ],
+          ),
+          const SizedBox(height: Sizes.gapSm),
+          PendingOrders(orders: orders),
         ],
       ),
     );

@@ -11,6 +11,7 @@ import '../../sale/bill_lines.dart';
 import '../../tickets/models/ticket_detail.dart';
 import '../cancelled_line.dart';
 import '../../../core/theme/type_roles.dart';
+import '../lines.dart';
 
 class BillGroupHeading extends StatelessWidget {
   final String name;
@@ -212,4 +213,54 @@ class _LineRow extends StatelessWidget {
 
   static String _qty(double qty) =>
       qty == qty.roundToDouble() ? qty.toStringAsFixed(0) : qty.toString();
+}
+
+/// A shared bill: one heading per person, each with its own subtotal, so the
+/// cashier can read (and split) who owes what. Lines nobody was named for
+/// stay together under the place's own heading ([location]).
+class BillLineGroups extends StatelessWidget {
+  final List<LineGroup> groups;
+  final String location;
+  /// The lines as the list shows them: merged when alike, apart while choosing
+  final List<TicketLineView> Function(List<TicketLineView>) shown;
+  final bool selecting;
+  final Set<int> selected;
+  final ValueChanged<int> onToggle;
+  final Set<int> landed;
+
+  const BillLineGroups({
+    super.key,
+    required this.groups,
+    required this.location,
+    required this.shown,
+    required this.selecting,
+    required this.selected,
+    required this.onToggle,
+    required this.landed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (index, group) in groups.indexed) ...[
+          if (index > 0) const SizedBox(height: Sizes.gapLg),
+          BillGroupHeading(
+            name: group.name ?? (group.unattributed ? location : l10n.guest),
+            total: group.total,
+            customerId: group.lines.isNotEmpty ? group.lines.first.customerId : null,
+          ),
+          BillLineList(
+            lines: shown(group.lines),
+            selecting: selecting,
+            selected: selected,
+            onToggle: onToggle,
+            landed: landed,
+          ),
+        ],
+      ],
+    );
+  }
 }

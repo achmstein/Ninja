@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import 'package:pos_app/features/ticket/lines.dart';
+import 'package:pos_app/features/tickets/models/enums.dart';
 import 'package:pos_app/features/tickets/models/ticket_detail.dart';
 
 TicketLineView line(
@@ -86,6 +87,31 @@ void main() {
       final groups = groupLinesByCustomer([line(1, 'Latte', 1, 55), line(2, 'Water', 1, 20)]);
       expect(groups.length, 1);
       expect(groups.single.unattributed, isTrue);
+    });
+  });
+
+  group('canDiscardBill', () {
+    TicketDetail bill({List<TicketLineView> lines = const [], int? sessionId, DateTime? ended}) => TicketDetail(
+          id: 1,
+          type: TicketType.table,
+          status: TicketStatus.open,
+          lines: lines,
+          sessionId: sessionId,
+          sessionEndedAt: ended,
+        );
+
+    test('an empty bill can be thrown away by anyone', () {
+      expect(canDiscardBill(bill()), isTrue);
+    });
+
+    test('not once a line is on it, or on its way', () {
+      expect(canDiscardBill(bill(lines: [line(1, 'Latte', 1, 60)])), isFalse);
+      expect(canDiscardBill(bill(), sendsCount: 1), isFalse);
+    });
+
+    test("a room's bill only once its clock has stopped", () {
+      expect(canDiscardBill(bill(sessionId: 4)), isFalse);
+      expect(canDiscardBill(bill(sessionId: 4, ended: DateTime(2026, 11, 28))), isTrue);
     });
   });
 }
