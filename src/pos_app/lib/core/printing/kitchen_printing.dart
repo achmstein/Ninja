@@ -192,5 +192,3 @@ final branchPrintsKitchenTicketsProvider = FutureProvider<bool>((ref) async {
   return (response.data ?? const []).any((station) => station is Map && station['printsTickets'] == true);
 });
 
-/// Ask for an order's kitchen tickets again: every station that printed its part
-Future<void> reprintOrderTickets(ApiClient orders, int orderId) => orders.post<dynamic>('$orderId/reprint');

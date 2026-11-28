@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/auth/auth_service.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/providers/branch_provider.dart';
+import '../../../core/services/delivery_card_service.dart' show DeliveryLive;
 import '../../../core/utils/business_day.dart';
 import '../../cart/models/cart_item.dart';
 import '../../cart/services/cart_service.dart';
@@ -19,6 +20,9 @@ const _uuid = Uuid();
 
 /// Abstract order repository interface
 abstract class OrderRepository {
+  /// A delivery being made or on its way, as the server says it live (`GET {id}/delivery/live`)
+  Future<DeliveryLive?> getDeliveryLive(int orderId);
+
   Future<PaginatedOrders> getOrders({int pageIndex = 0, int pageSize = 10, DateTime? fromDate, DateTime? toDate});
   Future<Order> getOrder(int id);
   /// The order's number; null when the same request came again and was answered as made
@@ -60,6 +64,13 @@ class ApiOrderRepository implements OrderRepository {
   final ApiClient _apiClient;
 
   ApiOrderRepository(this._apiClient);
+
+  @override
+  Future<DeliveryLive?> getDeliveryLive(int orderId) async {
+    final response = await _apiClient.get<Map<String, dynamic>>('$orderId/delivery/live');
+    final data = response.data;
+    return data == null ? null : DeliveryLive.fromJson(data);
+  }
 
   /// Get user's orders with pagination
   @override

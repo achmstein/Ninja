@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
-import '../../../core/network/api_client.dart';
+import '../../orders/data/order_repository.dart';
 import '../../../core/network/api_errors.dart';
 import '../../../core/printing/kitchen_printing.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
@@ -72,7 +72,7 @@ class _KitchenReprintDialogState extends ConsumerState<_KitchenReprintDialog> {
     final l10n = AppLocalizations.of(context)!;
     setState(() => _sending.add(orderId));
     try {
-      await reprintOrderTickets(ref.read(ordersApiProvider), orderId);
+      await ref.read(orderRepositoryProvider).reprintTickets(orderId);
       if (!mounted) return;
       setState(() => _sent.add(orderId));
       showPosToast(context, PosToastType.success, l10n.kitchenTicketsSent);

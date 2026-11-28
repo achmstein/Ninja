@@ -661,6 +661,10 @@ class _DemoOrderRepository implements OrderRepository {
   final _DemoTicketsRepository tickets;
   _DemoOrderRepository(this.tickets);
 
+  // The demo has no kitchen printers: nothing to print again
+  @override
+  Future<void> reprintTickets(int orderId) async {}
+
   final List<Order> _pending = [
     Order(
       id: 3117,

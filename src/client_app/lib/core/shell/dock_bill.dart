@@ -8,7 +8,7 @@ import '../../features/bills/data/bills_repository.dart';
 import '../../features/cart/services/checkout_flow.dart';
 import '../../l10n/app_localizations.dart';
 import '../motion/motion.dart';
-import '../network/api_client.dart';
+import '../../features/orders/data/order_repository.dart';
 import '../services/delivery_card_service.dart' show DeliveryLive;
 import '../providers/current_place_provider.dart';
 import '../theme/theme_provider.dart';
@@ -22,7 +22,6 @@ import '../../features/bills/widgets/open_bills.dart';
 import '../../features/service_request/models/service_request.dart';
 import '../../features/service_request/data/service_request_repository.dart';
 import '../../features/orders/models/order.dart';
-import '../../features/orders/data/order_repository.dart';
 import '../../features/pay/widgets/pay_order_sheet.dart';
 import '../../features/cart/widgets/tray_model.dart' show trayOpensAfterDrag;
 
@@ -65,9 +64,7 @@ final dockDeliveryProvider = FutureProvider.autoDispose<DeliveryLive?>((ref) asy
   final again = Timer(const Duration(seconds: 30), ref.invalidateSelf);
   ref.onDispose(again.cancel);
   try {
-    final response = await ref.watch(ordersApiProvider).get<Map<String, dynamic>>('$orderId/delivery/live');
-    final data = response.data;
-    return data == null ? null : DeliveryLive.fromJson(data);
+    return await ref.watch(orderRepositoryProvider).getDeliveryLive(orderId);
   } catch (_) {
     return null;
   }

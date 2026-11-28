@@ -7,6 +7,9 @@ import '../models/order.dart';
 
 /// Abstract repository defining order operations
 abstract class OrderRepository {
+  /// Ask for an order's kitchen tickets again: every station that printed its part
+  Future<void> reprintTickets(int orderId);
+
   Future<List<Order>> getPendingOrders();
   Future<bool> confirmOrder(int orderId, {String? requestId});
   /// A delivery platform's order is turned down there too, for [platformReason].
@@ -33,6 +36,9 @@ class ApiOrderRepository implements OrderRepository {
   final ApiClient _api;
 
   ApiOrderRepository(this._api);
+
+  @override
+  Future<void> reprintTickets(int orderId) => _api.post<dynamic>('$orderId/reprint');
 
   @override
   Future<List<Order>> getPendingOrders() async {
