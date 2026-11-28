@@ -1,5 +1,3 @@
-import 'dart:ui' show ImageFilter;
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,7 +5,6 @@ import '../../../core/brand/brand_style.dart';
 import '../../../core/motion/motion.dart';
 import '../../../core/providers/branch_provider.dart';
 import '../../../core/providers/locale_provider.dart';
-import '../../../core/shell/item_layer.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/utils/money.dart';
@@ -19,120 +16,12 @@ import '../models/menu_item.dart';
 import '../models/user_preference.dart';
 import '../paired_items.dart';
 import '../data/menu_repository.dart';
+import 'item_view_parts.dart';
+import 'item_route.dart';
 
-/// Where each item's photo is on screen, so an item opened from it grows out
-/// of it and closes back into it; and which one is hidden while its copy is
-/// in the air, so there are never two
-abstract final class ItemPhotos {
-  static final _anchors = <int, _ItemPhotoAnchorState>{};
+export 'item_route.dart';
 
-  /// The item whose photo is out (its copy flying)
-  static final hidden = ValueNotifier<int?>(null);
-
-  /// The photo of [id] on screen now, where it is and its corners; null when it is not in view
-  static ({Rect rect, double radius})? find(int id) {
-    final anchor = _anchors[id];
-    if (anchor == null || !anchor.mounted) return null;
-    final box = anchor.context.findRenderObject() as RenderBox?;
-    if (box == null || !box.attached || !box.hasSize) return null;
-    final rect = box.localToGlobal(Offset.zero) & box.size;
-    final screen = Offset.zero & MediaQuery.sizeOf(anchor.context);
-    if (!screen.overlaps(rect)) return null;
-    return (rect: rect, radius: anchor.widget.radius);
-  }
-}
-
-/// An item's photo, known to [ItemPhotos] by its item
-class ItemPhotoAnchor extends StatefulWidget {
-  final int id;
-  final double radius;
-  final Widget child;
-
-  const ItemPhotoAnchor({super.key, required this.id, required this.radius, required this.child});
-
-  @override
-  State<ItemPhotoAnchor> createState() => _ItemPhotoAnchorState();
-}
-
-class _ItemPhotoAnchorState extends State<ItemPhotoAnchor> {
-  @override
-  void initState() {
-    super.initState();
-    ItemPhotos._anchors[widget.id] = this;
-  }
-
-  @override
-  void didUpdateWidget(ItemPhotoAnchor old) {
-    super.didUpdateWidget(old);
-    if (old.id != widget.id) {
-      if (ItemPhotos._anchors[old.id] == this) ItemPhotos._anchors.remove(old.id);
-      ItemPhotos._anchors[widget.id] = this;
-    }
-  }
-
-  @override
-  void dispose() {
-    if (ItemPhotos._anchors[widget.id] == this) ItemPhotos._anchors.remove(widget.id);
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder<int?>(
-    valueListenable: ItemPhotos.hidden,
-    child: widget.child,
-    builder: (context, hidden, child) => Opacity(opacity: hidden == widget.id ? 0 : 1, child: child),
-  );
-}
-
-/// The spring an item opens and closes on (the web's springOpen)
-final _openSpring = SpringCurve(Motion.springOpen);
-
-/// Opens [item] over the page (client_web's tune.tsx): its photo leaves the
-/// item ([ItemPhotos]) and becomes the view's banner, the page coming up
-/// round it, and closing takes it back. Added, the view fades instead: the
-/// item is in the tray. [suggestion] says the item was suggested
-/// ('Pairing'), which its line keeps saying. In the app's frame it opens
-/// under the dock ([ItemLayer]), the tray in reach; out of it, over all.
-Future<void> showItemView(BuildContext context, MenuItem item, {String? suggestion}) {
-  final from = ItemPhotos.find(item.id);
-  final navigator = ItemLayer.maybeOf(context) ?? Navigator.of(context, rootNavigator: true);
-  return navigator.push(ItemRoute(item: item, from: from, suggestion: suggestion));
-}
-
-class ItemRoute extends PageRoute<void> {
-  final MenuItem item;
-  final ({Rect rect, double radius})? from;
-  final String? suggestion;
-
-  /// Leaving without going back into its item: added to the tray, or handing over to another item
-  bool quiet = false;
-
-  ItemRoute({required this.item, this.from, this.suggestion});
-
-  @override
-  bool get opaque => false;
-
-  @override
-  Color? get barrierColor => null;
-
-  @override
-  String? get barrierLabel => null;
-
-  @override
-  bool get maintainState => true;
-
-  @override
-  Duration get transitionDuration => _openSpring.duration;
-
-  @override
-  Duration get reverseTransitionDuration => quiet ? const Duration(milliseconds: 180) : _openSpring.duration;
-
-  @override
-  Widget buildPage(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) => ItemView(route: this);
-
-  @override
-  Widget buildTransitions(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) => child;
-}
+part 'item_view_flight.dart';
 
 /// An item open: its banner, its name and what it is, its questions (the
 /// ones that must be answered first, every one the same pills), what goes
@@ -177,7 +66,7 @@ class _ItemViewState extends ConsumerState<ItemView> {
     _picked = _defaults();
     _loadPreference();
     final animation = widget.route.animation!;
-    _progress = CurvedAnimation(parent: animation, curve: _openSpring, reverseCurve: _openSpring.flipped);
+    _progress = CurvedAnimation(parent: animation, curve: itemOpenSpring, reverseCurve: itemOpenSpring.flipped);
     animation.addStatusListener(_onStatus);
     _flightFrom = widget.route.from;
     if (_flightFrom != null) {
@@ -309,27 +198,6 @@ class _ItemViewState extends ConsumerState<ItemView> {
 
   void _close() => Navigator.of(context).pop();
 
-  /// A suggestion tapped: in with its defaults when nothing needs choosing, its photo flying from
-  /// its card to the tray as every add's does; else it opens in this one's place, grown out of that photo
-  void _suggest(MenuItem suggested, Rect? photo) {
-    final preference = ref.read(itemPreferenceProvider(suggested.id));
-    if (canQuickAdd(suggested, preference)) {
-      HapticFeedback.selectionClick();
-      final cart = ref.read(cartProvider.notifier);
-      trayFlights.fly(
-        from: photo,
-        radius: Ninja.tileRadius,
-        photo: suggested.pictureUri,
-        reduced: reduceMotion(context),
-        land: () => cart.addItem(suggestedLine(suggested, 'Pairing', preference)),
-      );
-      return;
-    }
-    widget.route.quiet = true;
-    final from = photo == null || reduceMotion(context) ? null : (rect: photo, radius: Ninja.tileRadius);
-    Navigator.of(context).pushReplacement(ItemRoute(item: suggested, from: from, suggestion: 'Pairing'));
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -354,7 +222,7 @@ class _ItemViewState extends ConsumerState<ItemView> {
       key: _banner,
       height: bannerHeight,
       width: double.infinity,
-      child: _Photo(item: item, iconSize: 48),
+      child: ItemViewPhoto(item: item, iconSize: 48),
     );
 
     final body = Padding(
@@ -381,7 +249,7 @@ class _ItemViewState extends ConsumerState<ItemView> {
           ] else
             for (final (i, step) in _steps.indexed) ...[
               const SizedBox(height: 20),
-              _Question(
+              ItemQuestion(
                 key: _questionKeys[i],
                 customization: step,
                 picked: _picked[step.id] ?? const [],
@@ -389,7 +257,7 @@ class _ItemViewState extends ConsumerState<ItemView> {
                 onPick: (id) => _pick(step, id),
               ),
             ],
-          if (suggestions.isNotEmpty) ...[const SizedBox(height: 20), _GoesWellWith(items: suggestions, onPick: _suggest)],
+          if (suggestions.isNotEmpty) ...[const SizedBox(height: 20), GoesWellWith(items: suggestions, onPick: _suggest)],
           const SizedBox(height: 20),
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -437,7 +305,7 @@ class _ItemViewState extends ConsumerState<ItemView> {
           NinjaIconButton(onPress: () => setState(() => _quantity++), semanticLabel: l10n.ninjaMore, child: const Icon(LucideIcons.plus)),
           const SizedBox(width: 12),
           Expanded(
-            child: _AddButton(
+            child: ItemAddButton(
               label: label,
               total: !soldOut && ready ? money(_unitPrice * _quantity) : null,
               value: _unitPrice * _quantity,
@@ -498,7 +366,7 @@ class _ItemViewState extends ConsumerState<ItemView> {
                 end: 12,
                 child: Opacity(
                   opacity: quietly ? 1 : between(0.6, 1),
-                  child: _CloseButton(label: l10n.close, onTap: _close),
+                  child: ItemCloseButton(label: l10n.close, onTap: _close),
                 ),
               ),
             ],
@@ -517,391 +385,4 @@ class _ItemViewState extends ConsumerState<ItemView> {
     );
   }
 
-  Widget _flight(BuildContext context, double p, MediaQueryData media) {
-    final from = _flightFrom!;
-    final banner = _bannerRect(media);
-    final rect = Rect.lerp(from.rect, banner, p)!;
-    final radius = from.radius * (1 - p).clamp(0.0, 1.0);
-    return Positioned.fromRect(
-      rect: rect,
-      child: IgnorePointer(
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(radius),
-          child: _Photo(item: item, iconSize: 48),
-        ),
-      ),
-    );
-  }
-
-  /// Where the banner is now: its own place when laid out, else where it opens
-  Rect _bannerRect(MediaQueryData media) {
-    final box = _banner.currentContext?.findRenderObject() as RenderBox?;
-    if (box != null && box.attached && box.hasSize) return box.localToGlobal(Offset.zero) & box.size;
-    return Rect.fromLTWH(0, media.padding.top, media.size.width, (media.size.width * 7 / 16).clamp(0.0, 180.0));
-  }
-}
-
-/// An item's photo filling its frame, or the plate on the business's colour
-class _Photo extends StatelessWidget {
-  final MenuItem item;
-  final double iconSize;
-
-  const _Photo({required this.item, required this.iconSize});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.theme.colors;
-    final plate = ColoredBox(
-      color: c.primary,
-      child: Center(
-        child: Icon(LucideIcons.utensilsCrossed, size: iconSize, color: c.primaryForeground.withValues(alpha: 0.5)),
-      ),
-    );
-    Widget photo = item.pictureUri == null
-        ? plate
-        : CachedNetworkImage(
-            imageUrl: item.pictureUri!,
-            fit: BoxFit.cover,
-            errorWidget: (_, _, _) => plate,
-            placeholder: (_, _) => ColoredBox(color: c.muted),
-          );
-    if (!item.isAvailable) {
-      photo = ColorFiltered(
-        colorFilter: const ColorFilter.matrix([0.2126, 0.7152, 0.0722, 0, 0, 0.2126, 0.7152, 0.0722, 0, 0, 0.2126, 0.7152, 0.0722, 0, 0, 0, 0, 0, 1, 0]),
-        child: photo,
-      );
-    }
-    return SizedBox.expand(child: photo);
-  }
-}
-
-class _CloseButton extends StatelessWidget {
-  final String label;
-  final VoidCallback onTap;
-
-  const _CloseButton({required this.label, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) => Pressable(
-    onTap: onTap,
-    scale: 0.92,
-    semanticLabel: label,
-    child: ClipOval(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-        child: Container(
-          width: 40,
-          height: 40,
-          color: const Color(0x73000000),
-          child: const Icon(LucideIcons.x, size: 20, color: Colors.white),
-        ),
-      ),
-    ),
-  );
-}
-
-/// The main button: Add at the price, or the question still to answer; its words swap with a short blur
-class _AddButton extends StatelessWidget {
-  final String label;
-  final String? total;
-  final double value;
-  final VoidCallback? onPress;
-
-  const _AddButton({required this.label, required this.total, required this.value, required this.onPress});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    final c = theme.colors;
-    final style = context.localeText(theme.typography.body.copyWith(color: c.primaryForeground, fontWeight: FontWeight.w700));
-    return Pressable(
-      onTap: onPress,
-      scale: 0.98,
-      child: AnimatedOpacity(
-        opacity: onPress == null ? 0.5 : 1,
-        duration: Motion.fast,
-        child: Container(
-          height: 48,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: ShapeDecoration(color: c.primary, shape: const StadiumBorder()),
-          child: Row(
-            children: [
-              Expanded(
-                child: BlurSwap(
-                  child: Text(label, key: ValueKey(label), maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
-                ),
-              ),
-              if (total != null) ...[const SizedBox(width: 8), RollingNumber(total!, value: value, style: style)],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// One question: its name (and whether it must be answered) over its
-/// options as pills that fill when picked, with what each adds. Sent to by
-/// the button, it glows a moment.
-class _Question extends ConsumerWidget {
-  final ItemCustomization customization;
-  final List<int> picked;
-  final int flash;
-  final ValueChanged<int> onPick;
-
-  const _Question({super.key, required this.customization, required this.picked, required this.flash, required this.onPick});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = context.theme;
-    final c = theme.colors;
-    final locale = ref.watch(localeProvider);
-    final money = ref.watch(moneyProvider);
-    final unanswered = customization.isRequired && picked.isEmpty;
-    final nameStyle = BrandStyle.of(context).heading(context, theme.typography.name.copyWith(color: c.foreground));
-
-    final block = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Expanded(
-              child: Text(customization.name.getText(locale), style: nameStyle.copyWith(fontSize: theme.typography.name.fontSize)),
-            ),
-            const SizedBox(width: 12),
-            Text(
-              customization.isRequired ? l10n.required : l10n.ninjaOptional,
-              style: context.localeText(theme.typography.caption.copyWith(fontWeight: FontWeight.w500, color: unanswered ? c.destructive : c.mutedForeground)),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final option in customization.options)
-              _OptionPill(
-                name: option.name.getText(locale),
-                extra: option.isOutOfStock
-                    ? l10n.outOfStock
-                    : option.priceAdjustment > 0
-                    ? '+${money(option.priceAdjustment)}'
-                    : null,
-                on: picked.contains(option.id),
-                onTap: option.isOutOfStock ? null : () => onPick(option.id),
-              ),
-          ],
-        ),
-      ],
-    );
-
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        block,
-        // The glow: a ring that lights and fades, keyed so each send lights it again
-        if (flash > 0)
-          Positioned(
-            left: -8,
-            right: -8,
-            top: -8,
-            bottom: -8,
-            child: IgnorePointer(
-              child: _Glow(key: ValueKey(flash), color: c.primary),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _Glow extends StatefulWidget {
-  final Color color;
-
-  const _Glow({super.key, required this.color});
-
-  @override
-  State<_Glow> createState() => _GlowState();
-}
-
-class _GlowState extends State<_Glow> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1550))..forward();
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: _c,
-    builder: (context, _) {
-      // Lit for a beat, then fading
-      final t = ((_c.value * 1550 - 350) / 1200).clamp(0.0, 1.0);
-      return DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Ninja.panelRadius),
-          border: Border.all(color: widget.color.withValues(alpha: 1 - Motion.exit.transform(t)), width: 2),
-        ),
-      );
-    },
-  );
-}
-
-class _OptionPill extends StatelessWidget {
-  final String name;
-  final String? extra;
-  final bool on;
-  final VoidCallback? onTap;
-
-  const _OptionPill({required this.name, required this.extra, required this.on, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    final c = theme.colors;
-    final ink = on ? c.primaryForeground : c.foreground;
-    return Pressable(
-      onTap: onTap,
-      scale: 0.97,
-      child: Opacity(
-        opacity: onTap == null ? 0.4 : 1,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          constraints: const BoxConstraints(minHeight: 40),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-          decoration: BoxDecoration(color: on ? c.primary : c.muted, borderRadius: BorderRadius.circular(Ninja.tileRadius)),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: Text(
-                  name,
-                  style: context.localeText(theme.typography.note.copyWith(fontWeight: FontWeight.w600, color: ink, height: 1.3)),
-                ),
-              ),
-              if (extra != null) ...[
-                const SizedBox(width: 6),
-                Text(
-                  extra!,
-                  style: context.localeText(theme.typography.caption.copyWith(color: ink.withValues(alpha: 0.75), fontFeatures: NinjaTypography.tabular)),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// What goes well with the item: a small card each, in the business's
-/// order, sideways when there are more than fit. A pick says where its
-/// card's photo is on screen, for its flight.
-class _GoesWellWith extends ConsumerStatefulWidget {
-  final List<MenuItem> items;
-  final void Function(MenuItem item, Rect? photo) onPick;
-
-  const _GoesWellWith({required this.items, required this.onPick});
-
-  @override
-  ConsumerState<_GoesWellWith> createState() => _GoesWellWithState();
-}
-
-class _GoesWellWithState extends ConsumerState<_GoesWellWith> {
-  final _photos = <int, GlobalKey>{};
-
-  Rect? _photoOf(MenuItem item) {
-    final box = _photos[item.id]?.currentContext?.findRenderObject() as RenderBox?;
-    if (box == null || !box.attached || !box.hasSize) return null;
-    return box.localToGlobal(Offset.zero) & box.size;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final items = widget.items;
-    final l10n = AppLocalizations.of(context)!;
-    final theme = context.theme;
-    final c = theme.colors;
-    final locale = ref.watch(localeProvider);
-    final money = ref.watch(moneyProvider);
-    final nameStyle = BrandStyle.of(context).heading(context, theme.typography.name.copyWith(color: c.foreground));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(l10n.goesWellWith, style: nameStyle.copyWith(fontSize: theme.typography.name.fontSize)),
-        const SizedBox(height: 10),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (final (i, item) in items.indexed) ...[
-                if (i > 0) const SizedBox(width: 10),
-                Pressable(
-                  onTap: () => widget.onPick(item, _photoOf(item)),
-                  scale: 0.98,
-                  semanticLabel: l10n.addSuggestion(item.name.getText(locale)),
-                  child: Container(
-                    width: 144,
-                    clipBehavior: Clip.antiAlias,
-                    decoration: BoxDecoration(color: c.muted.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(Ninja.tileRadius)),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        AspectRatio(
-                          key: _photos.putIfAbsent(item.id, GlobalKey.new),
-                          aspectRatio: 4 / 3,
-                          child: _Photo(item: item, iconSize: 24),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      item.name.getText(locale),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: context.localeText(theme.typography.note.copyWith(fontWeight: FontWeight.w500, color: c.foreground)),
-                                    ),
-                                    Text(
-                                      money(item.effectivePrice),
-                                      style: context.localeText(
-                                        theme.typography.caption.copyWith(color: c.mutedForeground, fontFeatures: NinjaTypography.tabular),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Container(
-                                width: 28,
-                                height: 28,
-                                decoration: BoxDecoration(color: c.primary, shape: BoxShape.circle),
-                                child: Icon(LucideIcons.plus, size: 16, color: c.primaryForeground),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
-    );
-  }
 }
