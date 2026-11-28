@@ -9,7 +9,6 @@ import '../../core/widgets/pos_toast.dart';
 import '../../l10n/app_localizations.dart';
 import '../orders/models/order.dart';
 import '../places/models/place.dart';
-import '../places/stay_actions.dart';
 import '../sale/bill_actions.dart';
 import '../tickets/data/online_payments_repository.dart';
 import '../tickets/models/online_payment.dart';
@@ -49,19 +48,9 @@ class TicketActions {
     if (outcome != null && context.mounted) context.go('/');
   }
 
-  // Same rule for Void, server-enforced too: time that has not landed yet
-  // is money, and a void would write it off unseen
+  /// A running clock is ended first, as on the order screen (sale/bill_actions)
   Future<void> voidGuarded(Stay? activeSession) async {
-    if (activeSession == null) return voidBill();
-    final l10n = _l10n;
-    final end = await showConfirmDialog(
-      context,
-      title: l10n.voidWithSessionTitle,
-      cancelLabel: l10n.goBack,
-      actionLabel: l10n.endSessionButton,
-      destructive: true,
-    );
-    if (end && context.mounted) await StayActions(ref, context).endStay(activeSession.id);
+    if (await clearToVoid(context, ref, activeSession)) await voidBill();
   }
 
   Future<void> discard() async {

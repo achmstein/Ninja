@@ -82,3 +82,21 @@ PartAmountProblem partAmountProblem(double amount, double items, double left, {r
   if (!clockRunning && amount >= left) return PartAmountProblem.paysAll;
   return PartAmountProblem.none;
 }
+
+/// Whether paying a bill starts by asking who is paying: when it is more
+/// than one person's, and always under a running clock (somebody may be
+/// leaving while the others play on, and pays what they had with whatever
+/// they choose towards the time). Otherwise it is the bill's whole payment.
+bool asksWhoPays(List<Payer> payers, {required bool clockRunning}) => payers.length >= 2 || clockRunning;
+
+/// What one payer pays as their own part: their items with their share of
+/// the bill's service, tax and discount. Null when that is the bill's whole
+/// payment instead: nothing of theirs to pay, or, with the bill's time all on
+/// it, all that is left (the last part is the bill's rest, its ordinary
+/// payment, which closes it). Under a running clock the bill is not whole
+/// yet, so what is on it so far is never its rest.
+double? payerPartAmount(Payer payer, TicketDetail ticket, {required bool clockRunning}) {
+  final share = payerShare(payer, ticket.lines, ticket.total);
+  if (share <= 0 || (!clockRunning && share >= billLeftToPay(ticket))) return null;
+  return share;
+}

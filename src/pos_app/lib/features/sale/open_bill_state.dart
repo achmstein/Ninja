@@ -102,7 +102,7 @@ mixin OpenBillState<W extends ConsumerStatefulWidget> on ConsumerState<W>, BillP
     final stay = sessionId == null ? null : ref.read(stayProvider(sessionId)).value;
     final payers = payersOf(ticket.lines);
     final clockRunning = stay?.isRunning ?? false;
-    if (payers.length < 2 && !clockRunning) return _settle();
+    if (!asksWhoPays(payers, clockRunning: clockRunning)) return _settle();
 
     final left = billLeftToPay(ticket);
     final title = billTitle(context, ticket);
@@ -123,11 +123,8 @@ mixin OpenBillState<W extends ConsumerStatefulWidget> on ConsumerState<W>, BillP
     }
     final payer = choice.payer;
     if (payer == null) return _settle();
-    // Their items carry their share of the bill's service, tax and discount.
-    // The last part is the bill's rest: that is its ordinary payment, which closes it
-    final share = payerShare(payer, ticket.lines, ticket.total);
-    // Under a running clock the bill is not whole yet: what is on it so far is never its rest
-    if (share <= 0 || (!clockRunning && share >= left)) return _settle();
+    final share = payerPartAmount(payer, ticket, clockRunning: clockRunning);
+    if (share == null) return _settle();
     await showPartPayment(
       context,
       ticketId: ticketId,

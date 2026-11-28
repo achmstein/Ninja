@@ -77,6 +77,38 @@ class _Shifts implements ShiftsRepository {
 }
 
 void main() {
+  group('who pays', () {
+    final mona = _line(1, 'Latte', total: 60, customerId: 'u1', customerName: 'Mona');
+    final omar = _line(2, 'Cake', total: 40, customerName: 'Omar');
+    TicketDetail bill(List<TicketLineView> lines, {double total = 100, double partPaid = 0}) => TicketDetail(
+          id: 9,
+          type: TicketType.table,
+          status: TicketStatus.open,
+          lines: lines,
+          total: total,
+          partPaid: partPaid,
+        );
+
+    test("asked only when it is more than one person's, or a clock runs", () {
+      expect(asksWhoPays(payersOf([mona]), clockRunning: false), isFalse);
+      expect(asksWhoPays(payersOf([mona, omar]), clockRunning: false), isTrue);
+      expect(asksWhoPays(payersOf([mona]), clockRunning: true), isTrue);
+    });
+
+    test("one person's part carries their share of the service and tax", () {
+      final ticket = bill([mona, omar], total: 120);
+      final payer = payersOf(ticket.lines).first;
+      expect(payerPartAmount(payer, ticket, clockRunning: false), 72);
+    });
+
+    test("the last of it is the bill's whole payment, unless a clock still runs", () {
+      final ticket = bill([mona, omar], total: 100, partPaid: 40);
+      final payer = payersOf(ticket.lines).first;
+      expect(payerPartAmount(payer, ticket, clockRunning: false), isNull);
+      expect(payerPartAmount(payer, ticket, clockRunning: true), 60);
+    });
+  });
+
   setUpAll(loadTillFonts);
 
   group('who can pay their own part', () {
