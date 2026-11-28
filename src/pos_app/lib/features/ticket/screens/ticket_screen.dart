@@ -6,27 +6,19 @@ import 'package:go_router/go_router.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
 import '../../../core/auth/auth_service.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
-import '../../../core/models/money.dart';
-import '../../../core/network/api_errors.dart';
 import '../../../core/services/branch_names.dart';
-import '../../../core/printing/print_service.dart';
 import '../../../core/sending/sending.dart';
 import '../../../core/sending/sending_lines.dart';
 import 'package:ninja_app_core/theme/app_theme.dart';
-import 'package:ninja_app_core/widgets/confirm_dialog.dart';
-import '../../../core/widgets/pos_toast.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../floor/widgets/bill_card.dart' show ticketTypeLabel;
 import '../../orders/models/order.dart';
 import '../../orders/providers/pending_orders_provider.dart';
 import '../../orders/widgets/pending_orders.dart';
-import '../../places/models/place.dart';
 import '../../places/providers/places_provider.dart';
-import '../../places/stay_actions.dart';
 import '../../places/status.dart';
 import '../../places/widgets/stay_bar.dart';
 import '../../places/widgets/stay_members.dart';
-import '../../sale/bill_actions.dart';
 import '../../sale/bill_lines.dart';
 import '../../tickets/models/online_payment.dart';
 import '../../tickets/models/pricing.dart';
@@ -35,13 +27,10 @@ import '../widgets/online_payments_card.dart';
 import '../../tickets/models/ticket_detail.dart';
 import '../../tickets/providers/tickets_provider.dart';
 import '../../tickets/data/tickets_repository.dart';
-import '../dialogs/discard_dialog.dart';
-import '../dialogs/refund_dialog.dart';
 import '../dialogs/change_tender_dialog.dart';
-import '../dialogs/void_dialog.dart';
-import '../dialogs/discount_dialog.dart';
 import '../lines.dart';
 import '../../../core/theme/type_roles.dart';
+import '../ticket_actions.dart';
 import '../widgets/ticket_header.dart';
 import '../widgets/ticket_lines.dart';
 import '../widgets/bill_record.dart';
@@ -156,7 +145,7 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
     if (!ticket.isOpen) return;
     // The listener may fire during initState; the dialog needs a frame
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _settle(ticket);
+      if (mounted) _actions.settle(ticket);
     });
   }
 
@@ -168,114 +157,7 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
     });
   }
 
-  Future<void> _settle(
-    TicketDetail ticket, {
-    List<Order> waiting = const [],
-    Stay? activeSession,
-    List<StayMember> members = const [],
-  }) async {
-    // The guards and the settle page are the order screen's too (sale/bill_actions)
-    final outcome =
-        await settleBill(context, ref, ticket, waiting: waiting, activeSession: activeSession, members: members);
-    // Paid, the bill is done: Done (or the way back) from the settled page goes on to the open bills, not
-    // back to a closed bill with nothing left to do on it. Left unpaid, the cashier is back on the bill
-    if (outcome != null && mounted) context.go('/');
-  }
-
-  // Same rule for Void, server-enforced too: time that has not landed yet
-  // is money, and a void would write it off unseen
-  Future<void> _voidGuarded(Stay? activeSession) async {
-    if (activeSession == null) return _void();
-    final l10n = AppLocalizations.of(context)!;
-    final end = await showConfirmDialog(
-      context,
-      title: l10n.voidWithSessionTitle,
-      cancelLabel: l10n.goBack,
-      actionLabel: l10n.endSessionButton,
-      destructive: true,
-    );
-    if (end && mounted) await StayActions(ref, context).endStay(activeSession.id);
-  }
-
-  Future<void> _discard() async {
-    final discarded = await showDiscardDialog(context, widget.ticketId);
-    if (discarded && mounted) context.go('/');
-  }
-
-  Future<void> _void() async {
-    // The orders on the bill took their ingredients when they were confirmed
-    final lines = ref.read(ticketProvider(widget.ticketId)).value?.lines ?? const [];
-    final orderIds = {for (final line in lines) ?line.orderId}.toList();
-    final voided = await showVoidDialog(context, widget.ticketId, orderIds: orderIds);
-    if (voided && mounted) context.go('/');
-  }
-
-  Future<void> _discount(TicketDetail ticket) async {
-    await showDiscountDialog(context, ticket);
-  }
-
-  Future<void> _refund(TicketDetail ticket) async {
-    await showRefundDialog(context, ticket);
-  }
-
-  // Money a guest paid from their phone goes back through the provider,
-  // while the bill is still open
-  Future<void> _refundOnline(OnlinePaymentView payment) async {
-    final l10n = AppLocalizations.of(context)!;
-    final name = (payment.payerName ?? '').trim().isNotEmpty ? payment.payerName!.trim() : l10n.guest;
-    final sure = await showConfirmDialog(
-      context,
-      title: l10n.refundOnlineTitle(money(context, payment.amount + payment.fee), name),
-      description: l10n.refundOnlineHint,
-      cancelLabel: l10n.goBack,
-      actionLabel: l10n.refundOnline,
-      destructive: true,
-    );
-    if (!sure || !mounted) return;
-    setState(() => _busy = true);
-    try {
-      final done = await ref.read(onlinePaymentsRepositoryProvider).refund(payment.key);
-      ref.invalidate(onlinePaymentsProvider(widget.ticketId));
-      ref.invalidate(ticketProvider(widget.ticketId));
-      if (mounted) {
-        showPosToast(
-          context,
-          done ? PosToastType.success : PosToastType.info,
-          done ? l10n.onlineRefundedToast : l10n.onlineRefundPendingToast,
-        );
-      }
-    } catch (e) {
-      if (mounted) showPosToast(context, PosToastType.error, describeError(e, l10n));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  // A guest who left the checkout without paying holds their share for a
-  // while; the till lets it go so the share can be paid again
-  Future<void> _releaseOnline(OnlinePaymentView payment) async {
-    final l10n = AppLocalizations.of(context)!;
-    setState(() => _busy = true);
-    try {
-      await ref.read(onlinePaymentsRepositoryProvider).cancel(payment.key);
-      ref.invalidate(onlinePaymentsProvider(widget.ticketId));
-      if (mounted) showPosToast(context, PosToastType.success, l10n.onlineReleasedToast);
-    } catch (e) {
-      if (mounted) showPosToast(context, PosToastType.error, describeError(e, l10n));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _print(TicketDetail ticket) async {
-    final l10n = AppLocalizations.of(context)!;
-    try {
-      await ref.read(printServiceProvider).printReceipt(ticket, l10n: l10n, locale: Localizations.localeOf(context));
-      if (mounted) showPosToast(context, PosToastType.success, l10n.printed);
-    } catch (e) {
-      if (mounted) showPosToast(context, PosToastType.error, describePrintError(e, l10n));
-    }
-  }
+  TicketActions get _actions => TicketActions(ref, context, widget.ticketId, onBusy: _setBusy);
 
   void _toggleSelecting() => setState(() {
         _selecting = !_selecting;
@@ -409,9 +291,9 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
         canDiscard: canDiscard,
         canVoid: canVoid,
         onToggleSelecting: _toggleSelecting,
-        onDiscard: _discard,
-        onVoid: () => _voidGuarded(activeSession),
-        onDiscount: () => _discount(ticket),
+        onDiscard: _actions.discard,
+        onVoid: () => _actions.voidGuarded(activeSession),
+        onDiscount: () => _actions.discount(ticket),
       ),
     );
 
@@ -516,8 +398,8 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
         OnlinePaymentsCard(
           ticket: ticket,
           payments: online,
-          onRefund: _busy ? null : _refundOnline,
-          onRelease: _busy ? null : _releaseOnline,
+          onRefund: _busy ? null : _actions.refundOnline,
+          onRelease: _busy ? null : _actions.releaseOnline,
         ),
       ],
       if (ticket.isVoided) ...[
@@ -571,9 +453,9 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
       // server has not got all of
       onSettle: lines.isEmpty || online.anyPending || sends.isNotEmpty
           ? null
-          : () => _settle(ticket, waiting: waiting, activeSession: activeSession, members: session?.members ?? const []),
-      onPrint: () => _print(ticket),
-      onRefund: () => _refund(ticket),
+          : () => _actions.settle(ticket, waiting: waiting, activeSession: activeSession, members: session?.members ?? const []),
+      onPrint: () => _actions.print(ticket),
+      onRefund: () => _actions.refund(ticket),
       onAssign: () => _assign(ticket),
       onMove: () => _move(ticket),
     );
