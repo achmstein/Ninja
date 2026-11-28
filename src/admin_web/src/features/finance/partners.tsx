@@ -5,8 +5,6 @@ import { Handshake, Plus } from 'lucide-react'
 import { type PartnerView } from '@ninja/api/finance'
 import { useAllowedBranches } from '@ninja/web-core/branches'
 import { useBranchStore } from '@/stores/branch-store'
-import { formatDay } from '@/lib/business-day'
-import { downloadCsv } from '@/lib/csv'
 import { useLocalized, useT } from '@/lib/i18n'
 import { formatEgp, toNumber } from '@/lib/money'
 import { editablePhone, showPhone } from '@/lib/phone'
@@ -15,15 +13,12 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
-import { DatePicker } from '@/components/date-picker'
 import { EmptyState } from '@/components/empty-state'
 import { EntityAvatar } from '@/components/entity-avatar'
 import { EntitySheet, SheetActions } from '@/components/entity-sheet'
 import { ErrorState } from '@/components/error-state'
-import { ExportButton } from '@/components/export-button'
 import { SwitchRow } from '@/components/field'
 import { Main } from '@/components/layout/main'
 import { Dot, ListRow } from '@/components/list-row'
@@ -31,10 +26,9 @@ import { Money } from '@/components/money'
 import { PageHeader } from '@/components/page-header'
 import { Section } from '@/components/section'
 import { AccountsTabs } from './accounts-tabs'
-import { LedgerList } from './components/ledger-list'
-import { PARTNER_ENTRY, partnerEntryLabel, sourceLabel } from './format'
 import { remainingShare, shareFits } from './partner-shares'
-import { partnerLedgerQueryOptions, partnersQueryOptions } from './queries'
+import { PartnerLedger } from './partners-parts'
+import { partnersQueryOptions } from './queries'
 import { useFinanceActions } from './use-finance-actions'
 
 const route = getRouteApi('/_authenticated/finance/partners')
@@ -339,142 +333,5 @@ function PartnerForm({ partner, onSaved }: { partner: PartnerView | null; onSave
         </Button>
       </SheetActions>
     </form>
-  )
-}
-
-function PartnerLedger({ partner }: { partner: PartnerView }) {
-  const t = useT()
-  const partnerId = toNumber(partner.id)
-  const ledger = useQuery(partnerLedgerQueryOptions(partnerId))
-  const { postPartnerEntry, isPending } = useFinanceActions()
-
-  const [adding, setAdding] = useState(false)
-  const [type, setType] = useState(String(PARTNER_ENTRY.contribution))
-  const [amount, setAmount] = useState('')
-  const [date, setDate] = useState(formatDay(new Date()))
-  const [note, setNote] = useState('')
-
-  const balance = toNumber(ledger.data?.balance ?? partner.balance)
-
-  const exportCsv = () =>
-    downloadCsv(
-      `partner-${partner.name}`,
-      [t('date'), t('type'), t('note'), t('source'), t('amount')],
-      (ledger.data?.entries ?? []).map((e) => [
-        e.date,
-        partnerEntryLabel(e.type, t),
-        e.note,
-        sourceLabel(e.source, e.recordedBy, t),
-        toNumber(e.signed),
-      ])
-    )
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    try {
-      await postPartnerEntry(partnerId, {
-        type: Number(type),
-        amount: parseFloat(amount),
-        date,
-        note: note.trim() || null,
-      })
-      setAdding(false)
-      setAmount('')
-      setNote('')
-    } catch {
-      // toasted by useFinanceActions
-    }
-  }
-
-  return (
-    <div className='space-y-3'>
-      <div className='flex flex-wrap items-center justify-between gap-2'>
-        <div>
-          <div className='text-muted-foreground text-xs'>{balance < 0 ? t('partnerDrewNet') : t('partnerBalance')}</div>
-          <div className={cn('text-lg font-semibold tabular-nums', balance < 0 && 'text-destructive')}>
-            {formatEgp(Math.abs(balance))}
-          </div>
-        </div>
-        {!adding && (
-          <div className='flex gap-2'>
-            <ExportButton size='sm' onExport={exportCsv} disabled={(ledger.data?.entries.length ?? 0) === 0} />
-            <Button type='button' variant='outline' size='sm' onClick={() => setAdding(true)}>
-              <Plus />
-              {t('addLedgerEntry')}
-            </Button>
-          </div>
-        )}
-      </div>
-
-      {adding && (
-        <form onSubmit={submit} className='bg-muted/40 space-y-3 rounded-lg border p-3'>
-          <div className='grid gap-3 sm:grid-cols-3'>
-            <div className='flex flex-col gap-1.5'>
-              <Label>{t('type')}</Label>
-              <Select value={type} onValueChange={setType}>
-                <SelectTrigger className='h-9 w-full'>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {[PARTNER_ENTRY.contribution, PARTNER_ENTRY.drawing].map((v) => (
-                    <SelectItem key={v} value={String(v)}>
-                      {partnerEntryLabel(v, t)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className='flex flex-col gap-1.5'>
-              <Label htmlFor='partner-amount'>{t('amount')}</Label>
-              <Input
-                id='partner-amount'
-                type='number'
-                min='0'
-                step='any'
-                inputMode='decimal'
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                autoFocus
-                required
-              />
-            </div>
-            <div className='flex flex-col gap-1.5'>
-              <Label htmlFor='partner-date'>{t('date')}</Label>
-              <DatePicker id='partner-date' value={date} onChange={setDate} disabled={(d) => d > new Date()} />
-            </div>
-          </div>
-          <div className='flex flex-col gap-1.5'>
-            <Label htmlFor='partner-note'>{t('note')}</Label>
-            <Input id='partner-note' value={note} onChange={(e) => setNote(e.target.value)} />
-          </div>
-          <div className='flex justify-end gap-2'>
-            <Button type='button' variant='ghost' size='sm' onClick={() => setAdding(false)}>
-              {t('cancel')}
-            </Button>
-            <Button type='submit' size='sm' disabled={isPending || !(parseFloat(amount) > 0)}>
-              {isPending && <Spinner />}
-              {t('post')}
-            </Button>
-          </div>
-        </form>
-      )}
-
-      {ledger.isLoading ? (
-        <Skeleton className='h-24' />
-      ) : (
-        <LedgerList
-          emptyMessage={t('ledgerEmpty')}
-          lines={(ledger.data?.entries ?? []).map((e) => ({
-            id: e.id,
-            label: partnerEntryLabel(e.type, t),
-            signed: e.signed,
-            date: e.date,
-            note: e.note,
-            source: e.source,
-            recordedBy: e.recordedBy,
-          }))}
-        />
-      )}
-    </div>
   )
 }

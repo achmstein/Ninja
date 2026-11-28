@@ -1,16 +1,15 @@
 import { useId, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { isOwner } from '@/config/oidc-config'
-import { KeyRound, Trash2 } from 'lucide-react'
+import { KeyRound } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
 import { type EmployeeView } from '@ninja/api/payroll'
 import { useAllowedBranches } from '@ninja/web-core/branches'
 import { useBranchStore } from '@/stores/branch-store'
 import { formatDay } from '@/lib/business-day'
-import { useLocale, useLocalized, useT } from '@/lib/i18n'
+import { useLocalized, useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { editablePhone } from '@/lib/phone'
-import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -18,7 +17,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { Combobox } from '@/components/combobox'
-import { ConfirmDialog } from '@/components/confirm-dialog'
 import { DatePicker } from '@/components/date-picker'
 import { EntitySheet, SheetActions } from '@/components/entity-sheet'
 import { InfoTip } from '@/components/info-tip'
@@ -27,8 +25,9 @@ import { customersService } from '@/features/customers/services/customers-servic
 import { getCustomerDisplayName } from '@/features/customers/types'
 import { AddStaffDialog } from '@/features/staff/components/add-staff-dialog'
 import { getEmployeeOptions } from '../api/queries'
-import { PAY_SCHEME, payLabel, readableDay, schemeLabel } from '../format'
+import { PAY_SCHEME, schemeLabel } from '../format'
 import { usePayrollActions } from '../use-payroll-actions'
+import { EmploymentSection, PayTermsSection } from './employee-sheet-parts'
 import { LedgerSection } from './ledger-section'
 
 type EmployeeSheetProps = {
@@ -90,9 +89,6 @@ export function EmployeeSheet({ employeeId, isNew, onClose }: EmployeeSheetProps
     </EntitySheet>
   )
 }
-
-// ---------------------------------------------------------------------------
-// Who they are (and, for a new hire, what they start on)
 
 export function EmployeeForm({
   employee,
@@ -340,241 +336,5 @@ export function EmployeeForm({
 
       {inSheet ? <SheetActions>{saveButton}</SheetActions> : <div className='flex justify-end'>{saveButton}</div>}
     </form>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// How they are paid: the terms in force, the history, a dated change
-
-export function PayTermsSection({ employee }: { employee: EmployeeView }) {
-  const t = useT()
-  const locale = useLocale()
-  const auth = useAuth()
-  // Changing pay is the owner's call; a manager sees it, not the button
-  const owner = isOwner(auth.user)
-  const { setPayTerms, isPending } = usePayrollActions()
-  const [editing, setEditing] = useState(false)
-  const [scheme, setScheme] = useState(String(employee.currentTerms?.scheme ?? PAY_SCHEME.daily))
-  const [rate, setRate] = useState('')
-  const [effectiveFrom, setEffectiveFrom] = useState(formatDay(new Date()))
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    try {
-      await setPayTerms(toNumber(employee.id), {
-        scheme: Number(scheme),
-        rate: parseFloat(rate),
-        effectiveFrom,
-      })
-      setEditing(false)
-      setRate('')
-    } catch {
-      // toasted by usePayrollActions
-    }
-  }
-
-  return (
-    <div className='space-y-3'>
-      <div className='flex flex-wrap items-center justify-between gap-2'>
-        <span className='text-lg font-semibold tabular-nums'>{payLabel(employee.currentTerms, t)}</span>
-        {!editing && owner && (
-          <Button type='button' variant='outline' size='sm' onClick={() => setEditing(true)}>
-            {t('changePay')}
-          </Button>
-        )}
-      </div>
-
-      {editing && (
-        <form
-          onSubmit={submit}
-          className='bg-muted/40 grid gap-3 rounded-lg border p-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end'
-        >
-          <div className='flex flex-col gap-1.5'>
-            <Label>{t('payScheme')}</Label>
-            <Select value={scheme} onValueChange={setScheme}>
-              <SelectTrigger className='h-9 w-full'>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={String(PAY_SCHEME.monthly)}>{schemeLabel(PAY_SCHEME.monthly, t)}</SelectItem>
-                <SelectItem value={String(PAY_SCHEME.daily)}>{schemeLabel(PAY_SCHEME.daily, t)}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className='flex flex-col gap-1.5'>
-            <Label htmlFor='terms-rate'>
-              {Number(scheme) === PAY_SCHEME.daily ? t('ratePerDay') : t('salaryPerMonth')}
-            </Label>
-            <Input
-              id='terms-rate'
-              type='number'
-              min='0'
-              step='any'
-              inputMode='decimal'
-              value={rate}
-              onChange={(e) => setRate(e.target.value)}
-              autoFocus
-              required
-            />
-          </div>
-          <div className='flex flex-col gap-1.5'>
-            <Label htmlFor='terms-from'>{t('effectiveFrom')}</Label>
-            <DatePicker id='terms-from' value={effectiveFrom} onChange={setEffectiveFrom} />
-          </div>
-          <div className='flex h-9 items-center gap-2'>
-            <Button type='button' variant='ghost' size='sm' onClick={() => setEditing(false)}>
-              {t('cancel')}
-            </Button>
-            <Button type='submit' size='sm' disabled={isPending || !(parseFloat(rate) > 0)}>
-              {isPending && <Spinner />}
-              {t('save')}
-            </Button>
-          </div>
-        </form>
-      )}
-
-      {employee.terms.length > 1 && (
-        <ul className='text-muted-foreground divide-y text-xs'>
-          {employee.terms.map((terms) => (
-            <li key={terms.effectiveFrom} className='flex justify-between py-1 tabular-nums'>
-              <span>
-                {t('fromDate', {
-                  date: readableDay(terms.effectiveFrom, locale, t),
-                })}
-              </span>
-              <span>{payLabel(terms, t)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// Still here, or left on a date
-
-export function EmploymentSection({
-  employee,
-  inSheet = false,
-  showSince = true,
-  onDeleted,
-}: {
-  employee: EmployeeView
-  /** Where to go once they are deleted: their page or sheet is gone */
-  onDeleted: () => void
-  /** False where the dates are already on show: the button alone, at the end */
-  showSince?: boolean
-  /** Inside a sheet, Mark left (or Rehire) is the footer's way out */
-  inSheet?: boolean
-}) {
-  const t = useT()
-  const locale = useLocale()
-  const { leave, rehire, deleteEmployee, isPending } = usePayrollActions()
-  const [leaveOpen, setLeaveOpen] = useState(false)
-  const [deleteOpen, setDeleteOpen] = useState(false)
-  const [date, setDate] = useState(formatDay(new Date()))
-
-  const confirm = async () => {
-    try {
-      if (employee.isActive) await leave(toNumber(employee.id), date)
-      else await rehire(toNumber(employee.id), date)
-      setLeaveOpen(false)
-    } catch {
-      // toasted by usePayrollActions
-    }
-  }
-
-  const confirmDelete = async () => {
-    try {
-      await deleteEmployee(toNumber(employee.id))
-      setDeleteOpen(false)
-      onDeleted()
-    } catch {
-      // toasted by usePayrollActions: the server says why they stay
-    }
-  }
-
-  // Delete sits beside the way out: for a record made by mistake
-  const deleteButton = (
-    <Button
-      type='button'
-      variant='ghost'
-      size={inSheet ? 'default' : 'sm'}
-      className='text-muted-foreground hover:text-destructive'
-      onClick={() => setDeleteOpen(true)}
-    >
-      <Trash2 />
-      {t('deleteEmployee')}
-    </Button>
-  )
-
-  return (
-    <div className={cn('flex flex-wrap items-center gap-2 text-sm', showSince ? 'justify-between' : 'justify-end')}>
-      {showSince && (
-        <span className='text-muted-foreground'>
-          {employee.isActive
-            ? t('workingSince', {
-                date: readableDay(employee.startedOn, locale, t),
-              })
-            : t('leftOn', { date: readableDay(employee.endedOn, locale, t) })}
-        </span>
-      )}
-      {inSheet ? (
-        <SheetActions side='start'>
-          {deleteButton}
-          <Button
-            type='button'
-            variant={employee.isActive ? 'ghost' : 'outline'}
-            className={employee.isActive ? 'text-destructive hover:text-destructive' : undefined}
-            onClick={() => setLeaveOpen(true)}
-          >
-            {employee.isActive ? t('markLeft') : t('rehire')}
-          </Button>
-        </SheetActions>
-      ) : (
-        <div className='flex items-center gap-1'>
-          {deleteButton}
-          <Button
-            type='button'
-            variant={employee.isActive ? 'ghost' : 'outline'}
-            size='sm'
-            className={employee.isActive ? 'text-muted-foreground' : undefined}
-            onClick={() => setLeaveOpen(true)}
-          >
-            {employee.isActive ? t('markLeft') : t('rehire')}
-          </Button>
-        </div>
-      )}
-
-      <ConfirmDialog
-        open={deleteOpen}
-        onOpenChange={setDeleteOpen}
-        destructive
-        title={t('deleteEmployeeQuestion')}
-        desc={t('deleteEmployeeHint')}
-        confirmText={t('deleteEmployee')}
-        isLoading={isPending}
-        handleConfirm={confirmDelete}
-      />
-
-      <ConfirmDialog
-        open={leaveOpen}
-        onOpenChange={setLeaveOpen}
-        destructive={employee.isActive}
-        title={employee.isActive ? t('markLeftQuestion') : t('rehireQuestion')}
-        desc={
-          <div className='space-y-3'>
-            <div className='flex flex-col gap-1.5'>
-              <Label htmlFor='employment-date'>{employee.isActive ? t('lastDay') : t('startedOn')}</Label>
-              <DatePicker id='employment-date' value={date} onChange={setDate} />
-            </div>
-          </div>
-        }
-        confirmText={employee.isActive ? t('markLeft') : t('rehire')}
-        isLoading={isPending}
-        handleConfirm={confirm}
-      />
-    </div>
   )
 }
