@@ -1,13 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo } from 'react'
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { getRouteApi } from '@tanstack/react-router'
 import { ArrowUpDown, Search, UserRound, Users } from 'lucide-react'
 import { getGuests } from '@ninja/api/ordering'
 import { useFeatures } from '@/lib/brand'
-import { useLocale, useT, type TranslationKey } from '@/lib/i18n'
+import { useT } from '@/lib/i18n'
 import { showPhone } from '@/lib/phone'
-import { cn } from '@/lib/utils'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -19,46 +16,36 @@ import {
 import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Spinner } from '@/components/ui/spinner'
 import { EmptyState } from '@/components/empty-state'
-import { EntityAvatar } from '@/components/entity-avatar'
 import { ErrorState } from '@/components/error-state'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/page-header'
 import { OldBalancesButton } from '@/features/accounts/components/old-balances-dialog'
 import { accountsService } from '@/features/accounts/services/accounts-service'
 import { useLoyaltyAccounts } from '@/features/loyalty/hooks/use-loyalty'
-import { tierColors, type LoyaltyTier } from '@/features/loyalty/types'
-import { formatEgp, relativeTime } from '@/features/orders/status'
-import { AddCustomerButton, AddedAtCounterBadge } from './components/counter-customer'
+import { AddCustomerButton } from './components/counter-customer'
 import { CustomerPanel } from './components/customer-panel'
 import { CustomerStats } from './components/customer-stats'
 import { GuestPanel } from './components/guest-panel'
 import { allowedFilter, type CustomerFilter } from './filter'
 import { customersKeys, useCustomerCount } from './hooks/use-customers'
+import {
+  type Column,
+  DrawnRows,
+  EVERYONE,
+  GUESTS_PAGE,
+  ListRow,
+  MOST_FOUND,
+  More,
+  STAFF_ROLES,
+  columnLabels,
+  columnWidths,
+  route,
+  sortLabels,
+} from './index-parts'
 import { customersService } from './services/customers-service'
 import { sortRows, type CustomerRow, type CustomerSort } from './sort'
 import { getCustomerDisplayName } from './types'
-
-const route = getRouteApi('/_authenticated/customers/')
-
-// Staff accounts live on the Staff page
-const STAFF_ROLES = 'Admin,Owner,Cashier'
-// The whole directory in one read: it is sorted here, by what other services know
-const EVERYONE = 20000
-// A search's answers, ranked by the server
-const MOST_FOUND = 200
-const GUESTS_PAGE = 40
-// Rows drawn at first, and added each time the end scrolls into view
-const DRAWN_AT_A_TIME = 60
-
-const sortLabels: Record<CustomerSort, TranslationKey> = {
-  lastOrder: 'lastOrder',
-  spent: 'customerSpent',
-  owes: 'owes',
-  points: 'customerPoints',
-  name: 'name',
-}
 
 /**
  * Customers as one list across the page, then one customer as a page of
@@ -408,146 +395,5 @@ export function Customers() {
         )}
       </section>
     </Main>
-  )
-}
-
-type Column = 'lastOrder' | 'orders' | 'spent' | 'owes' | 'points'
-
-const columnWidths: Record<Column, string> = {
-  lastOrder: '8rem',
-  orders: '5rem',
-  spent: '7rem',
-  owes: '7rem',
-  points: '6rem',
-}
-
-const columnLabels: Record<Column, TranslationKey> = {
-  lastOrder: 'lastOrder',
-  orders: 'orders',
-  spent: 'customerSpent',
-  owes: 'owes',
-  points: 'customerPoints',
-}
-
-/** A long list drawn a screenful at a time: the rows are all here, the page stays light */
-function DrawnRows({
-  rows,
-  columns,
-  onOpen,
-}: {
-  rows: CustomerRow[]
-  columns: Column[]
-  onOpen: (id: string) => void
-}) {
-  const [drawn, setDrawn] = useState(DRAWN_AT_A_TIME)
-  return (
-    <ScrollArea className='min-h-0 flex-1'>
-      {rows.slice(0, drawn).map((row) => (
-        <ListRow key={row.id} row={row} columns={columns} onOpen={onOpen} />
-      ))}
-      <More more={drawn < rows.length} loading={false} onMore={() => setDrawn((n) => n + DRAWN_AT_A_TIME)} />
-    </ScrollArea>
-  )
-}
-
-/** The end of the list: asks for more when it scrolls into view */
-function More({ more, loading, onMore }: { more: boolean; loading: boolean; onMore: () => void }) {
-  const sentinel = useRef<HTMLDivElement>(null)
-  const ask = useRef(onMore)
-  useEffect(() => {
-    ask.current = onMore
-  })
-  useEffect(() => {
-    const node = sentinel.current
-    if (!node || !more || loading) return
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) ask.current()
-      },
-      { rootMargin: '300px' }
-    )
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [more, loading])
-  if (!more) return null
-  return (
-    <div ref={sentinel} className='flex h-10 items-center justify-center'>
-      {loading && <Spinner />}
-    </div>
-  )
-}
-
-/**
- * One customer. Across a wide page, a line of columns under their names; on
- * a phone, the name over when they last ordered, with what they owe and
- * their points at the end.
- */
-function ListRow({ row, columns, onOpen }: { row: CustomerRow; columns: Column[]; onOpen: (id: string) => void }) {
-  const t = useT()
-  const locale = useLocale()
-  const [nowMs] = useState(() => Date.now())
-  const last = row.lastOrderAt ? relativeTime(row.lastOrderAt, nowMs, t, locale) : undefined
-  const owes =
-    row.balance > 0 ? <span className='text-destructive font-medium tabular-nums'>{formatEgp(row.balance)}</span> : null
-  const points = row.member ? (
-    <span className='font-medium tabular-nums' style={{ color: tierColors[row.tier as LoyaltyTier] }}>
-      {row.points.toLocaleString(locale)}
-    </span>
-  ) : null
-  const nothing = <span className='text-muted-foreground/60'>–</span>
-
-  const cells: Record<Column, React.ReactNode> = {
-    lastOrder: last ?? nothing,
-    orders: row.orderCount > 0 ? row.orderCount.toLocaleString(locale) : nothing,
-    spent: row.orderCount > 0 ? formatEgp(row.spent) : nothing,
-    owes: owes ?? nothing,
-    points: points ?? nothing,
-  }
-
-  return (
-    <button
-      type='button'
-      className='hover:bg-accent/60 flex w-full items-center gap-3 border-b px-4 py-2.5 text-start text-sm last:border-b-0 md:grid md:grid-cols-[var(--cols)] md:gap-4'
-      onClick={() => onOpen(row.id)}
-    >
-      <div className='flex min-w-0 flex-1 items-center gap-3'>
-        <EntityAvatar name={row.name} className='size-8' />
-        <div className='min-w-0 flex-1'>
-          <div className='flex items-center gap-2'>
-            <span className='truncate font-medium'>{row.name}</span>
-            {row.guest && <Badge variant='outline'>{t('guestBadge')}</Badge>}
-            {row.addedAtCounter && <AddedAtCounterBadge />}
-          </div>
-          <div className='text-muted-foreground truncate text-xs'>
-            {/* On a phone the line under the name carries the last order too */}
-            <span className='md:hidden'>
-              {last ?? t('noOrdersYet')}
-              {row.contact && ' · '}
-            </span>
-            {row.contact && <span dir='ltr'>{row.contact}</span>}
-          </div>
-        </div>
-      </div>
-      {/* Phone: what they owe over their points, at the end of the row */}
-      {(owes || points || (row.guest && row.orderCount > 0)) && (
-        <div className='flex shrink-0 flex-col items-end text-xs md:hidden'>
-          {owes}
-          {points && (
-            <span>
-              {points} <span className='text-muted-foreground'>{t('points')}</span>
-            </span>
-          )}
-          {row.guest && row.orderCount > 0 && <span className='font-medium tabular-nums'>{formatEgp(row.spent)}</span>}
-        </div>
-      )}
-      {columns.map((c) => (
-        <span
-          key={c}
-          className={cn('hidden truncate text-end tabular-nums md:block', c === 'lastOrder' && 'text-muted-foreground')}
-        >
-          {cells[c]}
-        </span>
-      ))}
-    </button>
   )
 }
