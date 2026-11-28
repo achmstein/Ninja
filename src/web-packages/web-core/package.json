@@ -19,6 +19,7 @@
     "./push": "./src/push.ts",
     "./session": "./src/session.tsx",
     "./sound": "./src/sound.ts",
+    "./staff-brand-theme": "./src/staff-brand-theme.ts",
     "./theme": "./src/theme.tsx",
     "./toast": "./src/toast.ts"
   },
