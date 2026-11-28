@@ -4,7 +4,7 @@ import '../../../core/config/app_config.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import '../models/ticket_detail.dart';
 import '../models/ticket_summary.dart';
-import '../services/tickets_service.dart';
+import '../data/tickets_repository.dart';
 
 /// The open bills of the active branch. SignalR nudges a refresh; the poll
 /// is the fallback for a silently dead socket, like pos_web's

@@ -7,14 +7,14 @@ import 'package:pos_app/core/offline/offline_kitchen_ticket.dart';
 import 'package:pos_app/core/offline/offline_queue.dart';
 import 'package:pos_app/core/offline/offline_sale.dart';
 import 'package:pos_app/features/orders/models/order.dart';
-import 'package:pos_app/features/orders/services/order_service.dart';
+import 'package:pos_app/features/orders/data/order_repository.dart';
 import 'package:pos_app/features/sale/models/pos_order_request.dart';
 import 'package:pos_app/features/sale/models/sale_line.dart';
 import 'package:pos_app/features/tickets/models/enums.dart';
 import 'package:pos_app/features/tickets/models/pricing.dart';
 import 'package:pos_app/features/tickets/models/settle.dart';
 import 'package:pos_app/features/tickets/models/ticket_summary.dart';
-import 'package:pos_app/features/tickets/services/tickets_service.dart';
+import 'package:pos_app/features/tickets/data/tickets_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeOrders implements OrderRepository {

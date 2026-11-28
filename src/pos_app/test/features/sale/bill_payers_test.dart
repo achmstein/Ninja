@@ -9,11 +9,11 @@ import 'package:pos_app/features/sale/bill_payers.dart';
 import 'package:pos_app/features/sale/widgets/part_payment_sheet.dart';
 import 'package:pos_app/features/sale/widgets/pay_who_sheet.dart';
 import 'package:pos_app/features/shifts/models/shift.dart';
-import 'package:pos_app/features/shifts/services/shifts_service.dart';
+import 'package:pos_app/features/shifts/data/shifts_repository.dart';
 import 'package:pos_app/features/tickets/models/enums.dart';
 import 'package:pos_app/features/tickets/models/ticket_detail.dart';
 import 'package:pos_app/features/tickets/models/ticket_summary.dart';
-import 'package:pos_app/features/tickets/services/tickets_service.dart';
+import 'package:pos_app/features/tickets/data/tickets_repository.dart';
 import 'package:pos_app/l10n/app_localizations.dart';
 
 import '../../support/phone.dart';

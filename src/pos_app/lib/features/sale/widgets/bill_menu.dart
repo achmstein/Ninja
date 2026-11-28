@@ -21,7 +21,7 @@ import '../../ticket/dialogs/void_dialog.dart';
 import '../../shifts/providers/shifts_provider.dart';
 import '../../tickets/models/ticket_detail.dart';
 import '../../tickets/providers/tickets_provider.dart';
-import '../../tickets/services/tickets_service.dart';
+import '../../tickets/data/tickets_repository.dart';
 import '../bill_actions.dart';
 import '../../../core/theme/type_roles.dart';
 

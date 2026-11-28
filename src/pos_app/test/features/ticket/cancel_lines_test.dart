@@ -14,7 +14,7 @@ import 'package:pos_app/features/ticket/dialogs/cancel_lines_dialog.dart';
 import 'package:pos_app/features/ticket/lines.dart';
 import 'package:pos_app/features/tickets/models/ticket_detail.dart';
 import 'package:pos_app/features/tickets/models/ticket_summary.dart';
-import 'package:pos_app/features/tickets/services/tickets_service.dart';
+import 'package:pos_app/features/tickets/data/tickets_repository.dart';
 import 'package:pos_app/l10n/app_localizations.dart';
 
 /// Records what the cancel sends

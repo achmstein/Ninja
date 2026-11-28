@@ -17,7 +17,7 @@ import '../../shifts/providers/shifts_provider.dart';
 import '../../ticket/tenders.dart';
 import '../../tickets/models/enums.dart';
 import '../../tickets/providers/tickets_provider.dart';
-import '../../tickets/services/tickets_service.dart';
+import '../../tickets/data/tickets_repository.dart';
 import '../bill_payers.dart';
 import '../../../core/theme/type_roles.dart';
 

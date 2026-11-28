@@ -18,7 +18,7 @@ import 'package:pos_app/features/customers/services/customer_search_service.dart
 import 'package:pos_app/features/deliveries/models/delivery_order.dart';
 import 'package:pos_app/features/deliveries/providers/deliveries_provider.dart';
 import 'package:pos_app/features/orders/models/order.dart';
-import 'package:pos_app/features/orders/services/order_service.dart';
+import 'package:pos_app/features/orders/data/order_repository.dart';
 import 'package:pos_app/features/places/models/place.dart';
 import 'package:pos_app/features/places/providers/places_provider.dart';
 import 'package:pos_app/features/places/widgets/stay_strip.dart';
@@ -36,9 +36,9 @@ import 'package:pos_app/core/brand/brand_provider.dart' show compactTillItemsPro
 import 'package:pos_app/features/sale/widgets/bill_menu.dart';
 import 'package:pos_app/features/sale/widgets/sent_lines.dart';
 import 'package:pos_app/features/shifts/models/shift.dart';
-import 'package:pos_app/features/shifts/services/shifts_service.dart';
+import 'package:pos_app/features/shifts/data/shifts_repository.dart';
 import 'package:pos_app/features/tables/models/dining_table.dart';
-import 'package:pos_app/features/tables/services/tables_service.dart';
+import 'package:pos_app/features/tables/data/tables_repository.dart';
 import 'package:pos_app/features/ticket/dialogs/move_target_dialog.dart';
 import 'package:pos_app/features/tickets/models/enums.dart';
 import 'package:pos_app/features/tickets/models/move_lines.dart';
@@ -48,8 +48,8 @@ import 'package:pos_app/features/tickets/models/ticket_detail.dart';
 import 'package:pos_app/features/tickets/providers/pricing_provider.dart';
 import 'package:pos_app/features/tickets/providers/tickets_provider.dart';
 import 'package:pos_app/features/tickets/models/ticket_summary.dart';
-import 'package:pos_app/features/tickets/services/online_payments_service.dart';
-import 'package:pos_app/features/tickets/services/tickets_service.dart';
+import 'package:pos_app/features/tickets/data/online_payments_repository.dart';
+import 'package:pos_app/features/tickets/data/tickets_repository.dart';
 import 'package:pos_app/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

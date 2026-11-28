@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:ninja_app_core/motion/motion.dart';
-import 'package:ninja_app_core/brand/brand_service.dart';
+import 'package:ninja_app_core/brand/brand_repository.dart';
 import 'package:ninja_app_core/brand/tenant_brand.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'package:ninja_app_core/theme/app_theme.dart';
@@ -16,7 +16,7 @@ import 'package:pos_app/features/tickets/models/enums.dart';
 import 'package:pos_app/features/tickets/models/online_payment.dart';
 import 'package:pos_app/features/tickets/models/settle.dart';
 import 'package:pos_app/features/tickets/models/ticket_detail.dart';
-import 'package:pos_app/features/tickets/services/tickets_service.dart';
+import 'package:pos_app/features/tickets/data/tickets_repository.dart';
 import 'package:pos_app/l10n/app_localizations.dart';
 
 /// Online payments on the till's ticket screen: the guests' payments, what is

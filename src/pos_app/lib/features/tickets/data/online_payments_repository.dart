@@ -8,7 +8,7 @@ import '../../../core/network/api_client.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import '../models/online_payment.dart';
 import '../providers/tickets_provider.dart';
-import 'tickets_service.dart';
+import 'tickets_repository.dart';
 
 /// Online payments, the till's side: the payments guests made on a bill from
 /// their phones, giving one back while the bill is open, and letting one

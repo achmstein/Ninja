@@ -4,7 +4,7 @@ import 'package:forui/forui.dart';
 import 'package:pos_app/features/deliveries/models/delivery_board.dart';
 import 'package:pos_app/features/deliveries/models/delivery_order.dart';
 import 'package:pos_app/features/deliveries/screens/deliveries_board_screen.dart';
-import 'package:pos_app/features/deliveries/services/delivery_service.dart';
+import 'package:pos_app/features/deliveries/data/delivery_repository.dart';
 import 'package:pos_app/features/deliveries/widgets/delivery_card.dart';
 import 'package:pos_app/features/deliveries/widgets/delivery_dialog.dart';
 import 'package:pos_app/l10n/app_localizations.dart';

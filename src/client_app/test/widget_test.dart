@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ninja_client/core/brand/brand_fonts.dart';
 import 'package:ninja_client/core/brand/brand_mark.dart';
 import 'package:ninja_client/core/brand/brand_provider.dart';
-import 'package:ninja_client/core/brand/brand_service.dart';
+import 'package:ninja_client/core/brand/brand_repository.dart';
 import 'package:ninja_client/core/theme/theme_provider.dart';
 import 'package:ninja_client/core/brand/brand_theme.dart';
 import 'package:ninja_client/core/brand/tenant_brand.dart';

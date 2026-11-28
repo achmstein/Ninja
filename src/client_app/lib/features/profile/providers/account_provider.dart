@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/auth/auth_service.dart';
 import '../models/account_balance.dart';
-import '../services/account_service.dart';
+import '../data/account_repository.dart';
 
 /// Account state for mobile app
 class AccountState {

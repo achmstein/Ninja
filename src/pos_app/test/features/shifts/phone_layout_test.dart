@@ -9,8 +9,8 @@ import 'package:pos_app/features/shifts/models/shift.dart';
 import 'package:pos_app/features/shifts/screens/shift_detail_screen.dart';
 import 'package:pos_app/features/shifts/screens/shift_history_screen.dart';
 import 'package:pos_app/features/shifts/screens/shift_screen.dart';
-import 'package:pos_app/features/shifts/services/shifts_service.dart';
-import 'package:pos_app/features/shifts/services/till_picks_service.dart';
+import 'package:pos_app/features/shifts/data/shifts_repository.dart';
+import 'package:pos_app/features/shifts/data/till_picks_repository.dart';
 import 'package:pos_app/l10n/app_localizations.dart';
 
 import '../../support/phone.dart';

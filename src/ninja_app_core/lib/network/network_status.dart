@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../services/branch_service.dart';
+import '../data/branch_repository.dart';
 
 /// Whether the backend can be reached, as the last request found it. The
 /// API client reports every connection failure and every success here, so

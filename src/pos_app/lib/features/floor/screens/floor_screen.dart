@@ -30,7 +30,7 @@ import '../../tickets/models/enums.dart';
 import '../../tickets/models/open_ticket.dart';
 import '../../tickets/models/ticket_summary.dart';
 import '../../tickets/providers/tickets_provider.dart';
-import '../../tickets/services/tickets_service.dart';
+import '../../tickets/data/tickets_repository.dart';
 import '../../sale/bill_route.dart';
 import '../../sale/providers/sale_provider.dart';
 import '../../sale/widgets/customer_dialog.dart';

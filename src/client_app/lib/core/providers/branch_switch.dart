@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../features/bills/services/bills_service.dart';
+import '../../features/bills/data/bills_repository.dart';
 import '../../features/cart/services/order_move.dart';
 import '../../features/places/models/place.dart';
-import '../../features/places/services/place_service.dart';
+import '../../features/places/data/place_repository.dart';
 import '../../l10n/app_localizations.dart';
 import 'package:ninja_app_core/models/branch.dart';
 import 'package:ninja_app_core/models/localized_text.dart';

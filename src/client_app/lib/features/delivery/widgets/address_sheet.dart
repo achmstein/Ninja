@@ -8,7 +8,7 @@ import '../../../core/ui/ui.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/delivery_address.dart';
-import '../services/delivery_service.dart';
+import '../data/delivery_repository.dart';
 import 'detail_chips.dart';
 import 'map_picker.dart';
 import 'pin_map_screen.dart';

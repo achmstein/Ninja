@@ -3,9 +3,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/auth/auth_service.dart';
 import '../../../core/providers/locale_provider.dart';
-import '../../notifications/services/notification_service.dart';
+import '../../notifications/data/notification_repository.dart';
 import '../models/notification_preferences.dart';
-import '../services/settings_service.dart';
+import '../data/settings_repository.dart';
 
 class SettingsState {
   final bool isLoading;

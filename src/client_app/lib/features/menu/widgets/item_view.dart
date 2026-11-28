@@ -18,7 +18,7 @@ import '../../cart/widgets/tray_flights.dart';
 import '../models/menu_item.dart';
 import '../models/user_preference.dart';
 import '../paired_items.dart';
-import '../services/menu_service.dart';
+import '../data/menu_repository.dart';
 
 /// Where each item's photo is on screen, so an item opened from it grows out
 /// of it and closes back into it; and which one is hidden while its copy is

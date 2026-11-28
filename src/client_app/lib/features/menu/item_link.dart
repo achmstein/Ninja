@@ -5,7 +5,7 @@ import '../../core/providers/branch_provider.dart';
 import '../../core/providers/locale_provider.dart';
 import '../../core/ui/ui.dart';
 import '../../l10n/app_localizations.dart';
-import 'services/menu_service.dart';
+import 'data/menu_repository.dart';
 import 'widgets/item_view.dart';
 
 /// An item asked for by its link (`/item/{id}`, client_web's item.$itemId.tsx)

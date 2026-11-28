@@ -19,7 +19,7 @@ import 'package:ninja_client/features/cart/widgets/tray.dart';
 import 'package:ninja_client/features/menu/models/menu_item.dart';
 import 'package:ninja_client/features/menu/providers/favorites_provider.dart';
 import 'package:ninja_client/features/menu/screens/menu_screen.dart';
-import 'package:ninja_client/features/menu/services/menu_service.dart';
+import 'package:ninja_client/features/menu/data/menu_repository.dart';
 import 'package:ninja_client/features/menu/widgets/deck.dart';
 import 'package:ninja_client/features/menu/widgets/zoom_flight.dart';
 import 'package:ninja_client/l10n/app_localizations.dart';

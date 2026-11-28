@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ninja_app_core/models/branch.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
-import 'package:ninja_app_core/services/branch_service.dart';
+import 'package:ninja_app_core/data/branch_repository.dart';
 import '../utils/bidi.dart';
 
 /// Every active branch of the business, off the public list: not only the

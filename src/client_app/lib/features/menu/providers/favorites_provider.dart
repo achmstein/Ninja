@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../services/menu_service.dart';
+import '../data/menu_repository.dart';
 
 /// State for favorites
 class FavoritesState {

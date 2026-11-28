@@ -11,7 +11,7 @@ import '../../features/tickets/models/pricing.dart';
 import '../../features/tickets/models/ticket_detail.dart';
 import '../../features/tickets/providers/pricing_provider.dart';
 import '../../features/tickets/providers/tickets_provider.dart';
-import '../../features/tickets/services/tickets_service.dart';
+import '../../features/tickets/data/tickets_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../config/app_config.dart';
 import '../layout/breakpoints.dart';

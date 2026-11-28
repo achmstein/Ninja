@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import '../models/catalog_item.dart';
-import '../services/catalog_service.dart';
+import '../data/catalog_repository.dart';
 
 String _itemsKey(int? branchId) => 'pos.catalog.items.${branchId ?? 0}';
 String _categoriesKey(int? branchId) => 'pos.catalog.categories.${branchId ?? 0}';

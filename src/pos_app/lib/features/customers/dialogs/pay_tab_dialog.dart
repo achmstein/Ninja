@@ -17,7 +17,7 @@ import '../../ticket/tenders.dart';
 import '../../ticket/widgets/tender_grid.dart';
 import '../../tickets/models/enums.dart';
 import '../../tickets/models/tab_payment.dart';
-import '../../tickets/services/tickets_service.dart';
+import '../../tickets/data/tickets_repository.dart';
 import '../models/customer_card.dart';
 import '../providers/customer_providers.dart';
 import '../../../core/theme/type_roles.dart';

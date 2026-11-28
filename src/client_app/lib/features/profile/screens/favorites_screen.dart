@@ -5,7 +5,7 @@ import '../../../core/ui/ui.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../menu/models/menu_item.dart';
-import '../../menu/services/menu_service.dart';
+import '../../menu/data/menu_repository.dart';
 import '../../menu/providers/favorites_provider.dart';
 import '../../menu/widgets/menu_skeleton.dart';
 import '../../menu/widgets/item.dart';

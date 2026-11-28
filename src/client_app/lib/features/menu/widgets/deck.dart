@@ -12,7 +12,7 @@ import '../../../core/utils/money.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/menu_item.dart';
 import '../paired_items.dart';
-import '../services/menu_service.dart';
+import '../data/menu_repository.dart';
 import 'hold.dart';
 import 'item.dart';
 import 'item_view.dart';

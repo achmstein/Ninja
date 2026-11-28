@@ -11,10 +11,10 @@ import '../../../core/ui/ui.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../orders/services/order_service.dart';
+import '../../orders/data/order_repository.dart';
 import '../models/pay_view.dart';
 import '../pay_ahead.dart';
-import '../services/pay_service.dart';
+import '../data/pay_repository.dart';
 
 /// Opens the order's pay sheet: an order paid ahead online while it waits for
 /// its payment (a delivery or an order to collect). [start]: just placed, so

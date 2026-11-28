@@ -29,7 +29,7 @@ import '../../places/models/place.dart';
 import '../../shifts/providers/shifts_provider.dart';
 import '../../tickets/models/ticket_detail.dart';
 import '../../tickets/providers/tickets_provider.dart';
-import '../../tickets/services/tickets_service.dart';
+import '../../tickets/data/tickets_repository.dart';
 import '../settle_action.dart';
 import '../tenders.dart';
 import '../widgets/tender_grid.dart';

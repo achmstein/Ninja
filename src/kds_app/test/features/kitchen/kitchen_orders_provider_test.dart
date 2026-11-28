@@ -7,7 +7,7 @@ import 'package:kds_app/features/kitchen/models/kitchen_order.dart';
 import 'package:kds_app/features/kitchen/models/kitchen_station.dart';
 import 'package:kds_app/features/kitchen/providers/kitchen_orders_provider.dart';
 import 'package:kds_app/features/kitchen/providers/station_provider.dart';
-import 'package:kds_app/features/kitchen/services/kitchen_service.dart';
+import 'package:kds_app/features/kitchen/data/kitchen_repository.dart';
 
 /// The server in memory: answers the board, records every tap, and can be
 /// held open or made to refuse

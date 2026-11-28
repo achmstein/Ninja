@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
-import '../services/order_service.dart';
+import '../data/order_repository.dart';
 import 'rating_widget.dart';
 
 /// The rating sheet: every order in [orderIds] gets the same stars and

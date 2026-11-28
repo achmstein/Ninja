@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ninja_app_core/network/api_client.dart';
 import 'package:pos_app/features/tickets/models/enums.dart';
 import 'package:pos_app/features/tickets/models/ticket_detail.dart';
-import 'package:pos_app/features/tickets/services/tickets_service.dart';
+import 'package:pos_app/features/tickets/data/tickets_repository.dart';
 
 /// What the repository sent, answered with what the server would say
 class _Api implements ApiClient {

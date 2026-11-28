@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../features/delivery/services/delivery_service.dart';
+import '../../features/delivery/data/delivery_repository.dart';
 import '../../l10n/app_localizations.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import '../providers/branch_provider.dart';

@@ -10,7 +10,7 @@ import '../../../core/ui/ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../places/models/place.dart';
 import '../models/service_request.dart';
-import '../services/service_request_service.dart';
+import '../data/service_request_repository.dart';
 
 /// The place a request is sent from: the customer's running stay, or a table they scanned
 typedef RequestTarget = ({int placeId, PlaceKind placeKind, LocalizedText placeName, int? sessionId});

@@ -10,9 +10,9 @@ import '../../../core/widgets/pos_dialog.dart';
 import '../../../core/widgets/stock_disposition_choice.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../orders/models/stock_disposition.dart';
-import '../../orders/services/order_service.dart';
+import '../../orders/data/order_repository.dart';
 import '../../tickets/providers/tickets_provider.dart';
-import '../../tickets/services/tickets_service.dart';
+import '../../tickets/data/tickets_repository.dart';
 import '../../../core/theme/type_roles.dart';
 
 /// Owner-only: voids an open ticket. The reason is mandatory — a voided

@@ -4,7 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
-import 'package:ninja_app_core/brand/brand_service.dart';
+import 'package:ninja_app_core/brand/brand_repository.dart';
 import 'package:ninja_app_core/brand/tenant_brand.dart';
 import 'package:ninja_app_core/theme/app_theme.dart';
 import 'package:pos_app/features/shifts/models/shift.dart';

@@ -5,7 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/config/app_config.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import '../models/order.dart';
-import '../services/order_service.dart';
+import '../data/order_repository.dart';
 
 /// Customer app orders waiting for a cashier to accept them, oldest first —
 /// the one that has waited longest is the one to deal with. Branch-scoped

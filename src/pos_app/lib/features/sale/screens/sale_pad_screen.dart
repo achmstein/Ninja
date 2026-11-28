@@ -24,7 +24,7 @@ import '../../tickets/models/pricing.dart';
 import '../../tickets/models/ticket_detail.dart';
 import '../../tickets/providers/pricing_provider.dart';
 import '../../tickets/providers/tickets_provider.dart';
-import '../../tickets/services/online_payments_service.dart';
+import '../../tickets/data/online_payments_repository.dart';
 import '../bill_actions.dart';
 import '../bill_people.dart';
 import '../bill_line_picking.dart';

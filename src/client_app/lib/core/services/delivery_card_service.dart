@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/orders/models/order.dart';
-import '../../features/orders/services/order_service.dart';
+import '../../features/orders/data/order_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_service.dart';
 import '../brand/brand_provider.dart';

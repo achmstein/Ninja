@@ -12,7 +12,7 @@ import '../../cart/models/cart_item.dart';
 import '../../cart/services/cart_service.dart';
 import '../../menu/models/menu_item.dart';
 import '../../menu/models/user_preference.dart';
-import '../../menu/services/menu_service.dart';
+import '../../menu/data/menu_repository.dart';
 import '../models/order.dart';
 
 const _uuid = Uuid();

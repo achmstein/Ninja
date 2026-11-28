@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../auth/auth_service.dart';
 import '../config.dart';
 import '../models/branch.dart';
-import '../services/branch_service.dart';
+import '../data/branch_repository.dart';
 
 String get _branchKey => '${NinjaCore.config.appKey}_selected_branch_id';
 

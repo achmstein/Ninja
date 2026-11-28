@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/models/money.dart';
 import '../../../core/network/api_client.dart';
-import '../../tickets/services/tickets_service.dart' show asSalesException;
+import '../../tickets/data/tickets_repository.dart' show asSalesException;
 import '../models/shift.dart';
 
 /// `GET /api/shifts/{id}` came back 404

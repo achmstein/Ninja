@@ -8,7 +8,7 @@ import '../../../core/utils/money.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../menu/paired_items.dart';
-import '../../menu/services/menu_service.dart';
+import '../../menu/data/menu_repository.dart';
 import '../services/cart_service.dart';
 
 /// The customer said "not now": nothing more is suggested until the cart is emptied.

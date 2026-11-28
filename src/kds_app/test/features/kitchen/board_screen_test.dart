@@ -9,7 +9,7 @@ import 'package:ninja_app_core/theme/app_theme.dart';
 import 'package:kds_app/features/kitchen/models/kitchen_order.dart';
 import 'package:kds_app/features/kitchen/models/kitchen_station.dart';
 import 'package:kds_app/features/kitchen/screens/board_screen.dart';
-import 'package:kds_app/features/kitchen/services/kitchen_service.dart';
+import 'package:kds_app/features/kitchen/data/kitchen_repository.dart';
 import 'package:kds_app/l10n/app_localizations.dart';
 
 /// The kitchen the board would poll. It counts, so a board that must not

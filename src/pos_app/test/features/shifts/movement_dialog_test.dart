@@ -4,15 +4,15 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
-import 'package:ninja_app_core/brand/brand_service.dart';
+import 'package:ninja_app_core/brand/brand_repository.dart';
 import 'package:ninja_app_core/brand/tenant_brand.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'package:ninja_app_core/theme/app_theme.dart';
 import 'package:pos_app/features/shifts/dialogs/movement_dialog.dart';
 import 'package:pos_app/features/shifts/models/shift.dart';
-import 'package:pos_app/features/shifts/services/shifts_service.dart';
-import 'package:pos_app/features/shifts/services/till_picks_service.dart';
+import 'package:pos_app/features/shifts/data/shifts_repository.dart';
+import 'package:pos_app/features/shifts/data/till_picks_repository.dart';
 import 'package:pos_app/l10n/app_localizations.dart';
 
 /// The pickers behind the dialog, as the demo has them

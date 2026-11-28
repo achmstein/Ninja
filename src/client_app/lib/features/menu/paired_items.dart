@@ -4,7 +4,7 @@ import '../../core/providers/locale_provider.dart';
 import '../cart/models/cart_item.dart';
 import 'models/menu_item.dart';
 import 'models/user_preference.dart';
-import 'services/menu_service.dart';
+import 'data/menu_repository.dart';
 
 /// Every item on the branch's menu by id, to read an item's pairings
 /// against; empty until the menu has loaded.

@@ -6,7 +6,7 @@ import 'package:pos_app/features/call_centre/call_centre_mode.dart';
 import 'package:pos_app/features/customers/services/customer_search_service.dart';
 import 'package:pos_app/features/deliveries/models/delivery_order.dart';
 import 'package:pos_app/features/deliveries/providers/delivery_form_controller.dart';
-import 'package:pos_app/features/deliveries/services/delivery_service.dart';
+import 'package:pos_app/features/deliveries/data/delivery_repository.dart';
 
 /// Ordering's till quote: a pin per pasted text, or a failure
 class _FakeRepository implements DeliveryRepository {

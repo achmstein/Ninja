@@ -10,7 +10,7 @@ import '../places/providers/places_provider.dart';
 import '../places/status.dart';
 import '../tickets/models/ticket_detail.dart';
 import '../tickets/providers/tickets_provider.dart';
-import '../tickets/services/tickets_service.dart';
+import '../tickets/data/tickets_repository.dart';
 import 'bill_actions.dart';
 import 'bill_payers.dart';
 import 'bill_people_state.dart';

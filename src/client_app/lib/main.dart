@@ -29,11 +29,11 @@ import 'core/theme/ninja_theme.dart';
 import 'core/ui/island.dart';
 import 'features/cart/widgets/tray_flights.dart';
 import 'features/menu/providers/favorites_provider.dart';
-import 'features/menu/services/menu_service.dart';
-import 'features/notifications/services/notification_service.dart';
-import 'features/bills/services/bills_service.dart';
-import 'features/orders/services/order_service.dart';
-import 'features/places/services/place_service.dart';
+import 'features/menu/data/menu_repository.dart';
+import 'features/notifications/data/notification_repository.dart';
+import 'features/bills/data/bills_repository.dart';
+import 'features/orders/data/order_repository.dart';
+import 'features/places/data/place_repository.dart';
 import 'features/settings/providers/settings_provider.dart';
 
 void main() async {

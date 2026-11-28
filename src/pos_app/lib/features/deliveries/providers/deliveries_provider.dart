@@ -5,11 +5,11 @@ import '../../../core/config/app_config.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'package:uuid/uuid.dart';
 import '../../orders/models/stock_disposition.dart';
-import '../../orders/services/order_service.dart';
+import '../../orders/data/order_repository.dart';
 import '../../sale/models/sale_delivery.dart';
 import '../../tickets/providers/tickets_provider.dart';
 import '../models/delivery_order.dart';
-import '../services/delivery_service.dart';
+import '../data/delivery_repository.dart';
 
 /// The branch's deliveries on the board's order: waiting for a rider, with
 /// one, coming back, back, delivered with the cash still out. Nothing at all

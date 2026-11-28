@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import 'package:ninja_client/core/shell/dock_bill.dart';
 import 'package:ninja_client/features/bills/models/bill.dart';
-import 'package:ninja_client/features/bills/services/bills_service.dart';
+import 'package:ninja_client/features/bills/data/bills_repository.dart';
 import 'package:ninja_client/features/orders/models/order.dart';
-import 'package:ninja_client/features/orders/services/order_service.dart';
+import 'package:ninja_client/features/orders/data/order_repository.dart';
 
 /// Orders on their way with no open bill to land on stand as a bill of their
 /// own on the dock, read from the server: a reload still shows them.

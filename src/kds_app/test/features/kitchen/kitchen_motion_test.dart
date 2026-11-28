@@ -10,7 +10,7 @@ import 'package:ninja_app_core/theme/app_theme.dart';
 import 'package:kds_app/features/kitchen/models/kitchen_order.dart';
 import 'package:kds_app/features/kitchen/models/kitchen_station.dart';
 import 'package:kds_app/features/kitchen/screens/board_screen.dart';
-import 'package:kds_app/features/kitchen/services/kitchen_service.dart';
+import 'package:kds_app/features/kitchen/data/kitchen_repository.dart';
 import 'package:kds_app/features/kitchen/widgets/bump_exit.dart';
 import 'package:kds_app/features/kitchen/widgets/item_line.dart';
 import 'package:kds_app/features/kitchen/widgets/elapsed_ring.dart';

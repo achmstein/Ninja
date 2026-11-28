@@ -19,7 +19,7 @@ import '../../cart/widgets/tray.dart' show orderOpenProvider;
 import '../../cart/widgets/tray_model.dart' show DockMetrics;
 import '../models/menu_item.dart';
 import '../paired_items.dart';
-import '../services/menu_service.dart';
+import '../data/menu_repository.dart';
 import '../widgets/deck.dart';
 import '../widgets/menu_skeleton.dart';
 import '../widgets/item.dart';

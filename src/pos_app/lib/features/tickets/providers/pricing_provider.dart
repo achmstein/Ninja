@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import '../models/pricing.dart';
-import '../services/tickets_service.dart';
+import '../data/tickets_repository.dart';
 
 String _key(int branchId) => 'pos.pricing.$branchId';
 

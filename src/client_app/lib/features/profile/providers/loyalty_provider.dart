@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/auth/auth_service.dart';
 import '../models/loyalty_info.dart';
-import '../services/loyalty_service.dart';
+import '../data/loyalty_repository.dart';
 
 /// Loyalty state for mobile app
 class LoyaltyState {

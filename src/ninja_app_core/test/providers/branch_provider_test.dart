@@ -4,7 +4,7 @@ import 'package:ninja_app_core/auth/auth_service.dart';
 import 'package:ninja_app_core/models/branch.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
-import 'package:ninja_app_core/services/branch_service.dart';
+import 'package:ninja_app_core/data/branch_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeAuth extends AuthService {

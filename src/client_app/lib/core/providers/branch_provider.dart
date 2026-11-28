@@ -6,9 +6,9 @@ import 'package:ninja_app_core/models/branch.dart';
 import '../services/branch_service.dart';
 import '../services/location_service.dart';
 import 'branch_switch.dart';
-import '../../../features/cart/services/cart_service.dart';
-import '../../../features/cart/services/order_move.dart';
-import '../../../features/menu/services/menu_service.dart';
+import '../../features/cart/services/cart_service.dart';
+import '../../features/cart/services/order_move.dart';
+import '../../features/menu/data/menu_repository.dart';
 
 const String _branchKey = 'selected_branch_id';
 

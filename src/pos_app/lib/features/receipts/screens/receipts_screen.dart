@@ -17,7 +17,7 @@ import '../../floor/widgets/bill_card.dart' show ticketTypeLabel;
 import '../../receipt/receipt_preview_dialog.dart';
 import '../widgets/receipt_pane.dart';
 import '../../tickets/models/settled_ticket_summary.dart';
-import '../../tickets/services/tickets_service.dart';
+import '../../tickets/data/tickets_repository.dart';
 import '../../../core/theme/type_roles.dart';
 
 const _pageSize = 50;

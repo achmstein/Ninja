@@ -27,11 +27,11 @@ import '../../../core/services/location_service.dart';
 import 'package:ninja_app_core/models/branch.dart';
 import '../../../core/widgets/branch_switcher.dart';
 import '../../../core/widgets/main_scaffold.dart';
-import '../../notifications/services/notification_service.dart';
+import '../../notifications/data/notification_repository.dart';
 import '../../service_request/models/service_request.dart';
 import '../models/place.dart';
 import '../../../core/services/signalr_service.dart';
-import '../services/place_service.dart';
+import '../data/place_repository.dart';
 
 /// Rooms screen for viewing and reserving PlayStation rooms
 class PlacesScreen extends ConsumerStatefulWidget {

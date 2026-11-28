@@ -19,7 +19,7 @@ import '../../tickets/busy_customers.dart';
 import '../../tickets/models/enums.dart';
 import '../../tickets/models/open_ticket.dart';
 import '../../tickets/providers/tickets_provider.dart';
-import '../../tickets/services/tickets_service.dart';
+import '../../tickets/data/tickets_repository.dart';
 import '../../../core/theme/type_roles.dart';
 
 /// Opens a counter tab: a bill with no place, for whoever it is for. The

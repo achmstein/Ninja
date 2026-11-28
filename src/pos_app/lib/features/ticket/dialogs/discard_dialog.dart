@@ -9,7 +9,7 @@ import '../../../core/widgets/pos_dialog.dart';
 import '../../../core/widgets/pos_toast.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../tickets/providers/tickets_provider.dart';
-import '../../tickets/services/tickets_service.dart';
+import '../../tickets/data/tickets_repository.dart';
 import '../../../core/theme/type_roles.dart';
 
 /// Throws away an open ticket nothing ever landed on — opened for the wrong

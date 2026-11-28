@@ -4,8 +4,8 @@ import '../../../core/brand/brand_provider.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import '../../places/providers/places_provider.dart';
 import '../models/shift.dart';
-import '../services/shifts_service.dart';
-import '../services/till_picks_service.dart';
+import '../data/shifts_repository.dart';
+import '../data/till_picks_repository.dart';
 
 /// The shift screen watches the drawer closely; the header chip only needs
 /// the day's state, and shares this one query so a single refresh after

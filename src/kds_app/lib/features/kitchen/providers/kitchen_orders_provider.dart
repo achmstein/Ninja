@@ -5,7 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/config/app_config.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import '../models/kitchen_order.dart';
-import '../services/kitchen_service.dart';
+import '../data/kitchen_repository.dart';
 import 'station_provider.dart';
 import 'package:ninja_app_core/network/server_clock.dart';
 

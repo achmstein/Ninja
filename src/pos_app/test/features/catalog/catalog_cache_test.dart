@@ -5,7 +5,7 @@ import 'package:ninja_app_core/models/localized_text.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'package:pos_app/features/catalog/models/catalog_item.dart';
 import 'package:pos_app/features/catalog/providers/catalog_provider.dart';
-import 'package:pos_app/features/catalog/services/catalog_service.dart';
+import 'package:pos_app/features/catalog/data/catalog_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeCatalog implements CatalogRepository {

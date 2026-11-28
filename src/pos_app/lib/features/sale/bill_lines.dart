@@ -5,7 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../../core/network/api_errors.dart';
 import '../../core/widgets/pos_toast.dart';
 import '../../l10n/app_localizations.dart';
-import '../orders/services/order_service.dart';
+import '../orders/data/order_repository.dart';
 import '../places/providers/places_provider.dart';
 import '../places/stay_actions.dart';
 import '../places/status.dart';
@@ -13,7 +13,7 @@ import '../ticket/dialogs/move_target_dialog.dart';
 import '../tickets/models/move_lines.dart';
 import '../tickets/models/ticket_detail.dart';
 import '../tickets/providers/tickets_provider.dart';
-import '../tickets/services/tickets_service.dart';
+import '../tickets/data/tickets_repository.dart';
 import 'widgets/customer_dialog.dart';
 
 /// What is done to lines already on a bill, from the order screen or from the

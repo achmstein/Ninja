@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/config/app_config.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import '../models/place.dart';
-import '../services/place_service.dart';
+import '../data/place_repository.dart';
 
 /// Rooms state
 class PlacesState {

@@ -10,7 +10,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../catalog/models/catalog_item.dart';
 import '../compact_columns.dart';
 import '../../../core/utils/bidi.dart';
-import '../widgets/item_tile.dart';
+import 'item_tile.dart';
 import '../../../core/theme/type_roles.dart';
 
 /// The attached customer's usuals, shown as a category of their own

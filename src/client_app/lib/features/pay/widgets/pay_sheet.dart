@@ -10,10 +10,10 @@ import '../../../core/providers/locale_provider.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../bills/services/bills_service.dart';
+import '../../bills/data/bills_repository.dart';
 import '../models/pay_view.dart';
 import '../pay_math.dart';
-import '../services/pay_service.dart';
+import '../data/pay_repository.dart';
 
 /// How often the open sheet re-reads the bill, so every guest at the table
 /// sees the others' shares land while they choose theirs

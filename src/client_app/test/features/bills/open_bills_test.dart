@@ -8,12 +8,12 @@ import 'package:ninja_app_core/models/localized_text.dart';
 import 'package:ninja_client/core/ui/ui.dart';
 import 'package:ninja_client/core/utils/money.dart';
 import 'package:ninja_client/features/bills/models/bill.dart';
-import 'package:ninja_client/features/bills/services/bills_service.dart';
+import 'package:ninja_client/features/bills/data/bills_repository.dart';
 import 'package:ninja_client/features/bills/widgets/open_bills.dart';
 import 'package:ninja_client/features/orders/models/order.dart';
-import 'package:ninja_client/features/orders/services/order_service.dart';
+import 'package:ninja_client/features/orders/data/order_repository.dart';
 import 'package:ninja_client/features/places/models/place.dart';
-import 'package:ninja_client/features/places/services/place_service.dart';
+import 'package:ninja_client/features/places/data/place_repository.dart';
 import 'package:ninja_client/l10n/app_localizations.dart';
 
 /// The bills running now, as the dock's sheet shows them: with no open bill

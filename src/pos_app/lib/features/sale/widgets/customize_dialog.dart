@@ -8,7 +8,7 @@ import 'package:ninja_app_core/theme/text_styles.dart';
 import '../../../core/widgets/pos_dialog.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../catalog/models/catalog_item.dart';
-import '../../catalog/services/catalog_service.dart';
+import '../../catalog/data/catalog_repository.dart';
 import '../models/sale_line.dart';
 import '../../../core/theme/type_roles.dart';
 

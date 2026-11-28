@@ -9,7 +9,7 @@ import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/utils/money.dart';
 import '../../bills/models/bill.dart';
-import '../../bills/services/bills_service.dart';
+import '../../bills/data/bills_repository.dart';
 import '../../bills/widgets/bill_slip.dart';
 import '../models/receipt.dart';
 import '../../../core/ui/skeleton.dart';

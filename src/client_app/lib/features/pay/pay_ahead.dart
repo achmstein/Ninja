@@ -6,7 +6,7 @@ import '../../core/network/api_client.dart';
 import '../../core/providers/current_place_provider.dart';
 import 'models/pay_view.dart';
 import 'pay_math.dart';
-import 'services/pay_service.dart';
+import 'data/pay_repository.dart';
 
 /// Paying ahead online (client_web's lib/pay-ahead.ts): an order brought to
 /// the door or collected at the counter can be paid by card or wallet as it is

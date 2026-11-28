@@ -6,13 +6,13 @@ import 'package:pos_app/core/models/money.dart';
 import 'package:pos_app/core/theme/type_roles.dart';
 import 'package:pos_app/core/utils/bidi.dart';
 import 'package:pos_app/features/tables/models/dining_table.dart';
-import 'package:pos_app/features/tables/services/tables_service.dart';
+import 'package:pos_app/features/tables/data/tables_repository.dart';
 import 'package:pos_app/features/ticket/dialogs/move_target_dialog.dart';
 import 'package:pos_app/features/tickets/models/enums.dart';
 import 'package:pos_app/features/tickets/models/move_lines.dart';
 import 'package:pos_app/features/tickets/models/ticket_detail.dart';
 import 'package:pos_app/features/tickets/models/ticket_summary.dart';
-import 'package:pos_app/features/tickets/services/tickets_service.dart';
+import 'package:pos_app/features/tickets/data/tickets_repository.dart';
 import 'package:pos_app/l10n/app_localizations.dart';
 
 import '../../support/phone.dart';

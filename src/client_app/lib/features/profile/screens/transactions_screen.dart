@@ -11,7 +11,7 @@ import '../../../l10n/app_localizations.dart';
 import '../models/account_balance.dart';
 import '../providers/account_provider.dart';
 import '../../../core/ui/skeleton.dart';
-import '../services/account_service.dart';
+import '../data/account_repository.dart';
 
 /// Amounts in the ledger always in western digits
 final _amount = NumberFormat('#,##0.00', 'en');

@@ -11,7 +11,7 @@ import '../../../core/widgets/pos_dialog.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../tickets/models/ticket_detail.dart';
 import '../../tickets/providers/tickets_provider.dart';
-import '../../tickets/services/tickets_service.dart';
+import '../../tickets/data/tickets_repository.dart';
 import '../../../core/theme/type_roles.dart';
 
 /// Money off the whole bill: a percent or an amount, with a reason. The

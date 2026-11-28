@@ -12,7 +12,7 @@ import '../../../core/utils/money.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../core/widgets/branch_switcher.dart';
 import '../../../l10n/app_localizations.dart';
-import '../services/delivery_service.dart';
+import '../data/delivery_repository.dart';
 import 'address_sheet.dart';
 
 /// In the open order, where the business delivers and the customer is not at

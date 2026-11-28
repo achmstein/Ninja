@@ -9,10 +9,10 @@ import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/utils/money.dart';
 import '../../places/models/place.dart';
-import '../../places/services/place_service.dart';
+import '../../places/data/place_repository.dart';
 import '../models/bill.dart';
 import '../models/bill_math.dart';
-import '../services/bills_service.dart';
+import '../data/bills_repository.dart';
 
 /// The customer's running stay, if any: a clock is ticking somewhere for them
 Stay? activeStayOf(WidgetRef ref) =>

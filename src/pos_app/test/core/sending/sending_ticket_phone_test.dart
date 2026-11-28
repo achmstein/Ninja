@@ -4,7 +4,7 @@ import 'package:forui/forui.dart';
 import 'package:pos_app/core/sending/sending.dart';
 import 'package:pos_app/core/sending/sending_ticket_screen.dart';
 import 'package:pos_app/features/sale/models/sale_line.dart';
-import 'package:pos_app/features/tickets/services/tickets_service.dart';
+import 'package:pos_app/features/tickets/data/tickets_repository.dart';
 import 'package:pos_app/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

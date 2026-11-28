@@ -7,8 +7,8 @@ import '../../../core/providers/locale_provider.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../bills/services/bills_service.dart';
-import '../services/pay_service.dart';
+import '../../bills/data/bills_repository.dart';
+import '../data/pay_repository.dart';
 import 'pay_sheet.dart';
 
 /// Under an open bill, when the business takes payments at the table: what the

@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'brand_service.dart';
+import 'brand_repository.dart';
 import 'tenant_brand.dart';
 
 /// Same key the web apps use for their localStorage copy

@@ -11,7 +11,7 @@ import '../../../core/providers/current_place_provider.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/place.dart';
-import '../services/place_service.dart';
+import '../data/place_repository.dart';
 
 class QrScanScreen extends ConsumerStatefulWidget {
   const QrScanScreen({super.key});

@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/config/app_config.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import '../models/service_request.dart';
-import '../services/service_requests_service.dart';
+import '../data/service_requests_repository.dart';
 
 /// State for service requests
 class ServiceRequestsState {

@@ -5,11 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ninja_client/core/ui/ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:ninja_client/core/brand/brand_service.dart';
+import 'package:ninja_client/core/brand/brand_repository.dart';
 import 'package:ninja_client/core/brand/tenant_brand.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import 'package:ninja_client/features/auth/claim/claim_screen.dart';
-import 'package:ninja_client/features/auth/claim/claim_service.dart';
+import 'package:ninja_client/features/auth/claim/claim_repository.dart';
 import 'package:ninja_client/l10n/app_localizations.dart';
 
 const _token = '7b4e2fee6aa04cd59851c04be2220a00.Qm9vdHN0cmFwLXRoZS1zZWNyZXQtb2YtNDMtY2hhcnM';

@@ -11,7 +11,7 @@ import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'package:ninja_app_core/providers/locale_provider.dart';
 import 'package:ninja_app_core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
-import '../services/kitchen_service.dart';
+import '../data/kitchen_repository.dart';
 
 const _enabledKey = 'kds.kitchen.print';
 const _deviceKey = 'kds.device.id';

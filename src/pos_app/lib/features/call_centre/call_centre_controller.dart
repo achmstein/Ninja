@@ -6,7 +6,7 @@ import 'package:ninja_app_core/models/localized_text.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import '../customers/services/customer_search_service.dart';
 import '../deliveries/models/delivery_order.dart';
-import '../deliveries/services/delivery_service.dart';
+import '../deliveries/data/delivery_repository.dart';
 import '../sale/models/sale_delivery.dart';
 import '../sale/models/sale_line.dart';
 import '../sale/providers/sale_provider.dart';

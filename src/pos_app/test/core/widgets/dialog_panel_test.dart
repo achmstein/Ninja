@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:pos_app/core/widgets/pos_dialog.dart';
 import 'package:pos_app/features/orders/models/order.dart';
-import 'package:pos_app/features/orders/services/order_service.dart';
+import 'package:pos_app/features/orders/data/order_repository.dart';
 import 'package:pos_app/features/orders/widgets/order_detail_dialog.dart';
 import 'package:pos_app/features/shifts/widgets/trading_chip.dart';
 

@@ -3,7 +3,7 @@ import 'package:ninja_app_core/models/branch.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import 'package:ninja_client/features/cart/models/cart_item.dart';
 import 'package:ninja_client/features/cart/services/order_move.dart';
-import 'package:ninja_client/features/delivery/services/delivery_service.dart';
+import 'package:ninja_client/features/delivery/data/delivery_repository.dart';
 import 'package:ninja_client/features/menu/models/menu_item.dart';
 
 CartItem _line(int productId, double unitPrice, {List<int> options = const [], double? original}) => CartItem(

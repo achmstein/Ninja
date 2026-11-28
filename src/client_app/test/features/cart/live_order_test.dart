@@ -7,7 +7,7 @@ import 'package:ninja_client/core/utils/money.dart';
 import 'package:ninja_client/features/cart/services/checkout_flow.dart';
 import 'package:ninja_client/features/cart/widgets/order_island.dart';
 import 'package:ninja_client/features/orders/models/order.dart';
-import 'package:ninja_client/features/orders/services/order_service.dart';
+import 'package:ninja_client/features/orders/data/order_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The order on its way survives a reload, as on the web: only the moment of

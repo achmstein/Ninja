@@ -7,10 +7,10 @@ import 'package:forui/forui.dart';
 import 'package:ninja_app_core/theme/app_theme.dart';
 import 'package:pos_app/features/orders/models/order.dart';
 import 'package:pos_app/features/orders/models/stock_disposition.dart';
-import 'package:pos_app/features/orders/services/order_service.dart';
+import 'package:pos_app/features/orders/data/order_repository.dart';
 import 'package:pos_app/features/ticket/dialogs/void_dialog.dart';
 import 'package:pos_app/features/tickets/models/ticket_summary.dart';
-import 'package:pos_app/features/tickets/services/tickets_service.dart';
+import 'package:pos_app/features/tickets/data/tickets_repository.dart';
 import 'package:pos_app/l10n/app_localizations.dart';
 
 /// Records what the void sends

@@ -8,12 +8,12 @@ import 'package:ninja_app_core/models/localized_text.dart';
 import 'package:ninja_client/core/ui/ui.dart';
 import 'package:ninja_client/core/utils/money.dart';
 import 'package:ninja_client/features/bills/models/bill.dart';
-import 'package:ninja_client/features/bills/services/bills_service.dart';
+import 'package:ninja_client/features/bills/data/bills_repository.dart';
 import 'package:ninja_client/features/bills/widgets/bill_slip.dart';
 import 'package:ninja_client/features/bills/widgets/bill_tile.dart';
 import 'package:ninja_client/features/orders/models/order.dart';
 import 'package:ninja_client/features/places/models/place.dart';
-import 'package:ninja_client/features/places/services/place_service.dart';
+import 'package:ninja_client/features/places/data/place_repository.dart';
 import 'package:ninja_client/l10n/app_localizations.dart';
 
 /// The bill as a stack of its rounds (client_web's bill-card.tsx): the

@@ -21,15 +21,15 @@ import '../theme/theme_provider.dart';
 import '../ui/ui.dart';
 import '../../features/cart/services/cart_service.dart';
 import '../../features/cart/services/order_move.dart';
-import '../../features/delivery/services/delivery_service.dart';
+import '../../features/delivery/data/delivery_repository.dart';
 import '../../features/cart/widgets/tray.dart';
 import '../../features/cart/widgets/tray_flights.dart';
 import '../../features/cart/widgets/tray_model.dart';
 import '../../features/menu/item_link.dart';
 import '../../features/promotions/promotion.dart';
-import '../../features/orders/services/order_service.dart';
+import '../../features/orders/data/order_repository.dart';
 import '../../features/places/models/place.dart';
-import '../../features/places/services/place_service.dart';
+import '../../features/places/data/place_repository.dart';
 import '../../features/profile/providers/loyalty_provider.dart';
 
 /// Tracks the current route for tab-aware refreshing

@@ -13,7 +13,7 @@ import '../../../core/brand/brand_provider.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../places/screens/qr_scan_screen.dart';
-import 'claim_service.dart';
+import 'claim_repository.dart';
 
 /// A customer the business added at the counter (a name and a phone, nothing
 /// to sign in with) takes the account over: the link the till shared opens

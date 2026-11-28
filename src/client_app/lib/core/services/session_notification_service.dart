@@ -19,10 +19,10 @@ import '../providers/branch_provider.dart';
 import '../providers/locale_provider.dart';
 import '../router/app_router.dart';
 import '../../features/menu/models/menu_item.dart';
-import '../../features/menu/services/menu_service.dart';
-import '../../features/orders/services/order_service.dart';
+import '../../features/menu/data/menu_repository.dart';
+import '../../features/orders/data/order_repository.dart';
 import '../../features/places/models/place.dart';
-import '../../features/places/services/place_service.dart';
+import '../../features/places/data/place_repository.dart';
 
 const _channel = MethodChannel('com.chillax.client/session_notification');
 

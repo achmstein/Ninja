@@ -15,7 +15,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../orders/models/stock_disposition.dart';
 import '../../tickets/models/ticket_detail.dart';
 import '../../tickets/providers/tickets_provider.dart';
-import '../../tickets/services/tickets_service.dart';
+import '../../tickets/data/tickets_repository.dart';
 import '../cancelled_line.dart';
 
 /// Owner-only, as a void is: items of an open bill the kitchen already has,

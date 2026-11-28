@@ -15,7 +15,7 @@ import '../../delivery/widgets/address_sheet.dart';
 import '../../../core/widgets/app_text.dart';
 import 'loyalty_screen.dart' show tierName, TierChip;
 import '../../../core/brand/brand_style.dart';
-import '../../bills/services/bills_service.dart';
+import '../../bills/data/bills_repository.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../core/widgets/powered_by_ninja.dart';

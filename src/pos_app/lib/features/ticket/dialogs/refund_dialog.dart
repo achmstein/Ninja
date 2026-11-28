@@ -16,7 +16,7 @@ import '../../tickets/models/enums.dart';
 import '../../tickets/models/refund.dart';
 import '../../tickets/models/ticket_detail.dart';
 import '../../tickets/providers/tickets_provider.dart';
-import '../../tickets/services/tickets_service.dart';
+import '../../tickets/data/tickets_repository.dart';
 import '../../../core/theme/type_roles.dart';
 
 /// Owner-only: issues a credit note against a settled ticket. Lines are

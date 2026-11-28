@@ -11,7 +11,7 @@ import '../places/stay_actions.dart';
 import '../ticket/screens/settle_screen.dart';
 import '../tickets/models/online_payment.dart';
 import '../tickets/models/ticket_detail.dart';
-import '../tickets/services/online_payments_service.dart';
+import '../tickets/data/online_payments_repository.dart';
 
 /// What an open bill is called wherever the till names it: the place it is
 /// for, else its label, else its kind

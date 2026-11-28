@@ -27,7 +27,7 @@ import '../../tickets/models/enums.dart';
 import '../../tickets/models/refund.dart';
 import '../../tickets/models/ticket_detail.dart';
 import '../../tickets/providers/tickets_provider.dart';
-import '../../tickets/services/tickets_service.dart';
+import '../../tickets/data/tickets_repository.dart';
 
 /// One closed bill, worked on where it is picked: beside the receipts list.
 /// Its head says whose it is and, quietly, its number, when it closed and who

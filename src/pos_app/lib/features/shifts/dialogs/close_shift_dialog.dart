@@ -14,7 +14,7 @@ import '../../../core/widgets/pos_toast.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/shift.dart';
 import '../providers/shifts_provider.dart';
-import '../services/shifts_service.dart';
+import '../data/shifts_repository.dart';
 import '../widgets/amount_entry.dart';
 import '../widgets/shift_report.dart';
 import '../../../core/theme/type_roles.dart';

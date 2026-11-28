@@ -9,7 +9,7 @@ import 'package:pos_app/features/call_centre/call_centre_mode.dart';
 import 'package:pos_app/features/customers/services/customer_search_service.dart';
 import 'package:pos_app/features/deliveries/models/delivery_order.dart';
 import 'package:pos_app/features/deliveries/providers/deliveries_provider.dart';
-import 'package:pos_app/features/deliveries/services/delivery_service.dart';
+import 'package:pos_app/features/deliveries/data/delivery_repository.dart';
 import 'package:pos_app/features/deliveries/widgets/delivery_form_dialog.dart';
 import 'package:pos_app/features/sale/models/sale_line.dart';
 import '../../support/phone.dart';

@@ -8,7 +8,7 @@ import 'package:ninja_app_core/models/localized_text.dart';
 import 'package:ninja_client/core/providers/locale_provider.dart';
 import 'package:ninja_client/features/pay/models/pay_view.dart';
 import 'package:ninja_client/features/pay/pay_math.dart';
-import 'package:ninja_client/features/pay/services/pay_service.dart';
+import 'package:ninja_client/features/pay/data/pay_repository.dart';
 import 'package:ninja_client/features/pay/widgets/pay_sheet.dart';
 import 'package:ninja_client/l10n/app_localizations.dart';
 

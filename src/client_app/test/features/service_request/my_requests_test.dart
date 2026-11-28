@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ninja_client/features/service_request/models/service_request.dart';
-import 'package:ninja_client/features/service_request/services/service_request_service.dart';
+import 'package:ninja_client/features/service_request/data/service_request_repository.dart';
 
 /// The customer's requests as the staff have them: read from the server,
 /// a sent one shown at once, a taken-back one gone at once.

@@ -15,7 +15,7 @@ import '../../../core/widgets/profile_gate.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/place.dart';
 import '../screens/places_screen.dart' show tariffLine;
-import '../services/place_service.dart';
+import '../data/place_repository.dart';
 
 /// How long the tick shows before whoever showed the form puts it away
 const _successHold = Duration(milliseconds: 700);

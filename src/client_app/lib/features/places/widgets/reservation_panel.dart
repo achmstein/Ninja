@@ -14,7 +14,7 @@ import '../../../core/theme/theme_provider.dart';
 import '../../../core/ui/ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/place.dart';
-import '../services/place_service.dart';
+import '../data/place_repository.dart';
 
 /// Under this many seconds left, the ring and the time turn to a warning
 const _hurry = 120;

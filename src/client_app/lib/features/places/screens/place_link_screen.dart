@@ -15,7 +15,7 @@ import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/utils/money.dart';
 import '../models/place.dart';
-import '../services/place_service.dart';
+import '../data/place_repository.dart';
 import 'places_screen.dart';
 
 /// Landing for a place QR that opened the app as an App Link
