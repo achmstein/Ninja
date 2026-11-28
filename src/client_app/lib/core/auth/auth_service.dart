@@ -1,46 +1,17 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:math';
 
-import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:google_sign_in/google_sign_in.dart';
-import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import '../config/app_config.dart';
 import '../services/signalr_service.dart';
 import 'package:ninja_app_core/network/token_source.dart';
+import 'auth_state.dart';
+import 'jwt.dart';
+import 'social_tokens.dart';
 
-/// Supported social login providers
-enum SocialProvider { google, apple }
-
-/// What the business's sign-in answered to a phone number or its code (src/keycloak-phone)
-enum PhoneAnswer {
-  signedIn,
-
-  /// A code is on its way to the number
-  codeSent,
-
-  /// No code can be sent to this number here
-  unavailable,
-  invalid,
-
-  /// A code went out a moment ago
-  tooSoon,
-
-  /// Too many codes went to the number this hour
-  tooMany,
-  codeWrong,
-
-  /// Used, run out, or out of tries: another must be sent
-  codeGone,
-
-  /// The code is right and the number is new: its owner's name is needed, with the same code
-  nameNeeded,
-  failed,
-}
+export 'auth_state.dart';
 
 /// A sign-in with Google or Apple that is not kept yet: the provider's token, and the access
 /// token it was traded for (the claim screen's proof of who signed in)
@@ -51,95 +22,6 @@ class SocialSignIn {
   final String accessToken;
 
   const SocialSignIn._(this._socialToken, this._providerAlias, this._tokenType, this.accessToken);
-}
-
-/// Authentication state
-class AuthState {
-  final bool isInitializing;
-  final bool isAuthenticated;
-  final bool isSocialLogin;
-  final String? accessToken;
-  final String? refreshToken;
-  final String? idToken;
-  final String? userId;
-  final String? email;
-  final String? name;
-
-  /// The name as Keycloak keeps it, once the profile has been read; null
-  /// until then (the token's [name] is the whole of it)
-  final String? firstName;
-  final String? lastName;
-  final String? phoneNumber;
-
-  const AuthState({
-    this.isInitializing = true,
-    this.isAuthenticated = false,
-    this.isSocialLogin = false,
-    this.accessToken,
-    this.refreshToken,
-    this.idToken,
-    this.userId,
-    this.email,
-    this.name,
-    this.firstName,
-    this.lastName,
-    this.phoneNumber,
-  });
-
-  /// First and last name to fill a form with: as read from the profile, or
-  /// the token's whole name split at its first space until it has been
-  (String, String) get nameParts {
-    if (firstName != null || lastName != null) return (firstName ?? '', lastName ?? '');
-    final whole = hasName ? name!.trim() : '';
-    final space = whole.indexOf(' ');
-    return space < 0 ? (whole, '') : (whole.substring(0, space), whole.substring(space + 1).trim());
-  }
-
-  /// Whether the user has a whole name: once the profile has been read, a first
-  /// and a last name both (an Apple account comes with none, or half of one);
-  /// until then the token's whole name, never an address
-  bool get hasName {
-    if (firstName != null || lastName != null) {
-      return (firstName?.trim().isNotEmpty ?? false) && (lastName?.trim().isNotEmpty ?? false);
-    }
-    return name != null && name!.isNotEmpty && !name!.contains('@');
-  }
-
-  /// Whether the user has a phone number
-  bool get hasPhone => phoneNumber != null && phoneNumber!.isNotEmpty;
-
-  /// Whether the profile is complete (has name + phone)
-  bool get isProfileComplete => hasName && hasPhone;
-
-  AuthState copyWith({
-    bool? isInitializing,
-    bool? isAuthenticated,
-    bool? isSocialLogin,
-    String? accessToken,
-    String? refreshToken,
-    String? idToken,
-    String? userId,
-    String? email,
-    String? name,
-    String? firstName,
-    String? lastName,
-    String? phoneNumber,
-  }) {
-    return AuthState(
-      isInitializing: isInitializing ?? this.isInitializing,
-      isAuthenticated: isAuthenticated ?? this.isAuthenticated,
-      isSocialLogin: isSocialLogin ?? this.isSocialLogin,
-      accessToken: accessToken ?? this.accessToken,
-      refreshToken: refreshToken ?? this.refreshToken,
-      idToken: idToken ?? this.idToken,
-      userId: userId ?? this.userId,
-      email: email ?? this.email,
-      name: name ?? this.name,
-      firstName: firstName ?? this.firstName,
-      lastName: lastName ?? this.lastName,
-      phoneNumber: phoneNumber ?? this.phoneNumber,
-    );
-  }
 }
 
 /// Authentication service using native OIDC with Resource Owner Password Credentials
@@ -155,9 +37,8 @@ class AuthService extends Notifier<AuthState> implements TokenSource {
   /// the failure, so a setup fault (a fingerprint, a client) can be told from a refusal
   String? lastSocialError;
 
-  // Native social login SDKs
-  final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
-  bool _googleSignInInitialized = false;
+  // Google's and Apple's own sign-ins
+  final _social = SocialTokens();
 
   /// The name Apple gives on the first sign-in only, sent on once the account is made.
   /// Kept in storage until the backend has it: Apple never gives it again, so a failed
@@ -425,29 +306,6 @@ class AuthService extends Notifier<AuthState> implements TokenSource {
     }
   }
 
-  /// Initialize Google Sign-In (must be called exactly once before use)
-  Future<void> _ensureGoogleSignInInitialized() async {
-    if (_googleSignInInitialized) return;
-    await _googleSignIn.initialize(
-      serverClientId: AppConfig.googleServerClientId,
-    );
-    _googleSignInInitialized = true;
-  }
-
-  /// Generate a random nonce string for Apple Sign In
-  String _generateNonce([int length = 32]) {
-    const charset = '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
-    final random = Random.secure();
-    return List.generate(length, (_) => charset[random.nextInt(charset.length)]).join();
-  }
-
-  /// SHA256 hash of a string (used for Apple Sign In nonce on Android)
-  String _sha256ofString(String input) {
-    final bytes = utf8.encode(input);
-    final digest = sha256.convert(bytes);
-    return digest.toString();
-  }
-
   /// Sign in with social provider using native SDKs (no browser)
   Future<bool> signInWithProvider(SocialProvider provider) async {
     debugPrint('Attempting native social sign in with: ${provider.name}');
@@ -466,67 +324,17 @@ class AuthService extends Notifier<AuthState> implements TokenSource {
     }
   }
 
-  /// Google's or Apple's own token for whoever signs in with it now, with the name the realm
-  /// knows the provider by; null when they backed out or the provider gave none
-  Future<({String token, String alias, String type})?> _providerToken(SocialProvider provider) async {
-      String? socialToken;
-      String providerAlias;
-      String tokenType;
-
-      if (provider == SocialProvider.google) {
-        // Use native Google Sign-In (v7 singleton API)
-        await _ensureGoogleSignInInitialized();
-        try {
-          final scopes = ['email', 'profile', 'openid'];
-          final googleUser = await _googleSignIn.authenticate(scopeHint: scopes);
-
-          // Get access token via authorization client
-          var authz = await googleUser.authorizationClient.authorizationForScopes(scopes);
-          authz ??= await googleUser.authorizationClient.authorizeScopes(scopes);
-          socialToken = authz.accessToken;
-          providerAlias = 'google';
-          tokenType = 'urn:ietf:params:oauth:token-type:access_token';
-          debugPrint('Google sign in successful, got access token');
-        } on GoogleSignInException catch (e) {
-          debugPrint('Google sign in exception: ${e.code}');
-          lastSocialError = 'Google ${e.code.name}${e.description == null ? '' : ': ${e.description}'}';
-          return null;
-        }
-      } else {
-        // Use Sign In with Apple
-        final rawNonce = _generateNonce();
-        final hashedNonce = _sha256ofString(rawNonce);
-
-        final credential = await SignInWithApple.getAppleIDCredential(
-          scopes: [
-            AppleIDAuthorizationScopes.email,
-            AppleIDAuthorizationScopes.fullName,
-          ],
-          nonce: hashedNonce,
-        );
-
-        socialToken = credential.identityToken;
-        providerAlias = AppConfig.appleIssuer;
-        tokenType = 'urn:ietf:params:oauth:token-type:id_token';
-
-        // Apple provides name only on first sign-in — capture it now
-        final givenName = credential.givenName?.trim();
-        final familyName = credential.familyName?.trim();
-        if ((givenName?.isNotEmpty ?? false) || (familyName?.isNotEmpty ?? false)) {
-          debugPrint('Apple provided a name');
-          await _storage.write(key: _pendingAppleFirstKey, value: givenName ?? '');
-          await _storage.write(key: _pendingAppleLastKey, value: familyName ?? '');
-        }
-
-        debugPrint('Apple sign in successful, got identity token');
-      }
-
-      if (socialToken == null) {
-        debugPrint('No social token received');
-        return null;
-      }
-      return (token: socialToken, alias: providerAlias, type: tokenType);
-  }
+  /// Google's or Apple's own token for whoever signs in with it now ([SocialTokens]); a refusal
+  /// is kept in [lastSocialError], and Apple's first-time name in storage until the account has it
+  Future<({String token, String alias, String type})?> _providerToken(SocialProvider provider) =>
+      _social.providerToken(
+        provider,
+        onError: (error) => lastSocialError = error,
+        onAppleName: (first, last) async {
+          await _storage.write(key: _pendingAppleFirstKey, value: first);
+          await _storage.write(key: _pendingAppleLastKey, value: last);
+        },
+      );
 
   /// Whether the last [startSocialSignIn] found the email already has an account here that is
   /// not signed in to with that provider
@@ -701,7 +509,7 @@ class AuthService extends Notifier<AuthState> implements TokenSource {
         debugPrint('Keycloak logout error: $e');
       }
       try {
-        await _googleSignIn.signOut();
+        await _social.signOutGoogle();
       } catch (_) {
         // May not be signed in with Google
       }
@@ -771,24 +579,6 @@ class AuthService extends Notifier<AuthState> implements TokenSource {
     return state.accessToken;
   }
 
-  /// Decode JWT token payload (without verification - just for reading claims)
-  Map<String, dynamic>? _decodeJwtPayload(String token) {
-    try {
-      final parts = token.split('.');
-      if (parts.length != 3) return null;
-
-      // Decode the payload (second part)
-      final payload = parts[1];
-      // Add padding if needed
-      final normalized = base64Url.normalize(payload);
-      final decoded = utf8.decode(base64Url.decode(normalized));
-      return jsonDecode(decoded) as Map<String, dynamic>;
-    } catch (e) {
-      debugPrint('Error decoding JWT: $e');
-      return null;
-    }
-  }
-
   Future<void> _saveTokens({
     required String accessToken,
     String? refreshToken,
@@ -811,7 +601,7 @@ class AuthService extends Notifier<AuthState> implements TokenSource {
 
     // Try to decode id_token first (has user info), fallback to access_token
     final tokenToDecode = idToken ?? accessToken;
-    final claims = _decodeJwtPayload(tokenToDecode);
+    final claims = decodeJwtPayload(tokenToDecode);
     if (claims != null) {
       userId = claims['sub'] as String?;
       email = claims['email'] as String?;
