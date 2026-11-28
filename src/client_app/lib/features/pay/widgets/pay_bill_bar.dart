@@ -10,6 +10,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../bills/data/bills_repository.dart';
 import '../data/pay_repository.dart';
 import 'pay_sheet.dart';
+import 'pay_sheet_parts.dart';
 
 /// Under an open bill, when the business takes payments at the table: what the
 /// table has paid online so far and what is left, and the two ways to pay
