@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from '@tanstack/react-router'
+import { useNavigate } from '@tanstack/react-router'
 import { getRealmRoles } from '@/config/oidc-config'
 import { Clock } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
 import { useLocalized, useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
 import { orderIdsOn } from '@/lib/stock-disposition'
-import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { ConfirmDialog } from '@/components/confirm-dialog'
 import { useTakenByText } from '@/features/branch/use-branch-name'
 import { CustomerCard, type CardCustomer } from '@/features/customer/customer-card'
 import { CustomerSearch } from '@/features/customer/customer-search'
@@ -29,6 +27,7 @@ import { BillBar } from './bill-bar'
 import { BillHeader, BillMenu } from './bill-header'
 import { BillLineGroups } from './bill-line-groups'
 import { CreditNotes, PaidPayments, VoidedRecord } from './bill-record'
+import { BillGuards, BillNotFound, BillSkeleton } from './bill-states'
 import { BreakdownDialog } from './breakdown-dialog'
 import { ChangeTenderDialog, type TenderFix } from './change-tender-dialog'
 import { DiscardTicketDialog } from './discard-dialog'
@@ -146,37 +145,9 @@ export function TicketScreen({
     return null
   }
 
-  if (isLoading) {
-    return (
-      <div className='mx-auto flex max-w-3xl flex-col gap-4 p-4'>
-        {/* Title, then bill lines (name + amount), then a total — the ticket's shape */}
-        <Skeleton className='h-10 w-56' />
-        <div className='bg-card flex flex-col gap-4 rounded-xl border p-4'>
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className='flex items-center justify-between gap-3'>
-              <Skeleton className='h-4 w-1/2' />
-              <Skeleton className='h-4 w-14' />
-            </div>
-          ))}
-          <div className='mt-2 flex items-center justify-between gap-3 border-t pt-3'>
-            <Skeleton className='h-5 w-20' />
-            <Skeleton className='h-5 w-20' />
-          </div>
-        </div>
-      </div>
-    )
-  }
+  if (isLoading) return <BillSkeleton />
 
-  if (!ticket) {
-    return (
-      <div className='flex flex-col items-center gap-4 py-24'>
-        <p className='text-muted-foreground type-body'>{t('ticketNotFound')}</p>
-        <Button asChild size='lg'>
-          <Link to={backTo}>{backTo === '/' ? t('backToFloor') : t('goBack')}</Link>
-        </Button>
-      </div>
-    )
-  }
+  if (!ticket) return <BillNotFound backTo={backTo} />
 
   const isSettled = ticket.status === 'Settled'
   // Keyed on voidedAt rather than the status string so a voided ticket
@@ -451,39 +422,15 @@ export function TicketScreen({
         payment={tenderFix}
         onOpenChange={(open) => !open && setTenderFix(null)}
       />
-      {/* Two guards before Settle. An order still waiting can be settled
-          past (it may be stale); a running session cannot — its time is not
-          on the bill yet, so the only way forward is to end it. */}
-      <ConfirmDialog
-        open={settleGuardOpen}
-        onOpenChange={setSettleGuardOpen}
-        title={t('settleWithPendingTitle')}
-        cancelLabel={t('goBack')}
-        actionLabel={t('settleAnyway')}
-        destructive
-        onAction={() => setSettleOpen(true)}
-      />
-      <ConfirmDialog
-        open={sessionGuardOpen}
-        onOpenChange={setSessionGuardOpen}
-        title={t('settleWithSessionTitle')}
-        cancelLabel={t('goBack')}
-        actionLabel={t('endSessionButton')}
-        destructive
-        onAction={() => {
-          if (runningStay) stayActions.endStay(toNumber(runningStay.id))
-        }}
-      />
-      {/* Same rule for Void, server-enforced too: time that has not landed
-          yet is money, and a void would write it off unseen */}
-      <ConfirmDialog
-        open={voidGuardOpen}
-        onOpenChange={setVoidGuardOpen}
-        title={t('voidWithSessionTitle')}
-        cancelLabel={t('goBack')}
-        actionLabel={t('endSessionButton')}
-        destructive
-        onAction={() => {
+      <BillGuards
+        pendingOpen={settleGuardOpen}
+        onPendingOpenChange={setSettleGuardOpen}
+        onSettleAnyway={() => setSettleOpen(true)}
+        settleSessionOpen={sessionGuardOpen}
+        onSettleSessionOpenChange={setSessionGuardOpen}
+        voidSessionOpen={voidGuardOpen}
+        onVoidSessionOpenChange={setVoidGuardOpen}
+        onEndSession={() => {
           if (runningStay) stayActions.endStay(toNumber(runningStay.id))
         }}
       />
