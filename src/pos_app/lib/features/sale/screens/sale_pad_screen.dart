@@ -169,7 +169,6 @@ class _SalePadScreenState extends ConsumerState<SalePadScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    stopWatchingBill();
     // Left by a way that did not close the sheet first: it goes with the
     // pad, once this frame is done with the tree
     final sheet = _orderSheet;

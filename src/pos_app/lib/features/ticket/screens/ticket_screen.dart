@@ -84,7 +84,6 @@ class _TicketScreenState extends ConsumerState<TicketScreen> with BillSending {
       _leave();
       return;
     }
-    landArrived();
     final ticket = next.value;
     if (ticket == null || !widget.autoSettle || _autoSettleConsumed) return;
     _autoSettleConsumed = true;

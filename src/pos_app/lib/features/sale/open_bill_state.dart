@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +7,7 @@ import '../orders/models/order.dart';
 import '../orders/providers/pending_orders_provider.dart';
 import '../places/providers/places_provider.dart';
 import '../places/status.dart';
+import '../ticket/application/bill_landing.dart';
 import '../tickets/models/ticket_detail.dart';
 import '../tickets/providers/tickets_provider.dart';
 import '../tickets/data/tickets_repository.dart';
@@ -22,8 +22,7 @@ import 'widgets/pay_who_sheet.dart';
 /// sheets are the same.
 ///
 /// - **In step**: lines charged here and not confirmed yet ([sendsOf]) are
-///   landed as the bill shows them, with quick re-reads while any is on its
-///   way.
+///   landed as the bill shows them ([billLandingProvider]).
 /// - **Left**: discarded under the screen, the till goes back to the floor;
 ///   paid or voided, to the bill's own page.
 /// - **Paid** ([pay]): asked who is paying when it is more than one person's
@@ -38,17 +37,8 @@ mixin OpenBillState<W extends ConsumerStatefulWidget> on ConsumerState<W>, BillP
     final ticketId = billId;
     if (ticketId == null) return;
     ref.listenManual(ticketProvider(ticketId), _onTicket, fireImmediately: true);
-    ref.listenManual(sendingProvider, (_, _) {
-      _landArrived();
-      _syncLandingPoll();
-    }, fireImmediately: true);
+    ref.listenManual(billLandingProvider(ticketId), (_, _) {});
   }
-
-  /// From dispose
-  void stopWatchingBill() => _landingPoll?.cancel();
-
-  /// Quick refreshes while an order the server took is still to show its lines here
-  Timer? _landingPoll;
 
   /// The bill went, or closed, under the screen: the till is on its way elsewhere
   bool _leaving = false;
@@ -62,31 +52,6 @@ mixin OpenBillState<W extends ConsumerStatefulWidget> on ConsumerState<W>, BillP
   List<Sending> sendsOf(List<Sending> all) =>
       onBill ? all.where((s) => s.ticketId == billId).toList() : const [];
 
-  /// An order's lines are on the bill: its faded copy goes, the real ones tick
-  void _landArrived() {
-    final ticketId = billId;
-    final ticket = ticketId == null ? null : ref.read(ticketProvider(ticketId)).value;
-    if (ticket == null) return;
-    final orderIds = {for (final line in ticket.lines) ?line.orderId};
-    for (final send in sendsOf(ref.read(sendingProvider))) {
-      final orderId = send.orderId;
-      if (send.status == SendStatus.placed && orderId != null && orderIds.contains(orderId)) {
-        unawaited(ref.read(sendingProvider.notifier).land(send.requestId, orderId));
-      }
-    }
-  }
-
-  void _syncLandingPoll() {
-    final placed = sendsOf(ref.read(sendingProvider)).any((s) => s.status == SendStatus.placed);
-    if (!placed) {
-      _landingPoll?.cancel();
-      _landingPoll = null;
-    } else {
-      _landingPoll ??= Timer.periodic(const Duration(milliseconds: 700), (_) {
-        if (mounted) ref.invalidate(ticketProvider(billId!));
-      });
-    }
-  }
 
   /// The bill as it is read, and read again. Gone (discarded under the
   /// screen): back to the floor. Paid or voided: nothing more is rung onto
@@ -100,7 +65,6 @@ mixin OpenBillState<W extends ConsumerStatefulWidget> on ConsumerState<W>, BillP
       if (!_settling) _leaveTo('/ticket/${ticket.id}');
       return;
     }
-    _landArrived();
     // A phone shows the menu first; a bill with something on it opens on the bill instead
     if (!_openedOnOrder) {
       _openedOnOrder = true;
