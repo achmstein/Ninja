@@ -22,8 +22,12 @@ import {
   setPlaceStatusMutation,
   startWalkInMutation,
 } from './api/mutations'
-import { getPendingOrdersOptions } from './api/queries'
-import { getOpenReservationsOptions, getOpenStaysOptions, listPlacesOptions } from './api/queries'
+import {
+  getPendingOrdersOptions,
+  getOpenReservationsOptions,
+  getOpenStaysOptions,
+  listPlacesOptions,
+} from './api/queries'
 import { comparePlaces, reservationForPlace, stayForPlace } from './status'
 
 const NO_PLACES: PlaceViewModel[] = []

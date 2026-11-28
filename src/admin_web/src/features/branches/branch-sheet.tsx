@@ -29,9 +29,7 @@ import { Switch } from '@/components/ui/switch'
 import { EntitySheet } from '@/components/entity-sheet'
 import { InfoTip } from '@/components/info-tip'
 import { StatusChip } from '@/components/status-chip'
-import { getKitchenStationsOptions } from './api/queries'
-import { getBranchPricingOptions } from './api/queries'
-import { getDeliveryZonesOptions } from './api/queries'
+import { getKitchenStationsOptions, getBranchPricingOptions, getDeliveryZonesOptions } from './api/queries'
 
 export type BranchSetting =
   | 'isOrderingEnabled'

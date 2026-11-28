@@ -31,10 +31,9 @@ import {
   deleteKitchenStationMutation,
   testPrintKitchenStationMutation,
   updateKitchenStationMutation,
+  updateKitchenStation,
 } from '../api/mutations'
-import { updateKitchenStation } from '../api/mutations'
-import { listCategoriesOptions } from '../api/queries'
-import { getKitchenStationsOptions, getPrintConnectorsOptions } from '../api/queries'
+import { listCategoriesOptions, getKitchenStationsOptions, getPrintConnectorsOptions } from '../api/queries'
 import { PrintConnectors } from './print-connectors'
 
 interface KitchenDialogProps {

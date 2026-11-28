@@ -52,8 +52,11 @@ import { saleTotal, type SaleCustomer } from '@/features/sale/cart'
 import { totalWith } from '@/features/sending/bill'
 import { landSend, sendsFor, useSending } from '@/features/sending/sending'
 import { SendingLines } from '@/features/sending/sending-lines'
-import { assignOrderCustomerMutation } from './api/mutations'
-import { assignTicketLinesCustomerMutation, moveTicketLinesMutation } from './api/mutations'
+import {
+  assignOrderCustomerMutation,
+  assignTicketLinesCustomerMutation,
+  moveTicketLinesMutation,
+} from './api/mutations'
 import { getTicketOptions } from './api/queries'
 import { LineRow, mergeIdenticalLines } from './bill-lines'
 import { BreakdownDialog } from './breakdown-dialog'

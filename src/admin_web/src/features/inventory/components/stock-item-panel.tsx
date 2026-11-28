@@ -23,8 +23,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { SectionCard } from '@/components/section-card'
 import { When } from '@/components/when'
-import { listItemsOptions } from '../api/queries'
-import { getRecipesOptions, getStockItemCostsOptions } from '../api/queries'
+import { listItemsOptions, getRecipesOptions, getStockItemCostsOptions } from '../api/queries'
 import {
   costChange,
   formatQuantity,

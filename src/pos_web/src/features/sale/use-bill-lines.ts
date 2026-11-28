@@ -6,8 +6,11 @@ import { toNumber } from '@/lib/money'
 import { TICKET_TYPE_COUNTER, TICKET_TYPE_TABLE } from '@/lib/ticket-types'
 import { toast } from '@/lib/toast'
 import type { MoveTarget } from '@/features/ticket/move-target-dialog'
-import { assignOrderCustomerMutation } from './api/mutations'
-import { assignTicketLinesCustomerMutation, moveTicketLinesMutation } from './api/mutations'
+import {
+  assignOrderCustomerMutation,
+  assignTicketLinesCustomerMutation,
+  moveTicketLinesMutation,
+} from './api/mutations'
 import type { SaleCustomer } from './cart'
 
 /**

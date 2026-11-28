@@ -30,10 +30,16 @@ import {
   sendCourierTestJobMutation,
   setCourierConnectionMutation,
   updateCourierProviderMutation,
+  addCourierPayoutMutation,
 } from './api/mutations'
-import { addCourierPayoutMutation } from './api/mutations'
-import { getCourierCallsOptions, getCourierConnectionOptions, getCourierProvidersOptions } from './api/queries'
-import { getCourierBalancesOptions, getCourierJobsOptions, getCourierPayoutsOptions } from './api/queries'
+import {
+  getCourierCallsOptions,
+  getCourierConnectionOptions,
+  getCourierProvidersOptions,
+  getCourierBalancesOptions,
+  getCourierJobsOptions,
+  getCourierPayoutsOptions,
+} from './api/queries'
 
 /** The server's own words for a refusal, when it gave some */
 const refusal = (error: unknown) =>

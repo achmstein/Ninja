@@ -11,8 +11,12 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NumericKeypad } from '@/components/numeric-keypad'
 import { addCashMovementMutation } from './api/mutations'
-import { getTillCategoriesOptions, getTillPartnersOptions, getTillSuppliersOptions } from './api/queries'
-import { getTillEmployeesOptions } from './api/queries'
+import {
+  getTillCategoriesOptions,
+  getTillPartnersOptions,
+  getTillSuppliersOptions,
+  getTillEmployeesOptions,
+} from './api/queries'
 
 // CashMovementType enum values (Sales.Domain: PayIn=0, PayOut=1)
 const MOVEMENT_TYPE = { in: 0, out: 1 } as const

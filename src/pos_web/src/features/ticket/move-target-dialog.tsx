@@ -8,8 +8,7 @@ import { useMoney, toNumber } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { getOpenTicketsOptions } from './api/queries'
-import { listPlacesOptions } from './api/queries'
+import { getOpenTicketsOptions, listPlacesOptions } from './api/queries'
 
 const typeIcon: Record<string, LucideIcon> = {
   Room: DoorOpen,
