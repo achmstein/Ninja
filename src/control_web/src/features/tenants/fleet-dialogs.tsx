@@ -1,0 +1,293 @@
+import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import type { TenantUpdate } from '@ninja/api/control'
+import { useT } from '@/lib/i18n'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Spinner } from '@/components/ui/spinner'
+import { getPlatformUpdatesOptions } from './api/queries'
+import { type DialogProps } from './dialogs'
+import { isValidTag, TagPicker } from './tag-picker'
+
+/** One line on where the stack stands, from the last check. */
+export function UpdateStanding({ tag, update }: { tag: string; update: TenantUpdate | null | undefined }) {
+  const t = useT()
+  if (!update) return <>{t('notCheckedYet')}</>
+  if (update.services.length > 0) return <>{t('behindOn', { tag, services: update.services.join(', ') })}</>
+  if (update.newerTag) return <>{t('newerRelease', { newer: update.newerTag, tag })}</>
+  return <>{t('upToDateOn', { tag })}</>
+}
+
+/**
+ * Upgrade: the tag is picked from what exists (the default, the releases,
+ * the tags in use), with the one that fixes what the check found chosen
+ * already: the newer release when there is one, else the tenant's own tag
+ * again, which re-pulls it. Confirming the current tag sends nothing, as
+ * before, so the record's tag stays and the stack pulls.
+ */
+export function UpgradeDialog({
+  open,
+  onOpenChange,
+  isPending,
+  currentTag,
+  update,
+  onConfirm,
+}: DialogProps & {
+  currentTag: string
+  update: TenantUpdate | null | undefined
+  onConfirm: (imageTag: string | null) => void
+}) {
+  const t = useT()
+  const updates = useQuery({ ...getPlatformUpdatesOptions(), enabled: open })
+  const suggested = update?.newerTag ?? currentTag
+  const [tag, setTag] = useState(suggested)
+  useEffect(() => {
+    if (open) setTag(suggested)
+  }, [open, suggested])
+
+  // The current tag is always on offer, even before the platform has answered
+  const known = updates.data?.knownTags ?? []
+  const tags = known.includes(currentTag) ? known : [currentTag, ...known]
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className='sm:max-w-sm'>
+        <DialogHeader>
+          <DialogTitle>{t('upgrade')}</DialogTitle>
+          <DialogDescription>
+            <UpdateStanding tag={currentTag} update={update} /> {t('upgradeNote', { tag: currentTag })}
+          </DialogDescription>
+        </DialogHeader>
+        <div className='grid gap-2'>
+          <Label>{t('version')}</Label>
+          <TagPicker
+            tags={tags}
+            releases={updates.data?.releases ?? []}
+            current={currentTag}
+            value={tag}
+            onChange={setTag}
+          />
+        </div>
+        <DialogFooter>
+          <Button variant='outline' onClick={() => onOpenChange(false)}>
+            {t('cancel')}
+          </Button>
+          <Button disabled={isPending || !isValidTag(tag)} onClick={() => onConfirm(tag === currentTag ? null : tag)}>
+            {isPending && <Spinner />}
+            {t('upgrade')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/** Back to the previous tag; the data stays where the new version left it. */
+export function RollbackDialog({
+  open,
+  onOpenChange,
+  isPending,
+  previousTag,
+  backupId,
+  onConfirm,
+}: DialogProps & { previousTag: string; backupId: string | null | undefined; onConfirm: () => void }) {
+  const t = useT()
+  return (
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContent size='sm'>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t('rollbackTitle', { tag: previousTag })}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {backupId
+              ? t('rollbackNoteWithBackup', { tag: previousTag, backupId })
+              : t('rollbackNote', { tag: previousTag })}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={isPending}>{t('cancel')}</AlertDialogCancel>
+          <AlertDialogAction
+            disabled={isPending}
+            onClick={(e) => {
+              e.preventDefault()
+              onConfirm()
+            }}
+          >
+            {isPending && <Spinner />}
+            {t('rollback')}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
+}
+
+export type FleetTenant = { slug: string; name: string; behind: boolean }
+
+/**
+ * Running tenants onto a tag, one after another; a canary goes first and
+ * the rest wait on it. The ones the check found behind come ticked; the
+ * rest can be ticked too.
+ */
+export function FleetUpgradeDialog({
+  open,
+  onOpenChange,
+  isPending,
+  tenants,
+  onConfirm,
+}: DialogProps & {
+  tenants: FleetTenant[]
+  onConfirm: (imageTag: string, canary: string | null, slugs: string[]) => void
+}) {
+  const t = useT()
+  const updates = useQuery({ ...getPlatformUpdatesOptions(), enabled: open })
+  const behind = tenants.filter((x) => x.behind).map((x) => x.slug)
+  const [tag, setTag] = useState('')
+  const [chosen, setChosen] = useState<string[]>([])
+  const [canary, setCanary] = useState<string>('none')
+  // With many businesses the list is found, not scrolled
+  const [find, setFind] = useState('')
+  const needle = find.trim().toLowerCase()
+  const listed = needle
+    ? tenants.filter((x) => x.name.toLowerCase().includes(needle) || x.slug.includes(needle))
+    : tenants
+
+  // Opened: the newest release if there is one, else the platform's default; the tenants behind, else everyone
+  const defaultTag = updates.data?.newestRelease ?? updates.data?.knownTags[0] ?? ''
+  useEffect(() => {
+    if (!open) return
+    setTag(defaultTag)
+    setChosen(behind.length > 0 ? behind : tenants.map((x) => x.slug))
+    setCanary('none')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, defaultTag])
+
+  const toggle = (slug: string, on: boolean) =>
+    setChosen((list) => (on ? [...list, slug] : list.filter((x) => x !== slug)))
+  const valid = isValidTag(tag) && chosen.length > 0 && (canary === 'none' || chosen.includes(canary))
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className='sm:max-w-md'>
+        <DialogHeader>
+          <DialogTitle>{t('upgradeAll')}</DialogTitle>
+          <DialogDescription>{t('upgradeAllNote', { count: chosen.length })}</DialogDescription>
+        </DialogHeader>
+        <div className='grid gap-4'>
+          <div className='grid gap-2'>
+            <Label>{t('version')}</Label>
+            <TagPicker
+              tags={updates.data?.knownTags ?? []}
+              releases={updates.data?.releases ?? []}
+              value={tag}
+              onChange={setTag}
+            />
+          </div>
+          <div className='grid gap-2'>
+            <div className='flex items-center justify-between'>
+              <Label>{t('whichTenants')}</Label>
+              <div className='flex gap-1'>
+                {behind.length > 0 && (
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    size='sm'
+                    className='h-7 px-2 text-xs'
+                    onClick={() => setChosen(behind)}
+                  >
+                    {t('onlyBehind')}
+                  </Button>
+                )}
+                <Button
+                  type='button'
+                  variant='ghost'
+                  size='sm'
+                  className='h-7 px-2 text-xs'
+                  onClick={() => setChosen(tenants.map((x) => x.slug))}
+                >
+                  {t('everyone')}
+                </Button>
+              </div>
+            </div>
+            {tenants.length > 6 && (
+              <Input
+                value={find}
+                onChange={(e) => setFind(e.target.value)}
+                placeholder={t('searchTenants')}
+                aria-label={t('searchTenants')}
+              />
+            )}
+            <div className='grid max-h-48 gap-1 overflow-y-auto rounded-md border p-2'>
+              {listed.map((x) => (
+                <label
+                  key={x.slug}
+                  className='hover:bg-muted/50 flex cursor-pointer items-center gap-2 rounded px-1 py-1 text-sm'
+                >
+                  <Checkbox checked={chosen.includes(x.slug)} onCheckedChange={(v) => toggle(x.slug, v === true)} />
+                  <span className='truncate'>{x.name}</span>
+                  <span className='text-muted-foreground font-mono text-xs' dir='ltr'>
+                    {x.slug}
+                  </span>
+                  {x.behind && (
+                    <span className='ms-auto text-xs text-sky-700 dark:text-sky-400'>{t('updateAvailable')}</span>
+                  )}
+                </label>
+              ))}
+            </div>
+          </div>
+          <div className='grid gap-2'>
+            <Label htmlFor='fleet-canary'>{t('canary')}</Label>
+            <Select value={canary} onValueChange={setCanary}>
+              <SelectTrigger id='fleet-canary' className='w-full'>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value='none'>{t('noCanary')}</SelectItem>
+                {tenants
+                  .filter((x) => chosen.includes(x.slug))
+                  .map((x) => (
+                    <SelectItem key={x.slug} value={x.slug}>
+                      {x.slug}
+                    </SelectItem>
+                  ))}
+              </SelectContent>
+            </Select>
+            <p className='text-muted-foreground text-xs'>{t('canaryNote')}</p>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant='outline' onClick={() => onOpenChange(false)}>
+            {t('cancel')}
+          </Button>
+          <Button
+            disabled={!valid || isPending}
+            onClick={() => onConfirm(tag.trim(), canary === 'none' ? null : canary, chosen)}
+          >
+            {isPending && <Spinner />}
+            {t('upgradeAll')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
