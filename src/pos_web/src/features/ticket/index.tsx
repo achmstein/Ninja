@@ -6,17 +6,13 @@ import { useAuth } from 'react-oidc-context'
 import { useLocalized, useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
 import { orderIdsOn } from '@/lib/stock-disposition'
-import { Skeleton } from '@/components/ui/skeleton'
 import { useTakenByText } from '@/features/branch/use-branch-name'
-import { CustomerCard, type CardCustomer } from '@/features/customer/customer-card'
+import { CustomerCard } from '@/features/customer/customer-card'
 import { CustomerSearch } from '@/features/customer/customer-search'
 import { billLabel } from '@/features/deliveries/delivery-format'
 import { PendingOrders } from '@/features/orders/pending-orders'
 import { pendingForTicket, usePendingOrders } from '@/features/orders/use-pending-orders'
-import { EndedTime } from '@/features/places/ended-time'
 import { isRunning, stayRoster } from '@/features/places/status'
-import { StayBar } from '@/features/places/stay-bar'
-import { StayMembers } from '@/features/places/stay-members'
 import { useStay, useStayActions } from '@/features/places/use-places'
 import { printSheets } from '@/features/printing/print-sheets'
 import { ReceiptSheet, type ReceiptPayment } from '@/features/receipt/receipt-sheet'
@@ -27,9 +23,10 @@ import { BillBar } from './bill-bar'
 import { BillHeader, BillMenu } from './bill-header'
 import { BillLineGroups } from './bill-line-groups'
 import { CreditNotes, PaidPayments, VoidedRecord } from './bill-record'
+import { BillRoom } from './bill-room'
 import { BillGuards, BillNotFound, BillSkeleton } from './bill-states'
 import { BreakdownDialog } from './breakdown-dialog'
-import { ChangeTenderDialog, type TenderFix } from './change-tender-dialog'
+import { ChangeTenderDialog } from './change-tender-dialog'
 import { DiscardTicketDialog } from './discard-dialog'
 import { DiscountDialog } from './discount-dialog'
 import { KitchenReprintDialog, useCanReprintKitchen } from './kitchen-reprint'
@@ -38,8 +35,9 @@ import { MoveTargetDialog } from './move-target-dialog'
 import { onlineSummary } from './online-payments'
 import { OnlinePaymentsPanel } from './online-payments-panel'
 import { RefundDialog } from './refund-dialog'
-import { SettleDialog, type SettleOutcome } from './settle-dialog'
+import { SettleDialog } from './settle-dialog'
 import { useBill } from './use-bill'
+import { useBillDialogs } from './use-bill-dialogs'
 import { useBillMoves } from './use-bill-moves'
 import { useOnlinePayments } from './use-online-payments'
 import { VoidTicketDialog } from './void-dialog'
@@ -63,31 +61,9 @@ export function TicketScreen({
   const auth = useAuth()
   const takenByText = useTakenByText()
 
-  const [discardOpen, setDiscardOpen] = useState(false)
-  const [moving, setMoving] = useState(false)
-  const [refundOpen, setRefundOpen] = useState(false)
-  // The paid bill's payment whose method is being put right
-  const [tenderFix, setTenderFix] = useState<TenderFix | null>(null)
-  const [breakdownOpen, setBreakdownOpen] = useState(false)
-  const [settleOpen, setSettleOpen] = useState(false)
-  const [settleGuardOpen, setSettleGuardOpen] = useState(false)
-  const [sessionGuardOpen, setSessionGuardOpen] = useState(false)
-  const [voidOpen, setVoidOpen] = useState(false)
-  const [voidGuardOpen, setVoidGuardOpen] = useState(false)
-  const [discountOpen, setDiscountOpen] = useState(false)
-  const [reprintOpen, setReprintOpen] = useState(false)
+  const d = useBillDialogs()
   const [selecting, setSelecting] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
-  const [settleOutcome, setSettleOutcome] = useState<SettleOutcome | null>(null)
-  // The orders behind the unattributed lines, while the cashier is choosing
-  // who they were for; null when the picker is closed
-  const [assignOrderIds, setAssignOrderIds] = useState<number[] | null>(null)
-  const [assignLineIds, setAssignLineIds] = useState<number[] | null>(null)
-  const [cardFor, setCardFor] = useState<CardCustomer | null>(null)
-  const closeAssign = () => {
-    setAssignOrderIds(null)
-    setAssignLineIds(null)
-  }
 
   // Voiding is Owner-only (the server enforces the same rule)
   const isOwner = getRealmRoles(auth.user).includes('Owner')
@@ -122,7 +98,7 @@ export function TicketScreen({
     if (!autoSettle || autoSettleConsumed.current || !ticket) return
     autoSettleConsumed.current = true
     if (ticket.status !== 'Settled' && ticket.voidedAt == null) {
-      setSettleOpen(true)
+      d.setSettleOpen(true)
     }
   }, [autoSettle, ticket])
 
@@ -130,7 +106,7 @@ export function TicketScreen({
     ticketId,
     stay,
     onMoved: () => {
-      setMoving(false)
+      d.setMoving(false)
       setSelecting(false)
       setSelectedIds(new Set())
     },
@@ -204,14 +180,13 @@ export function TicketScreen({
   // points stay where they are.
   const assignSelected = () => {
     const { orderIds, lineIds } = assignmentFor(lines, selectedIds)
-    setAssignOrderIds(orderIds)
-    setAssignLineIds(lineIds)
+    d.openAssign(orderIds, lineIds)
   }
 
   // What the printed receipt shows right after settling, before the
   // refetched (settled) ticket lands
   const paymentsOverride: ReceiptPayment[] | undefined =
-    settleOutcome && !ticket.settledAt ? settleOutcome.payments : undefined
+    d.settleOutcome && !ticket.settledAt ? d.settleOutcome.payments : undefined
 
   const isOpen = !isSettled && !isVoided
   const choosing = selecting && isOpen
@@ -247,19 +222,10 @@ export function TicketScreen({
   // a line on the bill now), and the people, still editable so every share
   // finds its tab. Until the stay arrives, its shape
   const stayLoading = isOpen && ticket.sessionId != null && stay === undefined
-  const room = stayLoading ? (
-    <Skeleton className='h-44 rounded-xl' />
-  ) : runningStay ? (
-    <StayBar stay={runningStay} />
-  ) : endedStay ? (
-    <div className='flex flex-col gap-6'>
-      <EndedTime stay={endedStay} />
-      <div className='flex flex-col gap-2'>
-        <h2 className='text-muted-foreground type-label'>{t('inTheRoom')}</h2>
-        <StayMembers stay={endedStay} />
-      </div>
-    </div>
-  ) : null
+  const room =
+    stayLoading || runningStay || endedStay ? (
+      <BillRoom loading={stayLoading} running={runningStay} ended={endedStay} />
+    ) : null
 
   // Every bill is laid out the same: the header across the top, the money
   // and what is done with it in the bar across the foot, so Settle, the
@@ -290,11 +256,11 @@ export function TicketScreen({
               canReprint={canReprint}
               canDiscard={canDiscard}
               canVoid={canVoid}
-              onDiscount={() => setDiscountOpen(true)}
+              onDiscount={() => d.setDiscountOpen(true)}
               onPrintBill={() => void printSheets()}
-              onReprint={() => setReprintOpen(true)}
-              onDiscard={() => setDiscardOpen(true)}
-              onVoid={() => (runningStay ? setVoidGuardOpen(true) : setVoidOpen(true))}
+              onReprint={() => d.setReprintOpen(true)}
+              onDiscard={() => d.setDiscardOpen(true)}
+              onVoid={() => (runningStay ? d.setVoidGuardOpen(true) : d.setVoidOpen(true))}
             />
           )
         }
@@ -342,7 +308,7 @@ export function TicketScreen({
               onToggle={toggleLine}
               landed={landed}
               location={location}
-              onOpenCard={setCardFor}
+              onOpenCard={d.setCardFor}
             />
           )}
 
@@ -353,7 +319,7 @@ export function TicketScreen({
           {isVoided && <VoidedRecord ticket={ticket} />}
 
           {ticket.settledAt && (ticket.payments?.length ?? 0) > 0 && (
-            <PaidPayments ticket={ticket} onFix={setTenderFix} />
+            <PaidPayments ticket={ticket} onFix={d.setTenderFix} />
           )}
 
           {(ticket.refunds?.length ?? 0) > 0 && <CreditNotes ticket={ticket} />}
@@ -363,7 +329,7 @@ export function TicketScreen({
       <BillBar
         choosing={choosing}
         selectedCount={selectedIds.size}
-        onBreakdown={showParts ? () => setBreakdownOpen(true) : null}
+        onBreakdown={showParts ? () => d.setBreakdownOpen(true) : null}
         total={total}
         discount={discount > 0 ? (ticket.discount ?? null) : null}
         discountPercent={ticket.discountRate != null ? percent(ticket.discountRate) : null}
@@ -377,7 +343,7 @@ export function TicketScreen({
                   kind: 'settled',
                   canRefund: isOwner && toNumber(ticket.refundedTotal) < toNumber(ticket.total),
                   onPrint: () => void printSheets(),
-                  onRefund: () => setRefundOpen(true),
+                  onRefund: () => d.setRefundOpen(true),
                 }
               : choosing
                 ? {
@@ -386,7 +352,7 @@ export function TicketScreen({
                     assignPending: moves.assignPending,
                     movePending: moves.movePending,
                     onAssign: assignSelected,
-                    onMove: () => setMoving(true),
+                    onMove: () => d.setMoving(true),
                   }
                 : {
                     kind: 'open',
@@ -397,18 +363,18 @@ export function TicketScreen({
                     confirming: onTheirWay.length > 0,
                     onSettle: () =>
                       runningStay
-                        ? setSessionGuardOpen(true)
+                        ? d.setSessionGuardOpen(true)
                         : waiting.length > 0
-                          ? setSettleGuardOpen(true)
-                          : setSettleOpen(true),
+                          ? d.setSettleGuardOpen(true)
+                          : d.setSettleOpen(true),
                   }
         }
       />
 
-      <DiscardTicketDialog ticketId={ticketId} open={discardOpen} onOpenChange={setDiscardOpen} />
+      <DiscardTicketDialog ticketId={ticketId} open={d.discardOpen} onOpenChange={d.setDiscardOpen} />
       <MoveTargetDialog
-        open={moving}
-        onOpenChange={setMoving}
+        open={d.moving}
+        onOpenChange={d.setMoving}
         ticket={ticket}
         count={selectedIds.size}
         allSelected={selectedIds.size >= movableCount}
@@ -416,64 +382,64 @@ export function TicketScreen({
         isPending={moves.movePending}
         onPick={(target) => moves.move(Array.from(selectedIds), target)}
       />
-      <RefundDialog ticket={ticket} open={refundOpen} onOpenChange={setRefundOpen} />
+      <RefundDialog ticket={ticket} open={d.refundOpen} onOpenChange={d.setRefundOpen} />
       <ChangeTenderDialog
         ticketId={toNumber(ticket.id)}
-        payment={tenderFix}
-        onOpenChange={(open) => !open && setTenderFix(null)}
+        payment={d.tenderFix}
+        onOpenChange={(open) => !open && d.setTenderFix(null)}
       />
       <BillGuards
-        pendingOpen={settleGuardOpen}
-        onPendingOpenChange={setSettleGuardOpen}
-        onSettleAnyway={() => setSettleOpen(true)}
-        settleSessionOpen={sessionGuardOpen}
-        onSettleSessionOpenChange={setSessionGuardOpen}
-        voidSessionOpen={voidGuardOpen}
-        onVoidSessionOpenChange={setVoidGuardOpen}
+        pendingOpen={d.settleGuardOpen}
+        onPendingOpenChange={d.setSettleGuardOpen}
+        onSettleAnyway={() => d.setSettleOpen(true)}
+        settleSessionOpen={d.sessionGuardOpen}
+        onSettleSessionOpenChange={d.setSessionGuardOpen}
+        voidSessionOpen={d.voidGuardOpen}
+        onVoidSessionOpenChange={d.setVoidGuardOpen}
         onEndSession={() => {
           if (runningStay) stayActions.endStay(toNumber(runningStay.id))
         }}
       />
-      <BreakdownDialog ticket={ticket} open={breakdownOpen} onOpenChange={setBreakdownOpen} percent={percent} />
+      <BreakdownDialog ticket={ticket} open={d.breakdownOpen} onOpenChange={d.setBreakdownOpen} percent={percent} />
       <SettleDialog
         ticket={ticket}
         title={title}
         onlinePayments={online.payments}
         members={liveStay?.members}
-        open={settleOpen}
+        open={d.settleOpen}
         onOpenChange={(open) => {
-          setSettleOpen(open)
+          d.setSettleOpen(open)
           // Paid, the bill is done: Done (or the way back) from the settled
           // page goes on to the open bills, not back to a closed bill with
           // nothing left to do on it. Left unpaid, the cashier is back on it
-          if (!open && settleOutcome) navigate({ to: '/' })
+          if (!open && d.settleOutcome) navigate({ to: '/' })
         }}
-        onSettled={setSettleOutcome}
+        onSettled={d.setSettleOutcome}
       />
       <VoidTicketDialog
         ticketId={ticketId}
         orderIds={orderIdsOn(ticket?.lines ?? [])}
-        open={voidOpen}
-        onOpenChange={setVoidOpen}
+        open={d.voidOpen}
+        onOpenChange={d.setVoidOpen}
       />
-      <DiscountDialog ticket={ticket} open={discountOpen} onOpenChange={setDiscountOpen} />
-      <KitchenReprintDialog lines={lines} open={reprintOpen} onOpenChange={setReprintOpen} />
+      <DiscountDialog ticket={ticket} open={d.discountOpen} onOpenChange={d.setDiscountOpen} />
+      <KitchenReprintDialog lines={lines} open={d.reprintOpen} onOpenChange={d.setReprintOpen} />
       {/* The sale pad's own picker, reused: an account, or just a name —
           with the room's people first when this is a room's bill */}
       <CustomerSearch
-        open={assignOrderIds !== null || assignLineIds !== null}
+        open={d.assignOrderIds !== null || d.assignLineIds !== null}
         onOpenChange={(open) => {
-          if (!open) closeAssign()
+          if (!open) d.closeAssign()
         }}
-        onPick={(customer) => moves.assign(customer, assignOrderIds ?? [], assignLineIds ?? [])}
+        onPick={(customer) => moves.assign(customer, d.assignOrderIds ?? [], d.assignLineIds ?? [])}
         offered={stayRoster(stay)}
       />
-      <CustomerCard customer={cardFor} onOpenChange={(open) => !open && setCardFor(null)} />
-      {isSettled || settleOutcome ? (
+      <CustomerCard customer={d.cardFor} onOpenChange={(open) => !open && d.setCardFor(null)} />
+      {isSettled || d.settleOutcome ? (
         <ReceiptSheet
           ticket={ticket}
           paymentsOverride={paymentsOverride}
-          receiptNumberOverride={settleOutcome?.receiptNumber}
+          receiptNumberOverride={d.settleOutcome?.receiptNumber}
         />
       ) : (
         canPrintBill && <ReceiptSheet ticket={ticket} unpaid />
