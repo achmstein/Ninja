@@ -3,7 +3,6 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { Link2Off, Loader2, MapPin } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { getLocationShareStateOptions, shareLocationMutation } from '@ninja/api/ordering/@tanstack/react-query.gen'
 import { useBrandName } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
 import { blurSwap } from '@/lib/motion'
@@ -11,6 +10,8 @@ import { Button } from '@/components/ui/button'
 import { DrawnCheck } from '@/components/motion/morph-button'
 import { NinjaPage, Rise, RiseItem } from '@/components/ninja/page/page'
 import { Empty, Slab } from '@/components/ninja/page/parts'
+import { shareLocationMutation } from '@/features/delivery/api/mutations'
+import { getLocationShareStateOptions } from '@/features/delivery/api/queries'
 
 export const Route = createFileRoute('/l/$token')({
   component: ShareLocationPage,

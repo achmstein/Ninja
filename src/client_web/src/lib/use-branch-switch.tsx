@@ -6,12 +6,12 @@ import { useBranchStore } from '@/stores/branch-store'
 import { usePlaceStore } from '@/stores/place-store'
 import { useAtBranch } from '@/lib/at-branch'
 import { lastUsedFirst, useBranches } from '@/lib/branch'
-import { useCart } from '@/lib/cart'
-import { byDistance, type LatLng, pointOf, useMyLocation } from '@/lib/geo'
 import { useLocalized, useT } from '@/lib/i18n'
-import { moveLines, type OrderMove } from '@/lib/order-move'
 import { toast } from '@/lib/toast'
 import { useHandler } from '@/lib/use-handler'
+import { byDistance, type LatLng, pointOf, useMyLocation } from '@/features/delivery/geo'
+import { useCart } from '@/features/order/cart'
+import { moveLines, type OrderMove } from '@/features/order/order-move'
 
 /**
  * Moving the app to another branch, the order with it: the branch is set

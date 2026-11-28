@@ -4,12 +4,12 @@ import { LocateFixed, Loader2, MapPinned } from 'lucide-react'
 import { useDeliveryStore } from '@/stores/delivery-store'
 import { useAtBranch } from '@/lib/at-branch'
 import { useBranches } from '@/lib/branch'
-import { pointOf, useDistance, useLocationPermission, useMyLocation } from '@/lib/geo'
 import { useLocalized, useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
 import { moveToNearest, useSayOrderMoved } from '@/lib/use-branch-switch'
 import { pillAction, pillCancel, sheetFooterClass } from '@/components/ui/ninja-sheet'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { pointOf, useDistance, useLocationPermission, useMyLocation } from '@/features/delivery/geo'
 
 /** When the customer last said "Not now": not asked again for a fortnight */
 const SNOOZE_KEY = 'ninja-location-primer'

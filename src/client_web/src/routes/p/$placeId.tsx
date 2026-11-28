@@ -2,15 +2,15 @@ import { useEffect, useRef } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { motion, useReducedMotion } from 'motion/react'
-import { getPlaceOptions } from '@ninja/api/spaces/@tanstack/react-query.gen'
 import { useBranchStore } from '@/stores/branch-store'
 import { usePlaceStore } from '@/stores/place-store'
 import { useT, useLocalized } from '@/lib/i18n'
 import { springSoft } from '@/lib/motion'
-import { PLACE_TABLE } from '@/lib/places'
 import { toast } from '@/lib/toast'
 import { moveToBranch, useSayOrderMoved } from '@/lib/use-branch-switch'
 import { BrandWordmark } from '@/components/brand/brand-mark'
+import { getPlaceOptions } from '@/features/places/api/queries'
+import { PLACE_TABLE } from '@/features/places/places'
 
 export const Route = createFileRoute('/p/$placeId')({
   component: PlaceLinkPage,

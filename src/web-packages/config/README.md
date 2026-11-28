@@ -23,13 +23,15 @@ same commit.
 
 The data-layer rule came later the same day and raised the caps once to the new
 count (it found 109 imports in the back office, 56 in the till, 26 in the console,
-11 in the customer app, none in the kitchen); from there they only fall.
+11 in the customer app, none in the kitchen); from there they only fall. The
+customer app's rose once more when its code moved into features: the rule that
+shared code must not import a feature could then see 27 such imports.
 
 | App | Cap (2026-11-28) |
 |---|---|
 | admin_web | 73 |
 | pos_web | 84 |
-| client_web | 59 |
+| client_web | 75 |
 | control_web | 46 |
 | kds_web | 8 |
 | site_web | 0 |

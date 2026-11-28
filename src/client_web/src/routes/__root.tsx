@@ -7,12 +7,12 @@ import { DockPreviewPanel } from '@/lib/dock-preview'
 import { useHub } from '@/lib/hub'
 import { useLanguage } from '@/lib/i18n'
 import { useBranchFallback } from '@/lib/use-branch-switch'
-import { useClaimGuestOrders } from '@/lib/use-claim-guest'
 import { usePushRegistration } from '@/lib/use-push'
 import { ThemeProvider, useTheme } from '@/context/theme-provider'
-import { InstallNudge } from '@/components/install/install-nudge'
 import { BottomNav } from '@/components/ninja/shell/bottom-nav'
-import { OrderPill } from '@/components/order-pill'
+import { useClaimGuestOrders } from '@/features/auth/use-claim-guest'
+import { InstallNudge } from '@/features/install/components/install-nudge'
+import { OrderPill } from '@/features/order/components/order-pill'
 
 type RouterContext = {
   queryClient: QueryClient

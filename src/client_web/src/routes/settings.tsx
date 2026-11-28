@@ -13,7 +13,6 @@ import {
   type NotificationPreferences,
 } from '@/lib/services/notifications'
 import { toast } from '@/lib/toast'
-import { useInstallPrompt } from '@/lib/use-install-prompt'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -30,13 +29,14 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
-import { NameFields } from '@/components/auth/name-fields'
-import { InstallDialog } from '@/components/install/install-dialog'
 import { NinjaPage, Rise, RiseItem } from '@/components/ninja/page/page'
 import { SectionLabel } from '@/components/ninja/page/parts'
 import { TileButton, TileGroup, TileRow } from '@/components/ninja/page/tile-row'
-import { LanguageSwitch } from '@/components/settings/language-switch'
-import { ThemeSwitch } from '@/components/settings/theme-switch'
+import { NameFields } from '@/features/auth/components/name-fields'
+import { InstallDialog } from '@/features/install/components/install-dialog'
+import { useInstallPrompt } from '@/features/install/use-install-prompt'
+import { LanguageSwitch } from '@/features/settings/components/language-switch'
+import { ThemeSwitch } from '@/features/settings/components/theme-switch'
 
 export const Route = createFileRoute('/settings')({
   component: SettingsPage,

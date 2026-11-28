@@ -4,9 +4,9 @@ import { HubConnectionBuilder, HubConnectionState, type HubConnection } from '@m
 import { useAuth } from 'react-oidc-context'
 import { getGuestId, useGuestStore } from '@/stores/guest-store'
 import { getActivePlace, usePlaceStore } from '@/stores/place-store'
+import { pillShowsOrder } from '../features/order/order-pill'
 import { translate } from './i18n'
 import { getStoredUser } from './oidc'
-import { pillShowsOrder } from './order-pill'
 import { REQUEST_STATUS, type ServiceRequestChangedEvent } from './services/notifications'
 import { toast } from './toast'
 

@@ -3,22 +3,19 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { Award, Loader2 } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
-import {
-  createAccountMutation,
-  getAccountOptions,
-  getTransactionsOptions,
-} from '@ninja/api/loyalty/@tanstack/react-query.gen'
 import { useLanguage, useT, type TranslationKey } from '@/lib/i18n'
-import { TIER_KEYS, useTierProgress } from '@/lib/loyalty'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { RequireAuth } from '@/components/auth/require-auth'
 import { NinjaPage, Rise, RiseItem } from '@/components/ninja/page/page'
 import { Empty, Panel, SectionLabel, Slab } from '@/components/ninja/page/parts'
 import { PointsRing } from '@/components/ninja/page/points-ring'
 import { RequireFeature } from '@/components/require-feature'
+import { RequireAuth } from '@/features/auth/components/require-auth'
+import { createAccountMutation } from '@/features/loyalty/api/mutations'
+import { getAccountOptions, getTransactionsOptions } from '@/features/loyalty/api/queries'
+import { TIER_KEYS, useTierProgress } from '@/features/loyalty/loyalty'
 
 const pointsFormat = new Intl.NumberFormat('en-US')
 

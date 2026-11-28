@@ -1,8 +1,8 @@
 import { useActivePlace } from '@/stores/place-store'
-import { type LiveBills } from '@/lib/live-bills'
-import { useDockOrder } from '@/lib/live-order'
-import { useActiveStay } from '@/lib/stays'
-import { hasLiveBill } from '@/components/bills/open-bills'
+import { hasLiveBill } from '@/features/bills/components/open-bills'
+import { type LiveBills } from '@/features/bills/live-bills'
+import { useDockOrder } from '@/features/order/live-order'
+import { useActiveStay } from '@/features/places/stays'
 
 /** Whether the dock has a row to show: a bill running, an order on its way, or the table or room the customer is at */
 export function useDockRowShown(live: LiveBills): boolean {

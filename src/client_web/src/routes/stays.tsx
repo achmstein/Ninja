@@ -4,13 +4,13 @@ import { type StayViewModel } from '@ninja/api/spaces'
 import { useSelectedBranch } from '@/lib/branch'
 import { businessDayDate } from '@/lib/business-day'
 import { useLanguage, useT } from '@/lib/i18n'
-import { useMyStays } from '@/lib/stays'
 import { Skeleton } from '@/components/ui/skeleton'
-import { RequireAuth } from '@/components/auth/require-auth'
 import { NinjaPage, Rise, RiseItem } from '@/components/ninja/page/page'
 import { Empty, SectionLabel } from '@/components/ninja/page/parts'
-import { StayCard } from '@/components/places/stay-card'
 import { RequireFeature } from '@/components/require-feature'
+import { RequireAuth } from '@/features/auth/components/require-auth'
+import { StayCard } from '@/features/places/components/stay-card'
+import { useMyStays } from '@/features/places/stays'
 
 export const Route = createFileRoute('/stays')({
   component: () => (

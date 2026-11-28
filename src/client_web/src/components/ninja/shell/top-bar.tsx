@@ -5,7 +5,7 @@ import { useIsland } from '@/lib/island'
 import { spring } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { BrandWordmark } from '@/components/brand/brand-mark'
-import { ScanCodeButton } from '@/components/places/table-scanner'
+import { ScanCodeButton } from '@/features/places/components/table-scanner'
 
 /**
  * The top bar in the Ninja style's chrome: slim, and the top of what it is

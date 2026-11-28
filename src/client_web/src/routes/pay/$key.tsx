@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { getOnlinePaymentOptions } from '@ninja/api/sales/@tanstack/react-query.gen'
 import { markAfterPayment, useBackTo } from '@/lib/back-to'
 import { useBrandName } from '@/lib/brand'
 import { formatMoney } from '@/lib/currency'
 import { useLanguage, useT } from '@/lib/i18n'
-import { DemoCheckout } from '@/components/pay/demo-checkout'
-import { Outcome } from '@/components/pay/pay-outcome'
+import { getOnlinePaymentOptions } from '@/features/pay/api/queries'
+import { DemoCheckout } from '@/features/pay/components/demo-checkout'
+import { Outcome } from '@/features/pay/components/pay-outcome'
 
 export const Route = createFileRoute('/pay/$key')({
   // simulate: a demo business's pretend checkout, which is this page itself

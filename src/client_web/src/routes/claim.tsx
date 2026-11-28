@@ -5,16 +5,6 @@ import { Eye, EyeOff, Link2Off, Loader2 } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useAuth } from 'react-oidc-context'
 import { showPhone, useBrandName } from '@/lib/brand'
-import {
-  checkClaimForm,
-  claimProblem,
-  forgetPendingClaim,
-  isLinkProblem,
-  readClaimToken,
-  readPendingClaim,
-  rememberPendingClaim,
-  type ClaimProblem,
-} from '@/lib/claim'
 import { useLanguage, useT, type TranslationKey } from '@/lib/i18n'
 import { blurSwap } from '@/lib/motion'
 import { loginPageParams } from '@/lib/oidc'
@@ -24,11 +14,21 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
-import { AppleIcon, GoogleIcon, useSocial } from '@/components/auth/sign-in-options'
 import { BrandMark } from '@/components/brand/brand-mark'
 import { DrawnCheck } from '@/components/motion/morph-button'
 import { NinjaPage, Rise, RiseItem } from '@/components/ninja/page/page'
 import { Empty, Panel, Slab } from '@/components/ninja/page/parts'
+import {
+  checkClaimForm,
+  claimProblem,
+  forgetPendingClaim,
+  isLinkProblem,
+  readClaimToken,
+  readPendingClaim,
+  rememberPendingClaim,
+  type ClaimProblem,
+} from '@/features/auth/claim'
+import { AppleIcon, GoogleIcon, useSocial } from '@/features/auth/components/sign-in-options'
 
 export const Route = createFileRoute('/claim')({
   component: ClaimPage,
