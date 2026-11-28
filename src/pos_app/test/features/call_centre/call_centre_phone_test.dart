@@ -5,7 +5,7 @@ import 'package:ninja_app_core/models/branch.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'package:pos_app/features/call_centre/call_centre_screen.dart';
-import 'package:pos_app/features/customers/services/customer_search_service.dart';
+import 'package:pos_app/features/customers/data/customer_search_repository.dart';
 import 'package:pos_app/features/deliveries/models/delivery_order.dart';
 import 'package:pos_app/features/deliveries/data/delivery_repository.dart';
 import 'package:pos_app/l10n/app_localizations.dart';
@@ -57,7 +57,7 @@ class _Deliveries implements DeliveryRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
-class _Customers implements CounterCustomerService {
+class _Customers implements CounterCustomerRepository {
   @override
   Future<CustomerLookup> lookup({String? phone, String? name}) async => CustomerLookup(
         phone: phone ?? '',
@@ -84,7 +84,7 @@ void main() {
         overrides: [
           branchProvider.overrideWith(_Branches.new),
           deliveryRepositoryProvider.overrideWithValue(_Deliveries()),
-          counterCustomerServiceProvider.overrideWithValue(_Customers()),
+          counterCustomerRepositoryProvider.overrideWithValue(_Customers()),
         ],
       ));
       await tester.pumpAndSettle();

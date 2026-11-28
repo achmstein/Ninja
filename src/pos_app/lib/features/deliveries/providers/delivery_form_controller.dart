@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/config/app_config.dart';
 import '../../call_centre/call_centre_mode.dart';
 import 'package:ninja_app_core/utils/phone.dart';
-import '../../customers/services/customer_search_service.dart';
+import '../../customers/data/customer_search_repository.dart';
 import '../models/delivery_order.dart';
 import '../data/delivery_repository.dart';
 
@@ -357,7 +357,7 @@ class DeliveryFormController extends Notifier<DeliveryFormState> {
     var found = const <IdentityUser>[];
     try {
       found = [
-        for (final u in await ref.read(customerSearchServiceProvider).search(asked, max: maxCallerSuggestions + 1))
+        for (final u in await ref.read(customerSearchRepositoryProvider).search(asked, max: maxCallerSuggestions + 1))
           if (u.enabled && (u.phoneNumber ?? '').isNotEmpty) u,
       ];
     } catch (_) {
@@ -375,7 +375,7 @@ class DeliveryFormController extends Notifier<DeliveryFormState> {
     // A whole number the search did not pair: the server reads it its own way
     if (exact == null && phoneDigitCount(typed) >= minDeliveryPhoneDigits) {
       try {
-        final match = (await ref.read(counterCustomerServiceProvider).lookup(phone: normalizedPhone)).match;
+        final match = (await ref.read(counterCustomerRepositoryProvider).lookup(phone: normalizedPhone)).match;
         if (!ref.mounted || _callerTyped != asked) return;
         if (match != null && match.enabled) exact = match;
       } catch (_) {

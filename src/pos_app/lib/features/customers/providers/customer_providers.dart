@@ -1,15 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/customer_card.dart';
-import '../services/customer_card_service.dart';
+import '../data/customer_card_repository.dart';
 
 /// The customer's loyalty account, or null when they never joined.
 final loyaltyAccountProvider = FutureProvider.autoDispose.family<LoyaltyAccount?, String>(
-  (ref, userId) => ref.read(customerCardServiceProvider).getLoyalty(userId),
+  (ref, userId) => ref.read(customerCardRepositoryProvider).getLoyalty(userId),
 );
 
 /// The customer's tab balance, or null when they have no tab.
 final tabAccountProvider = FutureProvider.autoDispose.family<TabAccount?, String>(
-  (ref, customerId) => ref.read(customerCardServiceProvider).getTab(customerId),
+  (ref, customerId) => ref.read(customerCardRepositoryProvider).getTab(customerId),
 );
 
 /// Forget what the till knows about a customer's balances: after a bill

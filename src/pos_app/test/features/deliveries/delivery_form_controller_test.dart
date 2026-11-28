@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import 'package:pos_app/features/call_centre/call_centre_mode.dart';
-import 'package:pos_app/features/customers/services/customer_search_service.dart';
+import 'package:pos_app/features/customers/data/customer_search_repository.dart';
 import 'package:pos_app/features/deliveries/models/delivery_order.dart';
 import 'package:pos_app/features/deliveries/providers/delivery_form_controller.dart';
 import 'package:pos_app/features/deliveries/data/delivery_repository.dart';
@@ -56,7 +56,7 @@ class _FakeRepository implements DeliveryRepository {
 }
 
 /// The customers the till's search finds for the digits typed, and the one the server pairs a whole number with
-class _FakeCustomers implements CustomerSearchService, CounterCustomerService {
+class _FakeCustomers implements CustomerSearchRepository, CounterCustomerRepository {
   List<IdentityUser> found = const [];
   IdentityUser? match;
   final List<String> searched = [];
@@ -80,8 +80,8 @@ class _FakeCustomers implements CustomerSearchService, CounterCustomerService {
   final container = ProviderContainer(overrides: [
     deliveryRepositoryProvider.overrideWithValue(fake),
     callCentreModeProvider.overrideWithValue(callCentre),
-    customerSearchServiceProvider.overrideWithValue(people),
-    counterCustomerServiceProvider.overrideWithValue(people),
+    customerSearchRepositoryProvider.overrideWithValue(people),
+    counterCustomerRepositoryProvider.overrideWithValue(people),
   ]);
   addTearDown(container.dispose);
   // Keep the auto-disposed controller alive for the test

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 import '../../l10n/app_localizations.dart';
 import '../network/api_client.dart';
+import 'kitchen_stations_repository.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'package:ninja_app_core/providers/locale_provider.dart';
 import 'package:ninja_app_core/theme/app_theme.dart';
@@ -188,7 +189,6 @@ String stationLabel(KitchenTicket ticket, Locale locale) => ticket.stationName.p
 /// offers a kitchen reprint where there is paper to reprint
 final branchPrintsKitchenTicketsProvider = FutureProvider<bool>((ref) async {
   if (ref.watch(selectedBranchIdProvider) == null) return false;
-  final response = await ref.read(kitchenApiProvider).get<List<dynamic>>('stations');
-  return (response.data ?? const []).any((station) => station is Map && station['printsTickets'] == true);
+  return ref.read(kitchenStationsRepositoryProvider).anyPrints();
 });
 

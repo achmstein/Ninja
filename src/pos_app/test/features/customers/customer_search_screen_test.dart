@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:ninja_app_core/theme/app_theme.dart';
 import 'package:pos_app/features/customers/recent_customers.dart';
-import 'package:pos_app/features/customers/services/customer_search_service.dart';
+import 'package:pos_app/features/customers/data/customer_search_repository.dart';
 import 'package:pos_app/features/sale/models/sale_line.dart';
 import 'package:pos_app/features/sale/widgets/customer_dialog.dart';
 import 'package:pos_app/l10n/app_localizations.dart';
@@ -20,7 +20,7 @@ const _customers = [
   IdentityUser(id: 'c4', firstName: 'Omar', enabled: false),
 ];
 
-class _Customers implements CustomerSearchService {
+class _Customers implements CustomerSearchRepository {
   final asked = <String>[];
 
   @override
@@ -41,7 +41,7 @@ Widget _app(_Customers customers,
         {bool accountsOnly = false, Map<String, String> busy = const {}, List<String>? branchRecent}) =>
     ProviderScope(
       overrides: [
-        customerSearchServiceProvider.overrideWithValue(customers),
+        customerSearchRepositoryProvider.overrideWithValue(customers),
         // The branch's own list when the server answers; left out, it cannot be asked and the tablet's stands in
         branchRecentCustomersProvider
             .overrideWithValue(() async => branchRecent ?? (throw StateError('the server cannot be asked'))),

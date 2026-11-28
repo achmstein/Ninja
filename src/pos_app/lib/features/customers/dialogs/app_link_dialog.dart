@@ -11,7 +11,7 @@ import '../../../core/utils/whatsapp.dart';
 import '../../../core/widgets/pos_dialog.dart';
 import '../../../core/widgets/toast_helpers.dart';
 import '../../../l10n/app_localizations.dart';
-import '../services/customer_search_service.dart';
+import '../data/customer_search_repository.dart';
 import '../../../core/theme/type_roles.dart';
 
 /// Where customers open the menu: the brand's customer host, else the
@@ -32,7 +32,7 @@ Future<void> sendAppLink(BuildContext context, WidgetRef ref, {required String i
   final l10n = AppLocalizations.of(context)!;
   final ClaimLink link;
   try {
-    link = await ref.read(counterCustomerServiceProvider).claimLink(id);
+    link = await ref.read(counterCustomerRepositoryProvider).claimLink(id);
   } on ClaimLinkException catch (e) {
     if (context.mounted) {
       showErrorToast(context, switch (e.reason) {

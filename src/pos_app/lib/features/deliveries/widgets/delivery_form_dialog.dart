@@ -13,7 +13,7 @@ import '../../../core/utils/whatsapp.dart';
 import '../../../core/widgets/pos_dialog.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../customers/dialogs/app_link_dialog.dart' show customerOrigin;
-import '../../customers/services/customer_search_service.dart' show IdentityUser;
+import '../../customers/data/customer_search_repository.dart' show IdentityUser;
 import '../../orders/models/order.dart' show PinSource;
 import '../../sale/models/sale_delivery.dart';
 import '../../sale/models/sale_line.dart';

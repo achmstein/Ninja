@@ -11,7 +11,7 @@ import '../../../core/widgets/toast_helpers.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../sale/models/sale_line.dart';
 import '../providers/customer_providers.dart';
-import '../services/customer_search_service.dart';
+import '../data/customer_search_repository.dart';
 import '../../../core/theme/type_roles.dart';
 
 const _lookupDebounce = Duration(milliseconds: 300);
@@ -107,7 +107,7 @@ class _NewCustomerFormState extends ConsumerState<NewCustomerForm> {
       return;
     }
     try {
-      final found = await ref.read(counterCustomerServiceProvider).lookup(phone: askPhone, name: askName);
+      final found = await ref.read(counterCustomerRepositoryProvider).lookup(phone: askPhone, name: askName);
       if (!mounted || _asked != question) return;
       setState(() => _lookup = found);
     } catch (_) {
@@ -127,7 +127,7 @@ class _NewCustomerFormState extends ConsumerState<NewCustomerForm> {
     }
     setState(() => _saving = true);
     try {
-      final result = await ref.read(counterCustomerServiceProvider).add(name: name, phone: phone);
+      final result = await ref.read(counterCustomerRepositoryProvider).add(name: name, phone: phone);
       if (!mounted) return;
       switch (result) {
         case CustomerAdded(:final user):

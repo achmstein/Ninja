@@ -56,10 +56,10 @@ class IdentityUser {
 /// Attach-a-customer search for loyalty accrual and on-account settling.
 /// Admins are excluded server-side so staff accounts never end up as
 /// "customers" on a sale.
-class CustomerSearchService {
+class CustomerSearchRepository {
   final ApiClient _apiClient;
 
-  CustomerSearchService(this._apiClient);
+  CustomerSearchRepository(this._apiClient);
 
   /// The customers matching [term]; with nothing typed, everyone, up to [max]
   Future<List<IdentityUser>> search(String term, {int max = 20}) async {
@@ -77,8 +77,8 @@ class CustomerSearchService {
   }
 }
 
-final customerSearchServiceProvider = Provider<CustomerSearchService>((ref) {
-  return CustomerSearchService(ref.read(identityApiProvider));
+final customerSearchRepositoryProvider = Provider<CustomerSearchRepository>((ref) {
+  return CustomerSearchRepository(ref.read(identityApiProvider));
 });
 
 /// What the live check found for what the cashier typed: the one customer
@@ -147,10 +147,10 @@ class ClaimLinkException implements Exception {
 
 /// Customers the till adds by name and phone, and the app link that hands
 /// such an account to its customer
-class CounterCustomerService {
+class CounterCustomerRepository {
   final ApiClient _apiClient;
 
-  CounterCustomerService(this._apiClient);
+  CounterCustomerRepository(this._apiClient);
 
   Future<CustomerLookup> lookup({String? phone, String? name}) async {
     final response = await _apiClient.get<Map<String, dynamic>>(
@@ -195,6 +195,6 @@ class CounterCustomerService {
   }
 }
 
-final counterCustomerServiceProvider = Provider<CounterCustomerService>((ref) {
-  return CounterCustomerService(ref.read(identityApiProvider));
+final counterCustomerRepositoryProvider = Provider<CounterCustomerRepository>((ref) {
+  return CounterCustomerRepository(ref.read(identityApiProvider));
 });

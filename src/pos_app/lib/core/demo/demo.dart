@@ -1,7 +1,7 @@
 import 'dart:io';
 import '../../features/catalog/models/catalog_item.dart';
 import '../../features/catalog/data/catalog_repository.dart';
-import '../../features/customers/services/customer_search_service.dart';
+import '../../features/customers/data/customer_search_repository.dart';
 import '../../features/orders/models/order.dart';
 import '../../features/orders/data/order_repository.dart';
 import '../../features/places/models/place.dart';
@@ -72,7 +72,7 @@ final demoOverrides = [
   tillPicksRepositoryProvider.overrideWithValue(_DemoTillPicksRepository()),
   serviceRequestsRepositoryProvider.overrideWithValue(_DemoServiceRequestsRepository()),
   placeRepositoryProvider.overrideWithValue(_demoPlaces),
-  customerSearchServiceProvider.overrideWithValue(_DemoCustomerSearchService()),
+  customerSearchRepositoryProvider.overrideWithValue(_DemoCustomerSearchService()),
   // The demo branch delivers, so the sale pad offers a rider beside the customer
   tillDeliveryTermsProvider.overrideWith((ref) async => const TillDeliveryQuote(delivers: true, fee: 20)),
 ];
@@ -1404,7 +1404,7 @@ class _DemoTillPicksRepository implements TillPicksRepository {
       ];
 }
 
-class _DemoCustomerSearchService implements CustomerSearchService {
+class _DemoCustomerSearchService implements CustomerSearchRepository {
   static const _users = [
     IdentityUser(id: 'u1', firstName: 'Ahmed', lastName: 'Hassan', phoneNumber: '01001234567'),
     IdentityUser(id: 'u2', firstName: 'Mona', lastName: 'Adel', phoneNumber: '01112345678'),

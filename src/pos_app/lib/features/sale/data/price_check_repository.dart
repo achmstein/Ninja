@@ -101,10 +101,10 @@ PriceReview reviewPriceCheck(List<SaleLine> lines, List<PriceCheckResult> result
 /// out of, before the till sends a phone delivery there: the same pricing that
 /// branch's order check uses, so an order sent at these prices goes through.
 /// The branch is in the body: the till asks about a branch it does not work at.
-class PriceCheckService {
+class PriceCheckRepository {
   final ApiClient _catalog;
 
-  PriceCheckService(this._catalog);
+  PriceCheckRepository(this._catalog);
 
   Future<PriceReview> check(int branchId, List<SaleLine> lines) async {
     final response = await _catalog.post<Map<String, dynamic>>('price-check', data: {
@@ -119,6 +119,6 @@ class PriceCheckService {
   }
 }
 
-final priceCheckServiceProvider = Provider<PriceCheckService>(
-  (ref) => PriceCheckService(ref.read(catalogApiProvider)),
+final priceCheckRepositoryProvider = Provider<PriceCheckRepository>(
+  (ref) => PriceCheckRepository(ref.read(catalogApiProvider)),
 );

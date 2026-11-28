@@ -60,10 +60,10 @@ class PickedPlace {
 double? _number(Object? v) => v is num ? v.toDouble() : double.tryParse('$v');
 
 /// `GET /api/tenant/places/…`, leaning toward the business's first branch (the server's default)
-class AddressSearchService {
+class AddressSearchRepository {
   final ApiClient _api;
 
-  AddressSearchService(this._api);
+  AddressSearchRepository(this._api);
 
   Future<List<PlaceSuggestion>> suggest(String query, {required String session, required String language}) async {
     final q = searchableQuery(query);
@@ -98,7 +98,7 @@ class AddressSearchService {
   }
 }
 
-final addressSearchProvider = Provider<AddressSearchService>((ref) {
+final addressSearchRepositoryProvider = Provider<AddressSearchRepository>((ref) {
   final auth = ref.read(authServiceProvider.notifier);
-  return AddressSearchService(ApiClient(auth, baseUrl: '${AppConfig.tenantApiUrl}/places/'));
+  return AddressSearchRepository(ApiClient(auth, baseUrl: '${AppConfig.tenantApiUrl}/places/'));
 });

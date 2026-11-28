@@ -6,7 +6,7 @@ import 'package:ninja_app_core/theme/sizes.dart';
 import '../../../core/models/money.dart';
 import '../../../core/widgets/pos_dialog.dart';
 import '../../../l10n/app_localizations.dart';
-import '../services/price_check_service.dart';
+import '../data/price_check_repository.dart';
 import '../../../core/theme/type_roles.dart';
 
 /// What the cashier does with the other branch's menu

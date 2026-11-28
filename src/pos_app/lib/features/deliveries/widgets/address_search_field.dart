@@ -5,7 +5,7 @@ import 'package:forui/forui.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
 import '../../../core/widgets/pos_toast.dart';
 import '../../../l10n/app_localizations.dart';
-import '../services/address_search.dart';
+import '../data/address_search_repository.dart';
 import '../../../core/theme/type_roles.dart';
 
 /// Google's suggestions for the street typed, from the business's own server;
@@ -66,7 +66,7 @@ class _AddressSearchFieldState extends ConsumerState<AddressSearchField> {
       _asked = q;
       _searching = true;
     });
-    final found = await ref.read(addressSearchProvider).suggest(q, session: _session!, language: language);
+    final found = await ref.read(addressSearchRepositoryProvider).suggest(q, session: _session!, language: language);
     if (!mounted || _asked != q) return;
     setState(() {
       _suggestions = found;
@@ -79,7 +79,7 @@ class _AddressSearchFieldState extends ConsumerState<AddressSearchField> {
     final language = Localizations.localeOf(context).languageCode;
     final session = _session ?? newSearchSession();
     setState(() => _picking = suggestion.placeId);
-    final place = await ref.read(addressSearchProvider).pick(suggestion, session: session, language: language);
+    final place = await ref.read(addressSearchRepositoryProvider).pick(suggestion, session: session, language: language);
     if (!mounted) return;
     // The pick closes the session; the next search opens another
     _session = null;

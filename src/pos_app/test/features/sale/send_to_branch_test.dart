@@ -3,7 +3,7 @@ import 'package:pos_app/features/deliveries/models/delivery_order.dart';
 import 'package:pos_app/features/sale/models/pos_order_request.dart';
 import 'package:pos_app/features/sale/models/sale_delivery.dart';
 import 'package:pos_app/features/sale/models/sale_line.dart';
-import 'package:pos_app/features/sale/services/price_check_service.dart';
+import 'package:pos_app/features/sale/data/price_check_repository.dart';
 
 void main() {
   const maadi = DeliveryAlternative(branchId: 2, distanceMeters: 1200, fee: 25, minimumOrder: 100);

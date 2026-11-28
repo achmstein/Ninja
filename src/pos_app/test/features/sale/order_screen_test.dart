@@ -14,7 +14,7 @@ import 'package:pos_app/features/call_centre/call_centre_mode.dart';
 import 'package:pos_app/features/catalog/models/catalog_item.dart';
 import 'package:pos_app/features/catalog/providers/catalog_provider.dart';
 import 'package:pos_app/features/customers/screens/customer_search_screen.dart';
-import 'package:pos_app/features/customers/services/customer_search_service.dart';
+import 'package:pos_app/features/customers/data/customer_search_repository.dart';
 import 'package:pos_app/features/deliveries/models/delivery_order.dart';
 import 'package:pos_app/features/deliveries/providers/deliveries_provider.dart';
 import 'package:pos_app/features/orders/models/order.dart';
@@ -164,7 +164,7 @@ class _Tickets implements TicketsRepository {
 }
 
 /// Nobody in the directory: the room's own people are offered first
-class _Customers implements CustomerSearchService {
+class _Customers implements CustomerSearchRepository {
   @override
   Future<List<IdentityUser>> search(String term, {int max = 20}) async => const [];
 }
@@ -283,7 +283,7 @@ Widget _routed(TicketDetail bill, {_Orders? orders, _Tickets? tickets}) => tillR
     );
 
 List<Override> _overrides(TicketDetail? bill, {_Orders? orders, _Tickets? tickets}) => [
-        customerSearchServiceProvider.overrideWithValue(_Customers()),
+        customerSearchRepositoryProvider.overrideWithValue(_Customers()),
         authServiceProvider.overrideWith(_Owner.new),
         catalogItemsProvider.overrideWith(_Items.new),
         catalogCategoriesProvider

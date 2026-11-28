@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
-import '../customers/services/customer_search_service.dart';
+import '../customers/data/customer_search_repository.dart';
 import '../deliveries/models/delivery_order.dart';
 import '../deliveries/data/delivery_repository.dart';
 import '../sale/models/sale_delivery.dart';
@@ -110,7 +110,7 @@ class CallCentreController extends Notifier<CallCentreState> {
     IdentityUser? customer;
     try {
       // An account the owner switched off is not attached to the order
-      final match = (await ref.read(counterCustomerServiceProvider).lookup(phone: phone)).match;
+      final match = (await ref.read(counterCustomerRepositoryProvider).lookup(phone: phone)).match;
       customer = match != null && match.enabled ? match : null;
     } catch (_) {
       // Only a convenience: the agent types the name

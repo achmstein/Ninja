@@ -6,11 +6,11 @@ import '../models/customer_card.dart';
 /// What the till may know about a customer: their points, as information,
 /// and their tab, which it can take money against. Both are read by the
 /// customer's Keycloak id; a 404 from either service means "none yet".
-class CustomerCardService {
+class CustomerCardRepository {
   final ApiClient _loyalty;
   final ApiClient _accounts;
 
-  CustomerCardService(this._loyalty, this._accounts);
+  CustomerCardRepository(this._loyalty, this._accounts);
 
   /// Null when the customer never joined the program
   Future<LoyaltyAccount?> getLoyalty(String userId) async {
@@ -35,6 +35,6 @@ class CustomerCardService {
   }
 }
 
-final customerCardServiceProvider = Provider<CustomerCardService>((ref) {
-  return CustomerCardService(ref.read(loyaltyApiProvider), ref.read(accountsApiProvider));
+final customerCardRepositoryProvider = Provider<CustomerCardRepository>((ref) {
+  return CustomerCardRepository(ref.read(loyaltyApiProvider), ref.read(accountsApiProvider));
 });

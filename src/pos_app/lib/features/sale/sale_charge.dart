@@ -17,7 +17,7 @@ import '../../core/widgets/pos_toast.dart';
 import '../../l10n/app_localizations.dart';
 import '../call_centre/call_centre_mode.dart';
 import '../catalog/data/catalog_repository.dart';
-import '../customers/services/customer_search_service.dart';
+import '../customers/data/customer_search_repository.dart';
 import '../deliveries/delivery_errors.dart';
 import '../deliveries/providers/deliveries_provider.dart';
 import '../deliveries/widgets/delivery_form_dialog.dart';
@@ -32,7 +32,7 @@ import 'bill_people.dart';
 import 'bill_people_state.dart';
 import 'models/pos_order_request.dart';
 import 'models/sale_delivery.dart';
-import 'services/price_check_service.dart';
+import 'data/price_check_repository.dart';
 import 'widgets/price_review_dialog.dart';
 import 'models/sale_line.dart';
 import 'providers/sale_provider.dart';
@@ -143,7 +143,7 @@ mixin SaleCharge<W extends ConsumerStatefulWidget> on ConsumerState<W>, BillPeop
   Future<SaleCustomer?> _ensureCaller(String name, String phone) async {
     try {
       final result = await ref
-          .read(counterCustomerServiceProvider)
+          .read(counterCustomerRepositoryProvider)
           .add(name: name, phone: phone)
           .timeout(const Duration(seconds: 8));
       final user = switch (result) {
@@ -216,7 +216,7 @@ mixin SaleCharge<W extends ConsumerStatefulWidget> on ConsumerState<W>, BillPeop
       setState(() => placing = true);
       PriceReview review;
       try {
-        review = await ref.read(priceCheckServiceProvider).check(sendTo.branchId, lines);
+        review = await ref.read(priceCheckRepositoryProvider).check(sendTo.branchId, lines);
       } catch (_) {
         if (mounted) {
           setState(() => placing = false);

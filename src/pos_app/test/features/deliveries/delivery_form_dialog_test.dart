@@ -6,7 +6,7 @@ import 'package:ninja_app_core/brand/tenant_brand.dart';
 import 'package:ninja_app_core/models/branch.dart';
 import 'package:pos_app/core/services/branch_names.dart';
 import 'package:pos_app/features/call_centre/call_centre_mode.dart';
-import 'package:pos_app/features/customers/services/customer_search_service.dart';
+import 'package:pos_app/features/customers/data/customer_search_repository.dart';
 import 'package:pos_app/features/deliveries/models/delivery_order.dart';
 import 'package:pos_app/features/deliveries/providers/deliveries_provider.dart';
 import 'package:pos_app/features/deliveries/data/delivery_repository.dart';
@@ -28,7 +28,7 @@ class _Repository implements DeliveryRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
-class _Customers implements CustomerSearchService, CounterCustomerService {
+class _Customers implements CustomerSearchRepository, CounterCustomerRepository {
   List<IdentityUser> found = const [];
 
   @override
@@ -57,8 +57,8 @@ Widget _host(_Repository repository, _Customers customers, {SaleCustomer? custom
       overrides: [
         deliveryRepositoryProvider.overrideWithValue(repository),
         callCentreModeProvider.overrideWithValue(false),
-        customerSearchServiceProvider.overrideWithValue(customers),
-        counterCustomerServiceProvider.overrideWithValue(customers),
+        customerSearchRepositoryProvider.overrideWithValue(customers),
+        counterCustomerRepositoryProvider.overrideWithValue(customers),
         brandProvider.overrideWith(_Brand.new),
         tillRidersProvider.overrideWith((ref) async => const <TillRider>[]),
         allBranchesProvider.overrideWith((ref) async => const <Branch>[]),

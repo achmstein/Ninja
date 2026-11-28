@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ninja_app_core/brand/tenant_brand.dart';
-import 'package:pos_app/features/deliveries/services/address_search.dart';
+import 'package:pos_app/features/deliveries/data/address_search_repository.dart';
 
 void main() {
   test('a search waits for three letters, trimmed and single-spaced', () {

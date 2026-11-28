@@ -7,7 +7,7 @@ import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'package:ninja_app_core/data/branch_repository.dart';
 import 'package:pos_app/features/call_centre/call_centre_controller.dart';
 import 'package:pos_app/features/call_centre/call_centre_mode.dart';
-import 'package:pos_app/features/customers/services/customer_search_service.dart';
+import 'package:pos_app/features/customers/data/customer_search_repository.dart';
 import 'package:pos_app/features/deliveries/models/delivery_order.dart';
 import 'package:pos_app/features/deliveries/data/delivery_repository.dart';
 import 'package:pos_app/features/deliveries/widgets/delivery_form_dialog.dart';
@@ -40,7 +40,7 @@ class _FakeDeliveries implements DeliveryRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
-class _FakeCustomers implements CounterCustomerService {
+class _FakeCustomers implements CounterCustomerRepository {
   @override
   Future<CustomerLookup> lookup({String? phone, String? name}) async => CustomerLookup(
         phone: phone ?? '',
@@ -91,7 +91,7 @@ Future<(ProviderContainer, _FakeDeliveries)> _container() async {
     authServiceProvider.overrideWith(() => _FakeAuth(_hotline)),
     branchRepositoryProvider.overrideWithValue(_FakeBranches()),
     deliveryRepositoryProvider.overrideWithValue(deliveries),
-    counterCustomerServiceProvider.overrideWithValue(_FakeCustomers()),
+    counterCustomerRepositoryProvider.overrideWithValue(_FakeCustomers()),
   ]);
   addTearDown(container.dispose);
   await container.read(branchProvider.notifier).loadBranches();

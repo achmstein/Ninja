@@ -5,7 +5,7 @@ import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/auth/auth_service.dart';
-import '../../core/network/api_client.dart';
+import 'data/cashier_roster_repository.dart';
 
 /// Who can take over this till: the same list pos_web keeps
 /// (features/cashiers/roster.ts). The sign-in screen shows them by name;
@@ -82,11 +82,8 @@ final cashierRosterKeeperProvider = FutureProvider<void>((ref) async {
   final branchId = ref.watch(branchProvider.select((s) => s.selectedBranchId));
   if (signedIn == null) return;
   try {
-    final response = await ref.read(identityApiProvider).get<List<dynamic>>(
-      'users',
-      queryParameters: {'role': _tillRoles, 'enabled': true, 'max': 200},
-    );
-    final roster = cashiersOf(response.data ?? const [], branchId);
+    final users = await ref.read(cashierRosterRepositoryProvider).tillUsers(_tillRoles);
+    final roster = cashiersOf(users, branchId);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_rosterKey, jsonEncode([for (final cashier in roster) cashier.toJson()]));
   } catch (_) {
