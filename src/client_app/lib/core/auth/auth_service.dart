@@ -4,10 +4,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import '../config/app_config.dart';
 import '../services/signalr_service.dart';
 import 'package:ninja_app_core/network/token_source.dart';
 import 'auth_state.dart';
+import 'identity_client.dart';
 import 'jwt.dart';
 import 'social_tokens.dart';
 
@@ -27,10 +27,7 @@ class SocialSignIn {
 /// Authentication service using native OIDC with Resource Owner Password Credentials
 /// and native social login SDKs (Google Sign-In, Apple Sign In)
 class AuthService extends Notifier<AuthState> implements TokenSource {
-  final Dio _dio = Dio(BaseOptions(
-    connectTimeout: const Duration(seconds: 10),
-    receiveTimeout: const Duration(seconds: 10),
-  ));
+  final _identity = IdentityClient();
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
   /// Why the last social sign-in failed, as Google, Apple or Keycloak put it: shown small under
@@ -53,11 +50,6 @@ class AuthService extends Notifier<AuthState> implements TokenSource {
   static const _nameKey = 'profile_name';
   static const _phoneKey = 'profile_phone';
 
-  /// Token endpoint URL
-  String get _tokenEndpoint => '${AppConfig.identityUrl}/protocol/openid-connect/token';
-
-  /// Logout endpoint URL
-  String get _logoutEndpoint => '${AppConfig.identityUrl}/protocol/openid-connect/logout';
 
   @override
   AuthState build() => const AuthState();
@@ -148,14 +140,7 @@ class AuthService extends Notifier<AuthState> implements TokenSource {
       'lastName': (currentLast?.isNotEmpty ?? false) ? currentLast : last,
     };
     try {
-      await _dio.post<dynamic>(
-        '${AppConfig.bffBaseUrl}/api/identity/update-profile',
-        data: data,
-        options: Options(
-          contentType: Headers.jsonContentType,
-          headers: {'Authorization': 'Bearer ${state.accessToken}'},
-        ),
-      );
+      await _identity.updateProfile(data, accessToken: state.accessToken);
       await _storage.delete(key: _pendingAppleFirstKey);
       await _storage.delete(key: _pendingAppleLastKey);
       debugPrint('Apple name sent to backend');
@@ -167,12 +152,7 @@ class AuthService extends Notifier<AuthState> implements TokenSource {
   /// Load the user's full profile (name + phone) from the backend.
   /// Called once after authentication — result is cached in state.
   void _loadProfile() {
-    _dio.get<dynamic>(
-      '${AppConfig.bffBaseUrl}/api/identity/my-profile',
-      options: Options(
-        headers: {'Authorization': 'Bearer ${state.accessToken}'},
-      ),
-    ).then((response) async {
+    _identity.myProfile(accessToken: state.accessToken).then((response) async {
       if (response.statusCode == 200) {
         final data = response.data;
         // A name Apple gave that never reached the backend: sent now, then read again
@@ -228,16 +208,7 @@ class AuthService extends Notifier<AuthState> implements TokenSource {
   /// Anything but tokens comes back as an OAuth error whose description says which
   Future<PhoneAnswer> _phoneGrant(Map<String, String> fields) async {
     try {
-      final response = await _dio.post<dynamic>(
-        _tokenEndpoint,
-        data: {
-          'grant_type': 'password',
-          'client_id': AppConfig.clientId,
-          'scope': AppConfig.scopes.join(' '),
-          ...fields,
-        },
-        options: Options(contentType: Headers.formUrlEncodedContentType),
-      );
+      final response = await _identity.passwordGrant(fields);
       final data = response.data;
       if (response.statusCode != 200 || data is! Map || data['access_token'] == null) return PhoneAnswer.failed;
       await _saveTokens(
@@ -268,21 +239,9 @@ class AuthService extends Notifier<AuthState> implements TokenSource {
 
   /// Sign in with username and password using Resource Owner Password Credentials grant
   Future<bool> signIn(String username, String password) async {
-    debugPrint('Attempting sign in to: $_tokenEndpoint');
+    debugPrint('Attempting sign in to: ${_identity.tokenEndpoint}');
     try {
-      final response = await _dio.post<dynamic>(
-        _tokenEndpoint,
-        data: {
-          'grant_type': 'password',
-          'client_id': AppConfig.clientId,
-          'username': username,
-          'password': password,
-          'scope': AppConfig.scopes.join(' '),
-        },
-        options: Options(
-          contentType: Headers.formUrlEncodedContentType,
-        ),
-      );
+      final response = await _identity.passwordGrant({'username': username, 'password': password});
 
       debugPrint('Sign in response status: ${response.statusCode}');
       if (response.statusCode == 200) {
@@ -350,18 +309,7 @@ class AuthService extends Notifier<AuthState> implements TokenSource {
     try {
       final got = await _providerToken(provider);
       if (got == null) return null;
-      final response = await _dio.post<dynamic>(
-        _tokenEndpoint,
-        data: {
-          'grant_type': 'urn:ietf:params:oauth:grant-type:token-exchange',
-          'client_id': AppConfig.clientId,
-          'subject_token': got.token,
-          'subject_token_type': got.type,
-          'subject_issuer': got.alias,
-          'scope': AppConfig.scopes.join(' '),
-        },
-        options: Options(contentType: Headers.formUrlEncodedContentType),
-      );
+      final response = await _identity.exchange(got.token, got.type, got.alias);
       final data = response.data;
       final accessToken = data is Map ? data['access_token'] as String? : null;
       if (accessToken == null) return null;
@@ -387,20 +335,7 @@ class AuthService extends Notifier<AuthState> implements TokenSource {
     debugPrint('Exchanging $providerAlias token with Keycloak');
 
     try {
-      final response = await _dio.post<dynamic>(
-        _tokenEndpoint,
-        data: {
-          'grant_type': 'urn:ietf:params:oauth:grant-type:token-exchange',
-          'client_id': AppConfig.clientId,
-          'subject_token': socialToken,
-          'subject_token_type': tokenType,
-          'subject_issuer': providerAlias,
-          'scope': AppConfig.scopes.join(' '),
-        },
-        options: Options(
-          contentType: Headers.formUrlEncodedContentType,
-        ),
-      );
+      final response = await _identity.exchange(socialToken, tokenType, providerAlias);
 
       debugPrint('Token exchange response status: ${response.statusCode}');
       if (response.statusCode == 200) {
@@ -432,10 +367,7 @@ class AuthService extends Notifier<AuthState> implements TokenSource {
       final described = data is Map ? data['error_description']?.toString() : data?.toString();
       if (!linked && providerAlias == 'google' && e.response?.statusCode == 400 && (described?.contains('User already exists') ?? false)) {
         try {
-          await _dio.post<dynamic>(
-            '${AppConfig.keycloakUrl}/api/control/social/google/link',
-            data: {'realm': AppConfig.keycloakRealm, 'accessToken': socialToken},
-          );
+          await _identity.linkGoogle(socialToken);
           return await _exchangeSocialToken(socialToken, providerAlias, tokenType, linked: true);
         } on DioException catch (link) {
           debugPrint('Google link failed: ${link.response?.statusCode} - ${link.response?.data}');
@@ -453,19 +385,13 @@ class AuthService extends Notifier<AuthState> implements TokenSource {
   Future<bool> register(String firstName, String lastName, String email, String phone, String password) async {
     try {
       // Call the BFF registration endpoint which handles Keycloak user creation
-      final response = await _dio.post<dynamic>(
-        '${AppConfig.bffBaseUrl}/api/identity/register',
-        data: {
-          'firstName': firstName,
-          'lastName': lastName,
-          'email': email,
-          'phoneNumber': phone,
-          'password': password,
-        },
-        options: Options(
-          contentType: Headers.jsonContentType,
-        ),
-      );
+      final response = await _identity.register({
+        'firstName': firstName,
+        'lastName': lastName,
+        'email': email,
+        'phoneNumber': phone,
+        'password': password,
+      });
 
       return response.statusCode == 200 || response.statusCode == 201;
     } on DioException catch (e) {
@@ -494,16 +420,7 @@ class AuthService extends Notifier<AuthState> implements TokenSource {
       }
       try {
         if (refreshToken != null) {
-          await _dio.post<dynamic>(
-            _logoutEndpoint,
-            data: {
-              'client_id': AppConfig.clientId,
-              'refresh_token': refreshToken,
-            },
-            options: Options(
-              contentType: Headers.formUrlEncodedContentType,
-            ),
-          );
+          await _identity.logout(refreshToken);
         }
       } catch (e) {
         debugPrint('Keycloak logout error: $e');
@@ -532,18 +449,8 @@ class AuthService extends Notifier<AuthState> implements TokenSource {
     }
 
     try {
-      debugPrint('Token refresh - calling $_tokenEndpoint');
-      final response = await _dio.post<dynamic>(
-        _tokenEndpoint,
-        data: {
-          'grant_type': 'refresh_token',
-          'client_id': AppConfig.clientId,
-          'refresh_token': state.refreshToken,
-        },
-        options: Options(
-          contentType: Headers.formUrlEncodedContentType,
-        ),
-      );
+      debugPrint('Token refresh - calling ${_identity.tokenEndpoint}');
+      final response = await _identity.refresh(state.refreshToken!);
 
       if (response.statusCode == 200) {
         final data = response.data;
