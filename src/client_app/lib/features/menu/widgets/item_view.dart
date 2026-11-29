@@ -10,7 +10,7 @@ import '../../../core/ui/ui.dart';
 import '../../../core/utils/money.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../cart/models/cart_item.dart';
-import '../../cart/services/cart_service.dart';
+import '../../cart/application/cart_service.dart';
 import '../../cart/widgets/tray_flights.dart';
 import '../models/menu_item.dart';
 import '../models/user_preference.dart';

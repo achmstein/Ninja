@@ -4,7 +4,7 @@ import 'package:ninja_app_core/models/localized_text.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
-import '../services/order_move.dart';
+import '../application/order_move.dart';
 
 /// What the customer is told of an order that moved: only what changed in it
 void sayOrderMoved(BuildContext context, List<Branch> branches, OrderMoveNotice notice) {

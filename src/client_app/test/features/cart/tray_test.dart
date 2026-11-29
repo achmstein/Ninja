@@ -11,7 +11,7 @@ import 'package:ninja_client/core/providers/locale_provider.dart';
 import 'package:ninja_client/core/ui/ui.dart';
 import 'package:ninja_client/core/utils/money.dart';
 import 'package:ninja_client/features/cart/models/cart_item.dart';
-import 'package:ninja_client/features/cart/services/cart_service.dart';
+import 'package:ninja_client/features/cart/application/cart_service.dart';
 import 'package:ninja_client/features/cart/widgets/tray.dart';
 import 'package:ninja_client/features/menu/paired_items.dart';
 import 'package:ninja_client/l10n/app_localizations.dart';

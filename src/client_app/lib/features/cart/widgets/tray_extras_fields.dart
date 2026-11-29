@@ -5,8 +5,8 @@ import '../../../core/motion/motion.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../core/ui/ui.dart';
 import '../../../l10n/app_localizations.dart';
-import '../services/cart_service.dart';
-import '../services/promo_service.dart';
+import '../application/cart_service.dart';
+import '../application/promo_service.dart';
 
 /// The code, typed and applied in one line; applied, the pill carries it and here it can be taken off
 class TrayPromoField extends ConsumerStatefulWidget {

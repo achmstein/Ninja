@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ninja_client/features/cart/services/checkout_flow.dart';
+import 'package:ninja_client/features/cart/application/checkout_flow.dart';
 import 'package:ninja_client/features/orders/models/order.dart';
 import 'package:ninja_client/features/pay/models/pay_view.dart';
 import 'package:ninja_client/features/pay/pay_ahead.dart';

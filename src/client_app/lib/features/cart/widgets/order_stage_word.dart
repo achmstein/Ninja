@@ -1,5 +1,5 @@
 import '../../../l10n/app_localizations.dart';
-import '../services/checkout_flow.dart';
+import '../application/checkout_flow.dart';
 
 /// Where an order has got to, in the customer's words; null for no order
 String? orderStageWord(AppLocalizations l10n, OrderStage? stage) => switch (stage) {

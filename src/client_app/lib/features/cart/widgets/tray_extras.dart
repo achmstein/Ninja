@@ -7,9 +7,9 @@ import '../../../core/ui/ui.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../profile/providers/loyalty_provider.dart';
-import '../services/cart_service.dart';
-import '../services/checkout_flow.dart';
-import '../services/promo_service.dart';
+import '../application/cart_service.dart';
+import '../application/checkout_flow.dart';
+import '../application/promo_service.dart';
 import 'tray_extras_fields.dart';
 
 /// Points go on and off the order in steps of this many

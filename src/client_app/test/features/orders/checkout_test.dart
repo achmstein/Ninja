@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import 'package:ninja_client/core/auth/auth_service.dart';
 import 'package:ninja_client/features/cart/models/cart_item.dart';
-import 'package:ninja_client/features/cart/services/cart_service.dart';
+import 'package:ninja_client/features/cart/application/cart_service.dart';
 import 'package:ninja_client/features/menu/data/menu_repository.dart';
 import 'package:ninja_client/features/orders/data/order_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';

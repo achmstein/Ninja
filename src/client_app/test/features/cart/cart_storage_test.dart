@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import 'package:ninja_client/features/cart/models/cart_item.dart';
-import 'package:ninja_client/features/cart/services/cart_service.dart';
+import 'package:ninja_client/features/cart/application/cart_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The order is kept on the phone, as the web keeps it: a reload finds the

@@ -3,7 +3,7 @@ import 'dart:async';
 
 import 'package:uuid/uuid.dart';
 import '../../../core/network/api_client.dart';
-import '../services/delivery_card_service.dart' show DeliveryLive;
+import '../application/delivery_card_service.dart' show DeliveryLive;
 import '../../cart/models/cart_item.dart';
 import '../../menu/models/menu_item.dart';
 import '../../menu/models/user_preference.dart';

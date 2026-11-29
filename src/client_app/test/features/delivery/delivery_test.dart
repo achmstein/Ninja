@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ninja_client/l10n/app_localizations.dart';
-import 'package:ninja_client/features/cart/services/checkout_flow.dart';
+import 'package:ninja_client/features/cart/application/checkout_flow.dart';
 import 'package:ninja_client/features/delivery/models/delivery_address.dart';
 import 'package:ninja_client/features/delivery/data/delivery_repository.dart';
 import 'package:ninja_client/features/orders/models/order.dart';

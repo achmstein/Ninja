@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../app/router/app_router.dart';
-import '../../orders/services/delivery_card_service.dart';
+import '../../orders/application/delivery_card_service.dart';
 import '../data/notification_repository.dart';
 import '../../places/data/place_repository.dart';
 

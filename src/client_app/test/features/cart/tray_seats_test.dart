@@ -12,7 +12,7 @@ import 'package:ninja_client/core/ui/gesture_hint.dart';
 import 'package:ninja_client/core/ui/ui.dart';
 import 'package:ninja_client/core/utils/money.dart';
 import 'package:ninja_client/features/cart/models/cart_item.dart';
-import 'package:ninja_client/features/cart/services/cart_service.dart';
+import 'package:ninja_client/features/cart/application/cart_service.dart';
 import 'package:ninja_client/features/cart/widgets/tray.dart';
 import 'package:ninja_client/features/cart/widgets/tray_flights.dart';
 import 'package:ninja_client/features/cart/widgets/tray_hint.dart';

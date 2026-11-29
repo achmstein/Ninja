@@ -8,7 +8,7 @@ import '../../../core/theme/theme_provider.dart';
 import '../../../core/ui/ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../orders/providers/order_providers.dart';
-import '../services/checkout_flow.dart';
+import '../application/checkout_flow.dart';
 import '../../delivery/providers/delivery_providers.dart';
 import '../../delivery/widgets/delivery_choice.dart';
 import '../../pay/pay_ahead.dart';

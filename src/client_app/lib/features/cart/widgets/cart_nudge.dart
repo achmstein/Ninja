@@ -9,7 +9,7 @@ import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../menu/paired_items.dart';
 import '../../menu/providers/menu_providers.dart';
-import '../services/cart_service.dart';
+import '../application/cart_service.dart';
 
 /// The customer said "not now": nothing more is suggested until the cart is emptied.
 class NotNowNotifier extends Notifier<bool> {
