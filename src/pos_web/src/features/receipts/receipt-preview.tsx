@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getRealmRoles } from '@/config/oidc-config'
-import { Banknote, Check, ChevronDown, Loader2, Minus, Plus, Printer, Undo2, User, X } from 'lucide-react'
+import { Loader2, Printer, Undo2, X } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
 import type { TicketDetail } from '@ninja/api/sales'
 import { friendlyDay, friendlyTime } from '@/lib/friendly-day'
@@ -9,20 +9,18 @@ import { useLocale, useLocalized, useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useTakenByText } from '@/features/branch/use-branch-name'
 import { printSheets } from '@/features/printing/print-sheets'
 import { ReceiptSheet } from '@/features/receipt/receipt-sheet'
-import { ChangeTenderDialog, CORRECTABLE_TENDERS, type TenderFix } from '@/features/ticket/change-tender-dialog'
+import { ChangeTenderDialog, type TenderFix } from '@/features/ticket/change-tender-dialog'
 import { tenderLabelKey } from '@/features/ticket/tenders'
 import { useRefund } from '@/features/ticket/use-refund'
 import { getTicketOptions } from './api/queries'
+import { ReceiptBand } from './receipt-band'
+import { RefundForm } from './refund-form'
 
 const percent = (rate: number | string | undefined) => Math.round(toNumber(rate) * 10000) / 100
-
-/** A quiet name over a part of the receipt */
-const label = 'text-muted-foreground type-label pt-4 pb-1'
 
 /**
  * One closed bill, worked on where it is picked: beside the receipts list, or
@@ -102,9 +100,6 @@ function Receipt({ ticket, title }: { ticket: TicketDetail; title: React.ReactNo
   const vat = toNumber(ticket.vat)
   const discount = toNumber(ticket.discount)
   const hasBreakdown = discount > 0 || service > 0 || vat > 0
-  const payments = ticket.payments ?? []
-  const paid = payments.reduce((sum, p) => sum + toNumber(p.amount), 0)
-  const change = Math.max(0, paid - total)
   const refunds = ticket.refunds ?? []
   const refunded = toNumber(ticket.refundedTotal)
   const takenBy = takenByText(ticket.takenBy, ticket.takenAtBranchId)
@@ -170,82 +165,6 @@ function Receipt({ ticket, title }: { ticket: TicketDetail; title: React.ReactNo
               .filter(Boolean)
               .join(' · ')}
           </p>
-        </div>
-      )}
-    </div>
-  )
-
-  // The money, once: what it came to, and how it was paid. One payment says only its way; several say who and how much each
-  const single = payments.length === 1
-  const band = (
-    <div className='bg-muted/40 flex shrink-0 items-center gap-4 border-b px-4 py-3 max-sm:flex-col max-sm:items-stretch'>
-      <div className='min-w-0 flex-1'>
-        <div className='text-muted-foreground type-label'>{t('total')}</div>
-        <div className='type-figure'>{money(total)}</div>
-        {refunded > 0 && (
-          <div className='text-destructive type-detail font-semibold tabular-nums'>
-            {t('refundedSoFar')} −{money(refunded)}
-          </div>
-        )}
-      </div>
-      {payments.length > 0 && (
-        <div className='flex flex-col gap-1.5 sm:min-w-64'>
-          {payments.map((payment, i) => {
-            // A cash, card or InstaPay payment can be put right, until money has gone back against the bill
-            const canFix =
-              !isVoided &&
-              payment.id != null &&
-              refunds.length === 0 &&
-              CORRECTABLE_TENDERS.includes(payment.tender ?? '')
-            return (
-              <div key={String(payment.id ?? i)}>
-                <div className='flex items-center gap-3'>
-                  <span className='text-muted-foreground type-detail min-w-0 flex-1 truncate'>
-                    {single ? t('paidTag') : <bdi>{payment.customerName ?? ''}</bdi>}
-                  </span>
-                  {!single && <span className='type-body font-semibold tabular-nums'>{money(payment.amount)}</span>}
-                  {canFix ? (
-                    <Button
-                      variant='outline'
-                      className='h-11 gap-2 font-semibold'
-                      aria-label={`${tenderLabel(payment.tender)}: ${t('changeTender')}`}
-                      onClick={() =>
-                        setTenderFix({
-                          paymentId: toNumber(payment.id),
-                          tender: payment.tender ?? '',
-                          amount: money(payment.amount),
-                        })
-                      }
-                    >
-                      {tenderLabel(payment.tender)}
-                      <ChevronDown className='text-muted-foreground size-4' />
-                    </Button>
-                  ) : (
-                    <span className='type-body font-semibold'>{tenderLabel(payment.tender)}</span>
-                  )}
-                </div>
-                {payment.tenderChangedFrom && (
-                  // Who changed it and when is the back office's to read; here, only that it was changed
-                  <p
-                    className='text-muted-foreground type-caption text-end'
-                    title={t('tenderChangedFrom', {
-                      from: tenderLabel(payment.tenderChangedFrom),
-                      name: payment.tenderChangedBy ?? '',
-                      time: when(payment.tenderChangedAt),
-                    })}
-                  >
-                    {t('tenderWas', { from: tenderLabel(payment.tenderChangedFrom) })}
-                  </p>
-                )}
-              </div>
-            )
-          })}
-          {change > 0 && (
-            <div className='text-muted-foreground type-detail flex justify-between gap-4 tabular-nums'>
-              <span>{t('changeDue')}</span>
-              <span>{money(change)}</span>
-            </div>
-          )}
         </div>
       )}
     </div>
@@ -344,154 +263,14 @@ function Receipt({ ticket, title }: { ticket: TicketDetail; title: React.ReactNo
     </>
   )
 
-  const quickReasons = [t('refundReasonWrongOrder'), t('refundReasonUnhappy'), t('refundReasonUnavailable')]
-  const refundingBody = (
-    <>
-      <div className='flex min-h-14 items-center justify-between gap-3'>
-        <span className='text-muted-foreground type-body'>{t('refundHint', { amount: money(making.remainder) })}</span>
-        <Button
-          variant='outline'
-          className='h-11'
-          disabled={making.everythingPicked || making.lines.length === 0}
-          onClick={making.pickEverything}
-        >
-          {t('refundEverything')}
-        </Button>
-      </div>
-      {making.lines.length === 0 ? (
-        <p className='text-muted-foreground py-10 text-center'>{t('nothingLeftToRefund')}</p>
-      ) : (
-        // Picked as lines are picked on an order: a tap ticks the row, and all that is left of it
-        // comes back. A row with more than one shows its count once ticked, to give back fewer
-        <ul className='divide-y border-y'>
-          {making.lines.map((entry) => {
-            const picked = entry.picked > 0
-            const several = entry.left > 1 || !Number.isInteger(entry.left)
-            return (
-              <li key={entry.id} className={cn('flex min-h-16 items-center gap-2', picked && 'bg-accent')}>
-                <button
-                  type='button'
-                  role='checkbox'
-                  aria-checked={picked}
-                  disabled={making.pending}
-                  onClick={() => making.toggle(entry)}
-                  className='hover:bg-accent/60 flex min-h-16 min-w-0 flex-1 items-center gap-3 px-2 py-2 text-start'
-                >
-                  <span
-                    aria-hidden
-                    className={cn(
-                      'flex size-6 shrink-0 items-center justify-center rounded-md border',
-                      picked ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/50'
-                    )}
-                  >
-                    {picked && <Check className='size-4' />}
-                  </span>
-                  <span className='min-w-0 flex-1'>
-                    <span className='type-body block truncate font-medium'>{localized(entry.line.description)}</span>
-                    <span className='text-muted-foreground type-detail block tabular-nums'>
-                      {t('leftToRefund', { count: entry.left })} · {money(entry.line.unitPrice)}
-                    </span>
-                  </span>
-                </button>
-                {picked && several && (
-                  <span className='flex shrink-0 items-center gap-1 pe-2'>
-                    <Button
-                      variant='outline'
-                      size='icon'
-                      className='size-11 rounded-full'
-                      disabled={making.pending}
-                      aria-label={t('decrease')}
-                      onClick={() => making.step(entry, -1)}
-                    >
-                      <Minus className='size-4' />
-                    </Button>
-                    <span className='type-body w-10 text-center font-semibold tabular-nums'>{entry.picked}</span>
-                    <Button
-                      variant='outline'
-                      size='icon'
-                      className='size-11 rounded-full'
-                      disabled={making.pending || entry.picked >= entry.left}
-                      aria-label={t('increase')}
-                      onClick={() => making.step(entry, 1)}
-                    >
-                      <Plus className='size-4' />
-                    </Button>
-                  </span>
-                )}
-              </li>
-            )
-          })}
-        </ul>
-      )}
-
-      {/* Why: mandatory, it is the audit trail. The usual ones are a tap; any other is typed */}
-      <h3 className={label}>{t('reason')}</h3>
-      <div className='flex flex-wrap gap-2'>
-        {quickReasons.map((why) => (
-          <Button
-            key={why}
-            variant={making.reason === why ? 'default' : 'outline'}
-            className='h-11'
-            onClick={() => making.setReason(why)}
-          >
-            {why}
-          </Button>
-        ))}
-      </div>
-      <Input
-        value={making.reason}
-        onChange={(e) => making.setReason(e.target.value)}
-        placeholder={t('refundReasonOther')}
-        className='mt-2 h-12 text-base'
-        autoComplete='off'
-      />
-
-      {/* Where the money goes back: the drawer, or a tab that paid */}
-      <h3 className={label}>{t('refundGoesTo')}</h3>
-      <div className={cn('grid gap-2', making.offerAccount && 'grid-cols-2')}>
-        <Button
-          variant={making.tender === 'Cash' ? 'default' : 'outline'}
-          className='h-12 text-base'
-          onClick={() => making.setTender('Cash')}
-        >
-          <Banknote className='size-5' />
-          {t('cash')}
-        </Button>
-        {making.offerAccount && (
-          <Button
-            variant={making.tender === 'Account' ? 'default' : 'outline'}
-            className='h-12 text-base'
-            disabled={making.holders.length === 0}
-            onClick={() => making.setTender('Account')}
-          >
-            <User className='size-5' />
-            {t('account')}
-          </Button>
-        )}
-      </div>
-      {making.tender === 'Account' && making.holders.length > 1 && (
-        <div className='mt-2 flex flex-wrap gap-2'>
-          {making.holders.map((h) => (
-            <Button
-              key={h.id}
-              variant={making.holder?.id === h.id ? 'default' : 'outline'}
-              className='h-11'
-              onClick={() => making.setHolderId(h.id)}
-            >
-              {h.name || h.id}
-            </Button>
-          ))}
-        </div>
-      )}
-    </>
-  )
-
   return (
     <>
       {head}
-      {!refunding && band}
+      {!refunding && <ReceiptBand ticket={ticket} tenderLabel={tenderLabel} when={when} onFix={setTenderFix} />}
       {/* Across the whole width the pane is given: a receipt held to a column left the rest of a wide screen empty */}
-      <div className='min-h-0 flex-1 overflow-y-auto px-4 pb-4'>{refunding ? refundingBody : reading}</div>
+      <div className='min-h-0 flex-1 overflow-y-auto px-4 pb-4'>
+        {refunding ? <RefundForm making={making} /> : reading}
+      </div>
 
       {/* The foot, as on the order: what can be done, in the same place on every receipt */}
       <div className='flex shrink-0 items-center gap-2 border-t px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] max-sm:flex-col max-sm:items-stretch'>
