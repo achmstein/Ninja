@@ -11,7 +11,8 @@ import '../../../core/providers/current_place_provider.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/place.dart';
-import '../data/place_repository.dart';
+import '../providers/place_providers.dart';
+import '../application/place_commands.dart';
 
 class QrScanScreen extends ConsumerStatefulWidget {
   const QrScanScreen({super.key});
@@ -70,7 +71,7 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen> {
   /// offers a hold. A timed table is both.
   Future<void> _handlePlace(int placeId) async {
     final l10n = AppLocalizations.of(context)!;
-    final place = await ref.read(placeRepositoryProvider).getPlace(placeId);
+    final place = await ref.read(placeCommandsProvider).place(placeId);
     if (!mounted) return;
 
     if (!place.isActive) {
@@ -102,7 +103,7 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen> {
       return;
     }
 
-    final result = await ref.read(placeRepositoryProvider).scanPlace(placeId);
+    final result = await ref.read(placeCommandsProvider).scan(placeId);
     if (!mounted) return;
 
     // Auto-switch branch if the place belongs to a different branch
@@ -162,8 +163,7 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen> {
   Future<void> _joinSessionDirect(int roomId) async {
     final l10n = AppLocalizations.of(context)!;
     try {
-      final service = ref.read(placeRepositoryProvider);
-      await service.joinStay(roomId);
+      await ref.read(placeCommandsProvider).join(roomId);
 
       if (!mounted) return;
 

@@ -13,7 +13,7 @@ import '../../sale/models/sale_line.dart';
 import '../customer_letters.dart';
 import '../dialogs/new_customer_dialog.dart';
 import '../recent_customers.dart';
-import '../data/customer_search_repository.dart';
+import '../models/customer_search.dart';
 import '../../../core/theme/type_roles.dart';
 import '../application/customer_directory.dart';
 

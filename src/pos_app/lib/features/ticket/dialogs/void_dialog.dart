@@ -10,7 +10,6 @@ import '../../../core/widgets/pos_dialog.dart';
 import '../../orders/widgets/stock_disposition_choice.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../orders/models/stock_disposition.dart';
-import '../../orders/data/order_repository.dart';
 import '../../../core/theme/type_roles.dart';
 import '../../tickets/application/ticket_commands.dart';
 
@@ -62,14 +61,8 @@ class _VoidDialogState extends ConsumerState<VoidDialog> {
   /// An order Ordering cannot answer for counts as not made: the cashier sees
   /// the choice either way and says otherwise when it was
   Future<void> _readOrders() async {
-    final orders = ref.read(orderRepositoryProvider);
-    final prepared = await Future.wait(widget.orderIds.map((id) async {
-      try {
-        return (await orders.getOrderDetails(id)).wasPrepared;
-      } catch (_) {
-        return false;
-      }
-    }));
+    final tickets = ref.read(ticketCommandsProvider);
+    final prepared = await Future.wait(widget.orderIds.map(tickets.wasPrepared));
     if (mounted) setState(() => _prepared = prepared);
   }
 

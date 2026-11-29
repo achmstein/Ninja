@@ -13,8 +13,10 @@ import '../../../l10n/app_localizations.dart';
 import '../../bills/providers/bills_providers.dart';
 import '../models/pay_view.dart';
 import '../pay_math.dart';
-import '../data/pay_repository.dart';
+import '../models/pay.dart';
+import '../providers/pay_providers.dart';
 import 'pay_sheet_parts.dart';
+import '../application/pay_commands.dart';
 
 part 'pay_sheet_body.dart';
 
@@ -129,7 +131,7 @@ class _PaySheetState extends ConsumerState<PaySheet> with WidgetsBindingObserver
 
   Future<void> _load() async {
     try {
-      final view = await ref.read(payRepositoryProvider).getBill(widget.source);
+      final view = await ref.read(payCommandsProvider).bill(widget.source);
       if (!mounted) return;
       setState(() {
         final first = _view == null;
@@ -193,7 +195,7 @@ class _PaySheetState extends ConsumerState<PaySheet> with WidgetsBindingObserver
       _startError = null;
     });
     try {
-      final started = await ref.read(payRepositoryProvider).start(
+      final started = await ref.read(payCommandsProvider).start(
             view.ticketId,
             mode: _mode,
             lineIds: _mode == SplitKind.items ? _picked.toList() : null,
@@ -250,7 +252,7 @@ class _PaySheetState extends ConsumerState<PaySheet> with WidgetsBindingObserver
     final started = _started;
     if (started == null) return;
     try {
-      final status = await ref.read(payRepositoryProvider).status(started.key);
+      final status = await ref.read(payCommandsProvider).status(started.key);
       if (!mounted) return;
       setState(() => _status = status);
       if (!status.isPending) {
@@ -301,8 +303,7 @@ class _PaySheetState extends ConsumerState<PaySheet> with WidgetsBindingObserver
     final l10n = AppLocalizations.of(context)!;
     setState(() => _cancelling.add(key));
     try {
-      await ref.read(payRepositoryProvider).cancel(key);
-      ref.invalidate(payViewProvider);
+      await ref.read(payCommandsProvider).cancel(key);
     } catch (e) {
       if (mounted) {
         showIsland(context: context, title: Text(e is PayException ? e.message : l10n.payCancelFailed));
@@ -341,10 +342,9 @@ class _PaySheetState extends ConsumerState<PaySheet> with WidgetsBindingObserver
     final l10n = AppLocalizations.of(context)!;
     setState(() => _cancelling.add(started.key));
     try {
-      await ref.read(payRepositoryProvider).cancel(started.key);
+      await ref.read(payCommandsProvider).cancel(started.key);
       _statusTimer?.cancel();
       unawaited(_closeCheckout());
-      ref.invalidate(payViewProvider);
       if (!mounted) return;
       setState(() {
         _stage = _Stage.bill;

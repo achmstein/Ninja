@@ -15,8 +15,9 @@ import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/utils/money.dart';
 import '../models/place.dart';
-import '../data/place_repository.dart';
+import '../providers/place_providers.dart';
 import 'places_screen.dart';
+import '../application/place_commands.dart';
 
 /// Landing for a place QR that opened the app as an App Link
 /// (https://chillax.site/p/{id}; the older /room and /table stickers resolve
@@ -50,7 +51,7 @@ class _PlaceLinkScreenState extends ConsumerState<PlaceLinkScreen> {
     final l10n = AppLocalizations.of(context)!;
 
     try {
-      final place = await ref.read(placeRepositoryProvider).getPlace(widget.placeId);
+      final place = await ref.read(placeCommandsProvider).place(widget.placeId);
       if (!mounted) return;
 
       if (!place.isActive) {
@@ -84,7 +85,7 @@ class _PlaceLinkScreenState extends ConsumerState<PlaceLinkScreen> {
         return;
       }
 
-      final result = await ref.read(placeRepositoryProvider).scanPlace(widget.placeId);
+      final result = await ref.read(placeCommandsProvider).scan(widget.placeId);
       if (!mounted) return;
 
       // The QR belongs to a specific branch — switch to it
@@ -119,7 +120,7 @@ class _PlaceLinkScreenState extends ConsumerState<PlaceLinkScreen> {
     setState(() => _busy = true);
 
     try {
-      await ref.read(placeRepositoryProvider).joinStay(widget.placeId);
+      await ref.read(placeCommandsProvider).join(widget.placeId);
       if (!mounted) return;
 
       _refreshRooms();

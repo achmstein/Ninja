@@ -112,6 +112,15 @@ class TicketCommands {
   }
 
   /// Sends an order's kitchen tickets to the printers again
+  /// Whether the kitchen made an order; one Ordering cannot answer for counts as not made
+  Future<bool> wasPrepared(int orderId) async {
+    try {
+      return (await _ref.read(orderRepositoryProvider).getOrderDetails(orderId)).wasPrepared;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> reprintKitchen(int orderId) => _ref.read(orderRepositoryProvider).reprintTickets(orderId);
 
   Future<PartPaymentResult> returnPartPayment(int ticketId, int partPaymentId, {String? requestId}) async {

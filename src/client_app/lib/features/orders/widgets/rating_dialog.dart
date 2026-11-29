@@ -3,8 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
-import '../data/order_repository.dart';
+import '../providers/order_providers.dart';
 import 'rating_widget.dart';
+import '../application/order_commands.dart';
 
 /// The rating sheet: every order in [orderIds] gets the same stars and
 /// word, starting from [initialRating] — the star tapped on the bill.
@@ -50,11 +51,10 @@ class _RatingDialogState extends State<RatingDialog> {
     });
 
     try {
-      final orderService = widget.ref.read(orderRepositoryProvider);
+      final orders = widget.ref.read(orderCommandsProvider);
       final comment = _commentController.text.trim().isEmpty ? null : _commentController.text.trim();
       for (final orderId in widget.orderIds) {
-        await orderService.rateOrder(orderId: orderId, ratingValue: _rating, comment: comment);
-        widget.ref.invalidate(orderProvider(orderId));
+        await orders.rate(orderId, rating: _rating, comment: comment);
       }
       // The summaries carry the rating the bill's stars read
       await widget.ref.read(ordersProvider.notifier).refresh();

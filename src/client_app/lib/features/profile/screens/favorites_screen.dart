@@ -1,31 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/providers/branch_provider.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../menu/models/menu_item.dart';
-import '../../menu/data/menu_repository.dart';
 import '../../menu/providers/favorites_provider.dart';
 import '../../menu/widgets/menu_skeleton.dart';
 import '../../menu/widgets/item.dart';
-
-/// The favourites as the branch the app is at serves them: its prices, and
-/// only what it has; asked again when the app moves to another branch
-final favoriteMenuItemsProvider = FutureProvider<List<MenuItem>>((ref) async {
-  final favoritesState = ref.watch(favoritesProvider);
-  final favoriteIds = favoritesState.favoriteIds;
-  final branchId = ref.watch(selectedBranchIdProvider);
-
-  if (favoriteIds.isEmpty || branchId == null) {
-    return [];
-  }
-
-  final service = ref.watch(menuRepositoryProvider);
-  final allItems = shownItems(ref, await service.getMenuItems(branchId: branchId));
-
-  return allItems.where((item) => favoriteIds.contains(item.id)).toList();
-});
+import '../providers/favorite_menu_items_provider.dart';
 
 /// The customer's favourites: the menu's own item rows, opening and going
 /// in as they do on the menu

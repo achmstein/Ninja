@@ -15,9 +15,10 @@ import '../../cart/widgets/tray_flights.dart';
 import '../models/menu_item.dart';
 import '../models/user_preference.dart';
 import '../paired_items.dart';
-import '../data/menu_repository.dart';
+import '../providers/menu_providers.dart';
 import 'item_view_parts.dart';
 import 'item_route.dart';
+import '../application/menu_queries.dart';
 
 export 'item_route.dart';
 
@@ -119,7 +120,7 @@ class _ItemViewState extends ConsumerState<ItemView> {
   Future<void> _loadPreference() async {
     UserItemPreference? preference;
     try {
-      preference = await ref.read(menuRepositoryProvider).getUserPreference(item.id);
+      preference = await ref.read(menuQueriesProvider).userPreference(item.id);
     } catch (_) {
       // No saved picks: the defaults stand
     }

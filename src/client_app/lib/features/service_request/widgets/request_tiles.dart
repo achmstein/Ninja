@@ -10,7 +10,8 @@ import '../../../core/ui/ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../places/models/place.dart';
 import '../models/service_request.dart';
-import '../data/service_request_repository.dart';
+import '../providers/service_request_providers.dart';
+import '../application/service_request_commands.dart';
 
 /// The place a request is sent from: the customer's running stay, or a table they scanned
 typedef RequestTarget = ({int placeId, PlaceKind placeKind, LocalizedText placeName, int? sessionId});
@@ -70,8 +71,7 @@ mixin PlaceRequests<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     final l10n = AppLocalizations.of(context)!;
     setState(() => sendingRequest = type);
     try {
-      await ref.read(serviceRequestRepositoryProvider).cancel(id);
-      ref.read(myRequestsProvider.notifier).remove(id);
+      await ref.read(serviceRequestCommandsProvider).cancel(id);
       if (mounted) showIsland(context: context, title: Text(l10n.requestCancelled), icon: const Icon(LucideIcons.undo2));
     } on DioException catch (e) {
       // Too late: someone picked it up between the tile and the tap

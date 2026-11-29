@@ -5,7 +5,7 @@ import 'package:forui/forui.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
 import '../../../core/widgets/pos_toast.dart';
 import '../../../l10n/app_localizations.dart';
-import '../data/address_search_repository.dart';
+import '../models/address_search.dart';
 import '../../../core/theme/type_roles.dart';
 import '../application/address_lookup.dart';
 

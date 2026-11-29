@@ -11,7 +11,7 @@ import '../../../core/utils/whatsapp.dart';
 import '../../../core/widgets/pos_dialog.dart';
 import '../../../core/widgets/toast_helpers.dart';
 import '../../../l10n/app_localizations.dart';
-import '../data/customer_search_repository.dart';
+import '../models/customer_search.dart';
 import '../../../core/theme/type_roles.dart';
 import '../application/customer_directory.dart';
 

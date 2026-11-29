@@ -11,10 +11,11 @@ import '../../../core/ui/ui.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../orders/data/order_repository.dart';
+import '../../orders/providers/order_providers.dart';
 import '../models/pay_view.dart';
 import '../pay_ahead.dart';
-import '../data/pay_repository.dart';
+import '../models/pay.dart';
+import '../application/pay_commands.dart';
 
 part 'pay_order_sheet_view.dart';
 
@@ -107,7 +108,7 @@ class _PayOrderSheetState extends ConsumerState<PayOrderSheet> with WidgetsBindi
   Future<void> _load() async {
     _readyTimer?.cancel();
     try {
-      final order = await ref.read(payAheadRepositoryProvider).orderToPay(widget.orderId);
+      final order = await ref.read(payCommandsProvider).orderToPay(widget.orderId);
       if (!mounted) return;
       if (order == null) {
         // Not priced yet: asked again until it is, or until it is clearly not coming
@@ -144,7 +145,7 @@ class _PayOrderSheetState extends ConsumerState<PayOrderSheet> with WidgetsBindi
     final auth = ref.read(authServiceProvider);
     setState(() => _starting = true);
     try {
-      final started = await ref.read(payAheadRepositoryProvider).startOrder(
+      final started = await ref.read(payCommandsProvider).startOrder(
             widget.orderId,
             // A guest's name and phone, as given at checkout; a signed-in customer is known from the token
             payerName: auth.isAuthenticated ? null : auth.name,
@@ -197,7 +198,7 @@ class _PayOrderSheetState extends ConsumerState<PayOrderSheet> with WidgetsBindi
     final started = _started;
     if (started == null) return;
     try {
-      final status = await ref.read(payRepositoryProvider).status(started.key);
+      final status = await ref.read(payCommandsProvider).status(started.key);
       if (!mounted) return;
       setState(() => _status = status);
       if (!status.isPending) {
@@ -239,8 +240,7 @@ class _PayOrderSheetState extends ConsumerState<PayOrderSheet> with WidgetsBindi
     final l10n = AppLocalizations.of(context)!;
     setState(() => _cancelling = true);
     try {
-      await ref.read(orderRepositoryProvider).cancelUnpaid(widget.orderId);
-      unawaited(ref.read(ordersProvider.notifier).refresh());
+      await ref.read(payCommandsProvider).cancelUnpaidOrder(widget.orderId);
       if (!mounted) return;
       Navigator.of(context).pop();
       showIsland(title: Text(l10n.payAheadCancelled), icon: const Icon(LucideIcons.check, color: NinjaColors.success));

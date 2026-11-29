@@ -11,7 +11,7 @@ import '../../../l10n/app_localizations.dart';
 import '../models/account_balance.dart';
 import '../providers/account_provider.dart';
 import '../../../core/ui/skeleton.dart';
-import '../data/account_repository.dart';
+import '../application/account_queries.dart';
 
 /// Amounts in the ledger always in western digits
 final _amount = NumberFormat('#,##0.00', 'en');
@@ -30,10 +30,10 @@ class TransactionsScreen extends ConsumerStatefulWidget {
 }
 
 class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
-  late Future<List<AccountTransaction>> _transactions = ref.read(accountRepositoryProvider).getMyTransactions();
+  late Future<List<AccountTransaction>> _transactions = ref.read(accountQueriesProvider).transactions();
 
   Future<void> _reload() async {
-    final next = ref.read(accountRepositoryProvider).getMyTransactions();
+    final next = ref.read(accountQueriesProvider).transactions();
     setState(() => _transactions = next);
     await Future.wait([next, ref.read(accountProvider.notifier).refresh()]);
   }

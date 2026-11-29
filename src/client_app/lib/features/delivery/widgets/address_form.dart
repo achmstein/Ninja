@@ -8,10 +8,10 @@ import '../../../core/ui/ui.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/delivery_address.dart';
-import '../data/delivery_repository.dart';
 import 'detail_chips.dart';
 import 'map_picker.dart';
 import 'pin_map_screen.dart';
+import '../application/delivery_addresses.dart';
 
 /// One address's details: the pin, small at the top (a tap opens the whole
 /// screen map to move it), then the words a rider needs. A new one comes here
@@ -91,9 +91,7 @@ class _AddressFormStateImpl extends ConsumerState<AddressForm> {
     );
     setState(() => _busy = true);
     try {
-      final repository = ref.read(deliveryRepositoryProvider);
-      final saved = address.id != null ? await repository.update(address) : await repository.add(address);
-      await ref.read(myAddressesProvider.notifier).refresh();
+      final saved = await ref.read(deliveryAddressesProvider).save(address);
       showIsland(title: Text(l10n.deliveryAddressSaved), icon: const Icon(LucideIcons.check, color: NinjaColors.success));
       widget.onDone(saved);
     } catch (_) {
@@ -109,10 +107,7 @@ class _AddressFormStateImpl extends ConsumerState<AddressForm> {
     if (id == null) return;
     setState(() => _busy = true);
     try {
-      await ref.read(deliveryRepositoryProvider).remove(id);
-      final choice = ref.read(deliveryChoiceProvider);
-      if (choice.address?.id == id) ref.read(deliveryChoiceProvider.notifier).setAddress(null);
-      await ref.read(myAddressesProvider.notifier).refresh();
+      await ref.read(deliveryAddressesProvider).remove(id);
       showIsland(title: Text(l10n.deliveryAddressRemoved), icon: const Icon(LucideIcons.check, color: NinjaColors.success));
       widget.onDone(null);
     } catch (_) {

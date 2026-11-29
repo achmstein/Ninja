@@ -14,7 +14,8 @@ import '../../../core/utils/money.dart';
 import '../../../core/providers/branch_provider.dart';
 import '../../service_request/models/service_request.dart';
 import '../models/place.dart';
-import '../data/place_repository.dart';
+import '../providers/place_providers.dart';
+import '../application/place_commands.dart';
 
 /// Active session view - shown when user is currently playing
 class ActiveStayView extends ConsumerStatefulWidget {
@@ -247,7 +248,7 @@ class _ActiveStayViewStateImpl extends ConsumerState<ActiveStayView> with PlaceR
             onPress: () async {
               Navigator.pop(dialogContext);
               try {
-                await ref.read(placeRepositoryProvider).leaveStay(sessionId);
+                await ref.read(placeCommandsProvider).leave(sessionId);
                 if (!mounted) return;
 
                 unawaited(ref.read(myStaysProvider.notifier).refresh());

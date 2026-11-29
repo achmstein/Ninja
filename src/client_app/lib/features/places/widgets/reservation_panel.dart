@@ -14,7 +14,8 @@ import '../../../core/theme/theme_provider.dart';
 import '../../../core/ui/ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/place.dart';
-import '../data/place_repository.dart';
+import '../providers/place_providers.dart';
+import '../application/place_commands.dart';
 
 /// Under this many seconds left, the ring and the time turn to a warning
 const _hurry = 120;
@@ -299,7 +300,7 @@ class _CancelHoldState extends ConsumerState<_CancelHold> {
     if (yes != true || !mounted) return;
     setState(() => _phase = _Phase.busy);
     try {
-      await ref.read(placeRepositoryProvider).cancelHold(widget.reservationId);
+      await ref.read(placeCommandsProvider).cancelHold(widget.reservationId);
       if (!mounted) return;
       setState(() => _phase = _Phase.done);
       await Future<void>.delayed(const Duration(milliseconds: 700));

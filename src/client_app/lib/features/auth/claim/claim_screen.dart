@@ -13,7 +13,8 @@ import '../../../core/brand/brand_provider.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../places/screens/qr_scan_screen.dart';
-import 'claim_repository.dart';
+import '../models/claim.dart';
+import '../application/claim_commands.dart';
 
 part 'claim_screen_form.dart';
 
@@ -86,7 +87,7 @@ class _ClaimScreenState extends ConsumerState<ClaimScreen> {
       _linkFailure = null;
     });
     try {
-      final preview = await ref.read(claimRepositoryProvider).preview(token);
+      final preview = await ref.read(claimCommandsProvider).preview(token);
       if (mounted) setState(() => _preview = preview);
     } on ClaimException catch (e) {
       if (mounted) setState(() => _linkFailure = e.failure);
@@ -156,7 +157,7 @@ class _ClaimScreenState extends ConsumerState<ClaimScreen> {
 
     setState(() => _loading = true);
     try {
-      final signInEmail = await ref.read(claimRepositoryProvider).claim(_token!, email, password);
+      final signInEmail = await ref.read(claimCommandsProvider).claim(_token!, email, password);
       if (!mounted) return;
       showIsland(
         context: context,
@@ -218,7 +219,7 @@ class _ClaimScreenState extends ConsumerState<ClaimScreen> {
         });
         return;
       }
-      await ref.read(claimRepositoryProvider).claimWithSocial(_token!, signIn.accessToken);
+      await ref.read(claimCommandsProvider).claimWithSocial(_token!, signIn.accessToken);
       if (!mounted) return;
       showIsland(
         context: context,

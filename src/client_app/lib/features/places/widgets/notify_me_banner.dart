@@ -4,7 +4,8 @@ import '../../../core/ui/ui.dart';
 import '../../../core/providers/locale_provider.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../notifications/data/notification_repository.dart';
+import '../../notifications/providers/notification_providers.dart';
+import '../../notifications/application/room_alerts.dart';
 
 /// Banner prompting user to subscribe for room availability notifications
 class NotifyMeBanner extends ConsumerWidget {
@@ -55,12 +56,11 @@ class NotifyMeBanner extends ConsumerWidget {
             data: (isSubscribed) => NinjaSwitch(
               value: isSubscribed,
               onChange: (value) async {
-                final repo = ref.read(notificationRepositoryProvider);
+                final alerts = ref.read(roomAlertsProvider);
                 if (value) {
-                  final success = await repo.subscribeToRoomAvailability(
+                  final success = await alerts.subscribe(
                     preferredLanguage: locale.languageCode,
                   );
-                  ref.invalidate(roomAvailabilitySubscriptionProvider);
                   if (context.mounted) {
                     showIsland(
                       context: context,
@@ -72,8 +72,7 @@ class NotifyMeBanner extends ConsumerWidget {
                     );
                   }
                 } else {
-                  await repo.unsubscribeFromRoomAvailability();
-                  ref.invalidate(roomAvailabilitySubscriptionProvider);
+                  await alerts.unsubscribe();
                   if (context.mounted) {
                     showIsland(
                       context: context,
