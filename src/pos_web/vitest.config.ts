@@ -1,8 +1,8 @@
 import path from 'path'
 import { defineConfig } from 'vitest/config'
 
-// The tests cover the pure modules (the floor's clock and money maths),
-// so no DOM and none of the Vite plugins are needed
+// The tests cover the pure modules (the floor's clock and money maths) without a DOM; the
+// component tests (*.test.tsx: the flows that carry money) ask for jsdom at their top
 export default defineConfig({
   resolve: {
     alias: {
@@ -10,6 +10,6 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
   },
 })
