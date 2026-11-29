@@ -1,26 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ninja_app_core/brand/brand_repository.dart' show ApiTenantRepository, TenantRepository;
 import '../config/app_config.dart';
 import '../network/api_client.dart';
 import 'tenant_brand.dart';
 
-abstract class TenantRepository {
-  Future<TenantBrand> getBrand();
-}
+export 'package:ninja_app_core/brand/brand_repository.dart' show ApiTenantRepository, TenantRepository;
 
-/// `GET /api/tenant` — anonymous; the client's bearer token, when there is
-/// one, is simply ignored
-class ApiTenantRepository implements TenantRepository {
-  final ApiClient _apiClient;
-
-  ApiTenantRepository(this._apiClient);
-
-  @override
-  Future<TenantBrand> getBrand() async {
-    final response = await _apiClient.get<Map<String, dynamic>>('');
-    return TenantBrand.fromApi(response.data ?? const {}, baseUrl: AppConfig.bffBaseUrl, unsaid: TenantFeatures.customerUnsaid);
-  }
-}
-
+/// The core's `GET /api/tenant`, through this app's client: the images under this app's BFF, and a
+/// module an older stack does not mention taken as the customer app takes it (not there)
 final tenantRepositoryProvider = Provider<TenantRepository>((ref) {
-  return ApiTenantRepository(ref.read(tenantApiProvider));
+  return ApiTenantRepository(ref.read(tenantApiProvider), baseUrl: AppConfig.bffBaseUrl, unsaid: TenantFeatures.customerUnsaid);
 });
