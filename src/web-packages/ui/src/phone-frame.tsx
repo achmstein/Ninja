@@ -1,6 +1,6 @@
 import { BatteryFull, Signal, Wifi } from 'lucide-react'
-import type { Scheme } from '@/lib/brand-slots'
-import { cn } from '@/lib/utils'
+import { cn } from '@ninja/web-core/cn'
+import type { Scheme } from '@ninja/web-core/oklch'
 
 /** The viewport the customer app is laid out at, in CSS pixels: a current phone. */
 export const PHONE = { width: 390, height: 844, statusBar: 47 } as const

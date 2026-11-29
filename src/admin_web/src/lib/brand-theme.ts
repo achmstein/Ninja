@@ -18,6 +18,7 @@
  * seeds.
  */
 import { ARABIC_FONTS, fontStylesheetUrl, knownFont, LATIN_FONTS } from '@ninja/web-core/brand-fonts'
+import { presetOf, withStyleDefaults } from '@ninja/web-core/brand-styles'
 import {
   clamp,
   contrastRatio,
@@ -29,7 +30,6 @@ import {
   type Oklch,
   type Scheme,
 } from '@ninja/web-core/oklch'
-import { presetOf, withStyleDefaults } from './styles'
 
 const STYLE_ID = 'brand-theme'
 const FONT_LINK_ID = 'brand-font'

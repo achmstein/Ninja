@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { NINJA_LAYOUT, presetOf, styleOf, STYLE_KEYS, withStyleDefaults } from './styles'
+import { NINJA_LAYOUT, presetOf, styleOf, STYLE_KEYS, withStyleDefaults } from './brand-styles'
 
 describe('styles', () => {
   it('has Ninja as its only style', () => {

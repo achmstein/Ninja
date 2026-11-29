@@ -1,5 +1,5 @@
-import { SelectGroup, SelectItem, SelectLabel, SelectSeparator } from '@ninja/ui/select'
 import { type BrandFont } from '@ninja/web-core/brand-fonts'
+import { SelectGroup, SelectItem, SelectLabel, SelectSeparator } from './select'
 
 /**
  * A font picker's options, each name in its own face: the text families

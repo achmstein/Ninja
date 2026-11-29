@@ -8,7 +8,7 @@
  * The server still accepts the older style names and per-part layouts; the
  * web apps read every one of them as Ninja and save Ninja.
  *
- * The same file sits in admin_web and control_web; the Flutter customer
+ * Shared by the back office and the console; the Flutter customer
  * app carries a port of it in lib/core/brand/styles.dart.
  */
 

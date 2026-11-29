@@ -3,16 +3,16 @@ import { Home, Moon, Receipt, Search, Sun, User } from 'lucide-react'
 import { Badge } from '@ninja/ui/badge'
 import { Button } from '@ninja/ui/button'
 import { Card } from '@ninja/ui/card'
+import { PhoneFrame } from '@ninja/ui/phone-frame'
+import { NINJA_LAYOUT } from '@ninja/web-core/brand-styles'
 import { useTheme } from '@ninja/web-core/theme'
 import { logoFor, wordmarkFor, type BrandImages, type Scheme } from '@/lib/brand-slots'
 import { brandTokens, ensureFontsLoaded, type BrandThemeInput } from '@/lib/brand-theme'
 import { useT } from '@/lib/i18n'
 import type { Language } from '@/lib/language'
 import { formatMoney } from '@/lib/locale'
-import { NINJA_LAYOUT } from '@/lib/styles'
 import { cn } from '@/lib/utils'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { PhoneFrame } from './phone-frame'
 
 export type PreviewDraft = BrandThemeInput & {
   name: { en: string; ar: string }

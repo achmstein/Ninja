@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Home, Moon, Receipt, Search, Sun, User } from 'lucide-react'
+import { PhoneFrame } from '@ninja/ui/phone-frame'
 import { useTheme } from '@ninja/web-core/theme'
 import type { Brand } from '@/lib/brand'
 import { logoFor, wordmarkFor, type Scheme } from '@/lib/brand-slots'
@@ -11,7 +12,6 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { PhoneFrame } from './phone-frame'
 
 export type PreviewDraft = BrandThemeInput & {
   name: { en: string; ar: string }

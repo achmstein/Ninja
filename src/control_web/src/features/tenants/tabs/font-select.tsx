@@ -1,8 +1,8 @@
+import { FontOptions } from '@ninja/ui/font-options'
 import { Label } from '@ninja/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ninja/ui/select'
 import { ensureFontPreviews, type BrandFont } from '@ninja/web-core/brand-fonts'
 import { useT } from '@/lib/i18n'
-import { FontOptions } from '@/components/brand/font-options'
 import { DEFAULT } from './brand-model'
 
 export function FontSelect({
