@@ -13,3 +13,7 @@ export const myTopItemsKey = (...parts: unknown[]) => ['myTopItems', ...parts] a
 export const notificationPreferencesKey = (...parts: unknown[]) => ['notification-preferences', ...parts] as const
 
 export const roomAvailabilitySubscriptionKey = (...parts: unknown[]) => ['room-availability-subscription', ...parts] as const
+
+// The address form's own copy of the profile, under the key it has always used: a separate cache entry
+// from myProfileKey ('my-profile'), so saving the profile does not refresh it
+export const addressFormProfileKey = (...parts: unknown[]) => ['myProfile', ...parts] as const

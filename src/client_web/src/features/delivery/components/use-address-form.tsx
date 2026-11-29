@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from 'react-oidc-context'
-import { myProfileKey } from '@/api/keys'
+import { addressFormProfileKey } from '@/api/keys'
 import { useDeliveryStore, type DeliveryAddress } from '@/stores/delivery-store'
 import { useGuestStore } from '@/stores/guest-store'
 import { useSelectedBranch } from '@/lib/branch'
@@ -88,7 +88,7 @@ export function useAddressForm({
   const [removing, setRemoving] = useState(false)
 
   const profile = useQuery({
-    queryKey: myProfileKey(),
+    queryKey: addressFormProfileKey(),
     queryFn: getMyProfile,
     enabled: auth.isAuthenticated && typedPhone == null,
     staleTime: 5 * 60_000,
