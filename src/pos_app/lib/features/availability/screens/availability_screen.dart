@@ -260,25 +260,30 @@ class _AvailabilityScreenState extends ConsumerState<AvailabilityScreen> {
           find,
           // The categories as one row that slides sideways, as the sale pad's do
           if (search.isEmpty)
+            // As tall as its chips: held to a fixed height, a chip's Arabic words (or a phone's
+            // larger text) were cut off at the top and the bottom
             Container(
-              height: Sizes.controlSmall + 16,
               decoration: BoxDecoration(border: Border(bottom: rule)),
-              child: ListView.separated(
+              child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                itemCount: entries.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 8),
-                itemBuilder: (context, index) {
-                  final entry = entries[index];
-                  final on = entry.id == active.id;
-                  return FButton(
-                    variant: on ? null : FButtonVariant.outline,
-                    mainAxisSize: MainAxisSize.min,
-                    onPress: () => _pick(entry),
-                    suffix: entry.off > 0 ? count(entry, lit: on) : null,
-                    child: Text(entry.name, style: theme.type.button),
-                  );
-                },
+                child: Row(
+                  children: [
+                    for (final (index, entry) in entries.indexed) ...[
+                      if (index > 0) const SizedBox(width: 8),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: Sizes.controlSmall),
+                        child: FButton(
+                          variant: entry.id == active.id ? null : FButtonVariant.outline,
+                          mainAxisSize: MainAxisSize.min,
+                          onPress: () => _pick(entry),
+                          suffix: entry.off > 0 ? count(entry, lit: entry.id == active.id) : null,
+                          child: Text(entry.name, style: theme.type.button),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
           Expanded(child: SingleChildScrollView(child: body)),
