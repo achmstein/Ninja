@@ -15,7 +15,6 @@ import '../../tickets/models/enums.dart';
 import '../../tickets/models/settle.dart';
 import '../../places/models/place.dart';
 import '../../tickets/models/ticket_detail.dart';
-import '../../tickets/data/tickets_repository.dart';
 import '../settle_action.dart';
 import '../tenders.dart';
 import '../widgets/tender_grid.dart';
@@ -25,6 +24,7 @@ import '../widgets/settle_parts.dart';
 import '../widgets/settle_frame.dart';
 import '../widgets/settle_sections.dart';
 import '../application/settle_service.dart';
+import '../../../core/network/sales_exception.dart';
 
 export '../application/settle_service.dart' show SettleOutcome, settleDue, receiptPayments;
 

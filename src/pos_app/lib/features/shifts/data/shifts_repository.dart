@@ -4,11 +4,8 @@ import '../../../core/models/money.dart';
 import '../../../core/network/api_client.dart';
 import '../../tickets/data/tickets_repository.dart' show asSalesException;
 import '../models/shift.dart';
-
-/// `GET /api/shifts/{id}` came back 404
-class ShiftNotFound implements Exception {
-  const ShiftNotFound();
-}
+import '../models/shifts.dart';
+export '../models/shifts.dart';
 
 abstract class ShiftsRepository {
   /// Open the branch's drawer shift with the counted float; returns its id

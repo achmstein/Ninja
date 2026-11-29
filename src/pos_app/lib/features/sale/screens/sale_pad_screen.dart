@@ -24,7 +24,6 @@ import '../../tickets/models/pricing.dart';
 import '../../tickets/models/ticket_detail.dart';
 import '../../tickets/providers/pricing_provider.dart';
 import '../../tickets/providers/tickets_provider.dart';
-import '../../tickets/data/online_payments_repository.dart';
 import '../bill_actions.dart';
 import '../bill_people.dart';
 import '../bill_line_picking.dart';
@@ -44,6 +43,7 @@ import '../widgets/view_order_bar.dart';
 import '../widgets/bill_menu.dart';
 import '../widgets/sale_order_panel.dart';
 import '../../../core/theme/type_roles.dart';
+import '../../tickets/providers/online_payments_providers.dart';
 
 part 'sale_pad_order.dart';
 part 'sale_pad_view.dart';

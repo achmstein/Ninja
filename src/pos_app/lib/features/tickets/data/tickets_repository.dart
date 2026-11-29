@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/models/money.dart';
 import '../../../core/network/api_client.dart';
-import '../../../core/network/sales_exception.dart';
 import '../models/enums.dart';
 import '../models/move_lines.dart';
 import '../models/open_ticket.dart';
@@ -13,12 +12,9 @@ import '../models/settle.dart';
 import '../models/tab_payment.dart';
 import '../models/ticket_detail.dart';
 import '../models/ticket_summary.dart';
-
+import '../models/tickets.dart';
 export '../../../core/network/sales_exception.dart';
-
-class TicketNotFound implements Exception {
-  const TicketNotFound();
-}
+export '../models/tickets.dart';
 
 abstract class TicketsRepository {
   Future<List<TicketSummary>> getOpenTickets();
@@ -340,16 +336,3 @@ class ApiTicketsRepository implements TicketsRepository {
 final ticketsRepositoryProvider = Provider<TicketsRepository>((ref) {
   return ApiTicketsRepository(ref.read(salesApiProvider));
 });
-
-/// A 400 carries the domain's own words (a rule Sales refused); anything
-/// else stays a transport error for the generic toast
-Exception asSalesException(DioException e) {
-  final data = e.response?.data;
-  if (e.response?.statusCode == 400 && data is String && data.isNotEmpty) {
-    return SalesException(data);
-  }
-  if (data is Map && data['title'] is String) {
-    return SalesException(data['title'] as String);
-  }
-  return e;
-}

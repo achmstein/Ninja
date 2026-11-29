@@ -14,7 +14,7 @@ import '../../../l10n/app_localizations.dart';
 import '../models/shift.dart';
 import '../providers/shifts_provider.dart';
 import '../data/shifts_repository.dart';
-import '../data/till_picks_repository.dart';
+import '../models/till_picks.dart';
 import '../widgets/amount_entry.dart';
 import '../../../core/theme/type_roles.dart';
 import 'movement_dialog_parts.dart';

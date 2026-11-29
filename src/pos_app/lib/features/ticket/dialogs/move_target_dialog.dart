@@ -11,7 +11,7 @@ import '../../../core/widgets/pos_dialog.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../floor/widgets/bill_card.dart' show ticketTypeIcon, ticketTypeLabel;
 import '../../tables/models/dining_table.dart';
-import '../../tables/data/tables_repository.dart';
+import '../../tables/providers/tables_providers.dart';
 import '../../tickets/models/enums.dart';
 import '../../tickets/models/move_lines.dart';
 import '../../tickets/models/ticket_detail.dart';

@@ -10,7 +10,7 @@ import '../../../core/widgets/pos_toast.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/shift.dart';
 import '../providers/shifts_provider.dart';
-import '../data/shifts_repository.dart';
+import '../models/shifts.dart';
 import '../widgets/shift_report.dart';
 import 'shift_screen.dart' show ShiftStatusPill;
 import '../../../core/theme/type_roles.dart';

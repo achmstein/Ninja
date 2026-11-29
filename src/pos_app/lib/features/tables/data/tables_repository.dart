@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_client.dart';
-import 'package:ninja_app_core/providers/branch_provider.dart';
 import '../models/dining_table.dart';
+export '../providers/tables_providers.dart';
 
 abstract class TablesRepository {
   /// Every place of the branch with no clock, inactive ones included
@@ -22,11 +22,4 @@ class ApiTablesRepository implements TablesRepository {
 
 final tablesRepositoryProvider = Provider<TablesRepository>((ref) {
   return ApiTablesRepository(ref.read(placesApiProvider));
-});
-
-/// The branch's tables. They change from the admin app, rarely; a branch
-/// switch is the one thing that has to reload them.
-final tablesProvider = FutureProvider<List<DiningTable>>((ref) async {
-  ref.watch(selectedBranchIdProvider);
-  return ref.read(tablesRepositoryProvider).getTables();
 });
