@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Controller, useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '@ninja/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@ninja/ui/dialog'
@@ -21,6 +23,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { DatePicker } from '@/components/date-picker'
 import { listNodesOptions } from './api/queries'
 import { type DialogProps } from './dialogs'
+import { recordPaymentSchema, type RecordPayment, type RecordPaymentInput } from './record-payment'
 
 /** Today plus some days, as a date input wants it. */
 function dateInputValue(daysFromNow: number, from?: string | null): string {
@@ -101,22 +104,21 @@ export function RecordPaymentDialog({
 }: DialogProps & {
   currency: string
   paidThrough: string | null | undefined
-  onConfirm: (payment: {
-    amount: number
-    currency: string
-    periodEnd: string
-    reference?: string
-    note?: string
-  }) => void
+  onConfirm: (payment: RecordPayment) => void
 }) {
   const t = useT()
-  const [amount, setAmount] = useState('')
-  const [code, setCode] = useState(currency)
-  const [periodEnd, setPeriodEnd] = useState(() => dateInputValue(30, paidThrough))
-  const [reference, setReference] = useState('')
-  const [note, setNote] = useState('')
-  const value = Number(amount)
-  const valid = value > 0 && /^[A-Za-z]{3}$/.test(code) && periodEnd !== ''
+  // The payment as typed (record-payment.ts says what each field may be); Record waits for a whole one
+  const form = useForm<RecordPaymentInput, unknown, RecordPayment>({
+    resolver: zodResolver(recordPaymentSchema),
+    defaultValues: {
+      amount: '',
+      currency,
+      periodEnd: dateInputValue(30, paidThrough),
+      reference: '',
+      note: '',
+    },
+    mode: 'onChange',
+  })
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -135,8 +137,7 @@ export function RecordPaymentDialog({
                 min={0}
                 step='0.01'
                 inputMode='decimal'
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
+                {...form.register('amount')}
                 autoFocus
               />
             </div>
@@ -144,48 +145,37 @@ export function RecordPaymentDialog({
               <Label htmlFor='payment-currency'>{t('currency')}</Label>
               <Input
                 id='payment-currency'
-                value={code}
+                {...form.register('currency')}
                 maxLength={3}
                 className='font-mono uppercase'
                 dir='ltr'
-                onChange={(e) => setCode(e.target.value.toUpperCase())}
               />
             </div>
           </div>
           <div className='grid gap-2'>
             <Label htmlFor='payment-period-end'>{t('periodEnd')}</Label>
-            <DatePicker id='payment-period-end' value={periodEnd} onChange={setPeriodEnd} />
-          </div>
-          <div className='grid gap-2'>
-            <Label htmlFor='payment-reference'>{t('reference')}</Label>
-            <Input
-              id='payment-reference'
-              value={reference}
-              onChange={(e) => setReference(e.target.value)}
-              placeholder={t('referencePlaceholder')}
+            <Controller
+              control={form.control}
+              name='periodEnd'
+              render={({ field }) => (
+                <DatePicker id='payment-period-end' value={field.value} onChange={field.onChange} />
+              )}
             />
           </div>
           <div className='grid gap-2'>
+            <Label htmlFor='payment-reference'>{t('reference')}</Label>
+            <Input id='payment-reference' {...form.register('reference')} placeholder={t('referencePlaceholder')} />
+          </div>
+          <div className='grid gap-2'>
             <Label htmlFor='payment-note'>{t('note')}</Label>
-            <Input id='payment-note' value={note} onChange={(e) => setNote(e.target.value)} />
+            <Input id='payment-note' {...form.register('note')} />
           </div>
         </div>
         <DialogFooter>
           <Button variant='outline' onClick={() => onOpenChange(false)}>
             {t('cancel')}
           </Button>
-          <Button
-            disabled={!valid || isPending}
-            onClick={() =>
-              onConfirm({
-                amount: value,
-                currency: code.toUpperCase(),
-                periodEnd,
-                reference: reference.trim() || undefined,
-                note: note.trim() || undefined,
-              })
-            }
-          >
+          <Button disabled={!form.formState.isValid || isPending} onClick={() => void form.handleSubmit(onConfirm)()}>
             {isPending && <Spinner />}
             {t('recordPayment')}
           </Button>

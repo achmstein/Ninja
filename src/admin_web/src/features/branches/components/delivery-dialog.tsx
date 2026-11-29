@@ -1,4 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
+import { useController, useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Bike, PenLine } from 'lucide-react'
 import { type BranchResponse } from '@ninja/api/tenant'
@@ -14,7 +16,13 @@ import { Field, FieldGrid } from '@/components/field'
 import { StatusChip } from '@/components/status-chip'
 import { updateBranchMutation } from '../api/mutations'
 import { getAllBranchesQueryKey, getBranchesQueryKey } from '../api/queries'
-import { parseDeliverySettings, stopsDelivering, type DeliverySettings } from '../delivery-settings'
+import {
+  deliverySettingsSchema,
+  parseDeliverySettings,
+  stopsDelivering,
+  type DeliverySettings,
+  type DeliverySettingsInput,
+} from '../delivery-settings'
 import { Waiting } from './branch-map'
 
 /** The map the area is drawn on, with terra-draw and the map library, in a chunk of its own */
@@ -64,17 +72,32 @@ function DeliveryForm({ branch, onClose }: { branch: BranchResponse; onClose: ()
   const t = useT()
   const currency = useCurrencyLabel()
   const queryClient = useQueryClient()
-  const [radius, setRadius] = useState(asText(branch.deliveryRadiusKm))
-  const [fee, setFee] = useState(asText(branch.deliveryFee))
-  const [minimum, setMinimum] = useState(asText(branch.deliveryMinimumOrder))
+  // The three typed amounts are the form (delivery-settings.ts says what each may be); what is wrong
+  // shows once Save is tried, and from then on as it is typed
+  const form = useForm<DeliverySettingsInput, unknown, DeliverySettings>({
+    resolver: zodResolver(deliverySettingsSchema),
+    defaultValues: {
+      radius: asText(branch.deliveryRadiusKm),
+      fee: asText(branch.deliveryFee),
+      minimum: asText(branch.deliveryMinimumOrder),
+    },
+    mode: 'onSubmit',
+    reValidateMode: 'onChange',
+  })
+  const errors = {
+    radius: !!form.formState.errors.radius,
+    fee: !!form.formState.errors.fee,
+    minimum: !!form.formState.errors.minimum,
+  }
+  // The radius can be greyed out under a drawn area; a controller keeps its value in the form all the same
+  const radius = useController({ control: form.control, name: 'radius' })
   const [area, setArea] = useState<DeliveryArea | null>(() => areaOf(branch.deliveryArea))
   const [drawingArea, setDrawingArea] = useState(false)
-  const [tried, setTried] = useState(false)
   // Clearing the radius of a branch that delivers stops it: asked once more
   const [confirming, setConfirming] = useState(false)
 
-  const parsed = parseDeliverySettings({ radius, fee, minimum })
-  const errors = tried && !parsed.ok ? parsed.errors : {}
+  // As typed, for the circle the map draws
+  const parsed = parseDeliverySettings(form.watch())
   const centre =
     branch.latitude != null && branch.longitude != null
       ? { lat: Number(branch.latitude), lng: Number(branch.longitude) }
@@ -92,15 +115,14 @@ function DeliveryForm({ branch, onClose }: { branch: BranchResponse; onClose: ()
     onError: () => toast.error(t('failedToSaveBranch')),
   })
 
-  const submit = () => {
-    setTried(true)
-    if (!parsed.ok || problem) return
-    if (!confirming && stopsDelivering(branch.isDeliveryEnabled, parsed.value, area != null)) {
+  const submit = form.handleSubmit((value) => {
+    if (problem) return
+    if (!confirming && stopsDelivering(branch.isDeliveryEnabled, value, area != null)) {
       setConfirming(true)
       return
     }
-    send(parsed.value)
-  }
+    send(value)
+  })
 
   // The branch goes back as it is, with only how it delivers changed
   const send = (value: DeliverySettings) =>
@@ -148,13 +170,16 @@ function DeliveryForm({ branch, onClose }: { branch: BranchResponse; onClose: ()
             min={0}
             max={100}
             step='0.5'
-            value={radius}
+            ref={radius.field.ref}
+            name={radius.field.name}
+            value={radius.field.value}
+            onBlur={radius.field.onBlur}
             // Still open when it holds something unreadable, so it can be put right
             disabled={area != null && !errors.radius}
             aria-invalid={errors.radius || undefined}
             aria-describedby={errors.radius ? 'delivery-radius-error' : area ? 'delivery-radius-unused' : undefined}
             onChange={(e) => {
-              setRadius(e.target.value)
+              radius.field.onChange(e.target.value)
               setConfirming(false)
             }}
           />
@@ -231,10 +256,9 @@ function DeliveryForm({ branch, onClose }: { branch: BranchResponse; onClose: ()
               min={0}
               step='1'
               placeholder='0'
-              value={fee}
+              {...form.register('fee')}
               aria-invalid={errors.fee || undefined}
               aria-describedby={errors.fee ? 'delivery-fee-error' : undefined}
-              onChange={(e) => setFee(e.target.value)}
             />
           </Field>
           <Field
@@ -249,10 +273,9 @@ function DeliveryForm({ branch, onClose }: { branch: BranchResponse; onClose: ()
               min={0}
               step='1'
               placeholder='0'
-              value={minimum}
+              {...form.register('minimum')}
               aria-invalid={errors.minimum || undefined}
               aria-describedby={errors.minimum ? 'delivery-minimum-error' : undefined}
-              onChange={(e) => setMinimum(e.target.value)}
             />
           </Field>
         </FieldGrid>
@@ -267,7 +290,11 @@ function DeliveryForm({ branch, onClose }: { branch: BranchResponse; onClose: ()
         <Button type='button' variant='outline' onClick={onClose}>
           {t('cancel')}
         </Button>
-        <Button onClick={submit} disabled={save.isPending} variant={confirming ? 'destructive' : 'default'}>
+        <Button
+          onClick={() => void submit()}
+          disabled={save.isPending}
+          variant={confirming ? 'destructive' : 'default'}
+        >
           {save.isPending && <Spinner />}
           {confirming ? t('deliveryStopDelivering') : t('save')}
         </Button>
