@@ -17,7 +17,7 @@ import '../../orders/models/order.dart';
 import '../../orders/data/order_repository.dart';
 import '../../profile/providers/account_provider.dart';
 import '../models/bill.dart';
-import '../data/bills_repository.dart';
+import '../providers/bills_providers.dart';
 import '../widgets/open_bills.dart';
 import '../widgets/bill_tile.dart';
 import '../../../core/ui/skeleton.dart';

@@ -13,7 +13,7 @@ import '../../../l10n/app_localizations.dart';
 import '../models/cart_item.dart';
 import '../services/cart_service.dart';
 import '../services/promo_service.dart';
-import '../../delivery/data/delivery_repository.dart';
+import '../../delivery/providers/delivery_providers.dart';
 import '../../delivery/widgets/delivery_choice.dart';
 import 'cart_nudge.dart';
 import '../../pay/widgets/pay_choice.dart';

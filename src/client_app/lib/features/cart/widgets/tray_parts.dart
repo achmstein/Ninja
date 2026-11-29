@@ -9,7 +9,7 @@ import '../../../core/ui/ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../orders/data/order_repository.dart';
 import '../services/checkout_flow.dart';
-import '../../delivery/data/delivery_repository.dart';
+import '../../delivery/providers/delivery_providers.dart';
 import '../../delivery/widgets/delivery_choice.dart';
 import '../../pay/pay_ahead.dart';
 import 'tray_motion.dart';

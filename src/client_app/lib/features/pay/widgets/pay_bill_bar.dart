@@ -7,8 +7,9 @@ import '../../../core/providers/locale_provider.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../bills/data/bills_repository.dart';
-import '../data/pay_repository.dart';
+import '../../bills/providers/bills_providers.dart';
+import '../models/pay.dart';
+import '../providers/pay_providers.dart';
 import 'pay_sheet.dart';
 import 'pay_sheet_parts.dart';
 

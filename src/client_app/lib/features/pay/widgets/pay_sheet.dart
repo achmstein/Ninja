@@ -10,7 +10,7 @@ import '../../../core/providers/locale_provider.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../bills/data/bills_repository.dart';
+import '../../bills/providers/bills_providers.dart';
 import '../models/pay_view.dart';
 import '../pay_math.dart';
 import '../data/pay_repository.dart';

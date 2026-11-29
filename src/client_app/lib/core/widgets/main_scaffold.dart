@@ -18,7 +18,7 @@ import '../shell/tuck.dart';
 import '../ui/ui.dart';
 import '../../features/cart/services/cart_service.dart';
 import '../../features/cart/services/order_move.dart';
-import '../../features/delivery/data/delivery_repository.dart';
+import '../../features/delivery/providers/delivery_providers.dart';
 import '../../features/cart/widgets/tray.dart';
 import '../../features/cart/widgets/tray_flights.dart';
 import '../../features/cart/widgets/tray_model.dart';

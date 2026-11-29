@@ -14,7 +14,7 @@ import '../../pay/widgets/pay_bill_bar.dart';
 import '../../places/providers/place_providers.dart';
 import '../models/bill.dart';
 import '../models/bill_math.dart';
-import '../data/bills_repository.dart';
+import '../providers/bills_providers.dart';
 import 'bill_slip.dart';
 import '../../receipts/screens/receipt_screen.dart' show BillReceipt;
 import 'bill_stars.dart';

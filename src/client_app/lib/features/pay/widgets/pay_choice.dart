@@ -6,7 +6,7 @@ import '../../../core/ui/ui.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../delivery/data/delivery_repository.dart';
+import '../../delivery/providers/delivery_providers.dart';
 import '../pay_ahead.dart';
 
 /// In the open order, where the business takes payment ahead and the order

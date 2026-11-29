@@ -11,7 +11,7 @@ import '../../features/service_request/models/service_request.dart';
 import '../../l10n/app_localizations.dart';
 import '../brand/brand_provider.dart';
 import '../providers/branch_provider.dart';
-import '../../features/pay/data/pay_repository.dart';
+import '../../features/pay/models/pay.dart';
 import '../../features/pay/widgets/pay_sheet.dart';
 
 /// Standing reminder of where the order is going, mirroring the web client's

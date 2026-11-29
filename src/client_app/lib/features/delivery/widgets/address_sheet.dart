@@ -5,7 +5,7 @@ import '../../../core/ui/ui.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/delivery_address.dart';
-import '../data/delivery_repository.dart';
+import '../providers/delivery_providers.dart';
 import 'pin_map_screen.dart';
 import 'address_form.dart';
 

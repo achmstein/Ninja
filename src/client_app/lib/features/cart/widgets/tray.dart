@@ -10,7 +10,7 @@ import '../../../core/shell/dock_bill.dart' show orderStageWord;
 import '../services/cart_service.dart';
 import '../services/checkout_flow.dart';
 import '../services/promo_service.dart';
-import '../../delivery/data/delivery_repository.dart';
+import '../../delivery/providers/delivery_providers.dart';
 import '../../pay/pay_ahead.dart';
 import 'tray_flights.dart';
 import 'tray_hint.dart';

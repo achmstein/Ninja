@@ -12,7 +12,7 @@ import '../../places/models/place.dart';
 import '../../places/providers/place_providers.dart';
 import '../models/bill.dart';
 import '../models/bill_math.dart';
-import '../data/bills_repository.dart';
+import '../providers/bills_providers.dart';
 
 /// The customer's running stay, if any: a clock is ticking somewhere for them
 Stay? activeStayOf(WidgetRef ref) =>
