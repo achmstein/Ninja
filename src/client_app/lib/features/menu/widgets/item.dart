@@ -15,7 +15,7 @@ import '../../cart/services/cart_service.dart';
 import '../../cart/widgets/tray_flights.dart';
 import '../models/menu_item.dart';
 import '../paired_items.dart';
-import '../data/menu_repository.dart';
+import '../providers/menu_providers.dart';
 import 'deck.dart';
 import 'hold.dart';
 import 'item_view.dart';

@@ -26,7 +26,8 @@ import '../../features/menu/item_link.dart';
 import '../../features/promotions/promotion.dart';
 import '../../features/orders/data/order_repository.dart';
 import '../../features/places/models/place.dart';
-import '../../features/places/data/place_repository.dart';
+import '../../features/places/models/place_models.dart';
+import '../../features/places/providers/place_providers.dart';
 import '../../features/profile/providers/loyalty_provider.dart';
 import 'dock_parts.dart';
 

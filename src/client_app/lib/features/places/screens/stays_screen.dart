@@ -15,7 +15,7 @@ import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/utils/money.dart';
 import '../models/place.dart';
-import '../data/place_repository.dart';
+import '../providers/place_providers.dart';
 import '../../../core/ui/skeleton.dart';
 import '../../../core/utils/business_day.dart';
 import 'stays_screen_parts.dart';

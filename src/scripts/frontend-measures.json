@@ -3,9 +3,9 @@
   "coreImports": 62,
   "directServer": 0,
   "handKeys": 21,
-  "uiRepositories": 63,
+  "uiRepositories": 55,
   "longFiles": 6,
-  "sharedIntoFeature": 69,
+  "sharedIntoFeature": 70,
   "webLint": 6,
   "webTests": 6,
   "strictLints": 7

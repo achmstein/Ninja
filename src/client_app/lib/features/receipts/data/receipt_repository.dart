@@ -3,6 +3,7 @@ import '../../../core/auth/auth_service.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/network/api_client.dart';
 import '../models/receipt.dart';
+export '../providers/receipt_providers.dart';
 
 /// Sales' customer-facing side of a bill: the receipt, for someone who was
 /// on it. The client is not branch-scoped — a ticket id is global.
@@ -27,9 +28,4 @@ class ReceiptRepository {
 
 final receiptRepositoryProvider = Provider<ReceiptRepository>(
   (ref) => ReceiptRepository(ref.read(ticketsApiProvider)),
-);
-
-/// One receipt, cached for the screen's life
-final receiptProvider = FutureProvider.autoDispose.family<Receipt, int>(
-  (ref, ticketId) => ref.read(receiptRepositoryProvider).getReceipt(ticketId),
 );

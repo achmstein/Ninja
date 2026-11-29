@@ -7,7 +7,7 @@ import '../../../core/ui/ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/menu_item.dart';
 import '../paired_items.dart';
-import '../data/menu_repository.dart';
+import '../providers/menu_providers.dart';
 import 'hold.dart';
 import 'item.dart';
 import 'item_view.dart';

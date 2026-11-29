@@ -11,7 +11,7 @@ import '../../../core/utils/money.dart';
 import '../../orders/models/order.dart';
 import '../../places/models/place.dart';
 import '../../pay/widgets/pay_bill_bar.dart';
-import '../../places/data/place_repository.dart';
+import '../../places/providers/place_providers.dart';
 import '../models/bill.dart';
 import '../models/bill_math.dart';
 import '../data/bills_repository.dart';

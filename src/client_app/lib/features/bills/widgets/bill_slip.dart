@@ -9,7 +9,7 @@ import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/utils/money.dart';
 import '../../places/models/place.dart';
-import '../../places/data/place_repository.dart';
+import '../../places/providers/place_providers.dart';
 import '../models/bill.dart';
 import '../models/bill_math.dart';
 import '../data/bills_repository.dart';

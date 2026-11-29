@@ -7,7 +7,7 @@ import '../../../core/brand/brand_style.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/place.dart';
-import '../data/place_repository.dart';
+import '../providers/place_providers.dart';
 import 'active_stay.dart';
 
 /// The room the customer is in, leading the Book tab: its own card made the

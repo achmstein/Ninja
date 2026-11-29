@@ -4,33 +4,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/services/delivery_card_service.dart';
 import '../services/firebase_service.dart';
-
-/// Subscription status response from the backend
-class SubscriptionStatus {
-  final int? id;
-  final bool isSubscribed;
-  final DateTime? createdAt;
-
-  SubscriptionStatus({
-    this.id,
-    required this.isSubscribed,
-    this.createdAt,
-  });
-
-  factory SubscriptionStatus.fromJson(Map<String, dynamic> json) {
-    return SubscriptionStatus(
-      id: json['id'] as int?,
-      isSubscribed: json['isSubscribed'] as bool? ?? false,
-      createdAt: json['createdAt'] != null
-          ? DateTime.parse(json['createdAt'] as String)
-          : null,
-    );
-  }
-
-  factory SubscriptionStatus.notSubscribed() {
-    return SubscriptionStatus(isSubscribed: false);
-  }
-}
+import '../models/notification.dart';
+export '../models/notification.dart';
+export '../providers/notification_providers.dart';
 
 /// Abstract interface for notification operations
 abstract class NotificationRepository {
@@ -211,12 +187,4 @@ final notificationRepositoryProvider = Provider<NotificationRepository>((ref) {
     ref.read(notificationsApiProvider),
     ref.read(firebaseServiceProvider),
   );
-});
-
-/// Async provider for subscription status. Caches until invalidated.
-/// Invalidated on: room_available FCM, SignalR RoomStatusChanged, manual subscribe/unsubscribe.
-final roomAvailabilitySubscriptionProvider = FutureProvider<bool>((ref) async {
-  final repo = ref.read(notificationRepositoryProvider);
-  final status = await repo.getRoomAvailabilitySubscription();
-  return status.isSubscribed;
 });
