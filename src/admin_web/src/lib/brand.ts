@@ -1,8 +1,8 @@
 import { createStaffBrand, useBrand, type Brand, type FeatureKey } from '@ninja/web-core/brand'
+import { applyBrandTheme } from '@ninja/web-core/brand-theme'
 import { useCurrency } from '@/lib/currency'
 import { useLanguage } from '@/lib/i18n'
 import { setPhoneCountry } from '@/lib/phone'
-import { applyBrandTheme } from './brand-theme'
 
 export {
   ALL_FEATURES,

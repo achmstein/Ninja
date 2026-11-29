@@ -1,17 +1,26 @@
 import { TriangleAlert } from 'lucide-react'
-import { Alert, AlertDescription, AlertTitle } from '@ninja/ui/alert'
-import { contrastIssues, MIN_CONTRAST, type BrandThemeInput, type ContrastIssue } from '@/lib/brand-theme'
-import { useT, type TranslationKey } from '@/lib/i18n'
+import { contrastIssues, MIN_CONTRAST, type BrandThemeInput, type ContrastIssue } from '@ninja/web-core/brand-theme'
+import type { TranslateParams } from '@ninja/web-core/i18n'
+import { Alert, AlertDescription, AlertTitle } from './alert'
 
-const PAIR_LABEL: Record<ContrastIssue['pair'], TranslationKey> = {
+/** The words the notice needs from the app's dictionary */
+export type ContrastKey = 'contrastLow' | 'contrastOnPage' | 'contrastOnPrimary' | 'contrastOnAccent' | 'light' | 'dark'
+
+const PAIR_LABEL: Record<ContrastIssue['pair'], ContrastKey> = {
   foreground: 'contrastOnPage',
   primary: 'contrastOnPrimary',
   secondary: 'contrastOnAccent',
 }
 
 /** Which text-on-fill pairs the seeds leave hard to read, in which scheme; nothing when every pair passes. */
-export function ContrastNotice({ input }: { input: BrandThemeInput }) {
-  const t = useT()
+export function ContrastNotice({
+  input,
+  t,
+}: {
+  input: BrandThemeInput
+  /** The app's translate (its useT()) */
+  t: (key: ContrastKey, params?: TranslateParams) => string
+}) {
   const issues = contrastIssues(input)
   if (issues.length === 0) return null
   return (

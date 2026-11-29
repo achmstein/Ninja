@@ -6,8 +6,9 @@ import { Alert, AlertDescription } from '@ninja/ui/alert'
 import { Badge } from '@ninja/ui/badge'
 import { Button } from '@ninja/ui/button'
 import { Card, CardContent } from '@ninja/ui/card'
+import { ContrastNotice } from '@ninja/ui/contrast-notice'
+import { type BrandThemeInput } from '@ninja/web-core/brand-theme'
 import { imageOf, imagesFromUrls, VARIANT_SLOTS, type ImageSlot } from '@/lib/brand-slots'
-import { type BrandThemeInput } from '@/lib/brand-theme'
 import { useT } from '@/lib/i18n'
 import { problemDetail } from '@/lib/problem'
 import { tenantStatus } from '@/lib/tenant'
@@ -15,7 +16,6 @@ import { toast } from '@/lib/toast'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { ColorField } from '@/components/brand/color-field'
-import { ContrastNotice } from '@/components/brand/contrast-notice'
 import { DockField } from '@/components/brand/dock-field'
 import { ImageSlotGrid, SLOT_LABELS } from '@/components/brand/image-slots'
 import { LivePreview } from '@/components/brand/live-preview'
@@ -176,7 +176,10 @@ function BrandForm(props: {
           <DefaultThemeField value={f.mode} onChange={f.setMode} />
           <BrandStyleFields f={f} />
           <BrandDarkFields f={f} />
-          <ContrastNotice input={{ primaryColor: f.orNull(f.primary), theme: f.theme } satisfies BrandThemeInput} />
+          <ContrastNotice
+            t={f.t}
+            input={{ primaryColor: f.orNull(f.primary), theme: f.theme } satisfies BrandThemeInput}
+          />
           <div className='flex justify-end'>
             <Button type='submit' disabled={!f.canSubmit}>
               {f.save.isPending && <Spinner />}

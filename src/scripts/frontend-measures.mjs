@@ -97,6 +97,8 @@ function copiedFiles() {
     for (const f of web[app]) {
       const text = read(f);
       if (text.split("\n").length < 15) continue; // a re-export or a two-line helper is not a copy worth a package
+      // A route has to be declared in each app: one that only mounts a shared component is wiring, not a copy
+      if (/[/\\]routes[/\\]/.test(f) && text.includes("from '@ninja/") && text.split("\n").length < 30) continue;
       const h = createHash("sha1")
         .update(text.replace(/\s+/g, ""))
         .digest("hex");

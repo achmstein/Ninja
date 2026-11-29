@@ -10,6 +10,7 @@
     "./brand": "./src/brand.ts",
     "./brand-fonts": "./src/brand-fonts.ts",
     "./brand-styles": "./src/brand-styles.ts",
+    "./brand-theme": "./src/brand-theme.ts",
     "./cn": "./src/cn.ts",
     "./cookies": "./src/cookies.ts",
     "./hub": "./src/hub.ts",

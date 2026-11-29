@@ -1,9 +1,10 @@
 import { ChevronDown, Lock } from 'lucide-react'
+import { ContrastNotice } from '@ninja/ui/contrast-notice'
 import { Input } from '@ninja/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ninja/ui/select'
 import { ARABIC_FONT_CATALOG, LATIN_FONT_CATALOG } from '@ninja/web-core/brand-fonts'
+import { RADII } from '@ninja/web-core/brand-theme'
 import { defaultCustomerOrigin, useBrand, type Brand } from '@/lib/brand'
-import { RADII } from '@/lib/brand-theme'
 import { type ContentLanguages } from '@/lib/content-languages'
 import { useT } from '@/lib/i18n'
 import { Badge } from '@/components/ui/badge'
@@ -11,7 +12,6 @@ import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
-import { ContrastNotice } from '@/components/brand/contrast-notice'
 import { LivePreview } from '@/components/brand/live-preview'
 import { PreviewToggles } from '@/components/brand/phone-preview'
 import { Field, FieldGrid, SwitchRow } from '@/components/field'
@@ -281,6 +281,7 @@ function BrandForm(props: { brand: Brand }) {
                 </CollapsibleContent>
               </Collapsible>
               <ContrastNotice
+                t={f.t}
                 input={{
                   primaryColor: orNull(f.color),
                   theme: fromThemeForm(f.theme),

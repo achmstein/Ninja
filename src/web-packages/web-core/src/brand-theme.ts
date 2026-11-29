@@ -1,5 +1,7 @@
 /**
- * The tenant's theme, as the customer app's design tokens.
+ * The tenant's theme, as the customer app's design tokens: the back office
+ * and the console share this one (the customer site keeps its own, with the
+ * dock's slab colour).
  *
  * A brand supplies seeds, not values: a primary, an optional accent, an
  * optional surface tint, a corner radius and a font per script. Each seed
@@ -17,19 +19,9 @@
  * a port of it, so every surface derives the same colours from the same
  * seeds.
  */
-import { ARABIC_FONTS, fontStylesheetUrl, knownFont, LATIN_FONTS } from '@ninja/web-core/brand-fonts'
-import { presetOf, withStyleDefaults } from '@ninja/web-core/brand-styles'
-import {
-  clamp,
-  contrastRatio,
-  hexToOklch,
-  oklch,
-  oklchToHex,
-  textOn,
-  WHITE,
-  type Oklch,
-  type Scheme,
-} from '@ninja/web-core/oklch'
+import { ARABIC_FONTS, fontStylesheetUrl, knownFont, LATIN_FONTS } from './brand-fonts'
+import { presetOf, withStyleDefaults } from './brand-styles'
+import { clamp, contrastRatio, hexToOklch, oklch, oklchToHex, textOn, WHITE, type Oklch, type Scheme } from './oklch'
 
 const STYLE_ID = 'brand-theme'
 const FONT_LINK_ID = 'brand-font'
@@ -94,7 +86,7 @@ export {
   fontStylesheetUrl,
   knownFont,
   type BrandFont,
-} from '@ninja/web-core/brand-fonts'
+} from './brand-fonts'
 
 // ---------------------------------------------------------------- colour maths
 
@@ -369,6 +361,12 @@ export function applyBrandTheme(input: BrandThemeInput | null | undefined) {
   applied = input ?? null
   applyThemeColor(document.documentElement.classList.contains('dark') ? 'dark' : 'light')
   const existing = document.getElementById(STYLE_ID)
+  // No theme is the neutral staff theme (styles/theme.css), not the customer style's defaults:
+  // those would round every button into a pill and swap the admin's fonts
+  if (!input) {
+    existing?.remove()
+    return
+  }
   const tokens = brandTokens(input)
   ensureFontsLoaded({ latin: tokens.fontLatin, arabic: tokens.fontArabic, heading: tokens.fontHeading })
   const css = brandThemeCss(input)
