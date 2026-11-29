@@ -7,38 +7,23 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../features/bills/data/bills_repository.dart';
 import '../../features/cart/services/checkout_flow.dart';
 import '../../l10n/app_localizations.dart';
-import '../motion/motion.dart';
+import '../../core/motion/motion.dart';
 import '../../features/orders/data/order_repository.dart';
-import '../services/delivery_card_service.dart' show DeliveryLive;
-import '../providers/current_place_provider.dart';
-import '../theme/theme_provider.dart';
-import '../ui/ui.dart';
+import '../../core/services/delivery_card_service.dart' show DeliveryLive;
+import '../../core/providers/current_place_provider.dart';
+import '../../core/theme/theme_provider.dart';
+import '../../core/ui/ui.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
-import '../utils/money.dart';
-import '../widgets/destination_chip.dart';
+import '../../core/utils/money.dart';
+import 'destination_chip.dart';
 import '../../features/places/screens/places_screen.dart' show showRoomSheet;
 import '../../features/places/data/place_repository.dart';
 import '../../features/service_request/models/service_request.dart';
 import '../../features/service_request/data/service_request_repository.dart';
-import '../../features/orders/models/order.dart';
 import '../../features/pay/widgets/pay_order_sheet.dart';
 import 'dock_bill_parts.dart';
-
-/// The orders on their way with no open bill to land on (client_web's
-/// live-bills.ts `forming`): sent and waiting, or confirmed and not on a bill
-/// yet. They stand as a bill of their own, read from the server, so a reload
-/// or another device still shows them.
-final formingOrdersProvider = Provider<List<Order>>((ref) {
-  final bills = ref.watch(myBillsProvider).value ?? const [];
-  if (bills.any((b) => b.isOpen)) return const [];
-  final onBills = {for (final bill in bills) for (final line in bill.lines) line.orderId};
-  return [
-    for (final order in ref.watch(ordersProvider).orders)
-      if ((order.status != OrderStatus.confirmed && order.status != OrderStatus.cancelled) ||
-          (order.status == OrderStatus.confirmed && !onBills.contains(order.id) && order.ticketId == null))
-        order,
-  ];
-});
+import '../../features/bills/providers/forming_orders_provider.dart';
+import '../../features/cart/widgets/order_stage_word.dart';
 
 /// Whether the dock has a row to show: a bill running or forming, an order
 /// on its way, or the table or room the customer is at
@@ -68,19 +53,6 @@ final dockDeliveryProvider = FutureProvider.autoDispose<DeliveryLive?>((ref) asy
     return null;
   }
 });
-
-/// Where an order has got to, in the customer's words; null for no order
-String? orderStageWord(AppLocalizations l10n, OrderStage? stage) => switch (stage) {
-      OrderStage.awaitingPayment => l10n.orderStageAwaitingPayment,
-      OrderStage.sent => l10n.orderStageSent,
-      OrderStage.confirmed => l10n.orderStageConfirmed,
-      OrderStage.preparing => l10n.orderStagePreparing,
-      OrderStage.onTheWay => l10n.orderStageOnTheWay,
-      OrderStage.delivered => l10n.orderStageDelivered,
-      OrderStage.notDelivered => l10n.orderStageNotDelivered,
-      OrderStage.cancelled => l10n.orderStageCancelled,
-      null => null,
-    };
 
 /// The bill running now and the order on its way, on the dock
 /// (client_web's dock-bill.tsx): the row says where the order has got to

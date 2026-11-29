@@ -4,12 +4,12 @@ import 'package:go_router/go_router.dart';
 import '../../features/places/screens/qr_scan_screen.dart';
 import '../../features/promotions/promotion.dart';
 import '../../l10n/app_localizations.dart';
-import '../brand/brand_mark.dart';
-import '../brand/brand_provider.dart';
-import '../motion/motion.dart';
-import '../ui/ui.dart';
-import 'deck_compact.dart';
-import 'tuck.dart';
+import '../../core/brand/brand_mark.dart';
+import '../../core/brand/brand_provider.dart';
+import '../../core/motion/motion.dart';
+import '../../core/ui/ui.dart';
+import '../../core/shell/deck_compact.dart';
+import '../../core/shell/tuck.dart';
 
 /// The top bar's height and the wordmark's in it, per the business's header
 /// size seed (client_web's HEADER_SIZES and --bar-h): never shorter than the

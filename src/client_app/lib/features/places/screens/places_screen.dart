@@ -18,7 +18,7 @@ import '../../../core/providers/branch_switch.dart';
 import '../../../core/services/location_service.dart';
 import 'package:ninja_app_core/models/branch.dart';
 import '../../../core/widgets/branch_switcher.dart';
-import '../../../core/widgets/main_scaffold.dart';
+import '../../../core/providers/current_route_provider.dart';
 import '../models/place.dart';
 import '../../../core/services/signalr_service.dart';
 import '../models/place_models.dart';

@@ -4,18 +4,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../l10n/app_localizations.dart';
-import '../brand/brand_provider.dart';
+import '../../core/brand/brand_provider.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
-import '../motion/motion.dart';
-import '../providers/branch_provider.dart';
-import '../providers/branch_switch.dart';
+import '../../core/motion/motion.dart';
+import '../../core/providers/branch_provider.dart';
+import '../../core/providers/branch_switch.dart';
 import 'nearest_branch_primer.dart';
-import '../providers/current_place_provider.dart';
-import '../shell/item_layer.dart';
-import '../shell/dock_bill.dart';
-import '../shell/top_bar.dart';
-import '../shell/tuck.dart';
-import '../ui/ui.dart';
+import '../../core/providers/current_place_provider.dart';
+import '../../core/shell/item_layer.dart';
+import 'dock_bill.dart';
+import 'top_bar.dart';
+import '../../core/shell/tuck.dart';
+import '../../core/ui/ui.dart';
 import '../../features/cart/services/cart_service.dart';
 import '../../features/cart/services/order_move.dart';
 import '../../features/delivery/providers/delivery_providers.dart';
@@ -30,22 +30,9 @@ import '../../features/places/models/place_models.dart';
 import '../../features/places/providers/place_providers.dart';
 import '../../features/profile/providers/loyalty_provider.dart';
 import 'dock_parts.dart';
+import '../../core/providers/current_route_provider.dart';
 
 part 'main_scaffold_view.dart';
-
-/// Tracks the current route for tab-aware refreshing
-class CurrentRouteNotifier extends Notifier<String> {
-  @override
-  String build() => '/menu';
-
-  void setRoute(String route) {
-    state = route;
-  }
-}
-
-final currentRouteProvider = NotifierProvider<CurrentRouteNotifier, String>(
-  CurrentRouteNotifier.new,
-);
 
 /// One of the app's tabs: where it goes, how it looks, and the place held
 /// that the visit tab counts down for

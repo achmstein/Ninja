@@ -21,7 +21,7 @@ import '../../features/settings/screens/settings_screen.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
 import '../../features/auth/claim/claim_screen.dart';
-import '../../core/widgets/main_scaffold.dart';
+import '../shell/main_scaffold.dart';
 
 /// The app's own splash while the sign-in is checked: the page's light (or
 /// dark) background with the business's wordmark, carrying on from the web

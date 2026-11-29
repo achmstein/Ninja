@@ -6,7 +6,7 @@ import '../../../core/theme/theme_provider.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/utils/money.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../core/shell/dock_bill.dart' show orderStageWord;
+import 'order_stage_word.dart';
 import '../services/cart_service.dart';
 import '../services/checkout_flow.dart';
 import '../services/promo_service.dart';

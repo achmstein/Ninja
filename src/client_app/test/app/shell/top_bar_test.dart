@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ninja_client/core/brand/brand_provider.dart';
 import 'package:ninja_client/core/brand/tenant_brand.dart';
 import 'package:ninja_client/core/shell/deck_compact.dart';
-import 'package:ninja_client/core/shell/top_bar.dart';
+import 'package:ninja_client/app/shell/top_bar.dart';
 
 /// The top bar is the top of the page: it goes up as the page scrolls down past it, comes back on
 /// the way up, and is always there at the top. On the deck it goes past the first card, by the deck's word alone.

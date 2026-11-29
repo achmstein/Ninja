@@ -9,7 +9,7 @@ import 'package:ninja_client/core/brand/tenant_brand.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import 'package:ninja_client/core/providers/branch_provider.dart';
 import 'package:ninja_client/core/providers/locale_provider.dart';
-import 'package:ninja_client/core/shell/top_bar.dart';
+import 'package:ninja_client/app/shell/top_bar.dart';
 import 'package:ninja_client/core/shell/tuck.dart';
 import 'package:ninja_client/core/ui/gesture_hint.dart';
 import 'package:ninja_client/core/ui/ui.dart';

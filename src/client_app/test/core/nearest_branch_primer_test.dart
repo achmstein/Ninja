@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:ninja_client/core/widgets/nearest_branch_primer.dart';
+import 'package:ninja_client/app/shell/nearest_branch_primer.dart';
 
 void main() {
   final now = DateTime(2026, 10, 6, 12);

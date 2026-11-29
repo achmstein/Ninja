@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import '../motion/motion.dart';
-import '../shell/live_visit.dart';
-import '../theme/theme_provider.dart';
-import '../ui/ui.dart';
+import '../../core/motion/motion.dart';
+import '../../core/shell/live_visit.dart';
+import '../../core/theme/theme_provider.dart';
+import '../../core/ui/ui.dart';
 import '../../features/cart/widgets/tray.dart';
 import 'main_scaffold.dart';
 

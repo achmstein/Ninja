@@ -1,7 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
-import 'package:ninja_client/core/shell/dock_bill.dart';
+import 'package:ninja_client/app/shell/dock_bill.dart';
+import 'package:ninja_client/features/bills/providers/forming_orders_provider.dart';
 import 'package:ninja_client/features/bills/models/bill.dart';
 import 'package:ninja_client/features/bills/data/bills_repository.dart';
 import 'package:ninja_client/features/orders/models/order.dart';

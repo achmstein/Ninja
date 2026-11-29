@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/shell/dock_bill.dart' show formingOrdersProvider;
+import '../providers/forming_orders_provider.dart';
 import '../../orders/models/order.dart';
 import '../../orders/providers/order_providers.dart';
 import '../models/bill.dart';

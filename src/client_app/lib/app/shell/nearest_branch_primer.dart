@@ -5,12 +5,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../features/delivery/providers/delivery_providers.dart';
 import '../../l10n/app_localizations.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
-import '../providers/branch_provider.dart';
-import '../providers/branch_switch.dart';
-import '../services/location_service.dart';
-import '../theme/theme_provider.dart';
-import '../ui/ui.dart';
-import 'app_text.dart';
+import '../../core/providers/branch_provider.dart';
+import '../../core/providers/branch_switch.dart';
+import '../../core/services/location_service.dart';
+import '../../core/theme/theme_provider.dart';
+import '../../core/ui/ui.dart';
+import '../../core/widgets/app_text.dart';
 
 /// When the customer last said "Not now" (ms since the epoch): not asked again for a fortnight
 const _snoozeKey = 'ninja-location-primer';

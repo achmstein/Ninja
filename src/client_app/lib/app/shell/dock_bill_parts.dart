@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/bills/data/bills_repository.dart';
 import '../../l10n/app_localizations.dart';
-import '../theme/theme_provider.dart';
-import '../ui/ui.dart';
+import '../../core/theme/theme_provider.dart';
+import '../../core/ui/ui.dart';
 import '../../features/bills/widgets/open_bills.dart';
 import '../../features/cart/widgets/tray_model.dart' show trayOpensAfterDrag;
-import 'dock_bill.dart';
+import '../../features/bills/providers/forming_orders_provider.dart';
 
 /// Rebuilds what it holds once a second: the room's clock in the row
 /// The row's pan and tap: a pull up past the tray's distance, or flicked up, opens what the row stands for

@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../ui/ui.dart';
-import '../brand/brand_style.dart';
+import '../../core/ui/ui.dart';
+import '../../core/brand/brand_style.dart';
 import '../../features/bills/widgets/open_bills.dart';
 import '../../features/service_request/widgets/request_tiles.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
-import '../providers/current_place_provider.dart';
-import 'app_text.dart';
+import '../../core/providers/current_place_provider.dart';
+import '../../core/widgets/app_text.dart';
 import '../../features/service_request/models/service_request.dart';
 import '../../l10n/app_localizations.dart';
-import '../brand/brand_provider.dart';
-import '../providers/branch_provider.dart';
+import '../../core/brand/brand_provider.dart';
+import '../../core/providers/branch_provider.dart';
 import '../../features/pay/models/pay.dart';
 import '../../features/pay/widgets/pay_sheet.dart';
 
