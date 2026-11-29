@@ -8,7 +8,7 @@ import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/utils/money.dart';
 import '../../orders/models/order.dart';
-import '../../orders/data/order_repository.dart';
+import '../../orders/providers/order_providers.dart';
 import '../../pay/widgets/pay_order_sheet.dart';
 
 /// An order the till has not put on a bill: where it was sent, and what is

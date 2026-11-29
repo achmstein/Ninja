@@ -14,7 +14,7 @@ import '../../../core/utils/money.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../orders/models/order.dart';
-import '../../orders/data/order_repository.dart';
+import '../../orders/providers/order_providers.dart';
 import '../../profile/providers/account_provider.dart';
 import '../models/bill.dart';
 import '../providers/bills_providers.dart';

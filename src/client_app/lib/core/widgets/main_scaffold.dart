@@ -24,7 +24,7 @@ import '../../features/cart/widgets/tray_flights.dart';
 import '../../features/cart/widgets/tray_model.dart';
 import '../../features/menu/item_link.dart';
 import '../../features/promotions/promotion.dart';
-import '../../features/orders/data/order_repository.dart';
+import '../../features/orders/providers/order_providers.dart';
 import '../../features/places/models/place.dart';
 import '../../features/places/models/place_models.dart';
 import '../../features/places/providers/place_providers.dart';

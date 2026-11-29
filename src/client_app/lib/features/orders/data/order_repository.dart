@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:async';
 
 import 'package:uuid/uuid.dart';
@@ -7,7 +8,7 @@ import '../../cart/models/cart_item.dart';
 import '../../menu/models/menu_item.dart';
 import '../../menu/models/user_preference.dart';
 import '../models/order.dart';
-export 'order_repository_parts.dart';
+export '../providers/order_providers.dart';
 
 const _uuid = Uuid();
 
@@ -260,3 +261,8 @@ class ApiOrderRepository implements OrderRepository {
     );
   }
 }
+
+/// Provider for order repository
+final orderRepositoryProvider = Provider<OrderRepository>((ref) {
+  return ApiOrderRepository(ref.watch(ordersApiProvider));
+});

@@ -7,7 +7,7 @@ import '../../../core/motion/motion.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../core/ui/ui.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../orders/data/order_repository.dart';
+import '../../orders/providers/order_providers.dart';
 import '../services/checkout_flow.dart';
 import '../../delivery/providers/delivery_providers.dart';
 import '../../delivery/widgets/delivery_choice.dart';

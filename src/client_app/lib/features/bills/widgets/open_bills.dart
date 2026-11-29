@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/shell/dock_bill.dart' show formingOrdersProvider;
 import '../../orders/models/order.dart';
-import '../../orders/data/order_repository.dart';
+import '../../orders/providers/order_providers.dart';
 import '../models/bill.dart';
 import '../providers/bills_providers.dart';
 import 'bill_swipe.dart';

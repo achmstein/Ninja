@@ -4,7 +4,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/auth/auth_service.dart';
-import '../../../core/network/api_client.dart';
 import '../../../core/providers/branch_provider.dart';
 import '../../../core/utils/business_day.dart';
 import '../../cart/models/cart_item.dart';
@@ -12,12 +11,7 @@ import '../../cart/services/cart_service.dart';
 import '../../menu/models/user_preference.dart';
 import '../../menu/data/menu_repository.dart';
 import '../models/order.dart';
-import 'order_repository.dart';
-
-/// Provider for order repository
-final orderRepositoryProvider = Provider<OrderRepository>((ref) {
-  return ApiOrderRepository(ref.watch(ordersApiProvider));
-});
+import '../data/order_repository.dart';
 
 /// The business day's orders. The bills tab shows what the till has not
 /// put on a bill yet above the bills, and reads the rating on each for
