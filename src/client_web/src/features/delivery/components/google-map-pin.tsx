@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { APILoadingStatus, APIProvider, Map, useApiLoadingStatus, useMap } from '@vis.gl/react-google-maps'
 import { Loader2 } from 'lucide-react'
-import type { LatLng } from '@/features/delivery/geo'
+import type { LatLng } from '@/lib/geo'
 import { CentrePin } from './map-pin'
 
 /** Close enough to tell one building from the next, as the free map opens */

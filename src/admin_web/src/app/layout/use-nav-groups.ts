@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { serviceRequestsKey } from '@/api/keys'
+import { getOpenReservationsOptions, getPendingOrdersOptions } from '@/api/queries'
 import { useFeatures } from '@/lib/brand'
+import { sidebarData } from '@/components/layout/data/sidebar-data'
+import { useNavContext, visibleNav } from '@/components/layout/nav-visibility'
+import { type NavGroup, type NavItem } from '@/components/layout/types'
 import { isOpenReservation } from '@/features/places/status'
 import { serviceRequestsService } from '@/features/requests/service'
-import { getOpenReservationsOptions, getPendingOrdersOptions } from '../../api/queries'
-import { sidebarData } from './data/sidebar-data'
-import { useNavContext, visibleNav } from './nav-visibility'
-import { type NavGroup, type NavItem } from './types'
 
 /**
  * The navigation this person sees, with its counts: owner-only pages off an

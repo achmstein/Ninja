@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Outlet, useNavigate, useRouter } from '@tanstack/react-router'
+import { PosHeader } from '@/app/layout/pos-header'
 import { getRealmRoles } from '@/config/oidc-config'
 import { ErrorResponse } from 'oidc-client-ts'
 import { useAuth } from 'react-oidc-context'
@@ -12,7 +13,6 @@ import { networkStatus, useNetworkStatus } from '@/lib/network-status'
 import { usePosNotifications } from '@/hooks/use-pos-notifications'
 import { BranchGate } from '@/components/branch-gate'
 import { KitchenPrinterBanner } from '@/components/layout/kitchen-printer-banner'
-import { PosHeader } from '@/components/layout/pos-header'
 import { useOfflineSync } from '@/features/offline/use-offline-sync'
 
 // Everything the till calls is covered by the backend's "Pos" policy

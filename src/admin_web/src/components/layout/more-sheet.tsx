@@ -4,8 +4,8 @@ import { useT } from '@/lib/i18n'
 import { useInstallApp } from '@/lib/install-prompt'
 import { cn } from '@/lib/utils'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { useNavGroups } from '../../app/layout/use-nav-groups'
 import { checkIsActive } from './nav-active'
-import { useNavGroups } from './use-nav-groups'
 
 /** An iPhone's Safari has no install offer: it says how, until it is installed */
 function iosNeedsHint() {

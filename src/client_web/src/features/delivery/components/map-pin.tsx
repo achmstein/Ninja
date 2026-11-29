@@ -2,10 +2,10 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Loader2, MapPin as PinIcon } from 'lucide-react'
 import type { Map as MapLibre } from 'maplibre-gl'
 import { useBrand } from '@/lib/brand'
+import type { LatLng } from '@/lib/geo'
 import { useLanguage, useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { googleWebKey } from '@/features/delivery/address-search'
-import type { LatLng } from '@/features/delivery/geo'
 
 /** Google's map, in its own chunk: fetched only by a page that may draw it */
 const GoogleMapPicker = lazy(() => import('./google-map-pin'))

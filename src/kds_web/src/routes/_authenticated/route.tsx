@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { createFileRoute, Outlet, useNavigate, useRouter } from '@tanstack/react-router'
+import { KitchenHeader } from '@/app/layout/kitchen-header'
 import { getRealmRoles } from '@/config/oidc-config'
 import { Lock } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
@@ -11,7 +12,6 @@ import { useT } from '@/lib/i18n'
 import { useKitchenNotifications } from '@/hooks/use-kitchen-notifications'
 import { useWakeLock } from '@/hooks/use-wake-lock'
 import { BranchGate } from '@/components/branch-gate'
-import { KitchenHeader } from '@/components/layout/kitchen-header'
 
 // Everything the kitchen calls is covered by the backend's "Pos" policy
 // (Admin | Owner | Cashier); this gate mirrors it. A kitchen screen signs

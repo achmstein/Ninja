@@ -1,10 +1,10 @@
 import { PoweredBy } from '@ninja/ui/ninja-wordmark'
 import { useLayout } from '@/context/layout-provider'
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail } from '@/components/ui/sidebar'
+import { useNavGroups } from '../../app/layout/use-nav-groups'
 import { BranchSwitcher } from './branch-switcher'
 import { NavGroup } from './nav-group'
 import { NavUser } from './nav-user'
-import { useNavGroups } from './use-nav-groups'
 
 export function AppSidebar() {
   const { collapsible, variant } = useLayout()

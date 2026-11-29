@@ -3,12 +3,12 @@ import { motion } from 'motion/react'
 import { type BranchResponse } from '@ninja/api/tenant'
 import { useBranchStore } from '@/stores/branch-store'
 import { branchState, type BranchState } from '@/lib/branch'
+import { directionsUrl, pointOf, useDistance, type useMyLocation } from '@/lib/geo'
 import { useLocalized, useT, type TranslationKey } from '@/lib/i18n'
 import { springOpen } from '@/lib/motion'
 import { useBranchesByDistance, useBranchSwitch } from '@/lib/use-branch-switch'
 import { cn } from '@/lib/utils'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { directionsUrl, pointOf, useDistance, type useMyLocation } from '@/features/delivery/geo'
 
 const STATE_META: Record<BranchState, { key: TranslationKey; dot: string }> = {
   open: { key: 'branchOpen', dot: 'bg-emerald-500' },

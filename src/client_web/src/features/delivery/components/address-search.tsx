@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Loader2, MapPin, Search, X } from 'lucide-react'
 import { useBrand } from '@/lib/brand'
+import type { LatLng } from '@/lib/geo'
 import { useLanguage, useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
 import { Input } from '@/components/ui/input'
 import { useAddressSearch, type PickedPlace } from '@/features/delivery/address-search'
-import type { LatLng } from '@/features/delivery/geo'
 
 /**
  * A street to type, laid over the top of the map, for a customer who would rather name it

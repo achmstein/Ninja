@@ -3,11 +3,11 @@ import { Check, Navigation, Search } from 'lucide-react'
 import { motion } from 'motion/react'
 import type { PlaceViewModel } from '@ninja/api/spaces'
 import type { BranchResponse } from '@ninja/api/tenant'
+import { directionsUrl, pointOf, useDistance } from '@/lib/geo'
 import { useLocalized, useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { directionsUrl, pointOf, useDistance } from '@/features/delivery/geo'
 import { PLACE_AVAILABLE } from '@/features/places/places'
 
 export type DialBranch = { branch: BranchResponse; places: PlaceViewModel[]; meters: number | null }
