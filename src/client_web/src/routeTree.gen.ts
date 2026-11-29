@@ -10,14 +10,15 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AccountRouteImport } from './routes/account'
+import { Route as SignedInRouteImport } from './routes/_signed-in'
 import { Route as BillsRouteImport } from './routes/bills'
 import { Route as ClaimRouteImport } from './routes/claim'
-import { Route as LoyaltyRouteImport } from './routes/loyalty'
 import { Route as PlacesRouteImport } from './routes/places'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as StaysRouteImport } from './routes/stays'
+import { Route as SignedInAccountRouteImport } from './routes/_signed-in/account'
+import { Route as SignedInLoyaltyRouteImport } from './routes/_signed-in/loyalty'
+import { Route as SignedInStaysRouteImport } from './routes/_signed-in/stays'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as ItemItemIdRouteImport } from './routes/item/$itemId'
 import { Route as LTokenRouteImport } from './routes/l/$token'
@@ -31,9 +32,8 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AccountRoute = AccountRouteImport.update({
-  id: '/account',
-  path: '/account',
+const SignedInRoute = SignedInRouteImport.update({
+  id: '/_signed-in',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BillsRoute = BillsRouteImport.update({
@@ -44,11 +44,6 @@ const BillsRoute = BillsRouteImport.update({
 const ClaimRoute = ClaimRouteImport.update({
   id: '/claim',
   path: '/claim',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoyaltyRoute = LoyaltyRouteImport.update({
-  id: '/loyalty',
-  path: '/loyalty',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlacesRoute = PlacesRouteImport.update({
@@ -66,10 +61,20 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
-const StaysRoute = StaysRouteImport.update({
+const SignedInAccountRoute = SignedInAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInLoyaltyRoute = SignedInLoyaltyRouteImport.update({
+  id: '/loyalty',
+  path: '/loyalty',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInStaysRoute = SignedInStaysRouteImport.update({
   id: '/stays',
   path: '/stays',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => SignedInRoute,
 } as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/auth/callback',
@@ -109,14 +114,14 @@ const PayOrderOrderIdRoute = PayOrderOrderIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/account': typeof AccountRoute
   '/bills': typeof BillsRoute
   '/claim': typeof ClaimRoute
-  '/loyalty': typeof LoyaltyRoute
   '/places': typeof PlacesRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
-  '/stays': typeof StaysRoute
+  '/account': typeof SignedInAccountRoute
+  '/loyalty': typeof SignedInLoyaltyRoute
+  '/stays': typeof SignedInStaysRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/item/$itemId': typeof ItemItemIdRoute
   '/l/$token': typeof LTokenRoute
@@ -127,14 +132,14 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/account': typeof AccountRoute
   '/bills': typeof BillsRoute
   '/claim': typeof ClaimRoute
-  '/loyalty': typeof LoyaltyRoute
   '/places': typeof PlacesRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
-  '/stays': typeof StaysRoute
+  '/account': typeof SignedInAccountRoute
+  '/loyalty': typeof SignedInLoyaltyRoute
+  '/stays': typeof SignedInStaysRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/item/$itemId': typeof ItemItemIdRoute
   '/l/$token': typeof LTokenRoute
@@ -146,14 +151,15 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/account': typeof AccountRoute
+  '/_signed-in': typeof SignedInRouteWithChildren
   '/bills': typeof BillsRoute
   '/claim': typeof ClaimRoute
-  '/loyalty': typeof LoyaltyRoute
   '/places': typeof PlacesRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
-  '/stays': typeof StaysRoute
+  '/_signed-in/account': typeof SignedInAccountRoute
+  '/_signed-in/loyalty': typeof SignedInLoyaltyRoute
+  '/_signed-in/stays': typeof SignedInStaysRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/item/$itemId': typeof ItemItemIdRoute
   '/l/$token': typeof LTokenRoute
@@ -166,13 +172,13 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/account'
     | '/bills'
     | '/claim'
-    | '/loyalty'
     | '/places'
     | '/profile'
     | '/settings'
+    | '/account'
+    | '/loyalty'
     | '/stays'
     | '/auth/callback'
     | '/item/$itemId'
@@ -184,13 +190,13 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/account'
     | '/bills'
     | '/claim'
-    | '/loyalty'
     | '/places'
     | '/profile'
     | '/settings'
+    | '/account'
+    | '/loyalty'
     | '/stays'
     | '/auth/callback'
     | '/item/$itemId'
@@ -202,14 +208,15 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/account'
+    | '/_signed-in'
     | '/bills'
     | '/claim'
-    | '/loyalty'
     | '/places'
     | '/profile'
     | '/settings'
-    | '/stays'
+    | '/_signed-in/account'
+    | '/_signed-in/loyalty'
+    | '/_signed-in/stays'
     | '/auth/callback'
     | '/item/$itemId'
     | '/l/$token'
@@ -221,14 +228,12 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AccountRoute: typeof AccountRoute
+  SignedInRoute: typeof SignedInRouteWithChildren
   BillsRoute: typeof BillsRoute
   ClaimRoute: typeof ClaimRoute
-  LoyaltyRoute: typeof LoyaltyRoute
   PlacesRoute: typeof PlacesRoute
   ProfileRoute: typeof ProfileRoute
   SettingsRoute: typeof SettingsRoute
-  StaysRoute: typeof StaysRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   ItemItemIdRoute: typeof ItemItemIdRoute
   LTokenRoute: typeof LTokenRoute
@@ -247,11 +252,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/account': {
-      id: '/account'
-      path: '/account'
-      fullPath: '/account'
-      preLoaderRoute: typeof AccountRouteImport
+    '/_signed-in': {
+      id: '/_signed-in'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof SignedInRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/bills': {
@@ -266,13 +271,6 @@ declare module '@tanstack/react-router' {
       path: '/claim'
       fullPath: '/claim'
       preLoaderRoute: typeof ClaimRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/loyalty': {
-      id: '/loyalty'
-      path: '/loyalty'
-      fullPath: '/loyalty'
-      preLoaderRoute: typeof LoyaltyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/places': {
@@ -296,12 +294,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/stays': {
-      id: '/stays'
+    '/_signed-in/account': {
+      id: '/_signed-in/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof SignedInAccountRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signed-in/loyalty': {
+      id: '/_signed-in/loyalty'
+      path: '/loyalty'
+      fullPath: '/loyalty'
+      preLoaderRoute: typeof SignedInLoyaltyRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signed-in/stays': {
+      id: '/_signed-in/stays'
       path: '/stays'
       fullPath: '/stays'
-      preLoaderRoute: typeof StaysRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof SignedInStaysRouteImport
+      parentRoute: typeof SignedInRoute
     }
     '/auth/callback': {
       id: '/auth/callback'
@@ -355,16 +367,30 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface SignedInRouteChildren {
+  SignedInAccountRoute: typeof SignedInAccountRoute
+  SignedInLoyaltyRoute: typeof SignedInLoyaltyRoute
+  SignedInStaysRoute: typeof SignedInStaysRoute
+}
+
+const SignedInRouteChildren: SignedInRouteChildren = {
+  SignedInAccountRoute: SignedInAccountRoute,
+  SignedInLoyaltyRoute: SignedInLoyaltyRoute,
+  SignedInStaysRoute: SignedInStaysRoute,
+}
+
+const SignedInRouteWithChildren = SignedInRoute._addFileChildren(
+  SignedInRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AccountRoute: AccountRoute,
+  SignedInRoute: SignedInRouteWithChildren,
   BillsRoute: BillsRoute,
   ClaimRoute: ClaimRoute,
-  LoyaltyRoute: LoyaltyRoute,
   PlacesRoute: PlacesRoute,
   ProfileRoute: ProfileRoute,
   SettingsRoute: SettingsRoute,
-  StaysRoute: StaysRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   ItemItemIdRoute: ItemItemIdRoute,
   LTokenRoute: LTokenRoute,

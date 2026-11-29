@@ -12,23 +12,16 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { NinjaPage, Rise, RiseItem } from '@/components/ninja/page/page'
 import { Empty, Panel, SectionLabel, Slab } from '@/components/ninja/page/parts'
 import { PointsRing } from '@/components/ninja/page/points-ring'
-import { RequireFeature } from '@/components/require-feature'
-import { RequireAuth } from '@/features/auth/components/require-auth'
 import { createAccountMutation } from '@/features/loyalty/api/mutations'
 import { getAccountOptions, getTransactionsOptions } from '@/features/loyalty/api/queries'
 import { TIER_KEYS, useTierProgress } from '@/features/loyalty/loyalty'
-import { getAccountQueryKey } from '../api/queries'
+import { getAccountQueryKey } from '../../api/queries'
 
 const pointsFormat = new Intl.NumberFormat('en-US')
 
-export const Route = createFileRoute('/loyalty')({
-  component: () => (
-    <RequireFeature feature='loyalty'>
-      <RequireAuth>
-        <LoyaltyPage />
-      </RequireAuth>
-    </RequireFeature>
-  ),
+export const Route = createFileRoute('/_signed-in/loyalty')({
+  staticData: { feature: 'loyalty' },
+  component: LoyaltyPage,
 })
 
 const transactionTypeKeys: Record<string, TranslationKey> = {

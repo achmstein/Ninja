@@ -7,19 +7,12 @@ import { useLanguage, useT } from '@/lib/i18n'
 import { Skeleton } from '@/components/ui/skeleton'
 import { NinjaPage, Rise, RiseItem } from '@/components/ninja/page/page'
 import { Empty, SectionLabel } from '@/components/ninja/page/parts'
-import { RequireFeature } from '@/components/require-feature'
-import { RequireAuth } from '@/features/auth/components/require-auth'
 import { StayCard } from '@/features/places/components/stay-card'
 import { useMyStays } from '@/features/places/stays'
 
-export const Route = createFileRoute('/stays')({
-  component: () => (
-    <RequireFeature feature='timeBilling'>
-      <RequireAuth>
-        <StaysPage />
-      </RequireAuth>
-    </RequireFeature>
-  ),
+export const Route = createFileRoute('/_signed-in/stays')({
+  staticData: { feature: 'timeBilling' },
+  component: StaysPage,
 })
 
 /** When the stay's clock started */

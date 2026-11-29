@@ -11,19 +11,12 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Odometer } from '@/components/ninja/odometer'
 import { NinjaPage, Rise, RiseItem } from '@/components/ninja/page/page'
 import { Panel, SectionLabel, Slab } from '@/components/ninja/page/parts'
-import { RequireFeature } from '@/components/require-feature'
 import { getMyAccountOptions, getMyTransactionsOptions } from '@/features/account/api/queries'
-import { RequireAuth } from '@/features/auth/components/require-auth'
 import { BillReceipt } from '@/features/bills/components/receipt-view'
 
-export const Route = createFileRoute('/account')({
-  component: () => (
-    <RequireFeature feature='tabs'>
-      <RequireAuth>
-        <AccountPage />
-      </RequireAuth>
-    </RequireFeature>
-  ),
+export const Route = createFileRoute('/_signed-in/account')({
+  staticData: { feature: 'tabs' },
+  component: AccountPage,
 })
 
 // App parity: amounts in the ledger always use western digits ('#,##0.00')
