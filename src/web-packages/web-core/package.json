@@ -15,6 +15,7 @@
     "./i18n": "./src/i18n.ts",
     "./logo-cleanup": "./src/logo-cleanup.ts",
     "./oidc": "./src/oidc.ts",
+    "./oklch": "./src/oklch.ts",
     "./platform": "./src/platform.ts",
     "./problem": "./src/problem.ts",
     "./push": "./src/push.ts",
