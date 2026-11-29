@@ -11,17 +11,16 @@ import { optionSetKey, type RecipeDraft } from '@/features/inventory/recipe-mode
 import { type MenuGroup, type MenuOptions } from '../menu-options'
 import {
   combos,
-  compile,
   guessCell,
   newIngredient,
   ONE,
-  reconstruct,
   resplit,
   resplitItem,
   type BuilderState,
   type IngredientSpec,
   type Varying,
 } from '../recipe-cards'
+import { compile, reconstruct } from '../recipe-cards-compile'
 import { Cells, FieldRow, Quantity } from './recipe-builder-parts'
 import { RecipeSlotsEditor, type IngredientOption } from './recipe-editor'
 

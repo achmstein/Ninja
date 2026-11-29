@@ -2,11 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { draftLines, optionSetKey, resolve, type RecipeDraft, type SlotDraft } from '@/features/inventory/recipe-model'
 import { type MenuGroup, type MenuOptions } from './menu-options'
 import {
-  compile,
   guessCell,
   merge,
   ONE,
-  reconstruct,
   resplitItem,
   single,
   split,
@@ -14,6 +12,7 @@ import {
   type IngredientSpec,
   type Varying,
 } from './recipe-cards'
+import { compile, reconstruct } from './recipe-cards-compile'
 
 // The cards compile to what the till deducts; these tests read the result
 // through the same resolver the preview and the cost card use.
