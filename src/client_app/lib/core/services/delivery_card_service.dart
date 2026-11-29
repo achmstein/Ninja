@@ -13,7 +13,7 @@ import '../brand/brand_provider.dart';
 import '../config/app_config.dart';
 import '../providers/branch_provider.dart';
 import '../providers/locale_provider.dart';
-import '../router/app_router.dart';
+import '../../app/router/app_router.dart';
 import 'signalr_service.dart';
 
 const _channel = MethodChannel('com.chillax.client/delivery_card');

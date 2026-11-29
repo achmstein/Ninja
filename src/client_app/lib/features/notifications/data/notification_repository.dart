@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/services/delivery_card_service.dart';
-import '../../../core/services/firebase_service.dart';
+import '../services/firebase_service.dart';
 
 /// Subscription status response from the backend
 class SubscriptionStatus {

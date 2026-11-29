@@ -8,7 +8,7 @@ import '../../../core/auth/auth_service.dart';
 import '../../../core/brand/brand_provider.dart';
 import '../../../core/providers/current_place_provider.dart';
 import '../../../core/providers/locale_provider.dart';
-import '../../../core/router/app_router.dart';
+import '../../../app/router/app_router.dart';
 import '../../../core/services/sound_service.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/utils/money.dart';

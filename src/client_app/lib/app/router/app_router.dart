@@ -1,11 +1,11 @@
-import '../ui/ui.dart';
+import '../../core/ui/ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:go_router/go_router.dart';
-import '../auth/auth_service.dart';
-import '../brand/brand_mark.dart';
-import '../brand/brand_provider.dart';
+import '../../core/auth/auth_service.dart';
+import '../../core/brand/brand_mark.dart';
+import '../../core/brand/brand_provider.dart';
 import '../../features/receipts/screens/receipt_screen.dart';
 import '../../features/menu/item_link.dart';
 import '../../features/menu/screens/menu_screen.dart';
@@ -21,7 +21,7 @@ import '../../features/settings/screens/settings_screen.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
 import '../../features/auth/claim/claim_screen.dart';
-import '../widgets/main_scaffold.dart';
+import '../../core/widgets/main_scaffold.dart';
 
 /// The app's own splash while the sign-in is checked: the page's light (or
 /// dark) background with the business's wordmark, carrying on from the web

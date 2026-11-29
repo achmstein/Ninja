@@ -6,10 +6,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../router/app_router.dart';
-import 'delivery_card_service.dart';
-import '../../features/notifications/data/notification_repository.dart';
-import '../../features/places/data/place_repository.dart';
+import '../../../app/router/app_router.dart';
+import '../../../core/services/delivery_card_service.dart';
+import '../data/notification_repository.dart';
+import '../../places/data/place_repository.dart';
 
 
 /// Method channel for native notification (used in background handler)
