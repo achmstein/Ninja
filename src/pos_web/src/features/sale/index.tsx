@@ -1,13 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { getRealmRoles } from '@/config/oidc-config'
-import { ArrowRightLeft, Loader2, UserPlus, X } from 'lucide-react'
-import { useAuth } from 'react-oidc-context'
+import { Loader2 } from 'lucide-react'
 import { useTillItems } from '@/lib/brand'
-import { handleServerError } from '@/lib/handle-server-error'
 import { useLocalized, useT } from '@/lib/i18n'
-import { useMoney, toNumber } from '@/lib/money'
-import { toast } from '@/lib/toast'
+import { useMoney } from '@/lib/money'
 import { useIsMobile } from '@/hooks/use-is-mobile'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
@@ -15,29 +11,19 @@ import { CustomerSearch } from '@/features/customer/customer-search'
 import { billLabel } from '@/features/deliveries/delivery-format'
 import { PhoneDeliveryForm } from '@/features/deliveries/phone-delivery-form'
 import { totalWith } from '@/features/sending/bill'
-import { CancelLinesDialog, isCancellable } from '@/features/ticket/cancel-lines-dialog'
-import { MoveTargetDialog, type MoveTarget } from '@/features/ticket/move-target-dialog'
-import { BillPayment } from './bill-payment'
 import { BillPersonCard } from './bill-people-row'
 import { lineKey, roundsByPerson, saleCount, saleTotal, useSale, type SaleLine } from './cart'
 import { CustomizeDialog } from './customize-dialog'
 import { ItemPad } from './item-pad'
 import { OrderPanel, type PrimaryAction } from './order-panel'
-import { PartPaymentSheet, type PartToPay } from './part-payment-sheet'
-import { PayWhoSheet, payersOf, type Payer } from './pay-who-sheet'
 import { PriceReviewDialog } from './price-review-dialog'
-import { useBillLines } from './use-bill-lines'
+import { useBillPay } from './use-bill-pay'
 import { useBillPeople } from './use-bill-people'
+import { useLinePicking } from './use-line-picking'
 import { useMenu } from './use-menu'
 import { useOpenBill } from './use-open-bill'
 import { usePlaceOrder } from './use-place-order'
 import { useSaleDelivery } from './use-sale-delivery'
-
-/** The one customer every given line is for, by name: none when a line is nobody's or there are two */
-function oneName(lines: { customerId?: string | null; customerName?: string | null }[]): string | null {
-  const names = new Set(lines.map((line) => (line.customerId ? `id:${line.customerId}` : (line.customerName ?? ''))))
-  return names.size === 1 && lines[0]?.customerName ? lines[0].customerName : null
-}
 
 /**
  * The order screen: the menu on one side, the order on the other, for every
@@ -71,7 +57,6 @@ export function SalePad({
   const localized = useLocalized()
   const money = useMoney()
   const navigate = useNavigate()
-  const auth = useAuth()
   const isMobile = useIsMobile()
   // The owner's choice in admin: photo tiles, or text tiles for a long menu,
   // which on a tablet lists its categories down the side
@@ -89,14 +74,6 @@ export function SalePad({
   // along the bottom; a tablet keeps it beside the menu
   const [orderOpen, setOrderOpen] = useState(false)
   const [findingCustomer, setFindingCustomer] = useState(false)
-  // Taking the money: asked who pays when the bill is more than one person's, then the payment itself
-  const [askingWho, setAskingWho] = useState(false)
-  const [paying, setPaying] = useState(false)
-  // Sent lines being picked, to split off, move to another bill or name: null when they are not
-  const [picked, setPicked] = useState<ReadonlySet<number> | null>(null)
-  const [moving, setMoving] = useState(false)
-  const [naming, setNaming] = useState(false)
-  const [cancelling, setCancelling] = useState(false)
   // A new sale can go out with a rider instead (use-sale-delivery)
   const saleDelivery = useSaleDelivery(onBill)
   const order = usePlaceOrder({ ticketId, saleDelivery, onBeforeCharge: () => setOrderOpen(false) })
@@ -104,6 +81,17 @@ export function SalePad({
   // The open bill, when there is one: its lines, what is on its way, its room's clock
   const bill = useOpenBill(ticketId)
   const sent = bill.ticket?.lines ?? []
+  const title = !onBill
+    ? t('currentSale')
+    : bill.ticket
+      ? localized(bill.ticket.locationName) ||
+        billLabel(bill.ticket.label).text ||
+        t(bill.ticket.type === 'Room' ? 'room' : bill.ticket.type === 'Table' ? 'table' : 'counter')
+      : ''
+  // Taking the money: who pays, one person's part, the payment itself (use-bill-pay)
+  const billPay = useBillPay({ ticketId, bill, sent, title, payOnArrival, backTo })
+  const { paying, pay, partPaid, clockRunning } = billPay
+
   // The bill went (discarded under the screen): back to the floor. Paid or
   // voided: nothing more is rung onto it, its own page says the rest
   useEffect(() => {
@@ -118,11 +106,6 @@ export function SalePad({
   const [rungUp, setRungUp] = useState<Record<string, number>>({})
   // The bill's people, named over the order: whose the next items are
   const people = useBillPeople(ticketId, bill)
-  useEffect(() => {
-    setPicked(null)
-    setAskingWho(false)
-    setPaying(false)
-  }, [ticketId])
 
   /** Adds the line, for whoever is picked on a bill, and brings its row into view */
   const add = (rungUpLine: SaleLine) => {
@@ -138,6 +121,8 @@ export function SalePad({
   // Whose the items are brings their usuals and how they take them: a new
   // sale's customer, or the name picked on a bill
   const usualsOf = people.forWho?.id ?? null
+  // Sent lines picked, to name, move to another bill or cancel (use-line-picking)
+  const picking = useLinePicking({ ticketId, bill, people, title })
   const menu = useMenu({ customerId: usualsOf, rail, lines, onAdd: add })
 
   /** What is new goes out, each person's lines as their own round: nothing is asked, every line says whose it is */
@@ -148,76 +133,12 @@ export function SalePad({
     }
   }
 
-  // What is done to lines already on the bill: moved to another bill, or told whose they are
-  const billLines = useBillLines(bill.ticket)
-  const pickedIds = [...(picked ?? [])]
-  const movable = sent.filter((line) => line.source !== 'SessionTime')
-  const stopPicking = () => {
-    setPicked(null)
-    setMoving(false)
-    setNaming(false)
-    setCancelling(false)
-  }
-  // An owner may cancel what the kitchen already has, as an owner may void the bill
-  const isOwner = getRealmRoles(auth.user).includes('Owner')
-  const pickedLines = sent.filter((line) => picked?.has(toNumber(line.id)))
-  const canCancel = pickedLines.length > 0 && pickedLines.every(isCancellable)
-  /** The picked lines go to another bill; the till follows them there */
-  const movePicked = async (target: MoveTarget) => {
-    try {
-      const to = await billLines.move(pickedIds, target)
-      toast.success(t('linesMoved'))
-      stopPicking()
-      navigate({ to: '/order/$ticketId', params: { ticketId: String(to) } })
-    } catch (error) {
-      handleServerError(error)
-    }
-  }
-
-  // Who could pay their own part. Asked when there is more than one, and
-  // always under a running clock: somebody may be leaving while the others
-  // play on, and pays what they had with whatever they choose towards the time
-  const payers = payersOf(sent)
-  const clockRunning = !!bill.runningStay
-  const pay = () => (payers.length > 1 || clockRunning ? setAskingWho(true) : setPaying(true))
-  // What is still to pay: the bill less what was taken in parts already
-  const partPaid = toNumber(bill.ticket?.partPaid)
-  const leftToPay = bill.ticket ? Math.max(0, Math.round((toNumber(bill.ticket.total) - partPaid) * 100) / 100) : 0
-  const [part, setPart] = useState<PartToPay | null>(null)
-  /**
-   * One person's part is paid on its own, the bill staying open for the rest.
-   * Their items carry their share of the bill's service, tax and discount. The
-   * last part is the bill's rest: that is its ordinary payment, which closes it
-   */
-  const payFor = (payer: Payer) => {
-    setAskingWho(false)
-    const menu = sent.reduce((sum, line) => sum + toNumber(line.total), 0)
-    const share = menu > 0 ? Math.round(payer.subtotal * (toNumber(bill.ticket?.total) / menu) * 100) / 100 : 0
-    // Under a running clock the bill is not whole yet: what is on it so far is never its rest
-    if (share <= 0 || (!clockRunning && share >= leftToPay)) return setPaying(true)
-    setPart({ name: payer.name, lineIds: payer.lineIds, amount: share })
-  }
-  // Split off to be paid: the payment opens as soon as the bill is read. Once
-  const paidOnArrival = useRef(false)
-  useEffect(() => {
-    if (!payOnArrival || paidOnArrival.current || !bill.ticket || bill.closed) return
-    paidOnArrival.current = true
-    setPaying(true)
-  }, [payOnArrival, bill.ticket, bill.closed])
-
   const count = saleCount(lines)
   const itemsTotal = saleTotal(lines)
   // What it comes to: the whole bill with what is on its way and what is new, or the new sale with its delivery
   const total = bill.ticket
     ? totalWith(bill.ticket, bill.onTheirWay.reduce((sum, x) => sum + saleTotal(x.lines), 0) + itemsTotal)
     : itemsTotal + saleDelivery.fee
-  const title = !onBill
-    ? t('currentSale')
-    : bill.ticket
-      ? localized(bill.ticket.locationName) ||
-        billLabel(bill.ticket.label).text ||
-        t(bill.ticket.type === 'Room' ? 'room' : bill.ticket.type === 'Table' ? 'table' : 'counter')
-      : ''
 
   // One button at the order's foot. On a bill: send what is new, or with
   // nothing new take the money (its own page takes it, with its guards: a
@@ -251,14 +172,6 @@ export function SalePad({
     if ((bill.ticket.lines ?? []).length > 0) setOrderOpen(true)
   }, [isMobile, ticketId, bill.ticket])
 
-  const togglePicked = (lineId: number) =>
-    setPicked((now) => {
-      const next = new Set(now ?? [])
-      if (next.has(lineId)) next.delete(lineId)
-      else next.add(lineId)
-      return next
-    })
-
   const orderPanel = (
     <OrderPanel
       Heading={isMobile ? SheetTitle : 'h2'}
@@ -283,55 +196,9 @@ export function SalePad({
       deliveryFee={saleDelivery.fee}
       primary={primary}
       onClear={clear}
-      selection={picked ? { chosen: picked, onToggle: togglePicked } : undefined}
-      onSelectLines={() => setPicked(new Set())}
-      footer={
-        picked && (
-          // The lines ticked, and what is done with them
-          <div className='flex flex-col gap-2'>
-            <div className='flex items-center justify-between'>
-              <span className='type-detail font-medium'>{t('selectedLinesCount', { count: picked.size })}</span>
-              <Button variant='ghost' className='h-10' onClick={stopPicking}>
-                {t('cancel')}
-              </Button>
-            </div>
-            {/* Two things can be done with them: say whose they are, or move them (one list of every place they can go) */}
-            <div className='grid grid-cols-2 gap-2'>
-              <Button
-                variant='outline'
-                className='h-14 min-w-0 gap-2 text-base'
-                disabled={picked.size === 0 || billLines.assigning}
-                onClick={() => setNaming(true)}
-              >
-                <UserPlus className='size-5 shrink-0' />
-                {t('assignCustomer')}
-              </Button>
-              <Button
-                className='h-14 min-w-0 gap-2 text-base'
-                disabled={picked.size === 0 || billLines.moving}
-                onClick={() => setMoving(true)}
-              >
-                <ArrowRightLeft className='size-5 shrink-0' />
-                {t('moveItems')}
-              </Button>
-            </div>
-            {isOwner && (
-              <Button
-                variant='outline'
-                className='text-destructive hover:text-destructive h-14 min-w-0 gap-2 text-base'
-                disabled={!canCancel}
-                title={picked.size > 0 && !canCancel ? t('cancelNotItems') : undefined}
-                onClick={() => setCancelling(true)}
-              >
-                <X className='size-5 shrink-0' />
-                {picked.size > 0
-                  ? t('cancelItemsCount', { count: pickedLines.reduce((n, line) => n + toNumber(line.qty), 0) })
-                  : t('cancelItems')}
-              </Button>
-            )}
-          </div>
-        )
-      }
+      selection={picking.selection}
+      onSelectLines={picking.start}
+      footer={picking.footer}
     />
   )
 
@@ -406,93 +273,9 @@ export function SalePad({
         onKeepHere={order.priceReview.keepHere}
       />
       {order.offlineElement}
+      {picking.dialogs}
+      {billPay.sheets}
 
-      {/* What is done with the lines picked on the bill */}
-      {bill.ticket && (
-        <MoveTargetDialog
-          open={moving}
-          onOpenChange={setMoving}
-          ticket={bill.ticket}
-          count={pickedIds.length}
-          allSelected={pickedIds.length >= movable.length}
-          suggestedName={oneName(sent.filter((line) => picked?.has(toNumber(line.id))))}
-          isPending={billLines.moving}
-          onPick={movePicked}
-        />
-      )}
-      {bill.ticket && (
-        <CancelLinesDialog
-          ticketId={toNumber(bill.ticket.id)}
-          place={title}
-          lines={pickedLines}
-          open={cancelling}
-          onOpenChange={setCancelling}
-          onDone={stopPicking}
-        />
-      )}
-      <CustomerSearch
-        open={naming}
-        onOpenChange={setNaming}
-        onPick={(who) => {
-          void billLines.assign(pickedIds, who).then((done) => {
-            if (!done) return
-            // Somebody with an account named on a room's lines is in the room
-            people.join(who)
-            stopPicking()
-          })
-        }}
-      />
-
-      {/* Taking the money, over the order */}
-      {bill.ticket && (
-        <>
-          <PayWhoSheet
-            open={askingWho}
-            onOpenChange={setAskingWho}
-            title={title}
-            total={leftToPay}
-            payers={payers}
-            partPaid={partPaid > 0}
-            clockRunning={clockRunning}
-            onEverything={() => {
-              setAskingWho(false)
-              setPaying(true)
-            }}
-            onPayer={payFor}
-            onAccount={
-              clockRunning
-                ? () => {
-                    setAskingWho(false)
-                    setPart({ name: null, lineIds: [], amount: 0 })
-                  }
-                : undefined
-            }
-          />
-          <PartPaymentSheet
-            ticketId={toNumber(bill.ticket.id)}
-            title={title}
-            part={part}
-            left={leftToPay}
-            clockRunning={clockRunning}
-            onOpenChange={(open) => !open && setPart(null)}
-            onTaken={() => setPart(null)}
-          />
-          <BillPayment
-            ticket={bill.ticket}
-            title={title}
-            stay={bill.stay}
-            runningStay={bill.runningStay}
-            open={paying}
-            onOpenChange={setPaying}
-            // A part split off for one person: back to the bill it came from, for the rest
-            onPaid={() =>
-              backTo
-                ? navigate({ to: '/order/$ticketId', params: { ticketId: String(backTo) } })
-                : navigate({ to: '/' })
-            }
-          />
-        </>
-      )}
       {/* Blocking wait for a delivery or a call-centre order, which has no
           bill on this till to show itself on: nothing else may be touched
           until the server has it */}
