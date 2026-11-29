@@ -11,7 +11,7 @@ import { SoldOutTag } from './list/item-parts'
 import { OfferPrice } from './offer'
 
 /** Lower case, Arabic without its marks and with one alef and one yaa: "إسبريسو" finds "اسبريسو" */
-export function normalize(text: string): string {
+function normalize(text: string): string {
   return text
     .toLowerCase()
     .replace(/[ً-ٰٟـ]/g, '')
@@ -22,7 +22,7 @@ export function normalize(text: string): string {
 }
 
 /** The items whose name or description holds every word typed, the ones named so first */
-export function searchMenu(items: CatalogItemDto[], query: string): CatalogItemDto[] {
+function searchMenu(items: CatalogItemDto[], query: string): CatalogItemDto[] {
   const words = normalize(query).split(/\s+/).filter(Boolean)
   if (words.length === 0) return []
   const scored: { item: CatalogItemDto; score: number }[] = []

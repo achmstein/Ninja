@@ -7,7 +7,7 @@ import type { TranslationKey } from '@/lib/i18n'
 export const TENANT_KINDS = ['Demo', 'Customer'] as const
 export type TenantKindName = (typeof TENANT_KINDS)[number]
 
-export const TENANT_STATUSES = [
+const TENANT_STATUSES = [
   'Requested',
   'Provisioning',
   'Running',
@@ -21,7 +21,7 @@ export const TENANT_STATUSES = [
 ] as const
 export type TenantStatusName = (typeof TENANT_STATUSES)[number]
 
-export const STEP_STATUSES = ['Pending', 'Running', 'Done', 'Failed', 'Skipped'] as const
+const STEP_STATUSES = ['Pending', 'Running', 'Done', 'Failed', 'Skipped'] as const
 export type StepStatusName = (typeof STEP_STATUSES)[number]
 
 function nameOf<T extends string>(names: readonly T[], value: number | string | null | undefined, fallback: T): T {
@@ -59,7 +59,7 @@ export const statusLabelKey: Record<TenantStatusName, TranslationKey> = {
   Suspended: 'statusSuspended',
 }
 
-export const SUBSCRIPTION_STATUSES = ['Trialing', 'Active', 'PastDue', 'Suspended', 'Cancelled'] as const
+const SUBSCRIPTION_STATUSES = ['Trialing', 'Active', 'PastDue', 'Suspended', 'Cancelled'] as const
 export type SubscriptionStatusName = (typeof SUBSCRIPTION_STATUSES)[number]
 
 export const subscriptionStatus = (value: number | string | null | undefined) =>
@@ -74,7 +74,7 @@ export const subscriptionLabelKey: Record<SubscriptionStatusName, TranslationKey
 }
 
 /** A period ending within this many days is worth seeing before it lapses. */
-export const DUE_SOON_DAYS = 7
+const DUE_SOON_DAYS = 7
 
 /** How loudly a list should say something about where a tenant stands on money. */
 export type BillingTone = 'none' | 'ok' | 'soon' | 'overdue' | 'stopped'
@@ -212,7 +212,7 @@ export const isStamped = (status: TenantStatusName) =>
   status === 'Upgrading' ||
   status === 'Suspended'
 
-export const TENANT_SEEDS = ['None', 'Sample'] as const
+const TENANT_SEEDS = ['None', 'Sample'] as const
 export type TenantSeedName = (typeof TENANT_SEEDS)[number]
 
 /** What a fresh stack is planted with, by kind: a demo looks alive, a customer starts empty. */

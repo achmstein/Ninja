@@ -1,12 +1,11 @@
 import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from 'react-oidc-context'
-import type { CustomerAddressView, DeliveringBranch, DeliveryView, LocalizedText } from '@ninja/api/ordering'
+import type { CustomerAddressView, DeliveringBranch, LocalizedText } from '@ninja/api/ordering'
 import type { BranchResponse } from '@ninja/api/tenant'
 import { GUEST_OWNER, useDeliveryStore, type DeliveryAddress } from '@/stores/delivery-store'
 import { useBranches, useSelectedBranch } from '@/lib/branch'
 import { useFeatures } from '@/lib/brand'
-import { formatAddressLine, type AddressParts, type AddressWords } from '@/features/delivery/address-line'
 import type { OrderDestination } from '@/features/delivery/order-destination'
 import { useAtBranch } from '@/features/places/at-branch'
 import { getDeliveryQuoteOptions, getMyAddressesOptions, resolveDeliveryBranchOptions } from './api/queries'
@@ -109,7 +108,7 @@ export function servingBranch(
 }
 
 /** Whose the delivery choice on this device is: the signed-in account, or the guest */
-export function useDeliveryOwner(): string {
+function useDeliveryOwner(): string {
   const auth = useAuth()
   return auth.isAuthenticated ? (auth.user?.profile.sub ?? GUEST_OWNER) : GUEST_OWNER
 }
@@ -250,27 +249,5 @@ export function addressBody(address: DeliveryAddress) {
     apartment: address.apartment || null,
     directions: address.directions || null,
     phone: address.phone || null,
-  }
-}
-
-/** The address on one line, the street first: "Tahrir St · Bldg 12, Floor 3, Apt 7" */
-export function addressLine(address: AddressParts, words: AddressWords, locale: string): string {
-  return formatAddressLine(address, words, locale)
-}
-
-/** Where a delivered order has got to, for the customer: from the order's delivery as the server sees it */
-export type DeliveryStage = 'Waiting' | 'Assigned' | 'OnTheWay' | 'Delivered' | 'Failed' | 'Returned'
-
-export function deliveryStage(delivery: DeliveryView | null | undefined): DeliveryStage | null {
-  switch (delivery?.stage) {
-    case 'Waiting':
-    case 'Assigned':
-    case 'OnTheWay':
-    case 'Delivered':
-    case 'Failed':
-    case 'Returned':
-      return delivery.stage
-    default:
-      return null
   }
 }

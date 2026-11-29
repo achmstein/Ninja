@@ -23,7 +23,7 @@ import { listNodesOptions } from './api/queries'
 import { type DialogProps } from './dialogs'
 
 /** Today plus some days, as a date input wants it. */
-export function dateInputValue(daysFromNow: number, from?: string | null): string {
+function dateInputValue(daysFromNow: number, from?: string | null): string {
   const base = from && new Date(from) > new Date() ? new Date(from) : new Date()
   base.setDate(base.getDate() + daysFromNow)
   return base.toISOString().slice(0, 10)

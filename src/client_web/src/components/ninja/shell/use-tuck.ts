@@ -20,7 +20,7 @@ const TUCK_AFTER = 64
 const TUCK_SLACK = 12
 
 /** How long the dock takes to fold or grow, ms (its transition), during which its own effect on the scroll is ignored */
-export const SETTLE_MS = 300
+const SETTLE_MS = 300
 
 /** How long the page must be still at its end before the dock comes back, ms: a beat, so a flick past the end does not flash it */
 const REST_MS = 220

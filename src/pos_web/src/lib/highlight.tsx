@@ -74,32 +74,6 @@ export function matchRanges(text: string, term: string): Range[] {
   return mergeRanges(ranges)
 }
 
-/** The digits of `term` inside `phone`, skipping the phone's own spacing. */
-export function phoneRanges(phone: string, term: string): Range[] {
-  const digits = term.replace(/\D/g, '')
-  if (digits.length < 2) return []
-  const ranges: Range[] = []
-  for (let start = 0; start < phone.length; start++) {
-    if (!/\d/.test(phone[start])) continue
-    let j = start
-    let k = 0
-    while (k < digits.length && j < phone.length) {
-      if (!/\d/.test(phone[j])) {
-        j++
-        continue
-      }
-      if (phone[j] !== digits[k]) break
-      j++
-      k++
-    }
-    if (k === digits.length) {
-      ranges.push([start, j])
-      break
-    }
-  }
-  return ranges
-}
-
 function mergeRanges(ranges: Range[]): Range[] {
   const sorted = [...ranges].sort((a, b) => a[0] - b[0])
   const merged: Range[] = []

@@ -9,7 +9,7 @@ import { isSettled } from '@/features/bills/bills'
 import { BillCard } from './bill-card'
 
 /** Earlier bills grouped by business day (shift-aware, like the app) */
-export function HistoryList({ bills, ordersById }: { bills: BillView[]; ordersById?: Map<number, OrderSummary> }) {
+function HistoryList({ bills, ordersById }: { bills: BillView[]; ordersById?: Map<number, OrderSummary> }) {
   const t = useT()
   const language = useLanguage((s) => s.language)
   const branch = useSelectedBranch()

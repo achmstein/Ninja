@@ -8,7 +8,7 @@ export type OfflinePayment = {
   amount: number
 }
 
-export type OfflineSaleStatus = 'queued' | 'failed'
+type OfflineSaleStatus = 'queued' | 'failed'
 
 /**
  * A counter sale rung up and paid while the server was out of reach:
@@ -107,7 +107,7 @@ const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(r
  * carrying the provisional number). Each step's result is saved before the
  * next, so a retry picks up after the last one that landed.
  */
-export async function replaySale(sale: OfflineSale, options: ReplayOptions): Promise<void> {
+async function replaySale(sale: OfflineSale, options: ReplayOptions): Promise<void> {
   const { api, save } = options
   const sleep = options.sleep ?? defaultSleep
   const pollMs = options.ticketPollMs ?? 600

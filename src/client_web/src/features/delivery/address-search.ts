@@ -13,10 +13,10 @@ import { autocompletePlacesOptions } from './api/queries'
  */
 
 /** The fewest letters searched for, as the server has it */
-export const MIN_SEARCH = 3
+const MIN_SEARCH = 3
 
 /** How long the typing pauses before the server is asked */
-export const SEARCH_DEBOUNCE_MS = 350
+const SEARCH_DEBOUNCE_MS = 350
 
 /** What is sent, or null while it is too short to be worth a call */
 export function searchable(text: string): string | null {
@@ -55,7 +55,7 @@ export function googleWebKey(maps: TenantMaps | null | undefined, hostname: stri
 }
 
 /** What `text` reads once it has stood still for `ms` */
-export function useDebounced<T>(value: T, ms = SEARCH_DEBOUNCE_MS): T {
+function useDebounced<T>(value: T, ms = SEARCH_DEBOUNCE_MS): T {
   const [settled, setSettled] = useState(value)
   useEffect(() => {
     const id = window.setTimeout(() => setSettled(value), ms)

@@ -22,7 +22,7 @@ type PayChoiceState = {
 }
 
 /** The customer's last answer, kept for the next order; online until they say otherwise */
-export const usePayChoice = create<PayChoiceState>()(
+const usePayChoice = create<PayChoiceState>()(
   persist(
     (set) => ({
       method: 'online',

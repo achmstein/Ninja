@@ -8,6 +8,7 @@ import type { Language } from '@/lib/i18n'
  * wordmark to the mark and the name. The cover is a photo, not a mark: the
  * banner header sits over it.
  */
+/** @public the slots as a list, of which ImageSlot is one */
 export const IMAGE_SLOTS = [
   'logo',
   'logo-dark',
@@ -43,11 +44,6 @@ export function wordmarkFor(
         ? [w.enDark, w.en]
         : [w.en]
   return order.find((x) => x != null) ?? null
-}
-
-export function logoFor(brand: TenantResponse | undefined, scheme: Scheme): string | null {
-  if (!brand) return null
-  return (scheme === 'dark' ? brand.logoDarkUrl : null) ?? brand.logoUrl ?? null
 }
 
 /** The image a slot currently holds, as the brand reports it. */

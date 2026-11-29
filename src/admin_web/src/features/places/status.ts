@@ -12,7 +12,7 @@ import { type TranslationKey } from '@/lib/i18n'
 // PlaceKind, as Spaces.API serialises it
 export const PLACE_ROOM = 1
 export const PLACE_TABLE = 2
-export const PLACE_STATION = 3
+const PLACE_STATION = 3
 
 /** The kinds in the order the floor lists them: rooms, tables, stations. */
 export const placeKinds: { kind: number; key: TranslationKey }[] = [
@@ -37,8 +37,8 @@ export const placeKindKey: Record<number, TranslationKey> = {
 
 // PlaceDisplayStatus: what listPlaces returns
 export const PLACE_AVAILABLE = 1
-export const PLACE_OCCUPIED = 2
-export const PLACE_HELD = 3
+const PLACE_OCCUPIED = 2
+const PLACE_HELD = 3
 export const PLACE_OUT_OF_SERVICE = 4
 
 // PlaceStatus: what PUT /api/places/{id}/status accepts. Deliberately
@@ -56,13 +56,12 @@ export const placeStatusConfig: Record<number, { key: TranslationKey; dotClass: 
 }
 
 // StayStatus (1 was Held, before the reservation became its own thing)
-export const STAY_RUNNING = 2
-export const STAY_ENDED = 3
+const STAY_RUNNING = 2
 export const STAY_CANCELLED = 4
 
 // ReservationStatus
-export const RESERVATION_REQUESTED = 1
-export const RESERVATION_CONFIRMED = 2
+const RESERVATION_REQUESTED = 1
+const RESERVATION_CONFIRMED = 2
 export const RESERVATION_SEATED = 3
 export const RESERVATION_CANCELLED = 4
 export const RESERVATION_EXPIRED = 5
@@ -138,12 +137,12 @@ export function tariffLine(
 }
 
 /** Orders names the way people read them: "Room 2" before "Room 10". */
-export function naturalCompare(a: string, b: string): number {
+function naturalCompare(a: string, b: string): number {
   return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
 }
 
 /** The name places are ordered by in either language: the English one, else the Arabic (as the server orders them) */
-export function orderName(name: LocalizedText | null | undefined): string {
+function orderName(name: LocalizedText | null | undefined): string {
   return name?.en?.trim() || name?.ar?.trim() || ''
 }
 
@@ -170,7 +169,7 @@ export function elapsedSeconds(stay: StayViewModel, nowMs: number): number {
 }
 
 /** Seconds spent on one rate option across the stay's segments. */
-export function optionSeconds(stay: StayViewModel, code: string | undefined, nowMs: number): number {
+function optionSeconds(stay: StayViewModel, code: string | undefined, nowMs: number): number {
   return (stay.segments ?? [])
     .filter((segment) => segment.optionCode === code && segment.startTime)
     .reduce((sum, segment) => {
@@ -183,7 +182,7 @@ export function optionSeconds(stay: StayViewModel, code: string | undefined, now
  * The server's rounding, in the open: minutes to the nearest step of the
  * tariff (a quarter hour by default), halves away from zero.
  */
-export function roundedHours(seconds: number, roundingMinutes = 15): number {
+function roundedHours(seconds: number, roundingMinutes = 15): number {
   const minutes = seconds / 60
   if (minutes <= 0) return 0
   return (Math.round(minutes / roundingMinutes) * roundingMinutes) / 60

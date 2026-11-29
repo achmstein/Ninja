@@ -6,7 +6,7 @@ import { Button } from '@ninja/ui/button'
 import { Separator } from '@ninja/ui/separator'
 import { useLocalized, useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
-import { phoneInText } from '@/lib/phone'
+import { showPhone } from '@/lib/phone'
 import { cn } from '@/lib/utils'
 import {
   Dialog,
@@ -95,7 +95,7 @@ export function OrderDetailDialog({
   const ordersBefore = summary?.guestOrdersBefore == null ? null : toNumber(summary.guestOrdersBefore)
   const identity = [
     ordersBefore == null ? t('accountHolder') : t('guest'),
-    summary?.guestPhone ? phoneInText(summary.guestPhone) : null,
+    summary?.guestPhone ? showPhone(summary.guestPhone) : null,
     ordersBefore == null
       ? null
       : ordersBefore === 0

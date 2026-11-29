@@ -35,16 +35,6 @@ const LangContext = createContext<{
   setLang: (lang: Lang) => void
 } | null>(null)
 
-/**
- * Wrap a form in this so every localized field on it switches language
- * together: pick Arabic once, fill in all the Arabic names, done. Starts
- * in the UI's language unless `defaultLang` says otherwise.
- */
-export function LocalizedFields({ defaultLang, children }: { defaultLang?: Lang; children: React.ReactNode }) {
-  const [lang, setLang] = useState<Lang>(defaultLang ?? 'en')
-  return <LangContext.Provider value={{ lang, setLang }}>{children}</LangContext.Provider>
-}
-
 function useLang(): [Lang, (lang: Lang) => void] {
   const shared = useContext(LangContext)
   const [local, setLocal] = useState<Lang>('en')

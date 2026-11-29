@@ -8,8 +8,6 @@ import {
 } from '@/features/places/places'
 import { getMyReservationsOptions, getMyStaysOptions } from './api/queries'
 
-export { STAY_RUNNING } from '@/features/places/places'
-
 /** The customer's stays, newest first: running clocks and history. */
 export function useMyStays() {
   const auth = useAuth()

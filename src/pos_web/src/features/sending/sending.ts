@@ -15,7 +15,7 @@ const SEND_TIMEOUT_MS = 20_000
  * - `placed`: the server took it; the ticket has not shown its lines yet
  * - `failed`: it never got in, and waits for the cashier to retry or remove it
  */
-export type SendStatus = 'sending' | 'placed' | 'failed'
+type SendStatus = 'sending' | 'placed' | 'failed'
 
 /**
  * A charge the till has already shown on the bill but the server has not
@@ -52,7 +52,7 @@ const LANDED_MS = 1_500
  * Past this, a placed order whose lines never showed is let go: it is in,
  * and its bill catches up over SignalR or the floor's own refresh
  */
-export const PLACED_TIMEOUT_MS = 15_000
+const PLACED_TIMEOUT_MS = 15_000
 
 type SendingState = {
   sends: Sending[]

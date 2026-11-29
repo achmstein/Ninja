@@ -62,8 +62,3 @@ export function useTimeout(active: boolean, ms: number, onTimeout: () => void) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, ms])
 }
-
-/** Whether no cue is on screen now, so another may start */
-export function useNoCueOnScreen(): boolean {
-  return useCueOnScreen((s) => s.key === null)
-}

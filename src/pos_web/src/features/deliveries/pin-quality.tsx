@@ -6,7 +6,7 @@ import type { PinSource } from '@/features/sale/cart'
 /** How far a pin can be trusted, from where it came */
 export type PinQuality = 'exact' | 'approximate' | 'none'
 
-export function pinQuality(source: string | null | undefined, pinned: boolean): PinQuality {
+function pinQuality(source: string | null | undefined, pinned: boolean): PinQuality {
   if (!pinned || !source || source === 'None') return pinned ? 'approximate' : 'none'
   return source === 'Search' ? 'approximate' : 'exact'
 }

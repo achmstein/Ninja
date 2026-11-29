@@ -24,7 +24,7 @@ import { LogoSlot } from './logo-slot'
  * a single one there is nothing to switch and the tile is plain.
  */
 /** The branches this person may work in, the one on screen, and the way to change it */
-export function useBranchSwitch() {
+function useBranchSwitch() {
   const queryClient = useQueryClient()
   const { branchId, setBranchId } = useBranchStore()
   const { branches } = useAllowedBranches()

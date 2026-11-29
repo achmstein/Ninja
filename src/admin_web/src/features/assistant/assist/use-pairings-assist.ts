@@ -10,7 +10,7 @@ import { assistErrorMessage } from './errors'
 import { useAiAvailable } from './use-ai-available'
 
 /** Long enough for a slow item to show a habit, short enough to be this menu */
-export const PAIRS_WINDOW_DAYS = 90
+const PAIRS_WINDOW_DAYS = 90
 
 /**
  * Asks the catalog's assistant what to suggest alongside a saved item. What

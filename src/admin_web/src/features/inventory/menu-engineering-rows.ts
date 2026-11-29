@@ -12,7 +12,7 @@ export type MenuClass = 'star' | 'plowhorse' | 'puzzle' | 'dog'
 export const MENU_CLASSES: MenuClass[] = ['star', 'plowhorse', 'puzzle', 'dog']
 
 /** An item is popular at this share of what an even split would give it */
-export const POPULARITY_FACTOR = 0.7
+const POPULARITY_FACTOR = 0.7
 
 export type MenuEngineeringRow = MenuCostRow & {
   /** Units sold in the window, less the units refunded */

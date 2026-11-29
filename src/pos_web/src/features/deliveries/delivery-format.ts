@@ -126,7 +126,7 @@ export function laneOf(order: {
 }
 
 /** The board's order: what needs the till first (nobody has it, it failed), then what is out, then what came back */
-export const LANES: readonly DeliveryLane[] = ['waiting', 'failed', 'withRider', 'cashDue', 'returned']
+const LANES: readonly DeliveryLane[] = ['waiting', 'failed', 'withRider', 'cashDue', 'returned']
 
 /** Live deliveries in board order, each lane oldest first as the server sent them */
 export function boardOrder<T extends Parameters<typeof laneOf>[0]>(orders: readonly T[]): T[] {

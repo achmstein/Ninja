@@ -11,7 +11,7 @@ export type LatLng = { lat: number; lng: number }
  */
 
 /** The fewest letters searched for, as the server has it */
-export const MIN_SEARCH = 3
+const MIN_SEARCH = 3
 
 /** How long the typing pauses before the server is asked */
 export const SEARCH_DEBOUNCE_MS = 350
@@ -98,16 +98,16 @@ export function pointOfText(text: string): LatLng | null {
 export type DeliveryArea = LatLng[]
 
 /** The fewest corners an area has: a triangle */
-export const MIN_AREA_POINTS = 3
+const MIN_AREA_POINTS = 3
 
 /** The most, as the server takes them */
-export const MAX_AREA_POINTS = 200
+const MAX_AREA_POINTS = 200
 
 /** How far from the branch any corner may be, in kilometres */
-export const MAX_AREA_KM = 50
+const MAX_AREA_KM = 50
 
 /** The great-circle distance between two points, in kilometres */
-export function distanceKm(a: LatLng, b: LatLng): number {
+function distanceKm(a: LatLng, b: LatLng): number {
   const rad = (d: number) => (d * Math.PI) / 180
   const dLat = rad(b.lat - a.lat)
   const dLng = rad(b.lng - a.lng)

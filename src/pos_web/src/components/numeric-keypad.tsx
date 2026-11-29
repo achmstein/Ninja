@@ -8,7 +8,7 @@ const MAX_LENGTH = 9
  * Applies one keypad key to a decimal-string value. Exported so inputs can
  * share the exact same editing rules.
  */
-export function applyKeypadKey(value: string, key: string): string {
+function applyKeypadKey(value: string, key: string): string {
   if (key === 'backspace') return value.slice(0, -1)
   if (value.length >= MAX_LENGTH) return value
   if (key === '.') {

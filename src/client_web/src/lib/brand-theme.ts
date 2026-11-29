@@ -18,23 +18,13 @@
  * seeds.
  */
 import { ARABIC_FONTS, fontStylesheetUrl, knownFont, LATIN_FONTS } from '@ninja/web-core/brand-fonts'
-import {
-  clamp,
-  contrastRatio,
-  hexToOklch,
-  oklch,
-  oklchToHex,
-  textOn,
-  WHITE,
-  type Oklch,
-  type Scheme,
-} from '@ninja/web-core/oklch'
+import { clamp, hexToOklch, oklch, oklchToHex, textOn, WHITE, type Oklch, type Scheme } from '@ninja/web-core/oklch'
 import { NINJA, withStyleDefaults } from './styles'
 
 const STYLE_ID = 'brand-theme'
 const FONT_LINK_ID = 'brand-font'
 
-export type BrandThemeDark = {
+type BrandThemeDark = {
   primary?: string | null
   accent?: string | null
   surface?: string | null
@@ -58,7 +48,7 @@ export type BrandThemeInput = {
   } | null
 }
 
-export const RADII: Record<string, string> = {
+const RADII: Record<string, string> = {
   none: '0rem',
   sm: '0.375rem',
   md: '0.625rem',
@@ -67,28 +57,16 @@ export const RADII: Record<string, string> = {
 }
 
 /** The customer app's header height and the wordmark's height inside it, per seed. */
-export const HEADER_SIZES: Record<string, { header: string; wordmark: string }> = {
+const HEADER_SIZES: Record<string, { header: string; wordmark: string }> = {
   sm: { header: '3.5rem', wordmark: '1.75rem' },
   md: { header: '4.5rem', wordmark: '2.75rem' },
   lg: { header: '5.5rem', wordmark: '3.75rem' },
 }
 
-export {
-  ARABIC_FONT_CATALOG,
-  ARABIC_FONTS,
-  DEFAULT_FONT_ARABIC,
-  DEFAULT_FONT_LATIN,
-  LATIN_FONT_CATALOG,
-  LATIN_FONTS,
-  fontStylesheetUrl,
-  knownFont,
-  type BrandFont,
-} from '@ninja/web-core/brand-fonts'
-
 // ---------------------------------------------------------------- colour maths
 
 // The oklch maths, contrast and the ink on a fill are web-core's, shared with the staff apps
-export { contrastRatio, hexToOklch, oklchToHex, type Oklch, type Scheme }
+export { type Scheme }
 
 // ---------------------------------------------------------------- tokens
 
@@ -283,36 +261,6 @@ const NEUTRAL: Record<Scheme, Required<Pick<SchemeColors, 'background' | 'foregr
   dark: { background: { l: 0.129, c: 0.042, h: 264.7 }, foreground: { l: 0.984, c: 0.003, h: 247.9 } },
 }
 
-/** WCAG AA for normal text. */
-export const MIN_CONTRAST = 4.5
-
-export type ContrastIssue = {
-  scheme: Scheme
-  /** The pair that fails: text on the page, on the primary fill, on the secondary fill. */
-  pair: 'foreground' | 'primary' | 'secondary'
-  ratio: number
-}
-
-/** Every text-on-fill pair these seeds produce that reads below AA, in either scheme. */
-export function contrastIssues(input: BrandThemeInput | null | undefined): ContrastIssue[] {
-  const colors = brandColors(input)
-  const issues: ContrastIssue[] = []
-  for (const scheme of ['light', 'dark'] as const) {
-    const c = colors[scheme]
-    const pairs: [ContrastIssue['pair'], Oklch | undefined, Oklch | undefined][] = [
-      ['foreground', c.background ?? NEUTRAL[scheme].background, c.foreground ?? NEUTRAL[scheme].foreground],
-      ['primary', c.primary, c.primaryForeground],
-      ['secondary', c.secondary, c.secondaryForeground],
-    ]
-    for (const [pair, fill, text] of pairs) {
-      if (!fill || !text) continue
-      const ratio = contrastRatio(fill, text)
-      if (ratio < MIN_CONTRAST) issues.push({ scheme, pair, ratio: Math.round(ratio * 10) / 10 })
-    }
-  }
-  return issues
-}
-
 // ---------------------------------------------------------------- the page
 
 const block = (selector: string, vars: Record<string, string>) =>
@@ -323,20 +271,20 @@ const block = (selector: string, vars: Record<string, string>) =>
     : ''
 
 /** The CSS for these seeds, or null when they set nothing. */
-export function brandThemeCss(input: BrandThemeInput | null | undefined): string | null {
+function brandThemeCss(input: BrandThemeInput | null | undefined): string | null {
   const { light, dark } = brandTokens(input)
   const css = [block(':root', light), block('.dark', dark)].filter(Boolean).join('\n')
   return css || null
 }
 
 /** The page colour behind a scheme, for the browser's chrome (theme-color); null keeps the neutral one. */
-export function brandThemeColor(input: BrandThemeInput | null | undefined, scheme: Scheme): string | null {
+function brandThemeColor(input: BrandThemeInput | null | undefined, scheme: Scheme): string | null {
   const background = brandColors(input)[scheme].background
   return background ? oklchToHex(background) : null
 }
 
 /** Loads the tenant's families once; a family already on the page is left alone, a dropped one is removed. */
-export function ensureFontsLoaded(families: { latin: string | null; arabic: string | null; heading?: string | null }) {
+function ensureFontsLoaded(families: { latin: string | null; arabic: string | null; heading?: string | null }) {
   for (const [script, family] of Object.entries(families)) {
     const id = `${FONT_LINK_ID}-${script}`
     const existing = document.getElementById(id) as HTMLLinkElement | null

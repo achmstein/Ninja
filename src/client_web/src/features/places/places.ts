@@ -1,12 +1,6 @@
 import { createElement } from 'react'
 import { Armchair, Gamepad2, Trophy } from 'lucide-react'
-import type {
-  LocalizedText,
-  PlaceScanViewModel,
-  PlaceViewModel,
-  StayViewModel,
-  TariffViewModel,
-} from '@ninja/api/spaces'
+import type { PlaceScanViewModel, PlaceViewModel, StayViewModel, TariffViewModel } from '@ninja/api/spaces'
 import type { TranslationKey } from '@/lib/i18n'
 
 // PlaceKind, as Spaces.API serialises it
@@ -16,9 +10,9 @@ export const PLACE_STATION = 3
 
 // PlaceDisplayStatus: what listPlaces returns
 export const PLACE_AVAILABLE = 1
-export const PLACE_OCCUPIED = 2
-export const PLACE_HELD = 3
-export const PLACE_OUT_OF_SERVICE = 4
+const PLACE_OCCUPIED = 2
+const PLACE_HELD = 3
+const PLACE_OUT_OF_SERVICE = 4
 
 // StayStatus (1 was Held, before the reservation became its own thing)
 export const STAY_RUNNING = 2
@@ -29,14 +23,6 @@ export const STAY_CANCELLED = 4
 export const RESERVATION_REQUESTED = 1
 export const RESERVATION_CONFIRMED = 2
 export const RESERVATION_SEATED = 3
-export const RESERVATION_CANCELLED = 4
-export const RESERVATION_EXPIRED = 5
-export const RESERVATION_COMPLETED = 6
-
-/** The kind as the services spell it in events and requests. */
-export function placeKindName(kind: number | undefined): 'Room' | 'Table' | 'Station' {
-  return kind === PLACE_TABLE ? 'Table' : kind === PLACE_STATION ? 'Station' : 'Room'
-}
 
 /** One icon per kind, everywhere a place is drawn. */
 export function placeIcon(kind: number | undefined) {
@@ -102,13 +88,6 @@ export function optionColor(tariff: TariffViewModel | null | undefined, code: st
         dot: 'bg-primary',
         chip: 'bg-primary/10 text-primary',
       }
-}
-
-export function optionName(
-  tariff: TariffViewModel | null | undefined,
-  code: string | undefined
-): LocalizedText | undefined {
-  return tariffOptions(tariff).find((o) => o.code === code)?.name
 }
 
 /** Ordering and Sales spell the kind by name ("Table"); the icons go by number. */

@@ -4,9 +4,9 @@ import { areaProblem, areaToApi, type AreaProblem, type DeliveryArea, type LatLn
 
 /** The rules the server holds a branch's list of named areas to */
 export const MAX_ZONES = 100
-export const MAX_ZONE_NAME = 80
-export const MIN_ZONE_MINUTES = 5
-export const MAX_ZONE_MINUTES = 240
+const MAX_ZONE_NAME = 80
+const MIN_ZONE_MINUTES = 5
+const MAX_ZONE_MINUTES = 240
 const MAX_AMOUNT = 1_000_000
 
 /** One named area as the owner types it */
@@ -34,7 +34,7 @@ export interface Zone {
   shape: number[][] | null
 }
 
-export type ZoneNameProblem = 'required' | 'tooLong' | 'duplicate'
+type ZoneNameProblem = 'required' | 'tooLong' | 'duplicate'
 /** A shape's own problem, or a shape on a branch that is not on the map */
 export type ZoneShapeProblem = AreaProblem | 'needsLocation'
 
@@ -68,7 +68,7 @@ const optionalMinutes = z
   .pipe(z.number().int().min(MIN_ZONE_MINUTES).max(MAX_ZONE_MINUTES).nullable())
 
 /** The numbers of one area, as the owner types them */
-export const zoneAmountsSchema = z.object({
+const zoneAmountsSchema = z.object({
   fee: amount,
   minimum: optionalAmount,
   minutes: optionalMinutes,

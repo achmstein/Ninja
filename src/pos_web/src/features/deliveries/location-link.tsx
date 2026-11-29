@@ -11,7 +11,7 @@ import { createLocationShareMutation } from './api/mutations'
 import { getLocationShareOptions } from './api/queries'
 
 /** The page on the business's customer site a caller opens to share where they are */
-export function locationLinkUrl(customerOrigin: string, token: string): string {
+function locationLinkUrl(customerOrigin: string, token: string): string {
   return `${customerOrigin.replace(/\/+$/, '')}/l/${encodeURIComponent(token)}`
 }
 

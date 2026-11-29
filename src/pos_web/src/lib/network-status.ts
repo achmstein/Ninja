@@ -2,7 +2,7 @@ import { AxiosError } from 'axios'
 import { create } from 'zustand'
 
 /** How often a till that lost the server asks again whether it is back */
-export const PROBE_INTERVAL_MS = 15_000
+const PROBE_INTERVAL_MS = 15_000
 
 /**
  * A call that never got an answer: no network, the server out of reach, or

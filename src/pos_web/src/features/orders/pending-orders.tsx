@@ -5,7 +5,7 @@ import { Badge } from '@ninja/ui/badge'
 import { Button } from '@ninja/ui/button'
 import { useLocale, useLocalized, useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
-import { phoneInText } from '@/lib/phone'
+import { showPhone } from '@/lib/phone'
 import { cn } from '@/lib/utils'
 import { OrderDetailDialog } from './order-detail-dialog'
 import { PlatformBadge, PlatformHandover } from './platform-badge'
@@ -53,7 +53,7 @@ function PendingOrderCard({
     ? order.delivery.address
     : place
       ? who
-      : order.guestPhone && phoneInText(order.guestPhone)
+      : order.guestPhone && showPhone(order.guestPhone)
   const PlaceIcon = order.delivery ? Bike : !place ? User : order.placeKind === 'Room' ? DoorOpen : Armchair
 
   return (

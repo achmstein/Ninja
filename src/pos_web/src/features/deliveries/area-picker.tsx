@@ -10,7 +10,7 @@ import type { SaleZone } from '@/features/sale/cart'
 import { matchAreas } from './area-match'
 
 /** Up to this many named areas are shown as buttons, one tap each; more are searched by name */
-export const AREA_BUTTONS = 12
+const AREA_BUTTONS = 12
 
 /**
  * The area the caller says, the same way on every till screen: a few areas
@@ -42,7 +42,7 @@ export function AreaChoice({
  * taps it. One switched off for a while, or whose branch paused, says so and
  * takes a second tap.
  */
-export function AreaButtons({
+function AreaButtons({
   zones,
   value,
   onPick,
@@ -116,7 +116,7 @@ export function AreaButtons({
  * second tap, as a paused branch does. Once picked it stands in the box with
  * a cross to take it off. Arrows and Enter pick, Escape closes the list.
  */
-export function AreaPicker({
+function AreaPicker({
   id,
   zones,
   value,

@@ -3,14 +3,14 @@ import { useLocale, useT } from '@/lib/i18n'
 import { Button } from '@/components/ui/button'
 
 /** yyyy-MM a number of months from another */
-export function shiftMonthKey(monthKey: string, by: number): string {
+function shiftMonthKey(monthKey: string, by: number): string {
   const [y, m] = monthKey.split('-').map(Number)
   const date = new Date(y, m - 1 + by, 1)
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
 }
 
 /** This month, as yyyy-MM */
-export function currentMonthKey(now: Date = new Date()): string {
+function currentMonthKey(now: Date = new Date()): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
 }
 

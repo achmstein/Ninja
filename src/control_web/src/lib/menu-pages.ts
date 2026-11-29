@@ -11,7 +11,7 @@ const JPEG_QUALITY = 0.85
 
 export const MENU_ACCEPT = 'image/jpeg,image/png,image/webp,application/pdf'
 
-export const isPdf = (file: File) => file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')
+const isPdf = (file: File) => file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')
 const isImage = (file: File) => /^image\/(jpeg|png|webp)$/.test(file.type)
 
 async function toJpeg(canvas: HTMLCanvasElement, name: string): Promise<File | null> {

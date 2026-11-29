@@ -3,7 +3,7 @@ import { checkBranchPricesMutation } from './api/mutations'
 import type { SaleLine } from './cart'
 import { priceCheckLines, reviewPriceCheck, type PriceReview } from './price-check'
 
-export type { PriceReview, PriceReviewItem } from './price-check'
+export type { PriceReview } from './price-check'
 
 /**
  * Asks Catalog what the cart costs at another branch now, and what it ran out

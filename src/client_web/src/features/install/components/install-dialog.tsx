@@ -31,7 +31,7 @@ export function InstallDialog({ open, onOpenChange }: { open: boolean; onOpenCha
  * it, beside the business's own icon. Drawn, not pictured, so they follow the
  * scheme; Safari's own words stay in English, as the phone shows them.
  */
-export function IosInstallSteps() {
+function IosInstallSteps() {
   const t = useT()
   return (
     <ol className='flex flex-col gap-4'>

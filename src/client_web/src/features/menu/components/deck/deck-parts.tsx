@@ -183,7 +183,7 @@ export function PressRing({
 }
 
 /** What a card shows: the photo under a scrim with the name, or, without a photo, the name set big on the business's colour. */
-export function CardFace({
+function CardFace({
   item,
   usual,
   photoRef,

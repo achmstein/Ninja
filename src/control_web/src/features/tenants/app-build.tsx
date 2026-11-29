@@ -13,8 +13,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { startAppBuildMutation } from './api/mutations'
 import { getAppBuildOptions, getAppBuildQueryKey } from './api/queries'
 
-export const BUILD_PLATFORMS = ['all', 'android', 'ios'] as const
-export const BUILD_TRACKS = ['internal', 'alpha', 'beta', 'production'] as const
+const BUILD_TRACKS = ['internal', 'alpha', 'beta', 'production'] as const
 
 /** Android and iOS, or one; and Play's track */
 export function BuildChoice({

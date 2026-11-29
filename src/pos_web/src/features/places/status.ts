@@ -17,28 +17,18 @@ export const PLACE_STATION = 3
 
 // PlaceDisplayStatus: what listPlaces returns
 export const PLACE_AVAILABLE = 1
-export const PLACE_OCCUPIED = 2
+const PLACE_OCCUPIED = 2
 export const PLACE_HELD = 3
 export const PLACE_OUT_OF_SERVICE = 4
-
-// PlaceStatus: what PUT /api/places/{id}/status accepts. Deliberately
-// separate from the display values above: there is no Held here, so
-// OutOfService is 3, not 4.
-export const PLACE_PHYSICAL_AVAILABLE = 1
-export const PLACE_PHYSICAL_OUT_OF_SERVICE = 3
 
 // StayStatus (1 was Held, before the reservation became its own thing)
 export const STAY_RUNNING = 2
 export const STAY_ENDED = 3
-export const STAY_CANCELLED = 4
 
 // ReservationStatus
 export const RESERVATION_REQUESTED = 1
 export const RESERVATION_CONFIRMED = 2
-export const RESERVATION_SEATED = 3
 export const RESERVATION_CANCELLED = 4
-export const RESERVATION_EXPIRED = 5
-export const RESERVATION_COMPLETED = 6
 
 /** The one place colour means something on the floor: the place's state. */
 export const placeStatusDot: Record<number, string> = {

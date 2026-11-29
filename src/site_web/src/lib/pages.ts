@@ -7,7 +7,6 @@ import type { Lang } from './lang'
  */
 export const PAGES = ['home', 'gaming', 'cafes', 'restaurants'] as const
 export type Page = (typeof PAGES)[number]
-export type KindPage = Exclude<Page, 'home'>
 
 /** Each page's part of the address; the home page has none */
 export const SLUG: Record<Page, string> = {

@@ -41,8 +41,8 @@ export function customerName(customer: IdentityCustomer): string {
 }
 
 /** A lookup is worth making once a number is most of the way typed, or a name has begun. */
-export const MIN_PHONE_DIGITS = 7
-export const MIN_NAME_LENGTH = 2
+const MIN_PHONE_DIGITS = 7
+const MIN_NAME_LENGTH = 2
 const LOOKUP_DEBOUNCE_MS = 300
 
 /**

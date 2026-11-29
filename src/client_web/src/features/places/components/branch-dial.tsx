@@ -293,7 +293,7 @@ function DialChip({
  * with more places than fit gets a bar filled by the share that is free.
  * Read out as its words by the chip's text, so it is hidden from screen readers.
  */
-export function SeatMeter({ free, total, selected }: { free: number; total: number; selected: boolean }) {
+function SeatMeter({ free, total, selected }: { free: number; total: number; selected: boolean }) {
   const lit = selected ? 'bg-primary-foreground' : 'bg-emerald-500'
   const dim = selected ? 'bg-primary-foreground/25' : 'bg-muted'
   if (total === 0) return <span className={cn('relative h-1.5 rounded-full', dim)} aria-hidden />

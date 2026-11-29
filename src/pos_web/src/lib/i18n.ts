@@ -1,4 +1,4 @@
-import { createI18n, createLanguageStore, type Message, type TranslateParams } from '@ninja/web-core/i18n'
+import { createI18n, createLanguageStore, type Message } from '@ninja/web-core/i18n'
 
 // The whole POS dictionary. Same mechanism as admin_web's i18n.ts (small
 // zustand-backed dictionary, no framework), and the same voice as the rest
@@ -1221,11 +1221,8 @@ const dictionary = {
 
 export type TranslationKey = keyof typeof dictionary
 
-export type { Language, TranslateParams } from '@ninja/web-core/i18n'
-
-/** The `t` function shape shared by `useT()` and `translate` */
-export type Translate = (key: TranslationKey, params?: TranslateParams) => string
+export type { Language } from '@ninja/web-core/i18n'
 
 export const useLanguage = createLanguageStore({ storageKey: 'ninja-pos-language', followDirection: true })
 
-export const { useT, translate, bilingual, useLocalized, useLocale } = createI18n(dictionary, useLanguage)
+export const { useT, translate, useLocalized, useLocale } = createI18n(dictionary, useLanguage)

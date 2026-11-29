@@ -50,7 +50,7 @@ function region(country: string): CountryCode | undefined {
  * against its own country code when it carries one. Undefined when it spells
  * none; what comes back may still not be a real number (see isValidPhone).
  */
-export function readPhone(input: string | null | undefined, country: string): PhoneNumber | undefined {
+function readPhone(input: string | null | undefined, country: string): PhoneNumber | undefined {
   let text = clean(input ?? '')
   if (!text) return undefined
   // +020…, as some forms and contact books write +20: no country code starts with a zero

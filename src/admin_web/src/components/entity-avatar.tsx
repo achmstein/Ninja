@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils'
 
 /** The first letter of the first two words: "Ahmed Kamal" → "AK", "كافيه السلام" → "كا" reads as "كس" */
-export function initialsOf(name: string): string {
+function initialsOf(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean)
   if (words.length === 0) return '?'
   const first = Array.from(words[0])[0] ?? ''

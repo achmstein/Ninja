@@ -124,7 +124,7 @@ export function Outcome({
 }
 
 /** The business's logo, or its mark and name where it has no wordmark */
-export function BusinessMark() {
+function BusinessMark() {
   const wordmark = useBrandWordmark()
   const name = useBrandName()
   return wordmark ? (
@@ -138,7 +138,7 @@ export function BusinessMark() {
 }
 
 /** "Includes 3.00 EGP online payment fee" */
-export function FeeNote({ payment }: { payment: Pick<PaymentStatusView, 'fee' | 'currency'> }) {
+function FeeNote({ payment }: { payment: Pick<PaymentStatusView, 'fee' | 'currency'> }) {
   const t = useT()
   const language = useLanguage((s) => s.language)
   return (

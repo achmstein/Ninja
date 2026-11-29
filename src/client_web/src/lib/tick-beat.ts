@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { create } from 'zustand'
 
 /** A tick's beat, ms: its button becomes the green circle (about 300 ms), and the tick is there to be seen */
-export const TICK_BEAT_MS = 1000
+const TICK_BEAT_MS = 1000
 
 /**
  * A confirming tick (the book button's, the cancel button's) has its beat
@@ -16,7 +16,7 @@ export const useTickBeat = create<{ until: number; start: (ms?: number) => void 
 }))
 
 /** Whether a tick is still having its beat */
-export function useTickBeating(): boolean {
+function useTickBeating(): boolean {
   const until = useTickBeat((s) => s.until)
   // The last beat that has run out; a newer `until` is a beat still running
   const [over, setOver] = useState(0)

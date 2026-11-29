@@ -37,7 +37,7 @@ const NOT_CUSTOMERS = 'Admin,Owner,Cashier,Kitchen,Rider'
  * that says what it is. No money moves: the till and its drawer hear
  * nothing of it.
  */
-export function OldBalancesDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+function OldBalancesDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const t = useT()
   const queryClient = useQueryClient()
   const [term, setTerm] = useState('')

@@ -21,7 +21,7 @@ const MARKS = {
 type Mark = keyof typeof MARKS
 
 /** Which mark a provider is shown with: by its address first, its name otherwise. */
-export function markOf(name: string, baseUrl: string): Mark | null {
+function markOf(name: string, baseUrl: string): Mark | null {
   const where = `${baseUrl} ${name}`.toLowerCase()
   if (where.includes('generativelanguage.googleapis') || where.includes('gemini') || where.includes('google'))
     return 'gemini'

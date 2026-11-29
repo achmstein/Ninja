@@ -28,7 +28,7 @@ export function movementTime(m: MovementView): string {
 }
 
 /** Posted a minute or more after it happened: the posting time is worth saying */
-export function postedLater(m: MovementView): boolean {
+function postedLater(m: MovementView): boolean {
   return m.occurredAt != null && new Date(m.recordedAt).getTime() - new Date(m.occurredAt).getTime() >= 60_000
 }
 

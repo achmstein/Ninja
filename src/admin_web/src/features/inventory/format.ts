@@ -110,11 +110,6 @@ export function referenceLabel(reference: string | null | undefined, t: Translat
   return key && id ? t(key, { id }) : reference
 }
 
-/** Movements posted by the sale handler carry the literal actor "system" */
-export function actorLabel(actor: string | null | undefined, t: Translate): string {
-  return actor === 'system' ? t('systemActor') : (actor ?? '')
-}
-
 /** A cost this far from the last receipt's is worth a look (the server's ReceiptProposalValidator uses the same) */
 const PRICE_CHANGE_THRESHOLD = 10
 

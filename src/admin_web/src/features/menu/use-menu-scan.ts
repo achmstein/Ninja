@@ -11,7 +11,7 @@ import { useAiAvailable } from '@/features/assistant/assist/use-ai-available'
 import { scanMenuMutation } from './api/mutations'
 
 /** Pages per scan, the server's own cap (MenuScanner.MaxPages) */
-export const MENU_SCAN_MAX_PAGES = 8
+const MENU_SCAN_MAX_PAGES = 8
 
 /**
  * Pick the menu's pages — photos, a PDF, or both — shrink them, send them

@@ -44,7 +44,7 @@ function getSnapshot() {
 }
 
 /** Running from the home screen (Chromium display-mode, or Safari's flag). */
-export function isStandalone(): boolean {
+function isStandalone(): boolean {
   if (typeof window === 'undefined') return false
   try {
     return (
@@ -76,7 +76,7 @@ export function isIPad(): boolean {
  * `beforeinstallprompt` never fires. iPadOS Safari calls itself a Mac, so
  * that case falls back to touch support.
  */
-export function isIos(): boolean {
+function isIos(): boolean {
   if (typeof navigator === 'undefined') return false
   try {
     const ua = navigator.userAgent ?? ''

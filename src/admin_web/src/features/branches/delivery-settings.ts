@@ -11,7 +11,7 @@ const amount = (max: number) =>
     .pipe(z.number().min(0).max(max))
 
 /** How a branch delivers, as the owner types it: one radius, one fee, one minimum */
-export const deliverySettingsSchema = z.object({
+const deliverySettingsSchema = z.object({
   radius: amount(100),
   fee: amount(100_000),
   minimum: amount(1_000_000),

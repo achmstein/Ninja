@@ -11,9 +11,7 @@ export const REQUEST_RECEIPT_TO_PAY = 3
 /** Switch the stay to another rate option; the option's code travels in optionCode */
 export const REQUEST_CHANGE_OPTION = 6
 
-export const REQUEST_STATUS_PENDING = 1
 export const REQUEST_STATUS_ACKNOWLEDGED = 2
-export const REQUEST_STATUS_COMPLETED = 3
 
 export type ServiceRequest = {
   id: number

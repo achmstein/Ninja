@@ -1,6 +1,6 @@
 import { createOidc } from '@ninja/web-core/oidc'
 
-export { getBranchClaim, getRealmRoles, holdsAllBranches, isOwner, loginPageParams } from '@ninja/web-core/oidc'
+export { getRealmRoles, isOwner, loginPageParams } from '@ninja/web-core/oidc'
 
 // The back office signs in against its business's realm
 const oidc = createOidc({
@@ -10,4 +10,4 @@ const oidc = createOidc({
   brandRealm: true,
 })
 
-export const { clientId, getAuthority, getOidcConfig, getStoredUser } = oidc
+export const { getOidcConfig, getStoredUser } = oidc

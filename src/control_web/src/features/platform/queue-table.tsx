@@ -28,7 +28,7 @@ import { cancelPlatformJobMutation } from './api/mutations'
 import { getPlatformJobsOptions, getPlatformJobsQueryKey, getTenantQueryKey } from './api/queries'
 
 /** The verb a job carries, in the admin's language. */
-export const jobActionKey: Record<string, TranslationKey> = {
+const jobActionKey: Record<string, TranslationKey> = {
   provision: 'jobProvision',
   destroy: 'jobDestroy',
   stop: 'jobStop',

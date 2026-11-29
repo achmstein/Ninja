@@ -80,7 +80,7 @@ export function orderSignature(
 }
 
 /** A line's unit price before its options: what Ordering expects, as the Flutter app sends it. */
-export function basePrice(line: Pick<CartLine, 'price' | 'customizations'>): number {
+function basePrice(line: Pick<CartLine, 'price' | 'customizations'>): number {
   return line.price - line.customizations.reduce((sum, c) => sum + c.priceAdjustment, 0)
 }
 

@@ -20,7 +20,7 @@ const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
  * the internet is down leaves the query in error with its last data, and
  * that data is exactly what a reload offline needs
  */
-export function isPersistedQuery(query: Pick<Query, 'queryKey' | 'state'>): boolean {
+function isPersistedQuery(query: Pick<Query, 'queryKey' | 'state'>): boolean {
   const id = (query.queryKey[0] as { _id?: unknown } | undefined)?._id
   return query.state.data !== undefined && typeof id === 'string' && PERSISTED.has(id)
 }

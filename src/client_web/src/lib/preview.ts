@@ -7,8 +7,8 @@
 import { useSyncExternalStore } from 'react'
 import type { BrandThemeInput } from '@/lib/brand-theme'
 
-export type PreviewScheme = 'light' | 'dark'
-export type PreviewLanguage = 'en' | 'ar'
+type PreviewScheme = 'light' | 'dark'
+type PreviewLanguage = 'en' | 'ar'
 
 export type Preview = {
   active: boolean

@@ -69,7 +69,7 @@ const kindIcon: Record<number, LucideIcon> = {
 
 /** Whether a place already has a bill on the floor: a stay's bill names the
  *  stay, a table's bill names the place. */
-export function hasBill(place: PlaceViewModel, tickets: TicketSummary[]): boolean {
+function hasBill(place: PlaceViewModel, tickets: TicketSummary[]): boolean {
   const id = toNumber(place.id)
   return tickets.some((ticket) => toNumber(ticket.placeId) === id)
 }

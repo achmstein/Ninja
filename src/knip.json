@@ -1,0 +1,61 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [
+        "scripts/*.mjs"
+      ],
+      "project": [
+        "scripts/**"
+      ]
+    },
+    "site_web": {
+      "entry": [
+        "src/entry-server.tsx",
+        "scripts/*.mjs"
+      ]
+    },
+    "client_web": {
+      "entry": [
+        ".mock/main.tsx",
+        ".mock/*.{ts,mjs}"
+      ]
+    },
+    "pos_web": {
+      "entry": [
+        ".mock/main.tsx",
+        ".mock/*.{ts,mjs}"
+      ]
+    },
+    "web-packages/*": {}
+  },
+  "ignore": [
+    "**/public/**",
+    "**/src/components/ui/**",
+    "**/routeTree.gen.ts",
+    "web-packages/api/src/gen/**",
+    "site_web/demo/**"
+  ],
+  "ignoreDependencies": [
+    "@eslint/js",
+    "@tanstack/eslint-plugin-query",
+    "@trivago/prettier-plugin-sort-imports",
+    "eslint-plugin-react-hooks",
+    "eslint-plugin-react-refresh",
+    "globals",
+    "prettier",
+    "prettier-plugin-tailwindcss",
+    "typescript-eslint",
+    "tailwindcss",
+    "tw-animate-css",
+    "@mapbox/mapbox-gl-rtl-text",
+    "sharp"
+  ],
+  "ignoreUnresolved": [
+    "@/components/ui/button",
+    "@/components/ui/input"
+  ],
+  "rules": {
+    "duplicates": "off"
+  }
+}

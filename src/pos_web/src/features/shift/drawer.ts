@@ -2,7 +2,7 @@ import type { ShiftView } from '@ninja/api/sales/types.gen'
 import { toNumber } from '@/lib/money'
 
 /** One term of the drawer sum: added (+1) or taken away (−1) */
-export type DrawerTerm = {
+type DrawerTerm = {
   key:
     | 'openingFloat'
     | 'cashTakenNet'

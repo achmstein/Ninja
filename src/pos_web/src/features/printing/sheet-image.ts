@@ -1,7 +1,7 @@
 import { getFontEmbedCSS, toPng } from 'html-to-image'
 
 /** A roll's printable width at 203 dpi (72 mm): the dots the connector prints */
-export const PRINT_DOTS = 576
+const PRINT_DOTS = 576
 
 /**
  * The print stylesheet's look for a .receipt-sheet (styles/index.css), put

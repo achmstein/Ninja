@@ -5,11 +5,10 @@ import { type ChipTone } from '@/components/status-chip'
 export type RiderPresence = 'Online' | 'Quiet' | 'Off'
 
 /** A history row's stage: the delivery's own while it stayed theirs, or how it left them */
-export type RiderStage = 'Assigned' | 'OnTheWay' | 'Delivered' | 'Failed' | 'Returned' | 'TakenBack' | 'GivenToOther'
+type RiderStage = 'Assigned' | 'OnTheWay' | 'Delivered' | 'Failed' | 'Returned' | 'TakenBack' | 'GivenToOther'
 
 /** One step of a delivery's history */
-export type DeliveryAction =
-  'Assigned' | 'Unassigned' | 'Reassigned' | 'Out' | 'Delivered' | 'Failed' | 'Returned' | 'CashIn'
+type DeliveryAction = 'Assigned' | 'Unassigned' | 'Reassigned' | 'Out' | 'Delivered' | 'Failed' | 'Returned' | 'CashIn'
 
 /** The widest window the history endpoint takes, in days */
 export const MAX_HISTORY_DAYS = 93

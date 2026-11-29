@@ -3,7 +3,7 @@ const ARABIC = '٠١٢٣٤٥٦٧٨٩'
 /** Characters that belong inside a number: grouping and decimal marks in both scripts */
 const NUMBER_MARKS = '.,٫٬'
 
-export type OdometerCell = { kind: 'digit'; value: number; digits: string } | { kind: 'mark'; value: string }
+type OdometerCell = { kind: 'digit'; value: number; digits: string } | { kind: 'mark'; value: string }
 export type OdometerRun = { kind: 'number'; cells: OdometerCell[] } | { kind: 'text'; value: string }
 
 /**

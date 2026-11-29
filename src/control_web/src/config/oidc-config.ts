@@ -10,6 +10,6 @@ const oidc = createOidc({
   brandRealm: false,
 })
 
-export const { clientId, getStoredUser } = oidc
+export const { getStoredUser } = oidc
 export const authority = oidc.getAuthority()
 export const oidcConfig = oidc.getOidcConfig()

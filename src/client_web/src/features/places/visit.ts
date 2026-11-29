@@ -29,7 +29,7 @@ export function bookablePlaces(
 }
 
 /** The branch's bookable places, live — one query the tab and the nav share. */
-export function useBookablePlaces() {
+function useBookablePlaces() {
   const features = useFeatures()
   const scope = useBranchScope()
   return useQuery({

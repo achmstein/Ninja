@@ -23,7 +23,7 @@ const CACHE_KEY = 'ninja-brand'
 const APP = 'client'
 const BOOT_TIMEOUT_MS = 2500
 
-export const ALL_FEATURES: TenantFeatures = {
+const ALL_FEATURES: TenantFeatures = {
   reservations: true,
   timeBilling: true,
   loyalty: true,
@@ -38,7 +38,7 @@ export const ALL_FEATURES: TenantFeatures = {
   callCentre: false,
 }
 
-export const brandQueryOptions = () => ({
+const brandQueryOptions = () => ({
   ...getTenantOptions(),
   staleTime: Infinity,
   gcTime: Infinity,
@@ -92,7 +92,7 @@ const phoneCountryNow = (): string => brandNow()?.locale.country ?? ''
 let brandCache: QueryClient | null = null
 
 /** The brand as the cache holds it now, for code outside React; undefined before it is known */
-export function brandNow(): Brand | undefined {
+function brandNow(): Brand | undefined {
   return brandCache?.getQueryData<Brand>(brandQueryKey())
 }
 
@@ -170,7 +170,7 @@ export async function bootBrand(queryClient: QueryClient) {
 }
 
 /** Head tags and theme tokens for this brand. */
-export function applyBrand(brand: Brand) {
+function applyBrand(brand: Brand) {
   // The language the business's setting allows: its only one, else its default until the customer picks
   const language = useLanguage.getState().followBusiness(brand.locale)
   // Which Arabic the business speaks, and the light or dark a person who never chose starts in
@@ -222,7 +222,7 @@ export function useBrandName(): string {
   return brandDisplayName(brand, language)
 }
 
-export function brandDisplayName(brand: Brand | undefined, language: Language): string {
+function brandDisplayName(brand: Brand | undefined, language: Language): string {
   if (!brand) return ''
   return (language === 'ar' ? brand.name.ar : brand.name.en) || brand.name.en || brand.name.ar || ''
 }
@@ -251,7 +251,7 @@ export function wordmarkFor(
 }
 
 /** The square mark for a colour scheme; the dark one falls back to the light one. */
-export function logoFor(brand: Brand | undefined, scheme: ResolvedTheme): string | null {
+function logoFor(brand: Brand | undefined, scheme: ResolvedTheme): string | null {
   if (!brand) return null
   return (scheme === 'dark' ? brand.logoDarkUrl : null) ?? brand.logoUrl ?? null
 }
@@ -279,9 +279,4 @@ export function useFeatures(): TenantFeatures {
  */
 export function useIsCloudKitchen(): boolean {
   return useBrand()?.businessType === 'cloud_kitchen'
-}
-
-/** Where customers open the menu; this origin when provisioning has not said. */
-export function useCustomerOrigin(): string {
-  return useBrand()?.customerUrl ?? window.location.origin
 }

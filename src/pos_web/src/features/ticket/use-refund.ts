@@ -15,7 +15,7 @@ import {
 } from './api/queries'
 import { ACCOUNT_TENDER, BASE_TENDERS } from './tenders'
 
-export type RefundHolder = { id: string; name: string }
+type RefundHolder = { id: string; name: string }
 
 /** A line that can still come back: what is left of it, and how much of that is picked */
 export type RefundEntry = { line: TicketLineView; id: number; left: number; picked: number }

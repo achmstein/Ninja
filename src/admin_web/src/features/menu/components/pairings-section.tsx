@@ -20,7 +20,7 @@ import { listItemsQueryKey } from '../api/queries'
 import { itemPictureUrl } from '../pictures'
 
 /** Catalog refuses more; a handful is a suggestion, more is the menu again. */
-export const MAX_PAIRINGS = 4
+const MAX_PAIRINGS = 4
 
 type PairingsSectionProps = {
   item: CatalogItemDto

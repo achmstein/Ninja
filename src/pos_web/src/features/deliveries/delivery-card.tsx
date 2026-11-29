@@ -109,7 +109,7 @@ export function DeliveryCard({ order, onOpen }: { order: BoardDelivery; onOpen: 
 }
 
 /** "Sent from Downtown · Sara": a phone delivery another branch's till took and sent here */
-export function useSentFrom() {
+function useSentFrom() {
   const t = useT()
   const branchName = useBranchName()
   return (order: { takenAtBranchId?: number | string | null; takenByName?: string | null }) => {

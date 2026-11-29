@@ -3,7 +3,7 @@ import { toNumber } from '@/lib/money'
 import { lineKey, type SaleLine } from './cart'
 
 /** One thing that differs at the other branch, as the review lists it */
-export type PriceReviewItem =
+type PriceReviewItem =
   | { kind: 'changed'; key: string; line: SaleLine; from: number; to: number }
   | { kind: 'soldOut'; key: string; line: SaleLine }
   | { kind: 'optionsOut'; key: string; line: SaleLine; optionIds: number[] }

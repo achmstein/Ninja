@@ -24,10 +24,10 @@ function brandAuthority(): string | null {
   }
 }
 
-export function getAuthority(): string {
+function getAuthority(): string {
   return brandAuthority() ?? `${keycloakUrl}/realms/${realm}`
 }
-export const clientId = 'client-web'
+const clientId = 'client-web'
 
 export function getOidcConfig(): AuthProviderProps {
   const authority = getAuthority()

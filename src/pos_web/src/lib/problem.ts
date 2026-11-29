@@ -3,10 +3,10 @@ import type { TranslationKey, useT } from '@/lib/i18n'
 
 type Translate = ReturnType<typeof useT>
 
-export { isModuleOff, problemCode, problemStatus } from '@ninja/web-core/problem'
+export { isModuleOff, problemCode } from '@ninja/web-core/problem'
 
 /** Each code the till can meet, as the words for it */
-export const PROBLEM_KEYS: Record<string, TranslationKey> = {
+const PROBLEM_KEYS: Record<string, TranslationKey> = {
   'delivery.not_delivering': 'deliveryNotHere',
   'delivery.out_of_range': 'problemOutOfRange',
   'delivery.below_minimum': 'problemBelowMinimum',

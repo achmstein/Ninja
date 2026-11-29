@@ -31,7 +31,7 @@ const LIGHT = '#ffffff'
 const DARK = '#18181b'
 
 /** A file for a slot */
-export type SlotImage = { slot: ImageSlot; file: File }
+type SlotImage = { slot: ImageSlot; file: File }
 
 type Pending = {
   slot: ImageSlot

@@ -5,7 +5,7 @@ import type { Language } from '@/lib/i18n'
 import { normalizeName } from '@/lib/names'
 
 /** How many areas the picker lists at once */
-export const AREA_RESULTS = 8
+const AREA_RESULTS = 8
 
 /**
  * How well a name answers the words typed: 0 when it starts with them, 1 when

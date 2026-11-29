@@ -5,7 +5,7 @@ import { getActiveBranchId } from '@/stores/branch-store'
 import { noteServerDate } from './server-clock'
 
 // Version sent with every API call; generated clients require it explicitly.
-export const API_VERSION = '1.0'
+const API_VERSION = '1.0'
 
 // Single axios instance for all services. Every request goes through the BFF:
 // same-origin in production, proxied to it by the Vite dev server in
@@ -14,7 +14,7 @@ export const API_VERSION = '1.0'
 // No default Content-Type: axios sets application/json for object bodies on
 // its own, and a global default would override the multipart boundary on
 // file uploads (FormData posts then fail with 415).
-export const apiClient = axios.create({
+const apiClient = axios.create({
   params: { 'api-version': API_VERSION },
 })
 

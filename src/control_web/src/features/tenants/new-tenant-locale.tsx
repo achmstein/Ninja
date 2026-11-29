@@ -11,7 +11,7 @@ import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 
-export type LocaleValue = {
+type LocaleValue = {
   country: string
   currency: string
   timeZone: string

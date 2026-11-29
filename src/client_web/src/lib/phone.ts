@@ -15,7 +15,7 @@ import {
 } from 'libphonenumber-js/mobile'
 
 /** Arabic-Indic (٠-٩) and Persian (۰-۹) digits as 0-9; everything else untouched. */
-export function toLatinDigits(text: string): string {
+function toLatinDigits(text: string): string {
   return text.replace(/[٠-٩۰-۹]/g, (ch) => {
     const code = ch.charCodeAt(0)
     return String(code >= 0x06f0 ? code - 0x06f0 : code - 0x0660)
@@ -49,7 +49,7 @@ function region(country: string): CountryCode | undefined {
  * against its own country code when it carries one. Undefined when it spells
  * none; what comes back may still not be a real number (see isValidPhone).
  */
-export function readPhone(input: string | null | undefined, country: string): PhoneNumber | undefined {
+function readPhone(input: string | null | undefined, country: string): PhoneNumber | undefined {
   let text = clean(input ?? '')
   if (!text) return undefined
   // +020…, as some forms and contact books write +20: no country code starts with a zero

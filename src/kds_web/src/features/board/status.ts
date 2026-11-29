@@ -3,8 +3,8 @@
 // should take, red once it is the order someone is about to ask about.
 // Slower tiers than the till's pending queue (2/3 min): that one measures
 // a cashier's tap, this one measures actually making the thing.
-export const WARN_AFTER_MINUTES = 5
-export const DELAYED_AFTER_MINUTES = 10
+const WARN_AFTER_MINUTES = 5
+const DELAYED_AFTER_MINUTES = 10
 
 export type OrderUrgency = 'fresh' | 'warning' | 'delayed'
 

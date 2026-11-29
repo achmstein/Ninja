@@ -106,7 +106,7 @@ export function columnAt(scrollLeft: number, width: number, count: number): numb
 }
 
 /** A two-finger pinch: closing to under this share of the start distance zooms out, opening past its inverse zooms in. */
-export const PINCH_OUT = 0.78
+const PINCH_OUT = 0.78
 
 export function pinchIntent(startDistance: number, distance: number): 'out' | 'in' | null {
   if (startDistance <= 0) return null

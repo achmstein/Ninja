@@ -22,7 +22,7 @@ import { useDockRowShown } from './use-dock-row'
  * it sits under the tray, one slab with it; on every other tab it is the
  * whole dock (NinjaNavDock).
  */
-export function NinjaNav({ className }: { className?: string }) {
+function NinjaNav({ className }: { className?: string }) {
   const t = useT()
   const visitTab = useVisitTab()
   const pathname = useRouterState({ select: (s) => (s.resolvedLocation ?? s.location).pathname })

@@ -15,7 +15,7 @@ export const BOARD_LANES: readonly BoardLane[] = ['waiting', 'withRiders', 'comi
 type Boardable = Parameters<typeof laneOf>[0]
 
 /** The column a delivery stands in; null once it is settled (off the board) */
-export function boardLaneOf(order: Boardable): BoardLane | null {
+function boardLaneOf(order: Boardable): BoardLane | null {
   switch (laneOf(order)) {
     case 'waiting':
       return 'waiting'

@@ -2,21 +2,11 @@ import { createStaffBrand, useBrand, type Brand, type FeatureKey } from '@ninja/
 import { applyBrandTheme } from '@ninja/web-core/brand-theme'
 import { useLanguage } from '@/lib/i18n'
 
-export {
-  ALL_FEATURES,
-  brandDisplayName,
-  brandQueryKey,
-  brandQueryOptions,
-  useBrand,
-  useBrandName,
-  useFeatures,
-  type Brand,
-  type FeatureKey,
-} from '@ninja/web-core/brand'
+export { brandQueryKey, useBrand, useBrandName, useFeatures, type Brand, type FeatureKey } from '@ninja/web-core/brand'
 export { PLATFORM_NAME } from '@ninja/web-core/platform'
 
 // The back office: the business's name, mark and icons; prices and phone numbers in its currency and country
-export const { applyBrand, bootBrand, useBrandEffects } = createStaffBrand({
+export const { bootBrand, useBrandEffects } = createStaffBrand({
   useLanguage,
   app: 'admin',
   onApply: () => {

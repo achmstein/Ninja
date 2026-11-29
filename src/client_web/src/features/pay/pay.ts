@@ -13,7 +13,7 @@ export const SPLIT = { full: 0, items: 1, equal: 2, custom: 3 } as const
 export type SplitKind = keyof typeof SPLIT
 
 /** The most people an equal split divides by (OnlineShares.MaxParts). */
-export const MAX_PARTS = 50
+const MAX_PARTS = 50
 
 /** Two decimals, halves away from zero, like the server's Money. The nudge
  *  keeps a float's 1.005 (really 1.00499…) rounding up as the decimal does. */
@@ -80,7 +80,8 @@ export function paySummary(share: number, options: PayOptionsView): PaySummary {
 
 /** Why a bill cannot be paid now, as the server says it; each has a line
  *  of its own. "off" and "not-set-up" mean the business does not take payments
- *  at the table, which the guest is not told about. */
+ *  at the table, which the guest is not told about.
+ *  @public */
 export const PAY_WHY = [
   'off',
   'not-set-up',
@@ -104,7 +105,7 @@ export function defaultParts(people: number | string | null | undefined): number
 }
 
 /** The table the equal split draws: two seats at least, a dozen at most. */
-export const MIN_SEATS = 2
+const MIN_SEATS = 2
 export const MAX_SEATS = 12
 
 const clampSeats = (n: number) => Math.max(MIN_SEATS, Math.min(MAX_SEATS, Math.round(n)))

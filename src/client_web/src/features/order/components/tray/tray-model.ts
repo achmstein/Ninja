@@ -15,7 +15,7 @@ export type TraySummary = {
 }
 
 /** Two photos fit beside the total and the hold button on the narrowest phone; the rest are a count */
-export const TRAY_THUMBS = 2
+const TRAY_THUMBS = 2
 
 export function traySummary(lines: CartLine[], max = TRAY_THUMBS): TraySummary {
   // The newest first, so the item that just flew in sits at the front
@@ -35,8 +35,8 @@ export function traySummary(lines: CartLine[], max = TRAY_THUMBS): TraySummary {
 }
 
 /** A line swiped sideways this far (a share of its width), or flicked fast enough, is removed; otherwise it springs back. */
-export const SWIPE_REMOVE_SHARE = 0.4
-export const SWIPE_REMOVE_VELOCITY = 600
+const SWIPE_REMOVE_SHARE = 0.4
+const SWIPE_REMOVE_VELOCITY = 600
 
 export function swipeRemoves(offset: number, width: number, velocity: number): boolean {
   if (width <= 0) return false
@@ -44,8 +44,8 @@ export function swipeRemoves(offset: number, width: number, velocity: number): b
 }
 
 /** The tray opens when dragged up far enough or flicked up, and closes the same way down. */
-export const TRAY_DRAG_DISTANCE = 60
-export const TRAY_DRAG_VELOCITY = 400
+const TRAY_DRAG_DISTANCE = 60
+const TRAY_DRAG_VELOCITY = 400
 
 export function trayOpensAfterDrag(expanded: boolean, offsetY: number, velocityY: number): boolean {
   if (!expanded) return offsetY <= -TRAY_DRAG_DISTANCE || velocityY <= -TRAY_DRAG_VELOCITY

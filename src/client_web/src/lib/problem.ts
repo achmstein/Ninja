@@ -3,10 +3,10 @@ import type { TranslateParams, TranslationKey } from '@/lib/i18n'
 
 type Translate = (key: TranslationKey, params?: TranslateParams) => string
 
-export { isModuleOff, problemCode, problemStatus } from '@ninja/web-core/problem'
+export { isModuleOff } from '@ninja/web-core/problem'
 
 /** Each code a customer can meet, as the words for it */
-export const PROBLEM_KEYS: Record<string, TranslationKey> = {
+const PROBLEM_KEYS: Record<string, TranslationKey> = {
   'delivery.not_delivering': 'problemNotDelivering',
   'delivery.out_of_range': 'problemOutOfRange',
   'delivery.area_off': 'problemAreaOff',

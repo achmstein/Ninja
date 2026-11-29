@@ -141,15 +141,7 @@ export function MetricStrip({ children, className }: { children: ReactNode; clas
 }
 
 /** A period's values as a small line, its last point marked */
-export function Sparkline({
-  values,
-  tone = 'up',
-  className,
-}: {
-  values: number[]
-  tone?: 'up' | 'down'
-  className?: string
-}) {
+function Sparkline({ values, tone = 'up', className }: { values: number[]; tone?: 'up' | 'down'; className?: string }) {
   const w = 72
   const h = 26
   const max = Math.max(...values)
@@ -185,50 +177,6 @@ export function Sparkline({
 }
 
 /* ───────────── Money bar ───────────── */
-
-export type MoneyPart = {
-  key: string
-  label: ReactNode
-  value: number
-  display: ReactNode
-  /** A Tailwind background for its colour, e.g. bg-chart-1 */
-  color: string
-}
-
-/**
- * How a total splits (paid by cash, card, Talabat; spent on goods, wages,
- * the rest) as one bar of its parts and a legend with their amounts. Parts
- * of nothing are left out.
- */
-export function MoneyBar({ parts, className }: { parts: MoneyPart[]; className?: string }) {
-  const shown = parts.filter((p) => p.value > 0)
-  const total = shown.reduce((sum, p) => sum + p.value, 0)
-  if (total <= 0) return null
-  return (
-    <div className={cn('grid gap-3', className)}>
-      <div className='bg-muted flex h-2.5 gap-0.5 overflow-hidden rounded-full'>
-        {shown.map((p, i) => (
-          <motion.span
-            key={p.key}
-            className={cn('h-full first:rounded-s-full last:rounded-e-full', p.color)}
-            initial={{ width: 0 }}
-            animate={{ width: `${(p.value / total) * 100}%` }}
-            transition={{ ...SPRING, delay: i * 0.05 }}
-          />
-        ))}
-      </div>
-      <div className='grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]'>
-        {shown.map((p) => (
-          <div key={p.key} className='flex items-center gap-2'>
-            <span className={cn('size-2 shrink-0 rounded-full', p.color)} />
-            <span className='text-muted-foreground truncate'>{p.label}</span>
-            <span className='ms-auto font-medium tabular-nums'>{p.display}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
 
 /* ───────────── Settings ───────────── */
 

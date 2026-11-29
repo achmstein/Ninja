@@ -3,7 +3,7 @@ import { type TranslationKey } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 
 /** One term of the drawer sum: added (+1) or taken away (−1) */
-export type DrawerTerm = {
+type DrawerTerm = {
   key: string
   labelKey: TranslationKey
   sign: 1 | -1

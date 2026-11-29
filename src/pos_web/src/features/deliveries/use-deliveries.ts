@@ -29,8 +29,6 @@ import {
   getTillDeliveryQuoteOptions,
 } from './api/queries'
 
-export { laneOf, type DeliveryLane } from './delivery-format'
-
 /** A delivery on the board: an order that is one, its delivery never missing */
 export type BoardDelivery = DeliveryOrder & { delivery: DeliveryStaffView }
 

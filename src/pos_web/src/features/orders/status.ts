@@ -15,8 +15,8 @@ export function relativeTime(value: string | undefined, nowMs: number, t: Transl
 // backend reminder escalation (drinks move fast here): amber after 2
 // minutes, red once it's the 3-minute order the reminders are already
 // ringing about
-export const WARN_AFTER_MINUTES = 2
-export const DELAYED_AFTER_MINUTES = 3
+const WARN_AFTER_MINUTES = 2
+const DELAYED_AFTER_MINUTES = 3
 
 export type OrderUrgency = 'fresh' | 'warning' | 'delayed'
 

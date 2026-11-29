@@ -13,7 +13,7 @@ export type ReviewChoiceOption = {
 }
 
 /** An item's printed choices: "Size" and its options, each with its full price */
-export type ReviewChoice = {
+type ReviewChoice = {
   name: LocalizedValue
   options: ReviewChoiceOption[]
 }

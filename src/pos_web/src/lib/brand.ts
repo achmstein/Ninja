@@ -2,22 +2,11 @@ import { createStaffBrand, useBrand } from '@ninja/web-core/brand'
 import { applyBrandTheme } from '@ninja/web-core/staff-brand-theme'
 import { useLanguage } from '@/lib/i18n'
 
-export {
-  ALL_FEATURES,
-  brandDisplayName,
-  brandQueryKey,
-  brandQueryOptions,
-  useBrand,
-  useBrandName,
-  useFeatures,
-  type Brand,
-  type FeatureKey,
-} from '@ninja/web-core/brand'
-export { PLATFORM_NAME } from '@ninja/web-core/platform'
+export { brandQueryKey, useBrand, useBrandName, useFeatures, type FeatureKey } from '@ninja/web-core/brand'
 
 // The till: like the back office, and it asks for the brand again every five minutes and on
 // coming back to it, so a change the owner saves reaches a till left open without a reload
-export const { applyBrand, bootBrand, useBrandEffects } = createStaffBrand({
+export const { bootBrand, useBrandEffects } = createStaffBrand({
   useLanguage,
   app: 'pos',
   recheckMs: 5 * 60_000,

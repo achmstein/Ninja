@@ -12,7 +12,7 @@ import { getTenantAppQueryKey, getTenantQueryKey, listTenantsQueryKey } from './
  * endpoint would clear if left out (names, colour, domain, contact, notes,
  * locale) goes back as it is; the rest is left out, which leaves it.
  */
-export function recordAsIs(tenant: TenantDetail): UpdateTenantRequest {
+function recordAsIs(tenant: TenantDetail): UpdateTenantRequest {
   return {
     nameEn: tenant.nameEn,
     nameAr: tenant.nameAr,

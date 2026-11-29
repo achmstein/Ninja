@@ -47,7 +47,7 @@ export const CLOCK_SLACK_MS = 2 * 60_000
 /** The pill follows one order for this long at most */
 export const FOLLOW_FOR_MS = 45 * 60_000
 /** A delivery is followed to the door, for this long at most */
-export const FOLLOW_DELIVERY_FOR_MS = 2 * 60 * 60_000
+const FOLLOW_DELIVERY_FOR_MS = 2 * 60 * 60_000
 /** The order should be in the list by now; if not, the pill lets go */
 export const NOT_FOUND_AFTER_MS = 2 * 60_000
 

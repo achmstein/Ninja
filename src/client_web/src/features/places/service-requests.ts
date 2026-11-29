@@ -36,7 +36,7 @@ export type RequestState =
   /** Picked up: nothing to do but wait for them */
   | { phase: 'onTheWay'; id: number; by: string | null }
 
-export const MY_REQUESTS_KEY = ['my-service-requests'] as const
+const MY_REQUESTS_KEY = ['my-service-requests'] as const
 
 const successKey: Partial<Record<ServiceRequestType, TranslationKey>> = {
   [SERVICE_REQUEST.callWaiter]: 'waiterNotified',

@@ -1,7 +1,7 @@
 import { useBrand } from '@/lib/brand'
 
 /** What the money is called on a price tag, in each language: `12.50 EGP` / `12.50 ج.م`. */
-export const CURRENCY_LABELS: Record<string, { en: string; ar: string }> = {
+const CURRENCY_LABELS: Record<string, { en: string; ar: string }> = {
   EGP: { en: 'EGP', ar: 'ج.م' },
   SAR: { en: 'SAR', ar: 'ر.س' },
   AED: { en: 'AED', ar: 'د.إ' },
@@ -24,7 +24,7 @@ export const CURRENCY_LABELS: Record<string, { en: string; ar: string }> = {
   CAD: { en: 'CAD', ar: 'C$' },
 }
 
-export const DEFAULT_CURRENCY = 'EGP'
+const DEFAULT_CURRENCY = 'EGP'
 
 /** The tenant's currency (ISO 4217), as its brand says; pounds until the brand is known. */
 export function useCurrencyCode(): string {

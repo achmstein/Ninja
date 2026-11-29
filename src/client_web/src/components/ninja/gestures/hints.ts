@@ -4,6 +4,7 @@
  * storage is missing or refuses (a private window, blocked site data), the
  * page's own memory stands in, so a cue shows at most once per session.
  */
+/** @public every hint, of which HintKey is one */
 export const HINT_KEYS = ['swipe', 'zoom', 'holdAdd', 'tray'] as const
 export type HintKey = (typeof HINT_KEYS)[number]
 
@@ -42,7 +43,7 @@ export function createHintBook(storage: HintStorage | null, session: Set<string>
 }
 
 /** The browser's storage, or null where even asking for it throws. */
-export function browserStorage(): HintStorage | null {
+function browserStorage(): HintStorage | null {
   try {
     return typeof window === 'undefined' ? null : window.localStorage
   } catch {

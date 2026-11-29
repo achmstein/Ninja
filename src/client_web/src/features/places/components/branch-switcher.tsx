@@ -17,7 +17,7 @@ const STATE_META: Record<BranchState, { key: TranslationKey; dot: string }> = {
 }
 
 /** A branch's quiet facts on one line: open or not, and how far */
-export function BranchFacts({
+function BranchFacts({
   branch,
   meters,
   className,
@@ -46,7 +46,7 @@ export function BranchFacts({
 }
 
 /** The way there in Google Maps, for a branch the owner put on the map */
-export function DirectionsLink({ branch, className }: { branch: BranchResponse; className?: string }) {
+function DirectionsLink({ branch, className }: { branch: BranchResponse; className?: string }) {
   const t = useT()
   const point = pointOf(branch)
   if (!point) return null

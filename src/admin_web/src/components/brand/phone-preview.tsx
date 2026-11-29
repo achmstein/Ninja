@@ -1,16 +1,10 @@
-import { useEffect, useState } from 'react'
-import { Home, Moon, Receipt, Search, Sun, User } from 'lucide-react'
-import { PhoneFrame } from '@ninja/ui/phone-frame'
-import { brandTokens, ensureFontsLoaded, type BrandThemeInput } from '@ninja/web-core/brand-theme'
+import { useState } from 'react'
+import { Moon, Sun } from 'lucide-react'
+import { type BrandThemeInput } from '@ninja/web-core/brand-theme'
 import { useTheme } from '@ninja/web-core/theme'
 import type { Brand } from '@/lib/brand'
-import { logoFor, wordmarkFor, type Scheme } from '@/lib/brand-slots'
-import { formatMoney } from '@/lib/currency'
+import { type Scheme } from '@/lib/brand-slots'
 import { useLanguage, useT, type Language } from '@/lib/i18n'
-import { cn } from '@/lib/utils'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 
 export type PreviewDraft = BrandThemeInput & {
@@ -76,124 +70,4 @@ export function usePreviewState() {
   const [language, setLanguage] = useState<Language>(uiLanguage)
   const [scheme, setScheme] = useState<Scheme>(resolvedTheme)
   return { language, scheme, setLanguage, setScheme }
-}
-
-/**
- * The customer app's home, in miniature, painted with the draft's tokens:
- * the same CSS variables the app reads, set inline on the phone, so what
- * the form shows is what customers get once it is saved. Its own `dir` and
- * `.dark`, whatever the admin is set to.
- */
-export function PhonePreview({
-  draft,
-  language,
-  scheme,
-  className,
-}: {
-  draft: PreviewDraft
-  language: Language
-  scheme: Scheme
-  className?: string
-}) {
-  const t = useT()
-  const tokens = brandTokens(draft)
-  useEffect(
-    () => ensureFontsLoaded({ latin: tokens.fontLatin, arabic: tokens.fontArabic }),
-    [tokens.fontLatin, tokens.fontArabic]
-  )
-
-  const name = (language === 'ar' ? draft.name.ar : draft.name.en) || draft.name.en || draft.name.ar || ''
-  const wordmark = wordmarkFor(draft.brand, language, scheme)
-  const logo = logoFor(draft.brand, scheme)
-  const items = [
-    { name: t('previewLatte'), price: 65 },
-    { name: t('previewCroissant'), price: 45 },
-  ]
-  const style = {
-    ...(scheme === 'dark' ? { ...tokens.light, ...tokens.dark } : tokens.light),
-    fontFamily:
-      language === 'ar'
-        ? "var(--font-arabic, 'Cairo'), var(--font-latin, 'Inter'), system-ui, sans-serif"
-        : "var(--font-latin, 'Inter'), var(--font-arabic, 'Cairo'), system-ui, sans-serif",
-  } as React.CSSProperties
-
-  return (
-    <PhoneFrame scheme={scheme} className={className}>
-      <div
-        dir={language === 'ar' ? 'rtl' : 'ltr'}
-        lang={language}
-        style={style}
-        className={cn('bg-background text-foreground flex h-full flex-col', scheme === 'dark' && 'dark')}
-      >
-        <div
-          className='flex items-center gap-2 border-b px-4'
-          style={{ height: 'calc(var(--header-h, 3.5rem) * 0.8)' }}
-        >
-          {wordmark ? (
-            <img
-              src={wordmark.url}
-              alt=''
-              style={{
-                aspectRatio: `${wordmark.width} / ${wordmark.height}`,
-                height: 'calc(var(--wordmark-h, 1.75rem) * 0.8)',
-              }}
-              className='w-auto max-w-[60%] object-contain'
-            />
-          ) : (
-            <>
-              {logo ? (
-                <img src={logo} alt='' className='size-6 object-contain' />
-              ) : (
-                <span className='bg-primary text-primary-foreground grid size-6 place-items-center rounded-md text-xs font-semibold'>
-                  {name.trim().charAt(0).toUpperCase()}
-                </span>
-              )}
-              <span className='truncate font-semibold'>{name}</span>
-            </>
-          )}
-          <Badge variant='secondary' className='ms-auto'>
-            {t('initialBranches')}
-          </Badge>
-        </div>
-        <div className='flex-1 space-y-3 overflow-hidden p-4'>
-          <div className='flex gap-2'>
-            <Badge>{t('previewPopular')}</Badge>
-            <Badge variant='secondary'>{t('previewDrinks')}</Badge>
-            <Badge variant='outline'>{t('previewFood')}</Badge>
-            <Badge variant='outline'>{t('previewOffers')}</Badge>
-          </div>
-          {items.map((item) => (
-            <Card key={item.name} className='flex-row items-center gap-3 p-3'>
-              <div className='bg-muted aspect-square w-14 shrink-0 rounded-md' />
-              <div className='min-w-0 flex-1'>
-                <div className='truncate text-sm font-medium'>{item.name}</div>
-                <div className='text-muted-foreground text-xs'>{formatMoney(item.price, draft.currency, language)}</div>
-              </div>
-              <Button type='button' size='sm'>
-                {t('previewAdd')}
-              </Button>
-            </Card>
-          ))}
-        </div>
-        <div className='bg-card text-muted-foreground flex items-center justify-around border-t px-2 py-2 text-[10px]'>
-          <span className='text-primary flex flex-col items-center gap-0.5'>
-            <Home className='size-4' />
-            {t('previewHome')}
-          </span>
-          <span className='flex flex-col items-center gap-0.5'>
-            <Search className='size-4' />
-            {t('previewPopular')}
-          </span>
-          <span className='flex flex-col items-center gap-0.5'>
-            <Receipt className='size-4' />
-            {t('previewOrders')}
-          </span>
-          <span className='flex flex-col items-center gap-0.5'>
-            <User className='size-4' />
-            {t('previewProfile')}
-          </span>
-        </div>
-      </div>
-    </PhoneFrame>
-  )
 }

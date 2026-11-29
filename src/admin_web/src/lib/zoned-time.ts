@@ -6,7 +6,7 @@
  */
 
 /** The platform's zone when a business never set one (TenantClock's default). */
-export const DEFAULT_TIME_ZONE = 'Africa/Cairo'
+const DEFAULT_TIME_ZONE = 'Africa/Cairo'
 
 /** A calendar date with no time and no zone: a business day's name. */
 export type PlainDate = { year: number; month: number; day: number }
@@ -105,10 +105,6 @@ export function addDays(date: PlainDate, days: number): PlainDate {
 /** Whole days from `a` to `b` (positive when b is later). */
 export function daysBetween(a: PlainDate, b: PlainDate): number {
   return Math.round((Date.UTC(b.year, b.month - 1, b.day) - Date.UTC(a.year, a.month - 1, a.day)) / 86_400_000)
-}
-
-export function comparePlainDates(a: PlainDate, b: PlainDate): number {
-  return daysBetween(b, a)
 }
 
 /** yyyy-MM-dd, the form the Sales daily report names its days by. */

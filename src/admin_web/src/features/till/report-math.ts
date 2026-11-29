@@ -138,7 +138,7 @@ export function statementAddsUp(lines: StatementLine[]): boolean {
   return true
 }
 
-export type TenderRow = {
+type TenderRow = {
   name: TenderName
   value: number
   labelKey: TranslationKey

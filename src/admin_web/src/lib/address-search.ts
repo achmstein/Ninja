@@ -8,7 +8,7 @@ import { nearParam, newSearchSession, SEARCH_DEBOUNCE_MS, searchable, type LatLn
 export { googleWebKey, type LatLng } from './maps'
 
 /** What `text` reads once it has stood still for `ms` */
-export function useDebounced<T>(value: T, ms = SEARCH_DEBOUNCE_MS): T {
+function useDebounced<T>(value: T, ms = SEARCH_DEBOUNCE_MS): T {
   const [settled, setSettled] = useState(value)
   useEffect(() => {
     const id = window.setTimeout(() => setSettled(value), ms)

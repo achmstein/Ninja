@@ -53,7 +53,3 @@ export function Notice({
     </div>
   )
 }
-
-/** The notice's way on: a full-width pill in the business's colour */
-export const noticeAction =
-  'bg-primary text-primary-foreground flex h-11 w-full items-center justify-center gap-2 rounded-full text-body font-bold transition-transform active:scale-[0.98] motion-reduce:transform-none'

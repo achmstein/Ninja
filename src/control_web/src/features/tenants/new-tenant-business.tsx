@@ -6,7 +6,7 @@ import { useT, type TranslationKey } from '@/lib/i18n'
 import type { ModuleName } from '@/lib/tenant'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 
-export const BUSINESS_TYPES: BusinessType[] = ['CoffeeShop', 'Restaurant', 'CloudKitchen', 'GameStation', 'Other']
+const BUSINESS_TYPES: BusinessType[] = ['CoffeeShop', 'Restaurant', 'CloudKitchen', 'GameStation', 'Other']
 
 const LOOK: Record<BusinessType, { icon: LucideIcon; label: TranslationKey; about: TranslationKey }> = {
   CoffeeShop: { icon: Coffee, label: 'businessCoffeeShop', about: 'businessCoffeeShopAbout' },

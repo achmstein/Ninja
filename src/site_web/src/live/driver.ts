@@ -5,7 +5,7 @@
  * motion. A step that cannot find its control is skipped: the app may have
  * changed, and the demo should carry on rather than stop.
  */
-export type Step =
+type Step =
   | { do: 'wait'; ms: number }
   /** Tap the first control whose accessible name or text matches */
   | { do: 'tap'; find: string | RegExp; in?: string; nth?: number }

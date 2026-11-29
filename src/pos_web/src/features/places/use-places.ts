@@ -43,11 +43,11 @@ import { isOpenReservation, PLACE_ROOM, STAY_RUNNING } from './status'
 /** Orders names the way people read them: digit runs compare by value, so
  *  "Room 2" comes before "Room 10", and letter case does not matter. */
 /** The name places are ordered by in either language: the English one, else the Arabic (as the server orders them) */
-export function orderName(name: { en?: string | null; ar?: string | null } | null | undefined): string {
+function orderName(name: { en?: string | null; ar?: string | null } | null | undefined): string {
   return name?.en?.trim() || name?.ar?.trim() || ''
 }
 
-export function naturalCompare(a: string, b: string): number {
+function naturalCompare(a: string, b: string): number {
   return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
 }
 

@@ -45,7 +45,7 @@ export function isCancelled(status: string | undefined | null): boolean {
 }
 
 // OrderSource enum names from Ordering.Domain
-export const orderSourceKeys: Record<string, TranslationKey> = {
+const orderSourceKeys: Record<string, TranslationKey> = {
   Customer: 'sourceCustomer',
   Guest: 'sourceGuest',
   Pos: 'sourcePos',
@@ -108,8 +108,8 @@ export function relativeTime(
 // KDS-style aging, matched to the backend reminder escalation (drinks move
 // fast here): amber after 2 minutes, red once it's the 3-minute order the
 // reminders are already ringing about
-export const WARN_AFTER_MINUTES = 2
-export const DELAYED_AFTER_MINUTES = 3
+const WARN_AFTER_MINUTES = 2
+const DELAYED_AFTER_MINUTES = 3
 
 type OrderUrgency = Urgency
 

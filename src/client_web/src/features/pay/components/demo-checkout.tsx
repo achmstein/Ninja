@@ -17,8 +17,8 @@ import { cancelOnlinePaymentMutation, simulateOnlinePaymentMutation } from '../a
 import { getOnlinePaymentOptions } from '../api/queries'
 
 /** The test cards, as payment providers' sandboxes name them. */
-export const APPROVED_CARD = '4242424242424242'
-export const DECLINED_CARD = '4000000000000002'
+const APPROVED_CARD = '4242424242424242'
+const DECLINED_CARD = '4000000000000002'
 
 const digits = (value: string) => value.replace(/\D/g, '')
 

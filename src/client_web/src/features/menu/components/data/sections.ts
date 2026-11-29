@@ -111,7 +111,7 @@ export function coverItem(section: MenuSectionData): CatalogItemDto | null {
   return section.items.find(hasPhoto) ?? null
 }
 
-export const POSTER_TONES = ['primary', 'secondary', 'deep'] as const
+const POSTER_TONES = ['primary', 'secondary', 'deep'] as const
 export type PosterTone = (typeof POSTER_TONES)[number]
 
 /** The colour block a poster gives its nth block: primary, accent, a darkened primary, and round again (the masthead is block 0). */

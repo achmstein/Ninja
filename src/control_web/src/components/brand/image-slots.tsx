@@ -34,7 +34,7 @@ type ImageSlotFieldProps = {
 }
 
 /** One image slot: the picture (or an empty tile), upload, remove. The dark slots sit on a dark tile so a light logo reads. */
-export function ImageSlotField({ slot, src, busy, onUpload, onRemove, hint }: ImageSlotFieldProps) {
+function ImageSlotField({ slot, src, busy, onUpload, onRemove, hint }: ImageSlotFieldProps) {
   const t = useT()
   const input = useRef<HTMLInputElement>(null)
   const dark = slot.endsWith('-dark')

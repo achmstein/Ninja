@@ -8,7 +8,7 @@ import { isAxiosError } from 'axios'
 export type ClaimProblem =
   'invalid' | 'expired' | 'used' | 'emailTaken' | 'socialTaken' | 'badEmail' | 'weakPassword' | 'tooMany' | 'failed'
 
-export const MIN_CLAIM_PASSWORD = 8
+const MIN_CLAIM_PASSWORD = 8
 
 type ErrorBody = { reason?: string; field?: string } | undefined
 
