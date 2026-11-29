@@ -9,9 +9,8 @@ import { byDistance, type LatLng, pointOf, useMyLocation } from '@/lib/geo'
 import { useLocalized, useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
 import { useHandler } from '@/lib/use-handler'
-import { useCart } from '@/features/order/cart'
-import { moveLines, type OrderMove } from '@/features/order/order-move'
-import { useAtBranch } from '@/features/places/at-branch'
+import { useCart, moveLines, type OrderMove } from '@/features/order/public'
+import { useAtBranch } from './at-branch'
 
 /**
  * Moving the app to another branch, the order with it: the branch is set

@@ -15,7 +15,7 @@ import { Badge } from '@ninja/ui/badge'
 import { Button } from '@ninja/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@ninja/ui/dropdown-menu'
 import { useLanguage, useT } from '@/lib/i18n'
-import { BillTitle } from '@/features/deliveries/bill-title'
+import { BillTitle } from '@/features/deliveries/public'
 
 /**
  * The bill's header row, ruled off like the sale pad's: the way back, the place, then

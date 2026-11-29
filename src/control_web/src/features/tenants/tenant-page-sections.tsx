@@ -43,7 +43,7 @@ import {
 import { Spinner } from '@/components/ui/spinner'
 import { PageHeader } from '@/components/page-header'
 import { KindBadge, StatusBadge, SubscriptionBadge, UpdateBadge } from '@/components/tenant-badges'
-import { JobLabel } from '@/features/platform/queue-table'
+import { JobLabel } from '@/features/platform/public'
 import {
   BringBackDialog,
   ConvertDialog,

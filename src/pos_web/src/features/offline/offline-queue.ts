@@ -6,7 +6,7 @@ import { apiClient } from '@/lib/api-client'
 import { translate } from '@/lib/i18n'
 import { isConnectionError, networkStatus } from '@/lib/network-status'
 import { problemMessage } from '@/lib/problem'
-import { toBasketItems } from '@/features/sale/basket-items'
+import { toBasketItems } from '@/features/sale/public'
 import {
   drainSales,
   provisionalNumber,

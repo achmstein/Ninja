@@ -6,7 +6,7 @@ import { useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { TICKET_TYPE_COUNTER, TICKET_TYPE_TABLE } from '@/lib/ticket-types'
 import { toast } from '@/lib/toast'
-import type { MoveTarget } from '@/features/ticket/move-target-dialog'
+import type { MoveTarget } from '@/features/ticket/public'
 import {
   assignOrderCustomerMutation,
   assignTicketLinesCustomerMutation,

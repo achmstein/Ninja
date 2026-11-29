@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { EntitySheet } from '@/components/entity-sheet'
 import { LocalizedFields, LocalizedInput } from '@/components/localized-input'
-import { hasText } from '@/features/assistant/assist/helpers'
+import { hasText } from '@/features/assistant/public'
 import { importMenuMutation } from '../api/mutations'
 import { listCategoriesQueryKey, listItemsQueryKey } from '../api/queries'
 import {

@@ -16,9 +16,8 @@ import { Spinner } from '@/components/ui/spinner'
 import { AiButton } from '@/components/ai-button'
 import { EmptyState } from '@/components/empty-state'
 import { EntitySheet } from '@/components/entity-sheet'
-import { assistErrorMessage, assistRetryAfter } from '@/features/assistant/assist/errors'
-import { useAiAvailable } from '@/features/assistant/assist/use-ai-available'
-import { stockItemsQueryOptions } from '@/features/inventory/queries'
+import { assistErrorMessage, assistRetryAfter, useAiAvailable } from '@/features/assistant/public'
+import { stockItemsQueryOptions } from '@/features/inventory/public'
 import { proposeRecipesMutation, trackByUnitMutation } from '../api/mutations'
 import {
   getRecipeCostsQueryKey,

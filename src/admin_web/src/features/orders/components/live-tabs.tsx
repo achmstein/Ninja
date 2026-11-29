@@ -3,7 +3,7 @@ import { serviceRequestsKey } from '@/api/keys'
 import { useIsCloudKitchen } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
 import { PageTabs } from '@/components/page-tabs'
-import { serviceRequestsService } from '@/features/requests/service'
+import { serviceRequestsService } from '@/features/requests/public'
 import { getPendingOrdersOptions } from '../api/queries'
 
 /**

@@ -8,8 +8,8 @@ import { useLocalized, useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
 import { pillAction, pillCancel, sheetFooterClass } from '@/components/ui/ninja-sheet'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { useAtBranch } from '@/features/places/at-branch'
-import { moveToNearest, useSayOrderMoved } from '@/features/places/use-branch-switch'
+import { useAtBranch } from '../at-branch'
+import { moveToNearest, useSayOrderMoved } from '../use-branch-switch'
 
 /** When the customer last said "Not now": not asked again for a fortnight */
 const SNOOZE_KEY = 'ninja-location-primer'

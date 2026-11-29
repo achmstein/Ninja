@@ -3,7 +3,7 @@ import { useLocalized, useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Odometer } from '@/components/ninja/odometer'
 import { Slab } from '@/components/ninja/page/parts'
-import { hasOptions, PlaceIcon } from '@/features/places/places'
+import { hasOptions, PlaceIcon } from '../places'
 
 /** Seconds on the clock since it started */
 function elapsedSeconds(start: string | null | undefined, now: number): number {

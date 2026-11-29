@@ -1,0 +1,13 @@
+// What other features use of ticket: they import it from here, never from its files
+export { CancelledNote, PAID_DIM, PaidTag, mergeIdenticalLines } from './bill-lines'
+export { CancelLinesDialog, isCancellable } from './cancel-lines-dialog'
+export { CORRECTABLE_TENDERS, ChangeTenderDialog, type TenderFix } from './change-tender-dialog'
+export { DiscardTicketDialog } from './discard-dialog'
+export { DiscountDialog } from './discount-dialog'
+export { KitchenReprintDialog, useCanReprintKitchen } from './kitchen-reprint'
+export { MoveTargetDialog, type MoveTarget } from './move-target-dialog'
+export { SettleDialog, type SettleOutcome } from './settle-dialog'
+export { BASE_TENDERS, tenderLabelKey, type TenderName } from './tenders'
+export { useOnlinePayments } from './use-online-payments'
+export { useRefund } from './use-refund'
+export { VoidTicketDialog } from './void-dialog'

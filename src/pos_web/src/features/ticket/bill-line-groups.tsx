@@ -2,7 +2,7 @@ import { User } from 'lucide-react'
 import type { TicketLineView } from '@ninja/api/sales'
 import { useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
-import type { CardCustomer } from '@/features/customer/customer-card'
+import type { CardCustomer } from '@/features/customer/public'
 import { LineRow, mergeIdenticalLines } from './bill-lines'
 import type { PersonGroup } from './model/bill'
 

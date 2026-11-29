@@ -6,7 +6,7 @@ import { useBranchStore } from '@/stores/branch-store'
 import { useLocalized, useT } from '@/lib/i18n'
 import { pillAction } from '@/components/ui/ninja-sheet'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
-import { promotionPictureUrl } from '@/features/menu/components/item-picture'
+import { promotionPictureUrl } from '@/features/menu/public'
 import { getLivePromotionOptions } from '../api/queries'
 
 /** How many promotions the device remembers having shown: older ones are long over */

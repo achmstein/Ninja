@@ -8,10 +8,10 @@ import { useActivePlace, type StoredPlace } from '@/stores/place-store'
 import { useBranchScope, useBranches } from '@/lib/branch'
 import { useFeatures } from '@/lib/brand'
 import { useLocalized, useT } from '@/lib/i18n'
-import { useOrderDestination } from '@/features/delivery/order-destination'
-import { PLACE_ROOM, placeIcon } from '@/features/places/places'
-import { useActiveStay, useMyHold, useMyStays } from '@/features/places/stays'
+import { useOrderDestination } from '@/features/delivery/public'
 import { listPlacesOptions } from './api/queries'
+import { PLACE_ROOM, placeIcon } from './places'
+import { useActiveStay, useMyHold, useMyStays } from './stays'
 
 /**
  * The places a customer may book: in service, and offering something the

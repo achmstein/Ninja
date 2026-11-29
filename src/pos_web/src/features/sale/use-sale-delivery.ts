@@ -4,7 +4,7 @@ import { translate } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { isModuleOff } from '@/lib/problem'
 import { toast } from '@/lib/toast'
-import { useTillDeliveryQuote } from '@/features/deliveries/use-deliveries'
+import { useTillDeliveryQuote } from '@/features/deliveries/public'
 import { useSale, type SaleCustomer } from './cart'
 import { chargedZone, deliveryFeeOf, deliveryReadiness, zoneGone } from './sale-delivery'
 

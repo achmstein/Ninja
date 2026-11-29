@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom'
 import { useLocale, useLocalized, useT } from '@/lib/i18n/index'
-import type { OfflineSale } from '@/features/offline/offline-replay'
+import type { OfflineSale } from '@/features/offline/public'
 
 /**
  * The kitchen's copy of a sale taken while the server was out of reach:

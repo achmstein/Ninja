@@ -12,7 +12,7 @@ import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { Field, SwitchRow } from '@/components/field'
-import { customersService, type StaffRole } from '@/features/customers/services/customers-service'
+import { customersService, type StaffRole } from '@/features/customers/public'
 import { getAllBranchesOptions } from '../api/queries'
 import { staffError } from '../staff-errors'
 

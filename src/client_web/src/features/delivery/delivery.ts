@@ -6,9 +6,9 @@ import type { BranchResponse } from '@ninja/api/tenant'
 import { GUEST_OWNER, useDeliveryStore, type DeliveryAddress } from '@/stores/delivery-store'
 import { useBranches, useSelectedBranch } from '@/lib/branch'
 import { useFeatures } from '@/lib/brand'
-import type { OrderDestination } from '@/features/delivery/order-destination'
-import { useAtBranch } from '@/features/places/at-branch'
+import { useAtBranch } from '@/features/places/public'
 import { getDeliveryQuoteOptions, getMyAddressesOptions, resolveDeliveryBranchOptions } from './api/queries'
+import type { OrderDestination } from './order-destination'
 
 /** What stands in the way of a delivery, for the tray to say */
 export type DeliveryProblem = 'signIn' | 'address' | 'checking' | 'quoteFailed' | 'range' | 'areaOff' | 'minimum' | null

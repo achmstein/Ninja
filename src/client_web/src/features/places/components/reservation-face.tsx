@@ -20,9 +20,9 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Beat } from '@/components/motion/beats'
 import { MorphButton, type MorphPhase } from '@/components/motion/morph-button'
-import { PlaceIcon, placeNameId } from '@/features/places/places'
 import { cancelMyReservationMutation } from '../api/mutations'
 import { getMyReservationsQueryKey, listPlacesQueryKey } from '../api/queries'
+import { PlaceIcon, placeNameId } from '../places'
 import { CountdownRing } from './countdown-ring'
 
 /** Under this many seconds left, the ring and the time turn to a warning */

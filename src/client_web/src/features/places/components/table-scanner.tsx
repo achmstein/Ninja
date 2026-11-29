@@ -7,7 +7,7 @@ import { useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { useActiveStay } from '@/features/places/stays'
+import { useActiveStay } from '../stays'
 
 /**
  * The table's id in a scanned code, when the code is one of this business's

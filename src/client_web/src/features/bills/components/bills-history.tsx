@@ -4,8 +4,8 @@ import { useSelectedBranch } from '@/lib/branch'
 import { businessDayDate } from '@/lib/business-day'
 import { useLanguage, usePrice, useT } from '@/lib/i18n'
 import { SectionLabel } from '@/components/ninja/page/parts'
-import { closedAt } from '@/features/bills/bills'
-import { isSettled } from '@/features/bills/bills'
+import { closedAt } from '../bills'
+import { isSettled } from '../bills'
 import { BillCard } from './bill-card'
 
 /** Earlier bills grouped by business day (shift-aware, like the app) */

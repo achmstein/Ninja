@@ -14,9 +14,13 @@ import {
   useDefaultLang,
   useOnlyLang,
 } from '@/components/localized-input'
-import { halfFilled, hasText } from '@/features/assistant/assist/helpers'
-import { useCustomizationsAssist } from '@/features/assistant/assist/use-customizations-assist'
-import { LOCALIZE_MENU_ITEM, useLocalizeAssist } from '@/features/assistant/assist/use-localize-assist'
+import {
+  halfFilled,
+  hasText,
+  useCustomizationsAssist,
+  LOCALIZE_MENU_ITEM,
+  useLocalizeAssist,
+} from '@/features/assistant/public'
 import {
   createCustomizationMutation,
   createItemMutation,

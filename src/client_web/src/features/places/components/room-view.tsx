@@ -15,8 +15,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
-import { OpenBills } from '@/features/bills/components/open-bills'
-import { type LiveBills } from '@/features/bills/live-bills'
+import { OpenBills, type LiveBills } from '@/features/bills/public'
 import { leaveStayMutation } from '../api/mutations'
 import { getMyStaysQueryKey, listPlacesQueryKey } from '../api/queries'
 import { StayClock } from './stay-clock'

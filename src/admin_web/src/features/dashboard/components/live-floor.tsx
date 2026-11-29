@@ -7,9 +7,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ErrorState } from '@/components/error-state'
-import { formatEgp, orderUrgency, relativeTime, urgencyTextClass } from '@/features/orders/status'
-import { useOrderActions } from '@/features/orders/use-order-actions'
-import { PlaceKindIcon } from '@/features/places/components/place-kind-icon'
+import { formatEgp, orderUrgency, relativeTime, urgencyTextClass, useOrderActions } from '@/features/orders/public'
+import { PlaceKindIcon } from '@/features/places/public'
 
 const MAX_ROWS = 6
 

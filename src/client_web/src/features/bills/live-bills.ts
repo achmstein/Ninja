@@ -2,8 +2,8 @@ import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { type OrderSummary } from '@ninja/api/ordering'
 import { type BillView } from '@ninja/api/sales'
-import { closedAt, isOpen, useMyBills, useNow } from '@/features/bills/bills'
 import { getOrdersByUserOptions } from './api/queries'
+import { closedAt, isOpen, useMyBills, useNow } from './bills'
 
 /** A round sent but not on its bill yet: the till has still to confirm it, or has and the bill is catching up */
 export type PendingStage = 'waiting' | 'adding'

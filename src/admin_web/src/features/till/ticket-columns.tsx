@@ -7,7 +7,7 @@ import { Dot, ListRow } from '@/components/list-row'
 import { Money } from '@/components/money'
 import { urgencyFor, urgencyTextClass } from '@/components/queue-card'
 import { When } from '@/components/when'
-import { relativeTime } from '@/features/orders/status'
+import { relativeTime } from '@/features/orders/public'
 import { ticketTitle } from './components/ticket-title'
 import { TypeBadge } from './components/ticket-type'
 

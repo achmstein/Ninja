@@ -3,8 +3,7 @@ import { type BillProposal } from '@ninja/api/finance'
 import { useT } from '@/lib/i18n'
 import { downscaleImage, SCAN_MAX_BYTES } from '@/lib/image'
 import { toast } from '@/lib/toast'
-import { assistErrorMessage } from '@/features/assistant/assist/errors'
-import { useAiAvailable } from '@/features/assistant/assist/use-ai-available'
+import { assistErrorMessage, useAiAvailable } from '@/features/assistant/public'
 import { scanBillMutation } from './api/mutations'
 
 /**

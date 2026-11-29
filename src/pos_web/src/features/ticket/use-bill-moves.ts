@@ -7,9 +7,8 @@ import { useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { TICKET_TYPE_COUNTER, TICKET_TYPE_TABLE } from '@/lib/ticket-types'
 import { toast } from '@/lib/toast'
-import { stayRoster } from '@/features/places/status'
-import { useStayActions } from '@/features/places/use-places'
-import type { SaleCustomer } from '@/features/sale/cart'
+import { stayRoster, useStayActions } from '@/features/places/public'
+import type { SaleCustomer } from '@/features/sale/public'
 import {
   assignOrderCustomerMutation,
   assignTicketLinesCustomerMutation,

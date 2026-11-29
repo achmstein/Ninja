@@ -4,8 +4,8 @@ import { type OrderSummary } from '@ninja/api/ordering'
 import { type BillLineView, type BillView } from '@ninja/api/sales'
 import { useLocalized, usePrice, useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { hoursLabel, isSettled, isTimeLine, isUnassigned } from '@/features/bills/bills'
 import { getOrderOptions } from '../api/queries'
+import { hoursLabel, isSettled, isTimeLine, isUnassigned } from '../bills'
 import { type Round } from './bill-card'
 
 /** The customer's own lines (and the ones nobody's name is on) grouped by the order they came in, newest first. */

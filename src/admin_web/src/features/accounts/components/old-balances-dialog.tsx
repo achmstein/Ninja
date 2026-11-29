@@ -9,10 +9,8 @@ import { showPhone } from '@/lib/phone'
 import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
-import { customersKeys } from '@/features/customers/hooks/use-customers'
-import { customersService } from '@/features/customers/services/customers-service'
-import { getCustomerDisplayName, type Customer } from '@/features/customers/types'
-import { formatEgp } from '@/features/orders/status'
+import { customersKeys, customersService, getCustomerDisplayName, type Customer } from '@/features/customers/public'
+import { formatEgp } from '@/features/orders/public'
 import { accountsService } from '../services/accounts-service'
 
 type Line = { customer: Customer; amount: number }

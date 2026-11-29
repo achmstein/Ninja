@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { EntitySheet } from '@/components/entity-sheet'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/page-header'
-import { CONNECTOR_FILE } from '@/features/branches/components/print-connectors'
+import { CONNECTOR_FILE } from '@/features/branches/public'
 import { getAllBranchesOptions } from './api/queries'
 
 /**

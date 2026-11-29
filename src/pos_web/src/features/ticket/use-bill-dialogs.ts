@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { CardCustomer } from '@/features/customer/customer-card'
+import type { CardCustomer } from '@/features/customer/public'
 import type { TenderFix } from './change-tender-dialog'
 import type { SettleOutcome } from './settle-dialog'
 

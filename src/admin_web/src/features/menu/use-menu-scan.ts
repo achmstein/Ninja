@@ -6,8 +6,7 @@ import { useT } from '@/lib/i18n'
 import { downscaleImage, SCAN_MAX_BYTES } from '@/lib/image'
 import { isPdf, pdfToImages } from '@/lib/pdf-pages'
 import { toast } from '@/lib/toast'
-import { assistErrorMessage } from '@/features/assistant/assist/errors'
-import { useAiAvailable } from '@/features/assistant/assist/use-ai-available'
+import { assistErrorMessage, useAiAvailable } from '@/features/assistant/public'
 import { scanMenuMutation } from './api/mutations'
 
 /** Pages per scan, the server's own cap (MenuScanner.MaxPages) */

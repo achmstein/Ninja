@@ -1,6 +1,6 @@
 import type { CatalogItemDto } from '@ninja/api/catalog'
-import { effectiveBasePrice } from '@/features/menu/components/item-form'
-import type { CartLine } from '@/features/order/cart'
+import { effectiveBasePrice } from '@/features/menu/public'
+import type { CartLine } from './cart'
 
 /** What became of the order on its way to another branch */
 export type OrderMove = {

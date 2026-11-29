@@ -5,7 +5,7 @@ import { Button } from '@ninja/ui/button'
 import { useT } from '@/lib/i18n'
 import { useMoney } from '@/lib/money'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { saleTotal } from '@/features/sale/cart'
+import { saleTotal } from '@/features/sale/public'
 import { dropSend, resumeSends, sendOrder, sweepSends, useSending } from './sending'
 
 /** How often placed orders whose lines never showed are looked over */

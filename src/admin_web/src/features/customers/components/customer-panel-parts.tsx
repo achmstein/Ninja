@@ -10,18 +10,26 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { When } from '@/components/when'
-import { AddChargeDialog } from '@/features/accounts/components/add-charge-dialog'
-import { RecordPaymentDialog } from '@/features/accounts/components/record-payment-dialog'
-import { accountsService } from '@/features/accounts/services/accounts-service'
-import { type AccountTransaction } from '@/features/accounts/types'
-import { AdjustPointsDialog } from '@/features/loyalty/components/adjust-points-dialog'
-import { EarnPointsDialog } from '@/features/loyalty/components/earn-points-dialog'
-import { LoyaltyTransactionList } from '@/features/loyalty/components/loyalty-transaction-list'
-import { tierNameKeys } from '@/features/loyalty/components/tier-name'
-import { loyaltyKeys, useEnrolCustomer, useLoyaltyTransactions } from '@/features/loyalty/hooks/use-loyalty'
-import { loyaltyService } from '@/features/loyalty/services/loyalty-service'
-import { tierColors, type LoyaltyAccount, type LoyaltyTier } from '@/features/loyalty/types'
-import { formatEgp, getOrderStatus, relativeTime } from '@/features/orders/status'
+import {
+  AddChargeDialog,
+  RecordPaymentDialog,
+  accountsService,
+  type AccountTransaction,
+} from '@/features/accounts/public'
+import {
+  AdjustPointsDialog,
+  EarnPointsDialog,
+  LoyaltyTransactionList,
+  tierNameKeys,
+  loyaltyKeys,
+  useEnrolCustomer,
+  useLoyaltyTransactions,
+  loyaltyService,
+  tierColors,
+  type LoyaltyAccount,
+  type LoyaltyTier,
+} from '@/features/loyalty/public'
+import { formatEgp, getOrderStatus, relativeTime } from '@/features/orders/public'
 import { getCustomerTopItemsOptions, listItemsOptions, getOrdersByUserIdOptions } from '../api/queries'
 import { customersKeys } from '../hooks/use-customers'
 import { customersService } from '../services/customers-service'

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { preview } from '@/lib/preview'
-import { useInstallPrompt } from '@/features/install/use-install-prompt'
+import { useInstallPrompt } from '../use-install-prompt'
 import { InstallDialog } from './install-dialog'
 
 /**

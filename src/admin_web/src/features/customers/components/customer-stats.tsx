@@ -9,11 +9,9 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Skeleton } from '@/components/ui/skeleton'
-import { accountsService } from '@/features/accounts/services/accounts-service'
-import { tierNameKeys } from '@/features/loyalty/components/tier-name'
-import { useLoyaltyStats } from '@/features/loyalty/hooks/use-loyalty'
-import { tierColors, type LoyaltyTier } from '@/features/loyalty/types'
-import { formatEgp } from '@/features/orders/status'
+import { accountsService } from '@/features/accounts/public'
+import { tierNameKeys, useLoyaltyStats, tierColors, type LoyaltyTier } from '@/features/loyalty/public'
+import { formatEgp } from '@/features/orders/public'
 
 const tierOrder: LoyaltyTier[] = ['bronze', 'silver', 'gold', 'platinum']
 

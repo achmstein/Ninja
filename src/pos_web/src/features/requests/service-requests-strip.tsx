@@ -13,8 +13,8 @@ import {
 import { Badge } from '@ninja/ui/badge'
 import { Button } from '@ninja/ui/button'
 import { useLocale, useLocalized, useT, type TranslationKey } from '@/lib/i18n'
-import { relativeTime } from '@/features/orders/status'
-import { useSecondsClock } from '@/features/places/use-places'
+import { relativeTime } from '@/features/orders/public'
+import { useSecondsClock } from '@/features/places/public'
 import {
   REQUEST_CALL_WAITER,
   REQUEST_CONTROLLER_CHANGE,

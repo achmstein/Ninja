@@ -3,7 +3,7 @@ import { PackageCheck, PanelLeftClose, PanelLeftOpen, Plus, ReceiptText, Shoppin
 import { Button } from '@ninja/ui/button'
 import { useFeatures } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
-import { useSale } from '@/features/sale/cart'
+import { useSale } from '@/features/sale/public'
 
 /**
  * The open bills' header: the places toggle (none without places), the title, a new sale, a named

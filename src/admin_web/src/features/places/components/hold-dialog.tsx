@@ -9,8 +9,7 @@ import { useLocalized, useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { CustomerSearchDialog } from '@/features/accounts/components/customer-search-dialog'
-import type { KeycloakUser } from '@/features/accounts/types'
+import { CustomerSearchDialog, type KeycloakUser } from '@/features/accounts/public'
 import { useStayActions } from '../use-places'
 
 interface HoldDialogProps {

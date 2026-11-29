@@ -15,8 +15,7 @@ import { ErrorState } from '@/components/error-state'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/page-header'
 import { QueueCard, urgencyFor, urgencyTextClass } from '@/components/queue-card'
-import { LiveTabs } from '@/features/orders/components/live-tabs'
-import { relativeTime } from '@/features/orders/status'
+import { LiveTabs, relativeTime } from '@/features/orders/public'
 import {
   REQUEST_CALL_WAITER,
   REQUEST_CONTROLLER_CHANGE,

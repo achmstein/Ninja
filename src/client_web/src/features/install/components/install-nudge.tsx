@@ -3,7 +3,7 @@ import { Download } from 'lucide-react'
 import { useBrandName } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
 import { island } from '@/lib/island'
-import { useOrderPill } from '@/features/order/order-pill'
+import { useOrderPill } from '@/features/order/public'
 import { useInstallAction } from './use-install-action'
 
 const VISITS_KEY = 'ninja-install-visits'

@@ -4,10 +4,10 @@ import { useAuth } from 'react-oidc-context'
 import { useFeatures } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
-import { cartTotal, useCart } from '@/features/order/cart'
-import { useDebounced } from '@/features/order/components/cart/savings-model'
-import type { OrderExtras } from '@/features/order/order-payload'
 import { quotePromoOptions, getAccountOptions, getPointsValueOptions } from './api/queries'
+import { cartTotal, useCart } from './cart'
+import { useDebounced } from './components/cart/savings-model'
+import type { OrderExtras } from './order-payload'
 
 /** Mobile parity: at most 100 points per EGP of the order total */
 const POINTS_PER_EGP = 100

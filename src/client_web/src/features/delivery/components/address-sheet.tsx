@@ -6,8 +6,8 @@ import { type LatLng } from '@/lib/geo'
 import { useLanguage, useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { addressRow, labelKind, shownLabel, type LabelKind } from '@/features/delivery/address-line'
-import { fromSaved, useMyAddresses } from '@/features/delivery/delivery'
+import { addressRow, labelKind, shownLabel, type LabelKind } from '../address-line'
+import { fromSaved, useMyAddresses } from '../delivery'
 import { AddressForm } from './address-form'
 
 /** Where the map opens when neither the customer nor the branch is placed: the middle of the business's country */

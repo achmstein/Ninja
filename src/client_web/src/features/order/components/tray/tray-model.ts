@@ -1,9 +1,8 @@
 import type { StoredPlace } from '@/stores/place-store'
-import type { DeliveryState } from '@/features/delivery/delivery'
-import type { OrderDestination } from '@/features/delivery/order-destination'
-import { cartCount, cartTotal, lineKey, type CartLine } from '@/features/order/cart'
-import type { CheckoutBlock } from '@/features/order/order-payload'
-import type { PayAhead } from '@/features/pay/pay-ahead'
+import type { DeliveryState, OrderDestination } from '@/features/delivery/public'
+import type { PayAhead } from '@/features/pay/public'
+import { cartCount, cartTotal, lineKey, type CartLine } from '../../cart'
+import type { CheckoutBlock } from '../../order-payload'
 
 /** What the docked tray shows: the latest lines' photos, how many more there are, and the running count and total. */
 export type TraySummary = {

@@ -8,8 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import { ImageWithFallback } from '@/components/image-fallback'
 import { InfoBadge } from '@/components/info-badge'
 import { Grip, Sortable } from '@/components/sortable'
-import { DEFAULT_FOOD_COST_TARGET } from '@/features/inventory/menu-cost-rows'
-import { type StockRuleBadge } from '@/features/inventory/stock-rules'
+import { DEFAULT_FOOD_COST_TARGET, type StockRuleBadge } from '@/features/inventory/public'
 import { itemPictureUrl } from './pictures'
 
 type MenuRowProps = {

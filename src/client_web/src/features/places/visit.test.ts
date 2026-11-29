@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { type PlaceViewModel } from '@ninja/api/spaces'
-import { PLACE_ROOM, PLACE_TABLE } from '@/features/places/places'
+import { PLACE_ROOM, PLACE_TABLE } from './places'
 import { bookablePlaces, seatOf, visitTabVisible } from './visit'
 
 // What the customer's bottom bar decides for itself (docs/visit-tab.html):

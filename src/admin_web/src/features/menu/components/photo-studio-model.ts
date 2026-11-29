@@ -1,6 +1,6 @@
 import { isAxiosError } from 'axios'
 import { type useT, type TranslationKey } from '@/lib/i18n'
-import { assistErrorMessage } from '@/features/assistant/assist/errors'
+import { assistErrorMessage } from '@/features/assistant/public'
 import { type Look } from './photo-studio'
 
 /** Each look as a swatch that hints at it: its surface, its light */

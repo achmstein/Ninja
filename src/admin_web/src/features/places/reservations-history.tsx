@@ -15,7 +15,7 @@ import { Dot, ListRow } from '@/components/list-row'
 import { PageHeader } from '@/components/page-header'
 import { StatusChip } from '@/components/status-chip'
 import { When } from '@/components/when'
-import { useTillWindow } from '@/features/till/use-till-window'
+import { useTillWindow } from '@/features/till/public'
 import { getReservationHistoryOptions, listPlacesOptions } from './api/queries'
 import {
   comparePlaces,

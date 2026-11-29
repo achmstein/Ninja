@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useT } from '@/lib/i18n'
 import { blurSwap, spring } from '@/lib/motion'
 import { cn } from '@/lib/utils'
-import { type RequestState } from '@/features/places/service-requests'
+import { type RequestState } from '../service-requests'
 
 /**
  * One thing to ask the staff for, from a table or a room, as a tile that is

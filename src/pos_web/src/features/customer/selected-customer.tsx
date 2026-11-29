@@ -4,7 +4,7 @@ import { Button } from '@ninja/ui/button'
 import { useFeatures } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
-import type { SaleCustomer } from '@/features/sale/cart'
+import type { SaleCustomer } from '@/features/sale/public'
 import { CustomerCard, type CardCustomer } from './customer-card'
 import { useLoyalty } from './use-customer-card'
 

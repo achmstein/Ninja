@@ -5,7 +5,7 @@ import type { OnlinePaymentView, TicketDetail } from '@ninja/api/sales/types.gen
 import { allOf } from '@ninja/web-core/query-keys'
 import { useFeatures } from '@/lib/brand'
 import { toNumber } from '@/lib/money'
-import type { OfflinePayment } from '@/features/offline/offline-replay'
+import type { OfflinePayment } from '@/features/offline/public'
 import { assignTicketLinesCustomerMutation } from './api/mutations'
 import { getTicketQueryKey } from './api/queries'
 import { holderShare, settleHolders, unnamedLines, type AccountHolder } from './model/settle'

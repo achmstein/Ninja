@@ -4,7 +4,7 @@ import { motion } from 'motion/react'
 import { useBrandName } from '@/lib/brand'
 import { usePrice, useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import type { PayAhead, PayMethod } from '@/features/pay/pay-ahead'
+import type { PayAhead, PayMethod } from '../pay-ahead'
 
 const SPRING = { type: 'spring', stiffness: 420, damping: 40 } as const
 

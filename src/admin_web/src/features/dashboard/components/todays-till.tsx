@@ -4,8 +4,8 @@ import { useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ErrorState } from '@/components/error-state'
-import { formatEgp } from '@/features/orders/status'
-import { TenderSeriesView } from '@/features/till/components/tender-series'
+import { formatEgp } from '@/features/orders/public'
+import { TenderSeriesView } from '@/features/till/public'
 
 type TodaysTillProps = {
   report: RangeReport | undefined

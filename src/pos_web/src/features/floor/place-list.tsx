@@ -20,8 +20,8 @@ import {
   PLACE_STATION,
   PLACE_TABLE,
   placeStatusDot,
-} from '@/features/places/status'
-import { useSecondsClock } from '@/features/places/use-places'
+  useSecondsClock,
+} from '@/features/places/public'
 
 type PlaceListProps = {
   places: PlaceViewModel[]

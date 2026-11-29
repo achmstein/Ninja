@@ -23,17 +23,25 @@ import { cn } from '@/lib/utils'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Odometer } from '@/components/ninja/odometer'
 import { DOCK_H } from '@/components/ninja/shell/chrome'
-import { hasLiveBill, OpenBills } from '@/features/bills/components/open-bills'
-import { type LiveBills } from '@/features/bills/live-bills'
-import { trayOpensAfterDrag } from '@/features/order/components/tray/tray-model'
-import { payOrderLink, useDockOrder } from '@/features/order/live-order'
-import { PILL_WORDS, STAGE_LABEL, words, type PillStage } from '@/features/order/order-pill'
-import { RoomView } from '@/features/places/components/room-view'
-import { TableView } from '@/features/places/components/table-view'
-import { PlaceIcon, placeKindOf } from '@/features/places/places'
-import { useServiceRequests } from '@/features/places/service-requests'
-import { useActiveStay } from '@/features/places/stays'
-import { useDockPreview } from '@/features/shell/dock-preview'
+import { hasLiveBill, OpenBills, type LiveBills } from '@/features/bills/public'
+import {
+  trayOpensAfterDrag,
+  payOrderLink,
+  useDockOrder,
+  PILL_WORDS,
+  STAGE_LABEL,
+  words,
+  type PillStage,
+} from '@/features/order/public'
+import {
+  RoomView,
+  TableView,
+  PlaceIcon,
+  placeKindOf,
+  useServiceRequests,
+  useActiveStay,
+} from '@/features/places/public'
+import { useDockPreview } from './dock-preview'
 import { useDockRowShown } from './use-dock-row'
 
 /** What a dot on the row stands for: something asked for and not yet done with */

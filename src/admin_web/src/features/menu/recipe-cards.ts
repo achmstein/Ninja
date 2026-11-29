@@ -1,4 +1,4 @@
-import { draftKey, optionSetKey, type SlotDraft } from '@/features/inventory/recipe-model'
+import { draftKey, optionSetKey, type SlotDraft } from '@/features/inventory/public'
 import { type MenuGroup, type MenuOption, type MenuOptions } from './menu-options'
 import { representative } from './recipe-cards-compile'
 

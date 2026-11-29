@@ -3,7 +3,7 @@ import { Badge } from '@ninja/ui/badge'
 import { useLocale, useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
 import { cn } from '@/lib/utils'
-import { tenderLabelKey } from '@/features/ticket/tenders'
+import { tenderLabelKey } from '@/features/ticket/public'
 import { drawerFormula } from './drawer'
 
 /**

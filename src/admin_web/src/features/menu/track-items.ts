@@ -7,7 +7,7 @@ import {
 } from '@ninja/api/inventory'
 import { primaryText, toLocalizedValue, type LocalizedValue } from '@/lib/localized-value'
 import { toNumber } from '@/lib/money'
-import { draftKey, validateDraft, type RecipeDraft, type SlotDraft } from '@/features/inventory/recipe-model'
+import { draftKey, validateDraft, type RecipeDraft, type SlotDraft } from '@/features/inventory/public'
 import { menuOptionsOf } from './menu-options'
 
 /**

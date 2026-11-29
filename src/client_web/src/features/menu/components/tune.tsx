@@ -14,7 +14,7 @@ import { useLocalized, usePrice, useT } from '@/lib/i18n'
 import { ease, fade } from '@/lib/motion'
 import { revealField } from '@/lib/reveal'
 import { cn } from '@/lib/utils'
-import type { CartCustomization } from '@/features/order/cart'
+import type { CartCustomization } from '@/features/order/public'
 import { TONE_CLASS } from './deck/deck-model'
 import {
   effectiveBasePrice,

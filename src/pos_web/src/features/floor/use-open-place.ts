@@ -6,8 +6,8 @@ import type { PlaceViewModel, ReservationViewModel, StayViewModel } from '@ninja
 import { useFeatures } from '@/lib/brand'
 import { toNumber } from '@/lib/money'
 import { TICKET_TYPE_TABLE } from '@/lib/ticket-types'
-import { billLabel } from '@/features/deliveries/delivery-format'
-import { PLACE_AVAILABLE, isHolding, isTimed } from '@/features/places/status'
+import { billLabel } from '@/features/deliveries/public'
+import { PLACE_AVAILABLE, isHolding, isTimed } from '@/features/places/public'
 import { openTicketMutation } from './api/mutations'
 import { getOpenTicketsQueryKey } from './api/queries'
 

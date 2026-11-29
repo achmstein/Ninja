@@ -11,18 +11,20 @@ import { useFeatures, useIsCloudKitchen } from '@/lib/brand'
 import { useLocale, useLocalized, useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { Skeleton } from '@/components/ui/skeleton'
-import { CustomerCard, type CardCustomer } from '@/features/customer/customer-card'
-import { CustomerSearch } from '@/features/customer/customer-search'
-import { DeliveriesSummary } from '@/features/deliveries/deliveries-summary'
-import { deliveryOrderOfLabel } from '@/features/deliveries/delivery-format'
-import { useDeliveries } from '@/features/deliveries/use-deliveries'
-import { PendingOrdersStrip } from '@/features/orders/pending-orders'
-import { pendingForTicket, usePendingOrders } from '@/features/orders/use-pending-orders'
-import { PlacePanel } from '@/features/places/place-panel'
-import { StartStayDialog } from '@/features/places/start-stay-dialog'
-import { expiresInSeconds, formatClock, isHolding, isRunning } from '@/features/places/status'
-import { usePlaces, useSecondsClock } from '@/features/places/use-places'
-import { ServiceRequestsStrip } from '@/features/requests/service-requests-strip'
+import { CustomerCard, type CardCustomer, CustomerSearch } from '@/features/customer/public'
+import { DeliveriesSummary, deliveryOrderOfLabel, useDeliveries } from '@/features/deliveries/public'
+import { PendingOrdersStrip, pendingForTicket, usePendingOrders } from '@/features/orders/public'
+import {
+  PlacePanel,
+  StartStayDialog,
+  expiresInSeconds,
+  formatClock,
+  isHolding,
+  isRunning,
+  usePlaces,
+  useSecondsClock,
+} from '@/features/places/public'
+import { ServiceRequestsStrip } from '@/features/requests/public'
 import { getOpenTicketsOptions } from './api/queries'
 import { FloorHeader } from './floor-header'
 import { BillCard, Heading } from './index-parts'

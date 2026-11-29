@@ -1,0 +1,13 @@
+// What other features use of places: they import it from here, never from its files
+export { useAtBranch } from './at-branch'
+export { BranchSheet } from './components/branch-switcher'
+export { NearestBranchPrimer } from './components/nearest-branch-primer'
+export { RoomView } from './components/room-view'
+export { StillHereCard } from './components/still-here'
+export { ScanTableButton } from './components/table-scanner'
+export { TableView } from './components/table-view'
+export { PLACE_ROOM, PLACE_TABLE, PlaceIcon, placeKindOf } from './places'
+export { useServiceRequests } from './service-requests'
+export { useActiveStay, useMyReservations, useMyStays, useSeatedReservation } from './stays'
+export { useBranchSwitch, useBranchesByDistance, useOrderFollowsAddress } from './use-branch-switch'
+export { useVisitTab, type VisitLive } from './visit'

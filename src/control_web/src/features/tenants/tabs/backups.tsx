@@ -27,7 +27,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { OffsiteCell } from '@/features/platform/platform-backups'
+import { OffsiteCell } from '@/features/platform/public'
 import { createTenantBackupMutation, deleteTenantBackupMutation, restoreTenantBackupMutation } from '../api/mutations'
 import { listTenantBackupsOptions, listTenantBackupsQueryKey, listTenantsQueryKey } from '../api/queries'
 

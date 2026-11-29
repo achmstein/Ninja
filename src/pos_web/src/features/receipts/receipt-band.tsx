@@ -3,7 +3,7 @@ import type { TicketDetail } from '@ninja/api/sales'
 import { Button } from '@ninja/ui/button'
 import { useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
-import { CORRECTABLE_TENDERS, type TenderFix } from '@/features/ticket/change-tender-dialog'
+import { CORRECTABLE_TENDERS, type TenderFix } from '@/features/ticket/public'
 
 /**
  * The money, once: what the receipt came to and what went back of it, and how it was paid. One

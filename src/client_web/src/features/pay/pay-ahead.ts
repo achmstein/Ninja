@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { OrderDestination } from '@/features/delivery/order-destination'
-import { guestFee, num } from '@/features/pay/pay'
+import type { OrderDestination } from '@/features/delivery/public'
 import { getPayAheadOptionsOptions } from './api/queries'
+import { guestFee, num } from './pay'
 
 /**
  * Paying ahead online: an order brought to the door or collected at the

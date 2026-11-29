@@ -3,7 +3,7 @@ import { AxiosError } from 'axios'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { toNumber } from '@/lib/money'
-import { landSend, sendsFor, useSending } from '@/features/sending/sending'
+import { landSend, sendsFor, useSending } from '@/features/sending/public'
 import { getTicketOptions } from './api/queries'
 
 /**

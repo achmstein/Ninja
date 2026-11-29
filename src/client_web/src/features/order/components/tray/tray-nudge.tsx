@@ -5,7 +5,6 @@ import { AnimatePresence, motion } from 'motion/react'
 import { create } from 'zustand'
 import { useBranchScope } from '@/lib/branch'
 import { useLocalized, usePrice, useT } from '@/lib/i18n'
-import { useCart } from '@/features/order/cart'
 import { useItemPreferences } from '../../../menu/components/data/use-item-preferences'
 import { quickAddChoice } from '../../../menu/components/deck/deck-model'
 import { effectiveBasePrice } from '../../../menu/components/item-form'
@@ -13,6 +12,7 @@ import { ItemPhoto } from '../../../menu/components/item-photo'
 import { itemPictureUrl } from '../../../menu/components/item-picture'
 import { cartNudge, menuById } from '../../../menu/components/paired-items'
 import { listItemsOptions } from '../../api/queries'
+import { useCart } from '../../cart'
 
 /** The customer said "not now": nothing more is suggested until the order is sent or emptied; kept while the tray opens and shuts */
 const useNotNow = create<{ said: boolean; say: () => void; reset: () => void }>((set) => ({

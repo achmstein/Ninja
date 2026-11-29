@@ -11,7 +11,7 @@ import {
   overrideHasContent,
   type OverrideDraft,
   type SlotDraft,
-} from '@/features/inventory/recipe-model'
+} from '@/features/inventory/public'
 import { type MenuGroup, type MenuOptions } from '../menu-options'
 import { Arrow } from './deduction-preview'
 import { type IngredientOption, QuantityInput, optionLabel } from './recipe-editor'

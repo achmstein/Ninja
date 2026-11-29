@@ -17,7 +17,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
-import { DeliveryDetails, DeliveryFeeRow } from '@/features/deliveries/delivery-details'
+import { DeliveryDetails, DeliveryFeeRow } from '@/features/deliveries/public'
 import { getOrderOptions } from './api/queries'
 import { PlatformBadge, PlatformHandover, platformRejectReasons } from './platform-badge'
 

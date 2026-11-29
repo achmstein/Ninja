@@ -4,8 +4,8 @@ import { type Order, type OrderSummary } from '@ninja/api/ordering'
 import { useLanguage, useLocalized, usePrice, useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { SectionLabel } from '@/components/ninja/page/parts'
-import { statusDotClass } from '@/features/order/order-status'
-import { PlaceIcon, placeKindOf } from '@/features/places/places'
+import { statusDotClass } from '@/features/order/public'
+import { PlaceIcon, placeKindOf } from '@/features/places/public'
 import { getOrderOptions } from '../api/queries'
 
 // Orders not on a bill yet: sent and waiting, or turned down

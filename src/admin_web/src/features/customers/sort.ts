@@ -1,4 +1,4 @@
-import { type LoyaltyTier } from '@/features/loyalty/types'
+import type { LoyaltyTier } from '@/features/loyalty/public'
 
 /** What the customer list can be sorted by. */
 export type CustomerSort = 'lastOrder' | 'spent' | 'owes' | 'points' | 'name'

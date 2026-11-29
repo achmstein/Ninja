@@ -1,5 +1,5 @@
 import type { CatalogItemDto, UserItemPreferenceDto } from '@ninja/api/catalog'
-import type { CartLine } from '@/features/order/cart'
+import type { CartLine } from '@/features/order/public'
 import { canQuickAdd } from './deck/deck-model'
 
 /** Every item on the menu by id, to read an item's pairings against. */

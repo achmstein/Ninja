@@ -4,9 +4,9 @@ import { useActivePlaceConfirmed, usePlaceStore, type StoredPlace } from '@/stor
 import { useLanguage, useLocalized, useT } from '@/lib/i18n'
 import { SERVICE_REQUEST } from '@/lib/services/notifications'
 import { Button } from '@/components/ui/button'
-import { TablePayButton } from '@/features/pay/components/bill-pay'
-import { PlaceIcon } from '@/features/places/places'
-import { useServiceRequests } from '@/features/places/service-requests'
+import { TablePayButton } from '@/features/pay/public'
+import { PlaceIcon } from '../places'
+import { useServiceRequests } from '../service-requests'
 import { RequestTile } from './request-tile'
 import { StillHereCard } from './still-here'
 

@@ -14,7 +14,7 @@ import { toast } from '@/lib/toast'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PageHeader } from '@/components/page-header'
-import { FleetUpgradeDialog } from '@/features/tenants/dialogs'
+import { FleetUpgradeDialog } from '@/features/tenants/public'
 import { AiSettings } from './ai-settings'
 import { fleetUpgradeMutation } from './api/mutations'
 import {

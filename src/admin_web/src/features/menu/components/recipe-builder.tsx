@@ -6,8 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader } from '@/components/ui/card'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Combobox, type ComboboxOption } from '@/components/combobox'
-import { unitLabel } from '@/features/inventory/format'
-import { optionSetKey, type RecipeDraft } from '@/features/inventory/recipe-model'
+import { unitLabel, optionSetKey, type RecipeDraft } from '@/features/inventory/public'
 import { type MenuGroup, type MenuOptions } from '../menu-options'
 import {
   combos,

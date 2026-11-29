@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom'
 import { useBrand, useBrandName } from '@/lib/brand'
 import { useLocale, useT } from '@/lib/i18n'
 import { useMoney } from '@/lib/money'
-import { tenderLabelKey } from '@/features/ticket/tenders'
+import { tenderLabelKey } from '@/features/ticket/public'
 
 export type TabPaymentSlip = {
   /** 0 when the slip was already recorded by an earlier attempt. */

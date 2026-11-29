@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { UtensilsCrossed } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { PosterTone } from '@/features/menu/components/data/sections'
+import type { PosterTone } from './data/sections'
 import { TONE_CLASS } from './deck/deck-model'
 
 /**

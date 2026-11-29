@@ -4,7 +4,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useFeatures } from '@/lib/brand'
 import { useLocale, useLocalized, useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
-import { type CardCustomer } from '@/features/customer/customer-card'
+import type { CardCustomer } from '@/features/customer/public'
 import { getOpenTicketsOptions } from './api/queries'
 import type { PlacePanelProps } from './place-panel'
 import {

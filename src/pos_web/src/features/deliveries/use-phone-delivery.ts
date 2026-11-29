@@ -9,15 +9,13 @@ import {
   type SaleDelivery,
   type SaleRider,
   type SaleSendTo,
-} from '@/features/sale/cart'
-import {
   keptSendTo,
   MIN_PHONE_DIGITS,
   toSaleZone,
   validateDeliveryWhere,
   validateDeliveryWho,
   zoneIn,
-} from '@/features/sale/sale-delivery'
+} from '@/features/sale/public'
 import type { Step } from './phone-delivery-form'
 import { useTillDeliveryQuote } from './use-deliveries'
 import { useAccountByPhone, useKnownAddresses } from './use-phone-lookup'

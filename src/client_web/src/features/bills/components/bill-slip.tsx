@@ -5,8 +5,8 @@ import { type BillLineView, type BillView } from '@ninja/api/sales'
 import { useLanguage, useLocalized, usePrice, useT, type TranslationKey } from '@/lib/i18n'
 import { springSoft } from '@/lib/motion'
 import { cn } from '@/lib/utils'
-import { closedAt, hoursLabel, isSettled, percent, runningTime, useNow, type RunningTime } from '@/features/bills/bills'
-import { useActiveStay } from '@/features/places/stays'
+import { useActiveStay } from '@/features/places/public'
+import { closedAt, hoursLabel, isSettled, percent, runningTime, useNow, type RunningTime } from '../bills'
 import { ReceiptBrand } from './receipt-brand'
 
 const tenderKey: Record<string, TranslationKey> = {

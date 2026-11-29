@@ -9,9 +9,9 @@ import { springSoft } from '@/lib/motion'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { Odometer } from '@/components/ninja/odometer'
-import { type PayWhy as Why } from '@/features/pay/pay'
 import { cancelOnlinePaymentMutation } from '../api/mutations'
 import { getBillToPayQueryKey, getPlaceBillToPayQueryKey } from '../api/queries'
+import { type PayWhy as Why } from '../pay'
 
 const num = (value: number | string | null | undefined) => Number(value ?? 0) || 0
 

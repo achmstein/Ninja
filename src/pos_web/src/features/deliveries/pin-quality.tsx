@@ -1,7 +1,7 @@
 import { CircleAlert, MapPin, MapPinCheck } from 'lucide-react'
 import { useT, type TranslationKey } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import type { PinSource } from '@/features/sale/cart'
+import type { PinSource } from '@/features/sale/public'
 
 /** How far a pin can be trusted, from where it came */
 export type PinQuality = 'exact' | 'approximate' | 'none'

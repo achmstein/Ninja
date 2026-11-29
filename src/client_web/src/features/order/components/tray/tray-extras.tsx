@@ -5,9 +5,9 @@ import { useT } from '@/lib/i18n'
 import { blurSwap, springOpen, springSoft } from '@/lib/motion'
 import { reveal, revealField } from '@/lib/reveal'
 import { cn } from '@/lib/utils'
-import { POINTS_STEP, promoReasonKey } from '@/features/order/components/cart/savings-model'
-import type { CheckoutExtras } from '@/features/order/use-checkout-extras'
 import { Odometer } from '../../../../components/ninja/odometer'
+import type { CheckoutExtras } from '../../use-checkout-extras'
+import { POINTS_STEP, promoReasonKey } from '../cart/savings-model'
 
 type Open = 'note' | 'promo' | 'points' | null
 

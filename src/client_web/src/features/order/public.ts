@@ -1,0 +1,10 @@
+// What other features use of order: they import it from here, never from its files
+export { lineKey, useCart, type CartCustomization, type CartLine } from './cart'
+export { Tray } from './components/tray/tray'
+export { trayOpensAfterDrag } from './components/tray/tray-model'
+export { payOrderLink, useDockOrder } from './live-order'
+export { moveLines, type OrderMove } from './order-move'
+export { PILL_WORDS, STAGE_LABEL, useOrderPill, words, type PillStage } from './order-pill'
+export { statusDotClass } from './order-status'
+export { useCheckoutExtras } from './use-checkout-extras'
+export { usePlaceOrder } from './use-place-order'

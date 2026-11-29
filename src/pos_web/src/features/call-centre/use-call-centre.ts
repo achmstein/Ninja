@@ -9,10 +9,17 @@ import { useLocalized, useT } from '@/lib/i18n'
 import { toNumber, useMoney } from '@/lib/money'
 import { digitCount, normalizePhone } from '@/lib/phone'
 import { useDebounced } from '@/lib/use-debounced'
-import { useBranchName } from '@/features/branch/use-branch-name'
-import { useAddressLine, useDistanceText } from '@/features/deliveries/delivery-details'
-import { emptyDelivery, useSale, type PinSource, type SaleDelivery } from '@/features/sale/cart'
-import { MIN_PHONE_DIGITS, toSaleZone, validatePhoneDelivery } from '@/features/sale/sale-delivery'
+import { useBranchName } from '@/features/branch/public'
+import { useAddressLine, useDistanceText } from '@/features/deliveries/public'
+import {
+  emptyDelivery,
+  useSale,
+  type PinSource,
+  type SaleDelivery,
+  MIN_PHONE_DIGITS,
+  toSaleZone,
+  validatePhoneDelivery,
+} from '@/features/sale/public'
 import { getKnownDeliveryAddressesOptions, resolveDeliveryBranchForStaffOptions } from './api/queries'
 import { branchOffers, callerDelivery, chosenArea, offeredBranch, pinArea } from './call-centre'
 

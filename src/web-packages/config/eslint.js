@@ -135,6 +135,27 @@ export function ninjaEslint(appUrl, options = {}) {
       },
     },
     {
+      // A feature uses another only through its public face (features/<x>/public.ts), never its
+      // files, so what it offers the others is one list and the rest is its own to change. A test
+      // may reach in to stand a module in for the real one
+      files: ['src/features/**/*.{ts,tsx}'],
+      ignores: ['src/features/**/*.test.{ts,tsx}'],
+      rules: {
+        '@typescript-eslint/no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                group: ['@/features/*/*', '!@/features/*/public'],
+                message:
+                  "Use another feature through its public face, @/features/<x>/public (add what you need there); inside a feature, import its files relatively.",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
       // Rule 1: shared code never imports a feature.
       files: SHARED_DIRS.map((d) => `${d}/*.{ts,tsx}`),
       rules: {

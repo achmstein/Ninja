@@ -1,4 +1,4 @@
-import type { KeycloakUser } from '@/features/accounts/types'
+import type { KeycloakUser } from '@/features/accounts/public'
 
 export const HISTORY_PAGE = 20
 

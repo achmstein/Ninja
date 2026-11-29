@@ -2,9 +2,8 @@ import { useEffect } from 'react'
 import { AxiosError } from 'axios'
 import { useQuery } from '@tanstack/react-query'
 import { toNumber } from '@/lib/money'
-import { isRunning } from '@/features/places/status'
-import { useStay } from '@/features/places/use-places'
-import { landSend, sendsFor, useSending } from '@/features/sending/sending'
+import { isRunning, useStay } from '@/features/places/public'
+import { landSend, sendsFor, useSending } from '@/features/sending/public'
 import { getTicketOptions } from './api/queries'
 
 /**

@@ -5,7 +5,7 @@ import { Button } from '@ninja/ui/button'
 import { useLanguage, useLocalized, useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
 import { cn } from '@/lib/utils'
-import { CancelledNote, mergeIdenticalLines, PAID_DIM, PaidTag } from '@/features/ticket/bill-lines'
+import { CancelledNote, mergeIdenticalLines, PAID_DIM, PaidTag } from '@/features/ticket/public'
 import { lineKey, type SaleLine } from './cart'
 
 /** A quiet heading over a part of the order: what is new, what was sent */

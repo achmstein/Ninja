@@ -1,7 +1,7 @@
 import { type PlaceViewModel } from '@ninja/api/spaces'
 import { useLocalized, useT } from '@/lib/i18n'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { PlaceIcon } from '@/features/places/places'
+import { PlaceIcon } from '../places'
 import { HoldForm } from './hold-form'
 import { TariffLine } from './place-card-parts'
 

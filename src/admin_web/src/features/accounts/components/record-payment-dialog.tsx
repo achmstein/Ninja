@@ -9,7 +9,7 @@ import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
-import { formatEgp } from '@/features/orders/status'
+import { formatEgp } from '@/features/orders/public'
 import { accountsService } from '../services/accounts-service'
 import type { AccountSummary } from '../types'
 

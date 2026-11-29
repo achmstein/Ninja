@@ -14,13 +14,16 @@ import { useMoney, toNumber } from '@/lib/money'
 import { orderIdsOn } from '@/lib/stock-disposition'
 import { toast } from '@/lib/toast'
 import { ConfirmDialog } from '@/components/confirm-dialog'
-import { useStayActions } from '@/features/places/use-places'
-import { printSheets } from '@/features/printing/print-sheets'
-import { ReceiptSheet } from '@/features/receipts/receipt-sheet'
-import { DiscardTicketDialog } from '@/features/ticket/discard-dialog'
-import { DiscountDialog } from '@/features/ticket/discount-dialog'
-import { KitchenReprintDialog, useCanReprintKitchen } from '@/features/ticket/kitchen-reprint'
-import { VoidTicketDialog } from '@/features/ticket/void-dialog'
+import { useStayActions } from '@/features/places/public'
+import { printSheets } from '@/features/printing/public'
+import { ReceiptSheet } from '@/features/receipts/public'
+import {
+  DiscardTicketDialog,
+  DiscountDialog,
+  KitchenReprintDialog,
+  useCanReprintKitchen,
+  VoidTicketDialog,
+} from '@/features/ticket/public'
 import { returnPartPaymentMutation } from './api/mutations'
 import { getCurrentShiftQueryKey, getTicketQueryKey } from './api/queries'
 

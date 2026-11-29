@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { QueueCard } from '@/components/queue-card'
-import { PlaceKindIcon } from '@/features/places/components/place-kind-icon'
+import { PlaceKindIcon } from '@/features/places/public'
 import { formatEgp, orderSourceKey, orderUrgency, relativeTime, urgencyTextClass } from '../status'
 import { PlatformBadge, PlatformHandover } from './platform-badge'
 

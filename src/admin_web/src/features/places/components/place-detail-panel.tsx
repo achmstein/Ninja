@@ -22,8 +22,7 @@ import { formatWhen } from '@/lib/when'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { PendingOrderCard } from '@/features/orders/components/pending-order-card'
-import { formatEgp } from '@/features/orders/status'
+import { PendingOrderCard, formatEgp } from '@/features/orders/public'
 import {
   elapsedSeconds,
   findOption,

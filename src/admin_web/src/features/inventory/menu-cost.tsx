@@ -17,7 +17,7 @@ import { Dot, ListRow } from '@/components/list-row'
 import { PageHeader } from '@/components/page-header'
 import { Stat, StatStrip } from '@/components/stat-strip'
 import { StatusChip } from '@/components/status-chip'
-import { ItemSheet, type ItemSheetState } from '@/features/menu/components/item-sheet'
+import { ItemSheet, type ItemSheetState } from '@/features/menu/public'
 import { deleteItemMutation } from './api/mutations'
 import {
   getRecipeCostsOptions,

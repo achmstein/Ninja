@@ -16,7 +16,7 @@ import { Money } from '@/components/money'
 import { PageHeader } from '@/components/page-header'
 import { StatusChip } from '@/components/status-chip'
 import { When } from '@/components/when'
-import { useTillWindow } from '@/features/till/use-till-window'
+import { useTillWindow } from '@/features/till/public'
 import { getStayHistoryOptions, listPlacesOptions } from './api/queries'
 import { comparePlaces, formatDuration, STAY_CANCELLED, stayBreakdown } from './status'
 

@@ -6,8 +6,7 @@ import { useDirection } from '@/context/direction-provider'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { formatQuantity } from '@/features/inventory/format'
-import { resolve, type SlotLine } from '@/features/inventory/recipe-model'
+import { formatQuantity, resolve, type SlotLine } from '@/features/inventory/public'
 import { type MenuGroup, type MenuOptions } from '../menu-options'
 
 export type StockInfo = { label: string; unit: string }

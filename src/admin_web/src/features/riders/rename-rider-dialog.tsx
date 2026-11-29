@@ -8,7 +8,7 @@ import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { Field } from '@/components/field'
-import { customersService } from '@/features/customers/services/customers-service'
+import { customersService } from '@/features/customers/public'
 import { refreshRiders } from './refresh'
 
 /**

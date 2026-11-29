@@ -1,17 +1,7 @@
 import type { CatalogItemDto, ItemCustomizationDto, UserItemPreferenceDto } from '@ninja/api/catalog'
-import {
-  posterTone,
-  type MenuSectionData,
-  type PosterTone,
-  type SectionKind,
-} from '@/features/menu/components/data/sections'
-import {
-  effectiveBasePrice,
-  preferenceSelections,
-  selectionsToCustomizations,
-  withoutOutOfStock,
-} from '@/features/menu/components/item-form'
-import type { CartCustomization } from '@/features/order/cart'
+import type { CartCustomization } from '@/features/order/public'
+import { posterTone, type MenuSectionData, type PosterTone, type SectionKind } from '../data/sections'
+import { effectiveBasePrice, preferenceSelections, selectionsToCustomizations, withoutOutOfStock } from '../item-form'
 
 /**
  * The Ninja style's deck: one column of big cards per category, side by side.

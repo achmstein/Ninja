@@ -12,10 +12,19 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { SheetActions } from '@/components/entity-sheet'
-import { formatQuantity } from '@/features/inventory/format'
-import { choiceDeltas, standardBreakdown, standardChoiceNames, standardCost } from '@/features/inventory/recipe-cost'
-import { draftLines, fromApi, toApi, validateDraft, type RecipeDraft } from '@/features/inventory/recipe-model'
-import { useInventoryActions } from '@/features/inventory/use-inventory-actions'
+import {
+  formatQuantity,
+  choiceDeltas,
+  standardBreakdown,
+  standardChoiceNames,
+  standardCost,
+  draftLines,
+  fromApi,
+  toApi,
+  validateDraft,
+  type RecipeDraft,
+  useInventoryActions,
+} from '@/features/inventory/public'
 import { getRecipeCostsOptions } from '../api/queries'
 import { type MenuOptions } from '../menu-options'
 import { RecipeBuilder } from './recipe-builder'

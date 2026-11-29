@@ -8,7 +8,7 @@ import { useLocalized, useT, type TranslationKey } from '@/lib/i18n'
 import { springOpen } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { useBranchesByDistance, useBranchSwitch } from '@/features/places/use-branch-switch'
+import { useBranchesByDistance, useBranchSwitch } from '../use-branch-switch'
 
 const STATE_META: Record<BranchState, { key: TranslationKey; dot: string }> = {
   open: { key: 'branchOpen', dot: 'bg-emerald-500' },

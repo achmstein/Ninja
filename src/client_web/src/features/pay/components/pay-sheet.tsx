@@ -14,6 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { MorphButton } from '@/components/motion/morph-button'
 import { Odometer } from '@/components/ninja/odometer'
 import { Segment, Slab } from '@/components/ninja/page/parts'
+import { startOnlinePaymentMutation } from '../api/mutations'
 import {
   customShare,
   equalShare,
@@ -25,9 +26,8 @@ import {
   SPLIT,
   startSeats,
   type SplitKind,
-} from '@/features/pay/pay'
-import { usePayView, type PaySource } from '@/features/pay/use-pay'
-import { startOnlinePaymentMutation } from '../api/mutations'
+} from '../pay'
+import { usePayView, type PaySource } from '../use-pay'
 import { PaidSoFar, PayWhy, SharesList } from './pay-progress'
 import { ItemsPicker, Methods, Row } from './pay-sheet-parts'
 import { AmountPicker, SeatsTable } from './split-pickers'

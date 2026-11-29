@@ -18,7 +18,7 @@ import {
   sliderAmount,
   sliderPosition,
   sliderSteps,
-} from '@/features/pay/pay'
+} from '../pay'
 
 type SeatKind = 'mine' | 'free' | 'held' | 'paid'
 

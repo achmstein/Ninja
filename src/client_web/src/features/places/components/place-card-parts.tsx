@@ -5,7 +5,7 @@ import { useLocalized, usePrice, useT } from '@/lib/i18n'
 import { spring, springOpen } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { Skeleton } from '@/components/ui/skeleton'
-import { canHold, hasOptions, PlaceIcon, placeNameId, placeStatusMeta, tariffOptions } from '@/features/places/places'
+import { canHold, hasOptions, PlaceIcon, placeNameId, placeStatusMeta, tariffOptions } from '../places'
 import type { PlacesStyle } from './places-style'
 
 /** The plus that opens the booking, turning to a cross while it is open */

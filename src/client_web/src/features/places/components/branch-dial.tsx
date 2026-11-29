@@ -8,7 +8,7 @@ import { useLocalized, useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { PLACE_AVAILABLE } from '@/features/places/places'
+import { PLACE_AVAILABLE } from '../places'
 
 export type DialBranch = { branch: BranchResponse; places: PlaceViewModel[]; meters: number | null }
 

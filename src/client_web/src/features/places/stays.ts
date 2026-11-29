@@ -1,12 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from 'react-oidc-context'
-import {
-  RESERVATION_CONFIRMED,
-  RESERVATION_REQUESTED,
-  RESERVATION_SEATED,
-  STAY_RUNNING,
-} from '@/features/places/places'
 import { getMyReservationsOptions, getMyStaysOptions } from './api/queries'
+import { RESERVATION_CONFIRMED, RESERVATION_REQUESTED, RESERVATION_SEATED, STAY_RUNNING } from './places'
 
 /** The customer's stays, newest first: running clocks and history. */
 export function useMyStays() {

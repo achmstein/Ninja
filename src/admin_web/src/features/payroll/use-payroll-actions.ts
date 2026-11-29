@@ -12,7 +12,7 @@ import {
 import { allOf } from '@ninja/web-core/query-keys'
 import { useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
-import { domainMessage } from '@/features/inventory/format'
+import { domainMessage } from '@/features/inventory/public'
 import {
   deleteEmployeeMutation,
   deletePayslipMutation,

@@ -4,11 +4,10 @@ import type { StayViewModel } from '@ninja/api/spaces/types.gen'
 import { useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { ConfirmDialog } from '@/components/confirm-dialog'
-import { pendingForTicket, usePendingOrders } from '@/features/orders/use-pending-orders'
-import { useStayActions } from '@/features/places/use-places'
-import { ReceiptSheet, type ReceiptPayment } from '@/features/receipts/receipt-sheet'
-import { SettleDialog, type SettleOutcome } from '@/features/ticket/settle-dialog'
-import { useOnlinePayments } from '@/features/ticket/use-online-payments'
+import { pendingForTicket, usePendingOrders } from '@/features/orders/public'
+import { useStayActions } from '@/features/places/public'
+import { ReceiptSheet, type ReceiptPayment } from '@/features/receipts/public'
+import { SettleDialog, type SettleOutcome, useOnlinePayments } from '@/features/ticket/public'
 
 /**
  * Taking the money for an open bill, over the order screen it was rung up on.

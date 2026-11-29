@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from 'react-oidc-context'
 import { type CatalogItemDto, type ItemCustomizationDto, type UserItemPreferenceDto } from '@ninja/api/catalog'
-import { type CartCustomization } from '@/features/order/cart'
+import type { CartCustomization } from '@/features/order/public'
 import { getUserPreferenceOptions } from '../api/queries'
 
 export type Selections = Record<string, number[]>

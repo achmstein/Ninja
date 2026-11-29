@@ -12,7 +12,7 @@ import { DrawnCheck } from '@/components/motion/morph-button'
 import { Odometer } from '@/components/ninja/odometer'
 import { Rise, RiseItem } from '@/components/ninja/page/page'
 import { Slab } from '@/components/ninja/page/parts'
-import { SuccessBurst } from '@/features/pay/components/success-burst'
+import { SuccessBurst } from './success-burst'
 
 /**
  * The page a payment comes back to, and an order waiting for its payment ahead: one slab under the

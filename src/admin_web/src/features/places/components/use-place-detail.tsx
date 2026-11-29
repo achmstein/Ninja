@@ -4,7 +4,7 @@ import { useCustomerOrigin, useFeatures } from '@/lib/brand'
 import { useLocale, useLocalized, useT } from '@/lib/i18n'
 import { placeQrUrl } from '@/lib/qr'
 import { toast } from '@/lib/toast'
-import { useOrderActions } from '@/features/orders/use-order-actions'
+import { useOrderActions } from '@/features/orders/public'
 import { getPlaceReservationHistoryOptions, getPlaceStayHistoryOptions } from '../api/queries'
 import {
   estimateStayCost,

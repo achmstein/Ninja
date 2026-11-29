@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { CartLine } from '@/features/order/cart'
+import type { CartLine } from './cart'
 import { checkoutBlock, NO_EXTRAS, orderBody, orderSignature } from './order-payload'
 
 const table = {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { CatalogItemDto } from '@ninja/api/catalog'
-import type { CartLine } from '@/features/order/cart'
-import { moveLines } from '@/features/order/order-move'
+import type { CartLine } from './cart'
+import { moveLines } from './order-move'
 
 const line = (productId: number, price: number, optionIds: number[] = []): CartLine => ({
   productId,

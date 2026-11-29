@@ -5,7 +5,7 @@ import { API_VERSION, apiClient } from '@/lib/api-client'
 import { translate } from '@/lib/i18n'
 import { isConnectionError } from '@/lib/network-status'
 import { problemMessage } from '@/lib/problem'
-import type { SaleCustomer, SaleLine } from '@/features/sale/cart'
+import type { SaleCustomer, SaleLine } from '@/features/sale/public'
 
 /** How long a charge waits for the server before it is called not sent */
 const SEND_TIMEOUT_MS = 20_000

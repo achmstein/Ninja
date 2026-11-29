@@ -15,7 +15,7 @@ import { DataTable, DataTablePagination, dataTableFeatures } from '@/components/
 import { DateRangePicker } from '@/components/date-range-picker'
 import { ListRow } from '@/components/list-row'
 import { When } from '@/components/when'
-import { useTillWindow } from '@/features/till/use-till-window'
+import { useTillWindow } from '@/features/till/public'
 import { getStockMovementsOptions } from './api/queries'
 import { MovementTypeBadge } from './components/movement-type-badge'
 import { formatSignedQuantity, movementTypeKeys, MOVEMENT_TYPE_VALUES } from './format'

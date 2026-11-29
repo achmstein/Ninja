@@ -1,6 +1,6 @@
 import type { DeliveryAddress } from '@/stores/delivery-store'
-import type { OrderDestination } from '@/features/delivery/order-destination'
-import type { CartLine } from '@/features/order/cart'
+import type { OrderDestination } from '@/features/delivery/public'
+import type { CartLine } from './cart'
 
 /**
  * The order a cart becomes, and what stands between a guest and sending it.

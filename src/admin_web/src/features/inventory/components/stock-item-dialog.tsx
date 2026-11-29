@@ -18,10 +18,14 @@ import {
   type Lang,
   type LocalizedValue,
 } from '@/components/localized-input'
-import { FormFillButton } from '@/features/assistant/assist/form-fill-button'
-import { localizedFields, mergeLocalized, type FillField } from '@/features/assistant/assist/use-form-fill'
-import { LOCALIZE_STOCK_ITEM } from '@/features/assistant/assist/use-localize-assist'
-import { useNameAssist } from '@/features/assistant/assist/use-name-assist'
+import {
+  FormFillButton,
+  localizedFields,
+  mergeLocalized,
+  type FillField,
+  LOCALIZE_STOCK_ITEM,
+  useNameAssist,
+} from '@/features/assistant/public'
 import { CUSTOM_UNIT, UNITS, unitLabel } from '../format'
 import { useInventoryActions } from '../use-inventory-actions'
 

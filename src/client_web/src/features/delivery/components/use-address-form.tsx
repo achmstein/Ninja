@@ -12,10 +12,10 @@ import { formatPhone, isValidPhone, normalizePhone } from '@/lib/phone'
 import { problemMessage } from '@/lib/problem'
 import { getMyProfile } from '@/lib/services/identity'
 import { toast } from '@/lib/toast'
-import { labelKind, storedLabel, type LabelKind } from '@/features/delivery/address-line'
-import { addressBody, fromSaved } from '@/features/delivery/delivery'
+import { labelKind, storedLabel, type LabelKind } from '../address-line'
 import { addMyAddressMutation, deleteMyAddressMutation, updateMyAddressMutation } from '../api/mutations'
 import { getMyAddressesQueryKey } from '../api/queries'
+import { addressBody, fromSaved } from '../delivery'
 import { COUNTRY_CENTRES } from './address-sheet'
 
 /** An address as typed: the area, the street and the door, the pin and how far it can be trusted, and saving it */

@@ -5,9 +5,9 @@ import { showPhone } from '@/lib/brand'
 import { useLanguage, useLocalized, usePrice, useT, type TranslationKey } from '@/lib/i18n'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Empty } from '@/components/ninja/page/parts'
-import { BillSlip, Paper } from '@/features/bills/components/bill-slip'
-import { ReceiptBrand } from '@/features/bills/components/receipt-brand'
-import { useReceipt } from '@/features/pay/use-receipt'
+import { useReceipt } from '@/features/pay/public'
+import { BillSlip, Paper } from './bill-slip'
+import { ReceiptBrand } from './receipt-brand'
 
 /**
  * A bill as paper. Paid and for an account, it is the customer's copy of

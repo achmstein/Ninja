@@ -4,7 +4,7 @@ import { useBrand, useBrandName } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { isIPad } from '@/features/install/use-install-prompt'
+import { isIPad } from '../use-install-prompt'
 
 /** iOS has no install prompt: this walks the customer through Safari's share
  *  sheet instead. Shared by the home banner and the Settings tile. */

@@ -1,9 +1,7 @@
 import type { StayViewModel } from '@ninja/api/spaces'
 import { useT } from '@/lib/i18n'
 import { Skeleton } from '@/components/ui/skeleton'
-import { EndedTime } from '@/features/places/ended-time'
-import { StayBar } from '@/features/places/stay-bar'
-import { StayMembers } from '@/features/places/stay-members'
+import { EndedTime, StayBar, StayMembers } from '@/features/places/public'
 
 /**
  * The room beside its bill, while there is one: running, its whole panel; ended with

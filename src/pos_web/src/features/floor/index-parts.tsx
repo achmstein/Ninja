@@ -4,9 +4,8 @@ import type { StayViewModel } from '@ninja/api/spaces/types.gen'
 import { useLocalized, useT } from '@/lib/i18n'
 import { useMoney } from '@/lib/money'
 import { cn } from '@/lib/utils'
-import { BillTitle } from '@/features/deliveries/bill-title'
-import { billLabel } from '@/features/deliveries/delivery-format'
-import { elapsedSeconds, formatClock, isRunning } from '@/features/places/status'
+import { BillTitle, billLabel } from '@/features/deliveries/public'
+import { elapsedSeconds, formatClock, isRunning } from '@/features/places/public'
 
 const typeIcon: Record<string, LucideIcon> = {
   Room: DoorOpen,

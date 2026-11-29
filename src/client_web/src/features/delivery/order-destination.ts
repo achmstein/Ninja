@@ -2,8 +2,13 @@ import { useEffect, useRef } from 'react'
 import { type LocalizedText } from '@ninja/api/spaces'
 import { useBranchStore } from '@/stores/branch-store'
 import { useActivePlace, usePlaceStore } from '@/stores/place-store'
-import { PLACE_ROOM, PLACE_TABLE } from '@/features/places/places'
-import { useActiveStay, useMyReservations, useSeatedReservation } from '@/features/places/stays'
+import {
+  PLACE_ROOM,
+  PLACE_TABLE,
+  useActiveStay,
+  useMyReservations,
+  useSeatedReservation,
+} from '@/features/places/public'
 
 /**
  * Where the next order goes: a Spaces place, and — when a clock is running

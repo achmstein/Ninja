@@ -12,7 +12,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { EntitySheet, SheetActions } from '@/components/entity-sheet'
 import { SwitchRow } from '@/components/field'
 import { Section } from '@/components/section'
-import { FormFillButton } from '@/features/assistant/assist/form-fill-button'
+import { FormFillButton } from '@/features/assistant/public'
 import { SupplierLedger } from './suppliers'
 import { useFinanceActions } from './use-finance-actions'
 

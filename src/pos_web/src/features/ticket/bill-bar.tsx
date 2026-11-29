@@ -4,7 +4,7 @@ import { Button } from '@ninja/ui/button'
 import { useT } from '@/lib/i18n'
 import { useMoney } from '@/lib/money'
 import { cn } from '@/lib/utils'
-import { TimeSoFar } from '@/features/places/time-so-far'
+import { TimeSoFar } from '@/features/places/public'
 
 // Side by side in the bar, every action the main action's height; the main one wide
 // enough to be the obvious one

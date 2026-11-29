@@ -4,7 +4,7 @@ import { formatClock, useSecondTick } from '@/lib/clock'
 import { useDockSheet } from '@/lib/dock-sheet'
 import { useLocalized, useT } from '@/lib/i18n'
 import { Odometer } from '@/components/ninja/odometer'
-import { PlaceIcon } from '@/features/places/places'
+import { PlaceIcon } from '../places'
 
 /**
  * The Book tab while the customer's clock runs: a slim card over the places

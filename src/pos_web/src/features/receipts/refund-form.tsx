@@ -4,7 +4,7 @@ import { Input } from '@ninja/ui/input'
 import { useLocalized, useT } from '@/lib/i18n'
 import { useMoney } from '@/lib/money'
 import { cn } from '@/lib/utils'
-import { useRefund } from '@/features/ticket/use-refund'
+import { useRefund } from '@/features/ticket/public'
 
 const label = 'text-muted-foreground type-label pt-4 pb-1'
 

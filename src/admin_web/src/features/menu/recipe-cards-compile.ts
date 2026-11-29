@@ -4,7 +4,7 @@ import {
   type OverrideDraft,
   type RecipeDraft,
   type SlotDraft,
-} from '@/features/inventory/recipe-model'
+} from '@/features/inventory/public'
 import { type MenuGroup, type MenuOption, type MenuOptions } from './menu-options'
 import { type BuilderState, type IngredientSpec, ONE, type Varying, combos, single } from './recipe-cards'
 

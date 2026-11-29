@@ -6,8 +6,8 @@ import { useLocalized, usePrice, useT } from '@/lib/i18n'
 import { blurSwap } from '@/lib/motion'
 import { SERVICE_REQUEST } from '@/lib/services/notifications'
 import { cn } from '@/lib/utils'
-import { hasOptions, stayTakesControllerRequests, tariffOptions } from '@/features/places/places'
-import { useServiceRequests } from '@/features/places/service-requests'
+import { hasOptions, stayTakesControllerRequests, tariffOptions } from '../places'
+import { useServiceRequests } from '../service-requests'
 import { RequestTile } from './request-tile'
 
 /**

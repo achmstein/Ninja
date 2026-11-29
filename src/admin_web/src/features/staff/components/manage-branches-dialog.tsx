@@ -11,8 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { SwitchRow } from '@/components/field'
-import { customersService } from '@/features/customers/services/customers-service'
-import { type Customer, getCustomerDisplayName } from '@/features/customers/types'
+import { customersService, type Customer, getCustomerDisplayName } from '@/features/customers/public'
 import { getAllBranchesOptions } from '../api/queries'
 
 interface ManageBranchesDialogProps {

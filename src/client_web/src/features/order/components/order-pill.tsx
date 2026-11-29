@@ -7,7 +7,8 @@ import { partOf } from '@ninja/web-core/query-keys'
 import { useBrandName } from '@/lib/brand'
 import { useArabicStyle, useLanguage, useLocalized, usePrice } from '@/lib/i18n'
 import { island, type IslandFace } from '@/lib/island'
-import { clearLiveOrder, getDeliveryLive, useLiveOrder } from '@/features/order/live-order'
+import { getOrderQueryKey, getOrdersByUserOptions } from '../api/queries'
+import { clearLiveOrder, getDeliveryLive, useLiveOrder } from '../live-order'
 import {
   CLOCK_SLACK_MS,
   nextCheck,
@@ -21,8 +22,7 @@ import {
   useOrderPill,
   words,
   type PillStage,
-} from '@/features/order/order-pill'
-import { getOrderQueryKey, getOrdersByUserOptions } from '../api/queries'
+} from '../order-pill'
 
 const ICONS: Record<PillStage, typeof Send> = {
   awaitingPayment: CreditCard,

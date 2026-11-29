@@ -6,8 +6,8 @@ import { useBrand, useBrandName } from '@/lib/brand'
 import { useLocale, useLocalized, useT } from '@/lib/i18n/index'
 import { useMoney, toNumber } from '@/lib/money'
 import { showPhone } from '@/lib/phone'
-import { useTakenByText } from '@/features/branch/use-branch-name'
-import { tenderLabelKey } from '@/features/ticket/tenders'
+import { useTakenByText } from '@/features/branch/public'
+import { tenderLabelKey } from '@/features/ticket/public'
 import { getBranchesOptions } from './api/queries'
 
 export type ReceiptPayment = {

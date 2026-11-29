@@ -4,8 +4,7 @@ import type { StayViewModel } from '@ninja/api/spaces/types.gen'
 import { Badge } from '@ninja/ui/badge'
 import { useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
-import { CustomerCard, type CardCustomer } from '@/features/customer/customer-card'
-import { CustomerSearch } from '@/features/customer/customer-search'
+import { CustomerCard, type CardCustomer, CustomerSearch } from '@/features/customer/public'
 import { useStayActions } from './use-places'
 
 /**

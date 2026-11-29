@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
-import { BuildChoice } from '@/features/tenants/app-build'
+import { BuildChoice } from '@/features/tenants/public'
 import { buildAllOwnAppsMutation, saveAppBuildSettingsMutation, testAppBuildSettingsMutation } from './api/mutations'
 import { getAppBuildQueryKey, getAppBuildSettingsOptions, getAppBuildSettingsQueryKey } from './api/queries'
 

@@ -9,7 +9,7 @@ import { springSoft } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { Odometer } from '@/components/ninja/odometer'
 import { Panel, Slab } from '@/components/ninja/page/parts'
-import { hasOptions, optionColor, PlaceIcon, STAY_CANCELLED, STAY_ENDED, STAY_RUNNING } from '@/features/places/places'
+import { hasOptions, optionColor, PlaceIcon, STAY_CANCELLED, STAY_ENDED, STAY_RUNNING } from '../places'
 
 /**
  * One stay in the history (app parity: place and status, when and how

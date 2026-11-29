@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { CartLine } from '@/features/order/cart'
 import { odometerRuns } from '../../../../components/ninja/odometer-runs'
+import type { CartLine } from '../../cart'
 import { flightPath, swipeRemoves, trayOpensAfterDrag, traySummary } from './tray-model'
 
 const line = (productId: number, quantity = 1, price = 10, x: Partial<CartLine> = {}): CartLine => ({

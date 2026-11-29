@@ -9,8 +9,7 @@ import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { Field } from '@/components/field'
-import { customersService } from '@/features/customers/services/customers-service'
-import { type Customer } from '@/features/customers/types'
+import { customersService, type Customer } from '@/features/customers/public'
 import { staffError } from '../staff-errors'
 
 interface EditStaffDialogProps {

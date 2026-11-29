@@ -3,7 +3,7 @@ import type { ShiftView } from '@ninja/api/sales/types.gen'
 import { useBrandName } from '@/lib/brand'
 import { useLocale, useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
-import { tenderLabelKey } from '@/features/ticket/tenders'
+import { tenderLabelKey } from '@/features/ticket/public'
 import { drawerFormula } from './drawer'
 
 /**

@@ -3,7 +3,7 @@
 // so they can be tested.
 import type { DeliveryAlternative, StaffDeliveryZone } from '@ninja/api/ordering/types.gen'
 import { toNumber } from '@/lib/money'
-import type { SaleDelivery } from '@/features/sale/cart'
+import type { SaleDelivery } from '@/features/sale/public'
 
 /**
  * The delivery as the sale pad keeps it, at the branch that makes it: the

@@ -1,7 +1,7 @@
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Switch } from '@/components/ui/switch'
-import { useBranchFlags } from '@/features/branch/use-branch-flags'
+import { useBranchFlags } from '@/features/branch/public'
 
 type FlagRowProps = {
   label: string

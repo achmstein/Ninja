@@ -1,6 +1,6 @@
 import { createStore, type StoreApi } from 'zustand'
 import type { CatalogItemDto } from '@ninja/api/catalog'
-import type { CartLine } from '@/features/order/cart'
+import type { CartLine } from '@/features/order/public'
 import type { Flight } from './flights'
 
 /**

@@ -9,8 +9,8 @@ import { localDateOf } from '@/lib/zoned-time'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ErrorState } from '@/components/error-state'
 import { Money } from '@/components/money'
-import { formatShare, profitBase, shareOf } from '@/features/finance/profit-math'
-import { useTillWindow } from '@/features/till/use-till-window'
+import { formatShare, profitBase, shareOf } from '@/features/finance/public'
+import { useTillWindow } from '@/features/till/public'
 import { getProfitOptions } from '../api/queries'
 
 /**

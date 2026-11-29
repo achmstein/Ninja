@@ -19,8 +19,7 @@ import {
   toLocalizedValue,
   type LocalizedValue,
 } from '@/components/localized-input'
-import { FormFillButton } from '@/features/assistant/assist/form-fill-button'
-import { localizedFields, mergeLocalized } from '@/features/assistant/assist/use-form-fill'
+import { FormFillButton, localizedFields, mergeLocalized } from '@/features/assistant/public'
 import {
   createPlaceMutation,
   setPlaceReservableMutation,

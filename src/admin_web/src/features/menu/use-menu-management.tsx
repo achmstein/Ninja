@@ -7,7 +7,7 @@ import { useFeatures } from '@/lib/brand'
 import { useLocalized, useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { toast } from '@/lib/toast'
-import { useStockRuleBadges } from '@/features/inventory/stock-rules'
+import { useStockRuleBadges } from '@/features/inventory/public'
 import {
   deleteCategoryMutation,
   deleteItemMutation,

@@ -12,9 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { ErrorState } from '@/components/error-state'
 import { InfoTip } from '@/components/info-tip'
 import { When } from '@/components/when'
-import { OrderDetailsSheet } from '@/features/orders/components/order-details-sheet'
-import { formatEgp, getOrderStatus, relativeTime } from '@/features/orders/status'
-import { useOrderActions } from '@/features/orders/use-order-actions'
+import { OrderDetailsSheet, formatEgp, getOrderStatus, relativeTime, useOrderActions } from '@/features/orders/public'
 import { getAllOrdersOptions, getGuestsOptions } from '../api/queries'
 
 type GuestPanelProps = {

@@ -1,4 +1,4 @@
-import type { SaleCustomer } from '@/features/sale/cart'
+import type { SaleCustomer } from '@/features/sale/public'
 
 const KEY = 'pos.recentCustomers'
 const MAX = 5

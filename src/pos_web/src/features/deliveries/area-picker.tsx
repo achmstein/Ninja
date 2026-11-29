@@ -5,8 +5,8 @@ import { Input } from '@ninja/ui/input'
 import { useLanguage, useLocalized, useT } from '@/lib/i18n'
 import { toNumber, useMoney } from '@/lib/money'
 import { cn } from '@/lib/utils'
-import { useBranchName } from '@/features/branch/use-branch-name'
-import type { SaleZone } from '@/features/sale/cart'
+import { useBranchName } from '@/features/branch/public'
+import type { SaleZone } from '@/features/sale/public'
 import { matchAreas } from './area-match'
 
 /** Up to this many named areas are shown as buttons, one tap each; more are searched by name */

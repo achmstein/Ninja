@@ -1,5 +1,5 @@
-import type { SaleLine } from '@/features/sale/cart'
-import type { TenderName } from '@/features/ticket/tenders'
+import type { SaleLine } from '@/features/sale/public'
+import type { TenderName } from '@/features/ticket/public'
 
 export type OfflinePayment = {
   /** PaymentTender value (Cash=0, Card=1, InstaPay=2) */

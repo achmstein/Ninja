@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CatalogItemDto, ItemCustomizationDto } from '@ninja/api/catalog'
-import type { MenuSectionData } from '@/features/menu/components/data/sections'
+import type { MenuSectionData } from '../data/sections'
 import { buildDeck, canQuickAdd, columnAt, pickUsual, pinchIntent, positionOf, quickAddChoice } from './deck-model'
 
 const item = (id: number, x: Partial<CatalogItemDto> = {}): CatalogItemDto =>

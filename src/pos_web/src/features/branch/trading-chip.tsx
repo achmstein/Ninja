@@ -4,7 +4,7 @@ import { Button } from '@ninja/ui/button'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { TradingSwitches } from '@/features/shift/trading-switches'
+import { TradingSwitches } from '@/features/shift/public'
 import { useBranchFlags } from './use-branch-flags'
 
 /**

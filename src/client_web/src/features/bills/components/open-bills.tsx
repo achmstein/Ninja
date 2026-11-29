@@ -2,7 +2,7 @@ import { Children, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { type LiveBills } from '@/features/bills/live-bills'
+import { type LiveBills } from '../live-bills'
 import { BillCard } from './bill-card'
 
 /**

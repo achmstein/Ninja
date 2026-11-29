@@ -4,7 +4,7 @@ import { Button } from '@ninja/ui/button'
 import { useLanguage, useT } from '@/lib/i18n'
 import { useMoney } from '@/lib/money'
 import { cn } from '@/lib/utils'
-import type { SaleLine } from '@/features/sale/cart'
+import type { SaleLine } from '@/features/sale/public'
 import { dropSend, sendOrder, type Sending } from './sending'
 
 const optionsText = (line: SaleLine, language: 'en' | 'ar') =>

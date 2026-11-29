@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { cn } from '@/lib/utils'
-import { accountPreview } from '@/features/auth/components/phone-gate'
-import { type PillStage } from '@/features/order/order-pill'
+import { accountPreview } from '@/features/auth/public'
+import type { PillStage } from '@/features/order/public'
 
 /**
  * The dock's proposed changes, tried in the real app: a development build

@@ -8,7 +8,7 @@ import { useLanguage, useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { NinjaMark } from '@/components/ninja-mark'
-import { assistErrorMessage } from '@/features/assistant/assist/errors'
+import { assistErrorMessage } from '@/features/assistant/public'
 import { designPromotion } from '../../api/mutations'
 import { STEPS } from './promotion-sheet'
 
