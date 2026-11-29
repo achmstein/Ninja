@@ -2,6 +2,7 @@ import { AxiosError } from 'axios'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import type { StayViewModel } from '@ninja/api/spaces'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { TICKET_TYPE_COUNTER, TICKET_TYPE_TABLE } from '@/lib/ticket-types'
@@ -14,7 +15,7 @@ import {
   assignTicketLinesCustomerMutation,
   moveTicketLinesMutation,
 } from './api/mutations'
-import { getOpenTicketsQueryKey } from './api/queries'
+import { getOpenTicketsQueryKey, getTicketQueryKey } from './api/queries'
 import type { MoveTarget } from './move-target-dialog'
 
 /**
@@ -42,7 +43,7 @@ export function useBillMoves({
   const moveLines = useMutation({
     ...moveTicketLinesMutation(),
     onSuccess: (result) => {
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(getTicketQueryKey) })
       queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
       toast.success(t('linesMoved'))
       onMoved()
@@ -106,7 +107,7 @@ export function useBillMoves({
           body: { lineIds, customerId: customer.id ?? null, customerName: customer.name },
         })
       }
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(getTicketQueryKey) })
       onAssigned()
       toast.success(t('customerAssigned'))
     } catch (error) {

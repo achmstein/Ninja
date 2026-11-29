@@ -5,6 +5,7 @@ export {
   getAllOrdersQueryKey,
   getGuestsQueryKey,
   getOrderOptions,
+  getOrderQueryKey,
   getPendingOrdersOptions,
   getPendingOrdersQueryKey,
 } from '@ninja/api/ordering/@tanstack/react-query.gen'

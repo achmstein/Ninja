@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { MapPinned, Plus } from 'lucide-react'
 import { type BranchResponse, type DeliveryZoneResponse } from '@ninja/api/tenant'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@ninja/ui/dialog'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useLocalized, useT } from '@/lib/i18n'
 import { areaOf, type LatLng } from '@/lib/maps'
 import { toast } from '@/lib/toast'
@@ -13,7 +14,7 @@ import { ConfirmDialog } from '@/components/confirm-dialog'
 import { ErrorState } from '@/components/error-state'
 import { isBlank, LocalizedFields, toLocalizedValue } from '@/components/localized-input'
 import { setDeliveryZonesMutation } from '../api/mutations'
-import { getDeliveryZonesOptions } from '../api/queries'
+import { getDeliveryZonesOptions, getDeliveryZonesQueryKey } from '../api/queries'
 import {
   MAX_ZONES,
   parseDeliveryZones,
@@ -147,7 +148,7 @@ function ZonesForm({
   const save = useMutation({
     ...setDeliveryZonesMutation(),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getDeliveryZones' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(getDeliveryZonesQueryKey) })
       toast.success(t('deliveryZonesSaved'))
       onClose()
     },

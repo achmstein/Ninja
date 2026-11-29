@@ -2,6 +2,7 @@
 // Its screens and hooks import them from here, never from @ninja/api directly.
 export {
   getOrderOptions,
+  getOrderQueryKey,
   getPendingOrdersOptions,
   getPendingOrdersQueryKey,
 } from '@ninja/api/ordering/@tanstack/react-query.gen'

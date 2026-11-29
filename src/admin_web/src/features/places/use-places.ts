@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type OrderSummary } from '@ninja/api/ordering'
 import { type PlaceViewModel, type ReservationViewModel, type StayViewModel } from '@ninja/api/spaces'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useT, type TranslationKey } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
 import {
@@ -28,8 +29,11 @@ import {
   getOpenStaysOptions,
   getOpenStaysQueryKey,
   getPendingOrdersOptions,
+  getPlaceReservationHistoryQueryKey,
+  getPlaceStayHistoryQueryKey,
   getReservationHistoryQueryKey,
   getStayHistoryQueryKey,
+  getStayQueryKey,
   listPlacesOptions,
   listPlacesQueryKey,
 } from './api/queries'
@@ -134,16 +138,16 @@ export function useStayActions() {
     queryClient.invalidateQueries({
       queryKey: getOpenReservationsQueryKey(),
     })
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getStay' }] })
+    queryClient.invalidateQueries({ queryKey: allOf(getStayQueryKey) })
     queryClient.invalidateQueries({ queryKey: getStayHistoryQueryKey() })
     queryClient.invalidateQueries({
       queryKey: getReservationHistoryQueryKey(),
     })
     queryClient.invalidateQueries({
-      queryKey: [{ _id: 'getPlaceReservationHistory' }],
+      queryKey: allOf(getPlaceReservationHistoryQueryKey),
     })
     queryClient.invalidateQueries({
-      queryKey: [{ _id: 'getPlaceStayHistory' }],
+      queryKey: allOf(getPlaceStayHistoryQueryKey),
     })
   }
 

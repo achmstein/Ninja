@@ -5,12 +5,14 @@ import { Loader2, Smartphone, Undo2 } from 'lucide-react'
 import type { OnlinePaymentView } from '@ninja/api/sales/types.gen'
 import { Badge } from '@ninja/ui/badge'
 import { Button } from '@ninja/ui/button'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useLocale, useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { cancelOnlinePaymentMutation, refundOnlinePaymentMutation } from './api/mutations'
+import { getTicketQueryKey, listOnlinePaymentsQueryKey } from './api/queries'
 import type { OnlineSummary } from './online-payments'
 
 /**
@@ -36,8 +38,8 @@ export function OnlinePaymentsPanel({
   const refund = useMutation({
     ...refundOnlinePaymentMutation(),
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'listOnlinePayments' }] })
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(listOnlinePaymentsQueryKey) })
+      queryClient.invalidateQueries({ queryKey: allOf(getTicketQueryKey) })
       // 202: the provider did not answer yet; the refund is made as soon as it does
       if ((data as { status?: number } | undefined)?.status === 202) toast.info(t('onlineRefundPending'))
       else toast.success(t('onlineRefunded'))
@@ -56,7 +58,7 @@ export function OnlinePaymentsPanel({
   const release = useMutation({
     ...cancelOnlinePaymentMutation(),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'listOnlinePayments' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(listOnlinePaymentsQueryKey) })
       toast.success(t('onlineReleased'))
     },
     onError: () => toast.error(t('onlineReleaseFailed')),

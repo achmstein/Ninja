@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { OnlinePaymentView, TicketDetail } from '@ninja/api/sales/types.gen'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { toast } from '@/lib/toast'
@@ -9,7 +10,7 @@ import type { OfflinePayment } from '@/features/offline/offline-replay'
 import { openCashDrawer, takesCash } from '@/features/printing/print-sheets'
 import type { ReceiptPayment } from '@/features/receipt/receipt-sheet'
 import { settleTicketMutation } from './api/mutations'
-import { getCurrentShiftQueryKey, getOpenTicketsQueryKey } from './api/queries'
+import { getCurrentShiftQueryKey, getOpenTicketsQueryKey, getTicketQueryKey } from './api/queries'
 import { settleReceiptPayments, settleSignature } from './model/settle'
 import type { PendingPayment, SettledView } from './settle-parts'
 
@@ -88,7 +89,7 @@ export function useSettleTicket({
       if (takesCash(sent.map((p) => ({ tender: p.tenderValue })))) {
         void openCashDrawer()
       }
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(getTicketQueryKey) })
       queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
       // The drawer's expected cash and the shift's sales just moved
       queryClient.invalidateQueries({ queryKey: getCurrentShiftQueryKey() })

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Copy, Plug } from 'lucide-react'
 import { Input } from '@ninja/ui/input'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
@@ -10,7 +11,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { ErrorState } from '@/components/error-state'
 import { Field } from '@/components/field'
 import { newCourierWebhookSecretMutation, setCourierConnectionMutation } from './api/mutations'
-import { getCourierConnectionOptions, getCourierProvidersQueryKey } from './api/queries'
+import { getCourierConnectionOptions, getCourierConnectionQueryKey, getCourierProvidersQueryKey } from './api/queries'
 import { CourierTestKit } from './courier-account'
 import { refusal } from './index'
 
@@ -31,7 +32,7 @@ export function CourierConnection({ providerId }: { providerId: number }) {
 
   const refresh = () => {
     queryClient.invalidateQueries({
-      queryKey: [{ _id: 'getCourierConnection' }],
+      queryKey: allOf(getCourierConnectionQueryKey),
     })
     queryClient.invalidateQueries({
       queryKey: getCourierProvidersQueryKey(),

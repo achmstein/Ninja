@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { TicketDetail, TicketLineView } from '@ninja/api/sales'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useFeatures } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
 import { toast } from '@/lib/toast'
 import { refundTicketMutation } from './api/mutations'
-import { getCurrentShiftQueryKey, getOpenTicketsQueryKey } from './api/queries'
+import { getCurrentShiftQueryKey, getOpenTicketsQueryKey, getTicketQueryKey } from './api/queries'
 import { ACCOUNT_TENDER, BASE_TENDERS } from './tenders'
 
 export type RefundHolder = { id: string; name: string }
@@ -97,7 +98,7 @@ export function useRefund(ticket: TicketDetail, onDone: () => void) {
   const refund = useMutation({
     ...refundTicketMutation(),
     onSuccess: (result) => {
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(getTicketQueryKey) })
       queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
       queryClient.invalidateQueries({ queryKey: getCurrentShiftQueryKey() })
       // The receipts list says what went back on each

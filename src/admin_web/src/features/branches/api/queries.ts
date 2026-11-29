@@ -7,10 +7,11 @@ export {
   getPrintConnectorsOptions,
   getPrintConnectorsQueryKey,
 } from '@ninja/api/ordering/@tanstack/react-query.gen'
-export { getBranchPricingOptions } from '@ninja/api/sales/@tanstack/react-query.gen'
+export { getBranchPricingOptions, getBranchPricingQueryKey } from '@ninja/api/sales/@tanstack/react-query.gen'
 export {
   getAllBranchesOptions,
   getAllBranchesQueryKey,
   getBranchesQueryKey,
   getDeliveryZonesOptions,
+  getDeliveryZonesQueryKey,
 } from '@ninja/api/tenant/@tanstack/react-query.gen'

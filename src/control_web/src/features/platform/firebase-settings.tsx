@@ -7,6 +7,7 @@ import { Button } from '@ninja/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@ninja/ui/card'
 import { Input } from '@ninja/ui/input'
 import { Label } from '@ninja/ui/label'
+import { allOf } from '@ninja/web-core/query-keys'
 import { readFileText } from '@/lib/files'
 import { useFormat } from '@/lib/format'
 import { useT } from '@/lib/i18n'
@@ -15,7 +16,7 @@ import { toast } from '@/lib/toast'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { saveFirebaseSettingsMutation, testFirebaseMutation } from './api/mutations'
-import { getFirebaseSettingsOptions, getFirebaseSettingsQueryKey } from './api/queries'
+import { getFirebaseSettingsOptions, getFirebaseSettingsQueryKey, getTenantAppQueryKey } from './api/queries'
 import { AppBuildsSettings } from './app-builds-settings'
 
 /**
@@ -37,7 +38,7 @@ export function FirebaseSettings() {
     ...saveFirebaseSettingsMutation(),
     onSuccess: (saved) => {
       queryClient.setQueryData(getFirebaseSettingsQueryKey(), saved)
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getTenantApp' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(getTenantAppQueryKey) })
       setFile(null)
       setFileName('')
       setTest(null)

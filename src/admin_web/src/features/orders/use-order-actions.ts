@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { v4 as uuidv4 } from 'uuid'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
 import {
@@ -8,7 +9,7 @@ import {
   deleteOrderMutation,
   rejectGuestOrderMutation,
 } from './api/mutations'
-import { getAllOrdersQueryKey, getGuestsQueryKey, getPendingOrdersQueryKey } from './api/queries'
+import { getAllOrdersQueryKey, getGuestsQueryKey, getOrderQueryKey, getPendingOrdersQueryKey } from './api/queries'
 
 // Confirm/cancel with idempotency keys + query invalidation, shared by the
 // orders table, the live board, and the detail sheet.
@@ -19,7 +20,7 @@ export function useOrderActions() {
   const invalidateOrders = () => {
     queryClient.invalidateQueries({ queryKey: getAllOrdersQueryKey() })
     queryClient.invalidateQueries({ queryKey: getPendingOrdersQueryKey() })
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getOrder' }] })
+    queryClient.invalidateQueries({ queryKey: allOf(getOrderQueryKey) })
     // A guest's count and spend move with their orders
     queryClient.invalidateQueries({ queryKey: getGuestsQueryKey() })
   }

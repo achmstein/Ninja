@@ -1,10 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { TenantDetail, UpdateTenantRequest } from '@ninja/api/control'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useT } from '@/lib/i18n'
 import { problemDetail } from '@/lib/problem'
 import { toast } from '@/lib/toast'
 import { updateTenantMutation } from './api/mutations'
-import { getTenantQueryKey, listTenantsQueryKey } from './api/queries'
+import { getTenantAppQueryKey, getTenantQueryKey, listTenantsQueryKey } from './api/queries'
 
 /**
  * The record as it stands, in the shape PUT /tenants/{slug} takes: what the
@@ -42,7 +43,7 @@ export function useRecordSave(tenant: TenantDetail, onSaved?: () => void) {
       queryClient.setQueryData(getTenantQueryKey({ path: { slug: tenant.slug } }), detail)
       queryClient.invalidateQueries({ queryKey: listTenantsQueryKey() })
       // The App tab's checks read the record's app id, team and fingerprints
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getTenantApp' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(getTenantAppQueryKey) })
       toast.success(t('recordSaved'))
       onSaved?.()
     },

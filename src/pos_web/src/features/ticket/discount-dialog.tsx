@@ -4,12 +4,13 @@ import type { TicketDetail } from '@ninja/api/sales'
 import { Button } from '@ninja/ui/button'
 import { Input } from '@ninja/ui/input'
 import { Label } from '@ninja/ui/label'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useCurrencyLabel } from '@/lib/currency'
 import { useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { applyTicketDiscountMutation, removeTicketDiscountMutation } from './api/mutations'
-import { getOpenTicketsQueryKey } from './api/queries'
+import { getOpenTicketsQueryKey, getTicketQueryKey } from './api/queries'
 
 type DiscountDialogProps = {
   ticket: TicketDetail
@@ -50,7 +51,7 @@ export function DiscountDialog({ ticket, open, onOpenChange }: DiscountDialogPro
   }, [open, ticket.discountRate, ticket.discountReason, current])
 
   const refresh = () => {
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] })
+    queryClient.invalidateQueries({ queryKey: allOf(getTicketQueryKey) })
     queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
     onOpenChange(false)
   }

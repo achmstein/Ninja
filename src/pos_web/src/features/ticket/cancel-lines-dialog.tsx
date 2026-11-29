@@ -4,6 +4,7 @@ import { Minus, Plus } from 'lucide-react'
 import type { TicketLineView } from '@ninja/api/sales/types.gen'
 import { Button } from '@ninja/ui/button'
 import { Input } from '@ninja/ui/input'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useFeatures } from '@/lib/brand'
 import { handleServerError } from '@/lib/handle-server-error'
 import { useLocalized, useT } from '@/lib/i18n'
@@ -20,7 +21,7 @@ import {
 } from '@/components/ui/dialog'
 import { StockDispositionChoice } from '@/components/stock-disposition-choice'
 import { cancelTicketLinesMutation } from './api/mutations'
-import { getOpenTicketsQueryKey, getOrderOptions } from './api/queries'
+import { getOpenTicketsQueryKey, getOrderOptions, getTicketQueryKey } from './api/queries'
 import { isCancellable } from './cancel-lines'
 
 export { isCancellable }
@@ -90,7 +91,7 @@ export function CancelLinesDialog({
   const cancel = useMutation({
     ...cancelTicketLinesMutation(),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(getTicketQueryKey) })
       queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
       toast.success(t('itemsCancelled', { count: items }))
       onOpenChange(false)

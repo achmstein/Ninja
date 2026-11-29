@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@ninja/ui/button'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
 import {
@@ -11,7 +12,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { changePaymentTenderMutation } from './api/mutations'
-import { getCurrentShiftQueryKey, getSettledTicketsQueryKey } from './api/queries'
+import { getCurrentShiftQueryKey, getSettledTicketsQueryKey, getTicketQueryKey } from './api/queries'
 import { BASE_TENDERS, tenderLabelKey } from './tenders'
 
 /** The payment being put right; null keeps the dialog closed. */
@@ -42,7 +43,7 @@ export function ChangeTenderDialog({ ticketId, payment, onOpenChange }: ChangeTe
   const change = useMutation({
     ...changePaymentTenderMutation(),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(getTicketQueryKey) })
       // The drawer's expected cash moves with it
       queryClient.invalidateQueries({ queryKey: getCurrentShiftQueryKey() })
       queryClient.invalidateQueries({ queryKey: getSettledTicketsQueryKey() })

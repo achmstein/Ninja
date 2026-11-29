@@ -2,9 +2,11 @@ import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from 'react-oidc-context'
 import { ensurePushToken, onForegroundMessage, pushConfigured } from '@ninja/web-core/push'
+import { allOf } from '@ninja/web-core/query-keys'
 import {
   getMyReservationsQueryKey,
   getMyStaysQueryKey,
+  getOrderQueryKey,
   getOrdersByUserQueryKey,
   listPlacesQueryKey,
 } from '../api/queries'
@@ -38,7 +40,7 @@ export function usePushRegistration() {
           queryClient.invalidateQueries({
             queryKey: getOrdersByUserQueryKey(),
           })
-          queryClient.invalidateQueries({ queryKey: [{ _id: 'getOrder' }] })
+          queryClient.invalidateQueries({ queryKey: allOf(getOrderQueryKey) })
         } else {
           queryClient.invalidateQueries({
             queryKey: getMyStaysQueryKey(),

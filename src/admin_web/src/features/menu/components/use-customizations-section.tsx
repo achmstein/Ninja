@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type ItemCustomizationDto } from '@ninja/api/catalog'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useCurrencyLabel } from '@/lib/currency'
 import { useLocalized, useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
@@ -8,7 +9,7 @@ import { toast } from '@/lib/toast'
 import { toLocalizedValue } from '@/components/localized-input'
 import { useCustomizationsAssist } from '@/features/assistant/assist/use-customizations-assist'
 import { createCustomizationMutation, deleteCustomizationMutation, updateCustomizationMutation } from '../api/mutations'
-import { getItemCustomizationsOptions, listItemsQueryKey } from '../api/queries'
+import { getItemCustomizationsOptions, getItemCustomizationsQueryKey, listItemsQueryKey } from '../api/queries'
 import { bodyFromDraft, fromProposal, type DraftGroup } from './customization-draft'
 import { type CustomizationsSectionProps, bodyFromDto } from './customizations-section'
 
@@ -58,7 +59,7 @@ export function useCustomizationsSection({ item }: CustomizationsSectionProps) {
 
   const invalidate = () => {
     queryClient.invalidateQueries({
-      queryKey: [{ _id: 'getItemCustomizations' }],
+      queryKey: allOf(getItemCustomizationsQueryKey),
     })
     queryClient.invalidateQueries({ queryKey: listItemsQueryKey() })
   }

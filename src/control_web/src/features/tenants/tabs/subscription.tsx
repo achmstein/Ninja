@@ -7,6 +7,7 @@ import { Button } from '@ninja/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@ninja/ui/card'
 import { Label } from '@ninja/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ninja/ui/select'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useFormat } from '@/lib/format'
 import { useT } from '@/lib/i18n'
 import { problemDetail } from '@/lib/problem'
@@ -38,6 +39,7 @@ import {
 } from '../api/mutations'
 import {
   getPlansOptions,
+  getTenantBrandQueryKey,
   getTenantQueryKey,
   getTenantSubscriptionOptions,
   getTenantSubscriptionQueryKey,
@@ -69,7 +71,7 @@ export function SubscriptionTab({ tenant }: { tenant: TenantDetail }) {
     queryClient.invalidateQueries({ queryKey: getTenantQueryKey({ path: { slug } }) })
     queryClient.invalidateQueries({ queryKey: listTenantsQueryKey() })
     // What the plan allows changes which feature switches may be on
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getTenantBrand' }] })
+    queryClient.invalidateQueries({ queryKey: allOf(getTenantBrandQueryKey) })
   }
   const failed = (e: unknown) => toast.error(problemDetail(e) || t('somethingWentWrong'))
 

@@ -1,9 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { toast } from '@/lib/toast'
 import { cancelOrderMutation, confirmOrderMutation, rejectGuestOrderMutation } from './api/mutations'
-import { getPendingOrdersQueryKey } from './api/queries'
+import { getOrderQueryKey, getPendingOrdersQueryKey } from './api/queries'
 
 /**
  * Confirm / cancel a pending order, the same two calls the admin board
@@ -20,7 +21,7 @@ export function useOrderActions() {
 
   const invalidateOrders = () => {
     queryClient.invalidateQueries({ queryKey: getPendingOrdersQueryKey() })
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getOrder' }] })
+    queryClient.invalidateQueries({ queryKey: allOf(getOrderQueryKey) })
   }
 
   const confirmOrder = useMutation({

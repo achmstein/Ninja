@@ -9,4 +9,5 @@ export {
   listPlacesOptions,
   listPlacesQueryKey,
   scanPlaceOptions,
+  scanPlaceQueryKey,
 } from '@ninja/api/spaces/@tanstack/react-query.gen'

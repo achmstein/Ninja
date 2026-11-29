@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@ninja/ui/button'
 import { Input } from '@ninja/ui/input'
 import { Label } from '@ninja/ui/label'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useFeatures, type FeatureKey } from '@/lib/brand'
 import { useLocalized, useT, type TranslationKey } from '@/lib/i18n'
 import { toNumber, useMoney } from '@/lib/money'
@@ -13,6 +14,7 @@ import { NumericKeypad } from '@/components/numeric-keypad'
 import { addCashMovementMutation } from './api/mutations'
 import {
   getCurrentShiftQueryKey,
+  getShiftQueryKey,
   getTillCategoriesOptions,
   getTillEmployeesOptions,
   getTillPartnersOptions,
@@ -119,7 +121,7 @@ export function MovementDialog({ shiftId, direction, open, onOpenChange }: Movem
     ...addCashMovementMutation(),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: getCurrentShiftQueryKey() })
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getShift' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(getShiftQueryKey) })
       toast.success(t('movementRecorded'))
       onOpenChange(false)
     },

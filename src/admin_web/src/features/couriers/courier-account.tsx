@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type CourierProviderView, type CourierTestJobView } from '@ninja/api/ordering/types.gen'
 import { type CourierBalanceView } from '@ninja/api/sales/types.gen'
 import { Input } from '@ninja/ui/input'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useT, type TranslationKey } from '@/lib/i18n'
 import { formatEgp, toNumber } from '@/lib/money'
 import { toast } from '@/lib/toast'
@@ -18,6 +19,7 @@ import {
   getCourierCallsOptions,
   getCourierJobsOptions,
   getCourierPayoutsOptions,
+  getCourierPayoutsQueryKey,
 } from './api/queries'
 import { BalanceWords, outcomeKey, refusal } from './index'
 
@@ -161,7 +163,7 @@ export function CourierAccount({
         queryKey: getCourierBalancesQueryKey(),
       })
       queryClient.invalidateQueries({
-        queryKey: [{ _id: 'getCourierPayouts' }],
+        queryKey: allOf(getCourierPayoutsQueryKey),
       })
       setAmount('')
       setNote('')

@@ -4,13 +4,14 @@ import { CircleAlert, Loader2, Star } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
 import { type OrderSummary } from '@ninja/api/ordering'
 import { type BillView } from '@ninja/api/sales'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useT, type TranslationKey } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Textarea } from '@/components/ui/textarea'
 import { rateOrder } from '../api/mutations'
-import { getOrdersByUserQueryKey } from '../api/queries'
+import { getOrderQueryKey, getOrdersByUserQueryKey } from '../api/queries'
 
 /**
  * The rating, on the paid bill: one row of stars for the customer's own
@@ -150,7 +151,7 @@ function RatingSheet({
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getOrder' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(getOrderQueryKey) })
       queryClient.invalidateQueries({ queryKey: getOrdersByUserQueryKey() })
       onRated()
       onOpenChange(false)

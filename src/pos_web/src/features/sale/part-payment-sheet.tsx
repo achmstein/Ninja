@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@ninja/ui/button'
+import { allOf } from '@ninja/web-core/query-keys'
 import { handleServerError } from '@/lib/handle-server-error'
 import { useT } from '@/lib/i18n'
 import { useMoney } from '@/lib/money'
@@ -12,7 +13,7 @@ import { NumericKeypad } from '@/components/numeric-keypad'
 import { openCashDrawer } from '@/features/printing/print-sheets'
 import { BASE_TENDERS } from '@/features/ticket/tenders'
 import { takePartPaymentMutation } from './api/mutations'
-import { getCurrentShiftQueryKey, getOpenTicketsQueryKey } from './api/queries'
+import { getCurrentShiftQueryKey, getOpenTicketsQueryKey, getTicketQueryKey } from './api/queries'
 import { partAmountProblem } from './part-amounts'
 
 /**
@@ -82,7 +83,7 @@ export function PartPaymentSheet({
     onError: handleServerError,
     onSuccess: () => {
       if (tender.name === 'Cash') void openCashDrawer()
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(getTicketQueryKey) })
       queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
       // The drawer's expected cash just moved
       queryClient.invalidateQueries({ queryKey: getCurrentShiftQueryKey() })

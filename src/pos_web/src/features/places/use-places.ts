@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { PlaceViewModel, ReservationViewModel, StayViewModel } from '@ninja/api/spaces/types.gen'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useT, type TranslationKey } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { toast } from '@/lib/toast'
@@ -26,6 +27,8 @@ import {
   getOpenStaysQueryKey,
   getOpenTicketsQueryKey,
   getStayOptions,
+  getStayQueryKey,
+  getTicketQueryKey,
   listPlacesOptions,
   listPlacesQueryKey,
 } from './api/queries'
@@ -146,9 +149,9 @@ export function useStayActions() {
     queryClient.invalidateQueries({
       queryKey: getOpenReservationsQueryKey(),
     })
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getStay' }] })
+    queryClient.invalidateQueries({ queryKey: allOf(getStayQueryKey) })
     queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] })
+    queryClient.invalidateQueries({ queryKey: allOf(getTicketQueryKey) })
   }
 
   const feedback = (success: TranslationKey | null, failure: TranslationKey) => ({

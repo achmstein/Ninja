@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { allOf } from '@ninja/web-core/query-keys'
 import { markAfterPayment, useBackTo } from '@/lib/back-to'
 import { useBrandName } from '@/lib/brand'
 import { formatMoney } from '@/lib/currency'
@@ -8,7 +9,13 @@ import { useLanguage, useT } from '@/lib/i18n'
 import { getOnlinePaymentOptions } from '@/features/pay/api/queries'
 import { DemoCheckout } from '@/features/pay/components/demo-checkout'
 import { Outcome } from '@/features/pay/components/pay-outcome'
-import { getMyBillsQueryKey, getOrdersByUserQueryKey } from '../../api/queries'
+import {
+  getBillToPayQueryKey,
+  getMyBillsQueryKey,
+  getOrderToPayQueryKey,
+  getOrdersByUserQueryKey,
+  getPlaceBillToPayQueryKey,
+} from '../../api/queries'
 
 export const Route = createFileRoute('/pay/$key')({
   // simulate: a demo business's pretend checkout, which is this page itself
@@ -61,10 +68,10 @@ function PayReturnPage() {
   useEffect(() => {
     if (status && status !== 'Pending') {
       void queryClient.invalidateQueries({ queryKey: getMyBillsQueryKey() })
-      void queryClient.invalidateQueries({ queryKey: [{ _id: 'getBillToPay' }] })
-      void queryClient.invalidateQueries({ queryKey: [{ _id: 'getPlaceBillToPay' }] })
+      void queryClient.invalidateQueries({ queryKey: allOf(getBillToPayQueryKey) })
+      void queryClient.invalidateQueries({ queryKey: allOf(getPlaceBillToPayQueryKey) })
       void queryClient.invalidateQueries({ queryKey: getOrdersByUserQueryKey() })
-      void queryClient.invalidateQueries({ queryKey: [{ _id: 'getOrderToPay' }] })
+      void queryClient.invalidateQueries({ queryKey: allOf(getOrderToPayQueryKey) })
     }
   }, [status, queryClient])
 

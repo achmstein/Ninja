@@ -4,13 +4,14 @@ import { useNavigate } from '@tanstack/react-router'
 import { Button } from '@ninja/ui/button'
 import { Input } from '@ninja/ui/input'
 import { Label } from '@ninja/ui/label'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useT } from '@/lib/i18n'
 import { defaultDispositionFor, type StockDisposition } from '@/lib/stock-disposition'
 import { toast } from '@/lib/toast'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { StockDispositionChoice } from '@/components/stock-disposition-choice'
 import { voidTicketMutation } from './api/mutations'
-import { getOpenTicketsQueryKey, getOrderOptions } from './api/queries'
+import { getOpenTicketsQueryKey, getOrderOptions, getTicketQueryKey } from './api/queries'
 
 type VoidTicketDialogProps = {
   ticketId: number
@@ -56,7 +57,7 @@ export function VoidTicketDialog({ ticketId, orderIds, open, onOpenChange }: Voi
   const voidTicket = useMutation({
     ...voidTicketMutation(),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(getTicketQueryKey) })
       queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
       toast.success(t('ticketVoided'))
       onOpenChange(false)

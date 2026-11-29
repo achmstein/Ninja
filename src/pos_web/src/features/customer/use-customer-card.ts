@@ -2,8 +2,9 @@ import { AxiosError } from 'axios'
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type { AccountSummaryViewModel } from '@ninja/api/accounts/types.gen'
 import type { AccountDto } from '@ninja/api/loyalty/types.gen'
+import { allOf } from '@ninja/web-core/query-keys'
 import { recordTabPaymentMutation } from './api/mutations'
-import { getAccountBalanceOptions, getAccountOptions, getCurrentShiftQueryKey } from './api/queries'
+import { getAccountBalanceOptions, getAccountOptions, getCurrentShiftQueryKey, getShiftQueryKey } from './api/queries'
 
 // What the till may know about a customer: their points, as information,
 // and their tab, which it can take money against. Both are read by the
@@ -73,7 +74,7 @@ export function usePayTab(customerId: string) {
     onSuccess: () => {
       invalidateCustomer(queryClient, customerId)
       queryClient.invalidateQueries({ queryKey: getCurrentShiftQueryKey() })
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getShift' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(getShiftQueryKey) })
     },
   })
 }

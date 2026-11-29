@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { Award, Loader2 } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useLanguage, useT, type TranslationKey } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
@@ -16,6 +17,7 @@ import { RequireAuth } from '@/features/auth/components/require-auth'
 import { createAccountMutation } from '@/features/loyalty/api/mutations'
 import { getAccountOptions, getTransactionsOptions } from '@/features/loyalty/api/queries'
 import { TIER_KEYS, useTierProgress } from '@/features/loyalty/loyalty'
+import { getAccountQueryKey } from '../api/queries'
 
 const pointsFormat = new Intl.NumberFormat('en-US')
 
@@ -80,7 +82,7 @@ function LoyaltyPage() {
   const joinProgram = useMutation({
     ...createAccountMutation(),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getAccount' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(getAccountQueryKey) })
     },
     onError: () => toast.error(t('anErrorOccurred')),
   })

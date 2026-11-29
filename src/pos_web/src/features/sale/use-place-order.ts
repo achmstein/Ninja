@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import { allOf } from '@ninja/web-core/query-keys'
 import { getActiveBranchId } from '@/stores/branch-store'
 import { handleServerError } from '@/lib/handle-server-error'
 import { useT } from '@/lib/i18n'
@@ -14,7 +15,7 @@ import { useDeliveryActions } from '@/features/deliveries/use-deliveries'
 import { useOfflineCharge } from '@/features/offline/offline-charge'
 import { saveCustomerPreferences, startSend } from '@/features/sending/sending'
 import { createPosOrderMutation } from './api/mutations'
-import { getDeliveriesQueryKey, getOpenTicketsQueryKey } from './api/queries'
+import { getDeliveriesQueryKey, getOpenTicketsQueryKey, getTicketQueryKey } from './api/queries'
 import { toBasketItems } from './basket-items'
 import { lineKey, useSale, type SaleCustomer, type SaleLine } from './cart'
 import { sendToBranchId, toPosDeliveryRequest } from './sale-delivery'
@@ -91,7 +92,7 @@ export function usePlaceOrder({
   }
 
   const landed = () => {
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] })
+    queryClient.invalidateQueries({ queryKey: allOf(getTicketQueryKey) })
     queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
   }
 

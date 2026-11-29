@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { OnlinePaymentView, TicketDetail } from '@ninja/api/sales/types.gen'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useFeatures } from '@/lib/brand'
 import { toNumber } from '@/lib/money'
 import type { OfflinePayment } from '@/features/offline/offline-replay'
 import { assignTicketLinesCustomerMutation } from './api/mutations'
+import { getTicketQueryKey } from './api/queries'
 import { holderShare, settleHolders, unnamedLines, type AccountHolder } from './model/settle'
 import { canSettleWith, onlineSummary } from './online-payments'
 import { cashNotes, settleAction } from './settle-action'
@@ -88,7 +90,7 @@ export function SettleDialog({
   const nudge = accountHolders.length > 1 && unnamed.length > 0
   const nameLine = useMutation({
     ...assignTicketLinesCustomerMutation(),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: allOf(getTicketQueryKey) }),
   })
   const nameLineFor = (lineId: number, holder: AccountHolder) =>
     nameLine.mutate({

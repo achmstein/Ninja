@@ -2,20 +2,24 @@ import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { HubConnectionBuilder, HubConnectionState, type HubConnection } from '@microsoft/signalr'
 import { useAuth } from 'react-oidc-context'
+import { allOf } from '@ninja/web-core/query-keys'
 import { getGuestId, useGuestStore } from '@/stores/guest-store'
 import { getActivePlace, usePlaceStore } from '@/stores/place-store'
 import {
   getAvailableItemsQueryKey,
   getAvailablePlacesQueryKey,
   getBranchesQueryKey,
+  getItemsByTypeQueryKey,
   getMyAccountQueryKey,
   getMyBillsQueryKey,
   getMyReservationsQueryKey,
   getMyStaysQueryKey,
   getMyTransactionsQueryKey,
+  getOrderQueryKey,
   getOrdersByUserQueryKey,
   listItemsQueryKey,
   listPlacesQueryKey,
+  scanPlaceQueryKey,
 } from '../api/queries'
 import { pillShowsOrder } from '../features/order/order-pill'
 import { translate } from './i18n'
@@ -159,7 +163,7 @@ export function useHub() {
     // hub event was only refreshing lists, so a customer watching the screen
     // saw their order change state with nothing said about it.
     const onOrder = (event?: OrderStatusChangedEvent) => {
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getOrder' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(getOrderQueryKey) })
       queryClient.invalidateQueries({ queryKey: getOrdersByUserQueryKey() })
       refreshBills()
 
@@ -186,7 +190,7 @@ export function useHub() {
       refreshBills()
       queryClient.invalidateQueries({ queryKey: listPlacesQueryKey() })
       queryClient.invalidateQueries({ queryKey: [{ _id: 'getPlace' }] })
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'scanPlace' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(scanPlaceQueryKey) })
       queryClient.invalidateQueries({
         queryKey: getAvailablePlacesQueryKey(),
       })
@@ -203,7 +207,7 @@ export function useHub() {
     // grey out without reloading
     const onCatalog = () => {
       queryClient.invalidateQueries({ queryKey: listItemsQueryKey() })
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getItemsByType' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(getItemsByTypeQueryKey) })
       queryClient.invalidateQueries({
         queryKey: getAvailableItemsQueryKey(),
       })

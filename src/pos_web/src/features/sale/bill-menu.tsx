@@ -7,6 +7,7 @@ import type { PartPaymentView, TicketDetail } from '@ninja/api/sales/types.gen'
 import type { StayViewModel } from '@ninja/api/spaces/types.gen'
 import { Button } from '@ninja/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@ninja/ui/dropdown-menu'
+import { allOf } from '@ninja/web-core/query-keys'
 import { handleServerError } from '@/lib/handle-server-error'
 import { useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
@@ -21,7 +22,7 @@ import { DiscountDialog } from '@/features/ticket/discount-dialog'
 import { KitchenReprintDialog, useCanReprintKitchen } from '@/features/ticket/kitchen-reprint'
 import { VoidTicketDialog } from '@/features/ticket/void-dialog'
 import { returnPartPaymentMutation } from './api/mutations'
-import { getCurrentShiftQueryKey } from './api/queries'
+import { getCurrentShiftQueryKey, getTicketQueryKey } from './api/queries'
 
 /**
  * The rest a bill can do, from the sale screen it is rung up on: a discount,
@@ -59,7 +60,7 @@ export function BillMenu({
     ...returnPartPaymentMutation(),
     onError: handleServerError,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(getTicketQueryKey) })
       queryClient.invalidateQueries({ queryKey: getCurrentShiftQueryKey() })
       toast.success(t('partGivenBack'))
     },

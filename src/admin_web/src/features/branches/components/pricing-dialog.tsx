@@ -5,6 +5,7 @@ import { type PricingView } from '@ninja/api/sales'
 import { type BranchResponse } from '@ninja/api/tenant'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@ninja/ui/dialog'
 import { Input } from '@ninja/ui/input'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
@@ -12,7 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { Field, FieldGrid, SwitchRow } from '@/components/field'
 import { setBranchPricingMutation } from '../api/mutations'
-import { getBranchPricingOptions } from '../api/queries'
+import { getBranchPricingOptions, getBranchPricingQueryKey } from '../api/queries'
 
 interface PricingDialogProps {
   branch: BranchResponse | null
@@ -79,7 +80,7 @@ function PricingForm({ branchId, pricing, onClose }: { branchId: number; pricing
   const save = useMutation({
     ...setBranchPricingMutation(),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getBranchPricing' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(getBranchPricingQueryKey) })
       toast.success(t('pricingSaved'))
       onClose()
     },

@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { Check, CircleAlert, Loader2 } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { type PayShareView, type PayView } from '@ninja/api/sales'
+import { allOf } from '@ninja/web-core/query-keys'
 import { usePrice, useT, type TranslationKey } from '@/lib/i18n'
 import { springSoft } from '@/lib/motion'
 import { toast } from '@/lib/toast'
@@ -10,6 +11,7 @@ import { cn } from '@/lib/utils'
 import { Odometer } from '@/components/ninja/odometer'
 import { type PayWhy as Why } from '@/features/pay/pay'
 import { cancelOnlinePaymentMutation } from '../api/mutations'
+import { getBillToPayQueryKey, getPlaceBillToPayQueryKey } from '../api/queries'
 
 const num = (value: number | string | null | undefined) => Number(value ?? 0) || 0
 
@@ -89,8 +91,8 @@ export function SharesList({ shares, simulated = false }: { shares: PayShareView
   const cancel = useMutation({
     ...cancelOnlinePaymentMutation(),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: [{ _id: 'getBillToPay' }] })
-      void queryClient.invalidateQueries({ queryKey: [{ _id: 'getPlaceBillToPay' }] })
+      void queryClient.invalidateQueries({ queryKey: allOf(getBillToPayQueryKey) })
+      void queryClient.invalidateQueries({ queryKey: allOf(getPlaceBillToPayQueryKey) })
     },
     onError: () => toast.error(t('cancelPaymentFailed')),
   })

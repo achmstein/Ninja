@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useAuth } from 'react-oidc-context'
 import { type PlaceViewModel } from '@ninja/api/spaces'
 import { Switch } from '@ninja/ui/switch'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useLocalized, usePrice, useT } from '@/lib/i18n'
 import { spring, springSoft } from '@/lib/motion'
 import { useTickBeat } from '@/lib/tick-beat'
@@ -14,7 +15,7 @@ import { cn } from '@/lib/utils'
 import { MorphButton, type MorphPhase } from '@/components/motion/morph-button'
 import { hasOptions, optionColor, tariffOptions } from '@/features/places/places'
 import { reservePlaceMutation } from '../api/mutations'
-import { getMyReservationsQueryKey, listPlacesQueryKey } from '../api/queries'
+import { getMyReservationsQueryKey, listPlacesQueryKey, scanPlaceQueryKey } from '../api/queries'
 
 /** How long the tick shows before whoever showed the form puts it away (the scan sheet), ms */
 const SUCCESS_HOLD_MS = 700
@@ -54,7 +55,7 @@ export function HoldForm({
     queryClient.invalidateQueries({ queryKey: getMyReservationsQueryKey() })
     queryClient.invalidateQueries({ queryKey: listPlacesQueryKey() })
     queryClient.invalidateQueries({ queryKey: [{ _id: 'getPlace' }] })
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'scanPlace' }] })
+    queryClient.invalidateQueries({ queryKey: allOf(scanPlaceQueryKey) })
   }, [queryClient])
 
   const hold = useMutation({

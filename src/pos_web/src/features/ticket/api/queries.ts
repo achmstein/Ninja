@@ -9,5 +9,6 @@ export {
   getTicketOptions,
   getTicketQueryKey,
   listOnlinePaymentsOptions,
+  listOnlinePaymentsQueryKey,
 } from '@ninja/api/sales/@tanstack/react-query.gen'
 export { listPlacesOptions } from '@ninja/api/spaces/@tanstack/react-query.gen'

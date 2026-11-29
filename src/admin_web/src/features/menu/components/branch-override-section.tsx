@@ -4,6 +4,7 @@ import { type CatalogItemDto } from '@ninja/api/catalog'
 import { Input } from '@ninja/ui/input'
 import { Switch } from '@ninja/ui/switch'
 import { useAllowedBranches } from '@ninja/web-core/branches'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useBranchStore } from '@/stores/branch-store'
 import { useCurrencyLabel } from '@/lib/currency'
 import { useT } from '@/lib/i18n'
@@ -15,7 +16,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { SheetActions } from '@/components/entity-sheet'
 import { Field, FieldGrid } from '@/components/field'
 import { removeBranchItemOverrideMutation, setBranchItemOverrideMutation } from '../api/mutations'
-import { getBranchOverridesOptions, listItemsQueryKey } from '../api/queries'
+import { getBranchOverridesOptions, getBranchOverridesQueryKey, listItemsQueryKey } from '../api/queries'
 
 /** The footer's Save sits outside the form and submits it by this id */
 const FORM_ID = 'branch-override-form'
@@ -70,7 +71,7 @@ export function BranchOverrideSection({ item }: BranchOverrideSectionProps) {
       onChanged={() =>
         Promise.all([
           queryClient.invalidateQueries({
-            queryKey: [{ _id: 'getBranchOverrides' }],
+            queryKey: allOf(getBranchOverridesQueryKey),
           }),
           queryClient.invalidateQueries({ queryKey: listItemsQueryKey() }),
         ])

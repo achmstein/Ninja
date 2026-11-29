@@ -6,6 +6,7 @@ import { Button } from '@ninja/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@ninja/ui/card'
 import { Input } from '@ninja/ui/input'
 import { Label } from '@ninja/ui/label'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useT } from '@/lib/i18n'
 import { problemDetail } from '@/lib/problem'
 import { toast } from '@/lib/toast'
@@ -23,7 +24,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { BuildChoice } from '@/features/tenants/app-build'
 import { buildAllOwnAppsMutation, saveAppBuildSettingsMutation, testAppBuildSettingsMutation } from './api/mutations'
-import { getAppBuildSettingsOptions, getAppBuildSettingsQueryKey } from './api/queries'
+import { getAppBuildQueryKey, getAppBuildSettingsOptions, getAppBuildSettingsQueryKey } from './api/queries'
 
 /**
  * How the own apps are built from the control app: a GitHub token allowed to
@@ -45,7 +46,7 @@ export function AppBuildsSettings() {
     ...saveAppBuildSettingsMutation(),
     onSuccess: (saved) => {
       queryClient.setQueryData(getAppBuildSettingsQueryKey(), saved)
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getAppBuild' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(getAppBuildQueryKey) })
       setToken('')
       setTest(null)
       toast.success(t('buildsTokenSaved'))
@@ -61,7 +62,7 @@ export function AppBuildsSettings() {
     ...buildAllOwnAppsMutation(),
     onSuccess: (r) => {
       setResult(r)
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getAppBuild' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(getAppBuildQueryKey) })
       toast.success(t('buildsAllStarted', { count: r.started.length }))
     },
     onError: (e) => toast.error(problemDetail(e) || t('somethingWentWrong')),

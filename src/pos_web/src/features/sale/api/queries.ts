@@ -5,5 +5,6 @@ export {
   getCurrentShiftQueryKey,
   getOpenTicketsQueryKey,
   getTicketOptions,
+  getTicketQueryKey,
 } from '@ninja/api/sales/@tanstack/react-query.gen'
 export { getDeliveriesQueryKey } from '@ninja/api/ordering/@tanstack/react-query.gen'

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { isAxiosError } from 'axios'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { type CatalogItemDto, type UpdateCatalogItemRequest } from '@ninja/api/catalog'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useCurrencyLabel } from '@/lib/currency'
 import { useLocale, useLocalized, useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
@@ -23,7 +24,7 @@ import {
   updateItemMutation,
   uploadItemPictureMutation,
 } from '../api/mutations'
-import { listItemsQueryKey } from '../api/queries'
+import { getItemCustomizationsQueryKey, listItemsQueryKey } from '../api/queries'
 import { itemPictureUrl } from '../pictures'
 import { bodyFromDraft, fromProposal, type DraftGroup } from './customization-draft'
 import {
@@ -219,7 +220,7 @@ export function useItemDetailsForm({ item, categories, defaultCategoryId, onSave
           })
         }
         queryClient.invalidateQueries({
-          queryKey: [{ _id: 'getItemCustomizations' }],
+          queryKey: allOf(getItemCustomizationsQueryKey),
         })
       } catch {
         invalidate()

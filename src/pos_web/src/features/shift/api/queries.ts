@@ -12,5 +12,6 @@ export {
   getCurrentShiftOptions,
   getCurrentShiftQueryKey,
   getShiftOptions,
+  getShiftQueryKey,
 } from '@ninja/api/sales/@tanstack/react-query.gen'
 export { getBranchesQueryKey } from '@ninja/api/tenant/@tanstack/react-query.gen'

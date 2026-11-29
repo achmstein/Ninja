@@ -1,6 +1,7 @@
 import { AxiosError } from 'axios'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { TicketDetail } from '@ninja/api/sales/types.gen'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { TICKET_TYPE_COUNTER, TICKET_TYPE_TABLE } from '@/lib/ticket-types'
@@ -11,7 +12,7 @@ import {
   assignTicketLinesCustomerMutation,
   moveTicketLinesMutation,
 } from './api/mutations'
-import { getOpenTicketsQueryKey } from './api/queries'
+import { getOpenTicketsQueryKey, getTicketQueryKey } from './api/queries'
 import type { SaleCustomer } from './cart'
 
 /**
@@ -24,7 +25,7 @@ export function useBillLines(ticket: TicketDetail | undefined) {
   const queryClient = useQueryClient()
   const ticketId = toNumber(ticket?.id)
   const refresh = () => {
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] })
+    queryClient.invalidateQueries({ queryKey: allOf(getTicketQueryKey) })
     queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
   }
 
