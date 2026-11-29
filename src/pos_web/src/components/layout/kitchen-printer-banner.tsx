@@ -1,9 +1,9 @@
 import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Printer } from 'lucide-react'
-import { getKitchenPrintJobsOptions } from '@ninja/api/ordering/@tanstack/react-query.gen'
 import { useFeatures } from '@/lib/brand'
 import { useLocalized, useT } from '@/lib/i18n'
+import { getKitchenPrintJobsOptions } from '../../api/queries'
 
 // How long a ticket may wait for its printer before the till says so
 const PATIENCE_MS = 60_000

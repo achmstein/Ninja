@@ -10,3 +10,4 @@ export {
   updatePromotionMutation,
   uploadPromotionPictureMutation,
 } from '@ninja/api/catalog/@tanstack/react-query.gen'
+export { designPromotion } from '@ninja/api/catalog'

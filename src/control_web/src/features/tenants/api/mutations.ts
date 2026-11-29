@@ -47,3 +47,4 @@ export {
   uploadTenantBrandImageMutation,
   uploadTenantSeedImageMutation,
 } from '@ninja/api/control/@tanstack/react-query.gen'
+export { getLeadPhoto } from '@ninja/api/control'

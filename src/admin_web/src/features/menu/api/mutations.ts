@@ -27,3 +27,4 @@ export {
   setRecipeMutation,
   trackByUnitMutation,
 } from '@ninja/api/inventory/@tanstack/react-query.gen'
+export { drawItemPhoto, restageItemPhoto } from '@ninja/api/catalog'

@@ -6,3 +6,4 @@ export {
   updateMyAddressMutation,
 } from '@ninja/api/ordering/@tanstack/react-query.gen'
 export { shareLocationMutation } from '@ninja/api/ordering/@tanstack/react-query.gen'
+export { getPlace } from '@ninja/api/tenant'

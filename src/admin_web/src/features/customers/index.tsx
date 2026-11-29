@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { ArrowUpDown, Search, UserRound, Users } from 'lucide-react'
-import { getGuests } from '@ninja/api/ordering'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,6 +22,7 @@ import { PageHeader } from '@/components/page-header'
 import { OldBalancesButton } from '@/features/accounts/components/old-balances-dialog'
 import { accountsService } from '@/features/accounts/services/accounts-service'
 import { useLoyaltyAccounts } from '@/features/loyalty/hooks/use-loyalty'
+import { getGuests } from './api/mutations'
 import { AddCustomerButton } from './components/counter-customer'
 import { CustomerPanel } from './components/customer-panel'
 import { CustomerStats } from './components/customer-stats'

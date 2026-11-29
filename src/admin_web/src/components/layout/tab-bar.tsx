@@ -10,11 +10,11 @@ import {
   Warehouse,
   type LucideIcon,
 } from 'lucide-react'
-import { getPendingOrdersOptions } from '@ninja/api/ordering/@tanstack/react-query.gen'
 import { useFeatures } from '@/lib/brand'
 import { useT, type TranslationKey } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { ActiveMarker } from '@/components/motion'
+import { getPendingOrdersOptions } from '../../api/queries'
 import { MoreSheet } from './more-sheet'
 
 type Tab = {

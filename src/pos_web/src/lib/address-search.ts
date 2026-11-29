@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { getPlace, type PlaceSuggestion } from '@ninja/api/tenant'
-import { autocompletePlacesOptions } from '@ninja/api/tenant/@tanstack/react-query.gen'
+import { type PlaceSuggestion } from '@ninja/api/tenant'
 import { useDebounced } from '@/lib/use-debounced'
+import { getPlace } from '../api/mutations'
+import { autocompletePlacesOptions } from '../api/queries'
 
 /**
  * Address search for a phoned-in delivery, kept cheap as the customer app's

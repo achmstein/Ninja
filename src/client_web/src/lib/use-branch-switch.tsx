@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { type QueryClient, useQueryClient } from '@tanstack/react-query'
-import { listItemsOptions } from '@ninja/api/catalog/@tanstack/react-query.gen'
 import { type BranchResponse } from '@ninja/api/tenant'
 import { useBranchStore } from '@/stores/branch-store'
 import { usePlaceStore } from '@/stores/place-store'
@@ -12,6 +11,7 @@ import { useHandler } from '@/lib/use-handler'
 import { byDistance, type LatLng, pointOf, useMyLocation } from '@/features/delivery/geo'
 import { useCart } from '@/features/order/cart'
 import { moveLines, type OrderMove } from '@/features/order/order-move'
+import { listItemsOptions } from '../api/queries'
 
 /**
  * Moving the app to another branch, the order with it: the branch is set

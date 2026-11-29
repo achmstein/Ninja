@@ -1,10 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { isOwner } from '@/config/oidc-config'
 import { useAuth } from 'react-oidc-context'
-import { getTalabatOptions } from '@ninja/api/catalog/@tanstack/react-query.gen'
-import { getCourierProvidersOptions } from '@ninja/api/ordering/@tanstack/react-query.gen'
 import { type TenantFeatures } from '@ninja/api/tenant/types.gen'
 import { useFeatures, useIsCloudKitchen } from '@/lib/brand'
+import { getCourierProvidersOptions, getTalabatOptions } from '../api/queries'
 
 /**
  * What the business runs, in one place: its switched modules, what the kind

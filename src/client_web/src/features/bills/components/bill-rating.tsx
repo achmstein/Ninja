@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { CircleAlert, Loader2, Star } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
-import { rateOrder, type OrderSummary } from '@ninja/api/ordering'
+import { type OrderSummary } from '@ninja/api/ordering'
 import { type BillView } from '@ninja/api/sales'
 import { useT, type TranslationKey } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Textarea } from '@/components/ui/textarea'
+import { rateOrder } from '../api/mutations'
 
 /**
  * The rating, on the paid bill: one row of stars for the customer's own

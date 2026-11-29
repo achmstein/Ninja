@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from 'motion/react'
-import { drawItemPhoto, restageItemPhoto } from '@ninja/api/catalog'
 import { useT } from '@/lib/i18n'
+import { drawItemPhoto, restageItemPhoto } from '../api/mutations'
 import type { Draft, Look, StudioItem } from './photo-studio'
 import { LOOKS, readableError, STEPS } from './photo-studio-model'
 

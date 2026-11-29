@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { getStoredUser } from '@/config/oidc-config'
-import { getBranchesQueryKey } from '@ninja/api/tenant/@tanstack/react-query.gen'
 import type { BranchResponse } from '@ninja/api/tenant/types.gen'
 import { useStaffHub } from '@ninja/web-core/hub'
 import { playAlertSound } from '@ninja/web-core/sound'
@@ -10,6 +9,7 @@ import { noteOpenBills } from '@/stores/fresh-bills'
 import { translate, useLanguage } from '@/lib/i18n'
 import { isOwnOrder } from '@/lib/own-orders'
 import { toast } from '@/lib/toast'
+import { getBranchesQueryKey } from '../api/queries'
 
 /** A phone delivery another branch's till took and sent to one of the business's branches */
 type OrderSentToBranchEvent = {

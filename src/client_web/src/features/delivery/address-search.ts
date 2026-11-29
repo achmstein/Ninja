@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { getPlace, type PlaceSuggestion, type TenantMaps } from '@ninja/api/tenant'
+import { type PlaceSuggestion, type TenantMaps } from '@ninja/api/tenant'
 import type { LatLng } from '@/features/delivery/geo'
+import { getPlace } from './api/mutations'
 import { autocompletePlacesOptions } from './api/queries'
 
 /**

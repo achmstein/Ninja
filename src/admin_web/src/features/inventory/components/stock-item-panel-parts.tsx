@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { getStockMovements, type StockLevelView } from '@ninja/api/inventory'
+import { type StockLevelView } from '@ninja/api/inventory'
 import { Input } from '@ninja/ui/input'
 import { Label } from '@ninja/ui/label'
 import { useLocalized, useT } from '@/lib/i18n'
@@ -13,6 +13,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { SectionCard } from '@/components/section-card'
 import { When } from '@/components/when'
+import { getStockMovements } from '../api/mutations'
 import { listItemsOptions, getRecipesOptions, getStockItemCostsOptions } from '../api/queries'
 import {
   costChange,

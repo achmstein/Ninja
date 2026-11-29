@@ -98,7 +98,12 @@ function copiedFiles() {
       const text = read(f);
       if (text.split("\n").length < 15) continue; // a re-export or a two-line helper is not a copy worth a package
       // A route has to be declared in each app: one that only mounts a shared component is wiring, not a copy
-      if (/[/\\]routes[/\\]/.test(f) && text.includes("from '@ninja/") && text.split("\n").length < 30) continue;
+      if (
+        /[/\\]routes[/\\]/.test(f) &&
+        text.includes("from '@ninja/") &&
+        text.split("\n").length < 30
+      )
+        continue;
       const h = createHash("sha1")
         .update(text.replace(/\s+/g, ""))
         .digest("hex");
@@ -127,8 +132,10 @@ const directServer = () =>
           /^import (type )?\{([^}]*)\} from '@ninja\/api[^']*'/gm,
         ),
       ].some(
-        ([, typeOnly, names]) =>
+        ([whole, typeOnly, names]) =>
           !typeOnly &&
+          // registering the client is setting it up, not calling the server
+          !whole.includes("@ninja/api/runtime'") &&
           names
             .split(",")
             .map((n) => n.trim())

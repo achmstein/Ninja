@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from 'react-oidc-context'
-import { claimGuestOrders } from '@ninja/api/ordering'
 import { useGuestStore } from '@/stores/guest-store'
+import { claimGuestOrders } from './api/mutations'
 
 /**
  * A guest who signs in takes their orders with them. The device still

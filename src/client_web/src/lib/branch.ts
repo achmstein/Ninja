@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { type BranchResponse } from '@ninja/api/tenant'
-import { getBranchesOptions } from '@ninja/api/tenant/@tanstack/react-query.gen'
 import { useBranchStore } from '@/stores/branch-store'
+import { getBranchesOptions } from '../api/queries'
 
 // Branch helpers mirroring the mobile app's Branch model
 // (client_app/lib/core/models/branch.dart)
