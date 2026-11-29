@@ -1,3 +1,5 @@
+import { urgencyFor, type Urgency } from '@ninja/web-core/urgency'
+
 // How long an order has been in the kitchen decides the colour of its
 // top bar and clock: amber once it has waited longer than a drink
 // should take, red once it is the order someone is about to ask about.
@@ -6,17 +8,13 @@
 const WARN_AFTER_MINUTES = 5
 const DELAYED_AFTER_MINUTES = 10
 
-export type OrderUrgency = 'fresh' | 'warning' | 'delayed'
+export type OrderUrgency = Urgency
 
 /** What the ticket's bar and clock are saying: how late the order is, that it is done, or that it is off. */
 export type CardTone = OrderUrgency | 'ready' | 'cancelled'
 
 export function orderUrgency(value: string | null | undefined, nowMs: number): OrderUrgency {
-  if (!value) return 'fresh'
-  const minutes = (nowMs - new Date(value).getTime()) / 60_000
-  if (minutes >= DELAYED_AFTER_MINUTES) return 'delayed'
-  if (minutes >= WARN_AFTER_MINUTES) return 'warning'
-  return 'fresh'
+  return urgencyFor(value, nowMs, WARN_AFTER_MINUTES, DELAYED_AFTER_MINUTES)
 }
 
 /**

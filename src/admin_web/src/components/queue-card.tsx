@@ -1,6 +1,8 @@
+import type { Urgency } from '@ninja/web-core/urgency'
 import { cn } from '@/lib/utils'
 
-export type Urgency = 'fresh' | 'warning' | 'delayed'
+export type { Urgency }
+export { urgencyFor } from '@ninja/web-core/urgency'
 
 type QueueCardProps = React.HTMLAttributes<HTMLDivElement> & {
   urgency?: Urgency
@@ -40,13 +42,4 @@ export function urgencyTextClass(urgency: Urgency): string {
     : urgency === 'warning'
       ? 'text-warning font-medium'
       : 'text-muted-foreground'
-}
-
-/** Age → urgency, with the thresholds each queue picks (minutes). */
-export function urgencyFor(since: string | undefined, nowMs: number, warnAfter: number, delayedAfter: number): Urgency {
-  if (!since) return 'fresh'
-  const minutes = (nowMs - new Date(since).getTime()) / 60_000
-  if (minutes >= delayedAfter) return 'delayed'
-  if (minutes >= warnAfter) return 'warning'
-  return 'fresh'
 }

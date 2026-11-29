@@ -23,6 +23,7 @@
     "./push": "./src/push.ts",
     "./places": "./src/places.ts",
     "./query-keys": "./src/query-keys.ts",
+    "./urgency": "./src/urgency.ts",
     "./session": "./src/session.tsx",
     "./sound": "./src/sound.ts",
     "./staff-brand-theme": "./src/staff-brand-theme.ts",

@@ -1,7 +1,6 @@
 import { CheckCircle, Clock, XCircle } from 'lucide-react'
 import { type TranslateParams, type TranslationKey } from '@/lib/i18n'
 import { formatWhen } from '@/lib/when'
-import { urgencyFor, type Urgency } from '@/components/queue-card'
 
 export { formatEgp } from '@/lib/money'
 
@@ -105,14 +104,5 @@ export function relativeTime(
   return formatWhen(value, 'relative', locale, t, new Date(nowMs))
 }
 
-// KDS-style aging, matched to the backend reminder escalation (drinks move
-// fast here): amber after 2 minutes, red once it's the 3-minute order the
-// reminders are already ringing about
-const WARN_AFTER_MINUTES = 2
-const DELAYED_AFTER_MINUTES = 3
-
-type OrderUrgency = Urgency
-
-export function orderUrgency(value: string | undefined, nowMs: number): OrderUrgency {
-  return urgencyFor(value, nowMs, WARN_AFTER_MINUTES, DELAYED_AFTER_MINUTES)
-}
+// How late a waiting order is: the same tiers as the till (web-core's urgency)
+export { orderUrgency } from '@ninja/web-core/urgency'
