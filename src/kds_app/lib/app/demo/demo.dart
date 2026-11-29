@@ -1,7 +1,7 @@
 import '../../features/kitchen/models/kitchen_order.dart';
 import '../../features/kitchen/models/kitchen_station.dart';
 import '../../features/kitchen/data/kitchen_repository.dart';
-import '../auth/auth_service.dart';
+import '../../core/auth/auth_service.dart';
 import 'package:ninja_app_core/brand/brand_repository.dart';
 import 'package:ninja_app_core/brand/tenant_brand.dart';
 import 'package:ninja_app_core/models/branch.dart';

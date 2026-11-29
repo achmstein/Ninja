@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ninja_app_core/storage/key_value_store.dart';
 import 'package:rider_app/core/auth/auth_service.dart';
-import 'package:rider_app/core/auth/sign_out.dart';
+import 'package:rider_app/features/auth/sign_out.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'package:rider_app/core/services/push_service.dart';
 import 'package:rider_app/features/deliveries/models/delivery_order.dart';

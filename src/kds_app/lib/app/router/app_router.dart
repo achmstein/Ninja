@@ -1,20 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'navigator_key.dart';
-import '../auth/auth_service.dart';
+import '../../app.dart' show rootNavigatorKey;
+import '../../core/auth/auth_service.dart';
 import 'package:ninja_staff_ui/brand_mark.dart';
 import '../../l10n/app_localizations.dart';
-import '../widgets/rider_shell.dart';
+import '../shell/kds_shell.dart';
 import '../../features/auth/screens/login_screen.dart';
-import '../../features/deliveries/screens/deliveries_screen.dart';
-import '../../features/deliveries/screens/today_screen.dart';
+import '../../features/kitchen/screens/board_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
 
-/// What shows while the rider app reads its session and business: Ninja's
+/// What shows while the kitchen display reads its session and business: Ninja's
 /// own chrome, as control_web's splash draws it (the business's mark takes over
-/// once it is known), on black. The native launch splash before it is drawn
-/// to match (src/scripts/generate-app-icons.mjs).
+/// once it is known), on black as a kitchen screen is. The native launch
+/// splash before it is drawn to match (src/scripts/generate-app-icons.mjs).
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
 
@@ -28,7 +27,7 @@ class SplashScreen extends StatelessWidget {
       body: Center(
         child: _SplashBody(
           lockup: PlatformLockup(
-            label: 'RIDER',
+            label: 'KDS',
             color: Colors.white,
             labelColor: _muted,
             lineColor: Color(0xFF3F3F46),
@@ -85,8 +84,8 @@ class _AuthChangeNotifier extends ChangeNotifier {
   }
 }
 
-/// Router provider: `/` is the rider's deliveries, `/today` their day so
-/// far and `/settings` the settings, the three tabs of the same frame.
+/// Router provider. Routes mirror kds_web: `/` is the board, and the
+/// settings screen sits beside it under the same header.
 final routerProvider = Provider<GoRouter>((ref) {
   final authNotifier = _AuthChangeNotifier(ref);
   ref.onDispose(() => authNotifier.dispose());
@@ -99,7 +98,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       final authState = ref.read(authServiceProvider);
       final isInitializing = authState.isInitializing;
       final isAuthenticated = authState.isAuthenticated;
-      final isRider = authState.isRider;
+      final isPosUser = authState.isPosUser;
       final currentLocation = state.matchedLocation;
 
       final isOnSplash = currentLocation == '/splash';
@@ -112,7 +111,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // After initialization, redirect from splash based on auth status
       if (isOnSplash) {
-        return (isAuthenticated && isRider) ? '/' : '/login';
+        return (isAuthenticated && isPosUser) ? '/' : '/login';
       }
 
       // Not authenticated -> login
@@ -120,13 +119,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         return '/login';
       }
 
-      // Authenticated but not a rider -> login with error
-      if (isAuthenticated && !isRider && !isLoginRoute) {
+      // Authenticated but may not run the kitchen display -> login with error
+      if (isAuthenticated && !isPosUser && !isLoginRoute) {
         return '/login?error=not_authorized';
       }
 
-      // Authenticated and on login -> deliveries
-      if (isAuthenticated && isRider && isLoginRoute) {
+      // Authenticated and on login -> board
+      if (isAuthenticated && isPosUser && isLoginRoute) {
         return '/';
       }
 
@@ -148,22 +147,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
 
-      // The frame: the branch at the top, the tabs at the foot
+      // Shell route with the kitchen header
       ShellRoute(
         navigatorKey: _shellNavigatorKey,
         builder: (context, state, child) {
-          return RiderShell(location: state.matchedLocation, child: child);
+          return KdsShell(child: child);
         },
         routes: [
           GoRoute(
             path: '/',
             pageBuilder: (context, state) => const NoTransitionPage(
-              child: DeliveriesScreen(),
+              child: BoardScreen(),
             ),
-          ),
-          GoRoute(
-            path: '/today',
-            pageBuilder: (context, state) => const NoTransitionPage(child: TodayScreen()),
           ),
           GoRoute(
             path: '/settings',

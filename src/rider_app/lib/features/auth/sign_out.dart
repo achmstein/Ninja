@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../features/deliveries/providers/deliveries_provider.dart';
-import '../config/app_config.dart';
-import '../services/push_service.dart';
-import 'auth_service.dart';
+import '../deliveries/providers/deliveries_provider.dart';
+import '../../core/config/app_config.dart';
+import '../../core/services/push_service.dart';
+import '../../core/auth/auth_service.dart';
 
 /// Signing out of the rider app: the till hears the rider is off duty, the
 /// phone stops ringing for them, then the session ends and nothing of theirs

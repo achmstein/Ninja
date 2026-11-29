@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
-import '../auth/auth_service.dart';
+import '../../core/auth/auth_service.dart';
 import '../../features/kitchen/widgets/kitchen_printer_banner.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'kds_header.dart';
-import 'no_branch_screen.dart';
+import '../../core/widgets/no_branch_screen.dart';
 
 /// The app frame: one 64 dp header row and the board beneath it. Nothing
 /// else — kds_web has no navigation either. An account with no branch to

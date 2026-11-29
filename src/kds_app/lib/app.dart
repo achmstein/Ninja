@@ -8,7 +8,7 @@ import 'package:forui/forui.dart';
 import 'package:ninja_app_core/brand/brand_provider.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'package:ninja_app_core/providers/locale_provider.dart';
-import 'core/router/app_router.dart';
+import 'app/router/app_router.dart';
 import 'package:ninja_app_core/network/network_status.dart';
 import 'package:ninja_app_core/services/chime_service.dart';
 import 'core/services/kiosk_service.dart';
@@ -18,7 +18,7 @@ import 'core/widgets/kds_toast.dart';
 import 'l10n/app_localizations.dart';
 import 'package:ninja_app_core/theme/app_theme.dart';
 import 'core/auth/auth_service.dart';
-import 'core/demo/demo.dart';
+import 'app/demo/demo.dart';
 import 'features/kitchen/printing/kitchen_printing.dart';
 import 'features/kitchen/providers/kitchen_orders_provider.dart';
 

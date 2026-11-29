@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
-import '../auth/sign_out.dart';
+import '../../auth/sign_out.dart';
 import 'package:ninja_app_core/brand/brand_provider.dart';
-import '../config/app_config.dart';
+import '../../../core/config/app_config.dart';
 import 'package:ninja_app_core/tenant_connection.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
 import 'package:ninja_app_core/theme/text_styles.dart';
-import '../../l10n/app_localizations.dart';
-import 'rider_sheet.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../core/widgets/rider_sheet.dart';
 import 'package:ninja_app_core/widgets/settings_list.dart';
 
 /// Which business this phone is connected to, as a settings row, and the way out: a phone that

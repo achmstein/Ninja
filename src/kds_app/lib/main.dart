@@ -13,7 +13,7 @@ import 'package:ninja_app_core/config.dart';
 import 'app.dart';
 import 'core/config/app_config.dart';
 import 'package:ninja_app_core/tenant_connection.dart';
-import 'core/demo/demo.dart';
+import 'app/demo/demo.dart';
 import 'package:ninja_app_core/providers/locale_provider.dart';
 import 'features/connect/connect_screen.dart';
 

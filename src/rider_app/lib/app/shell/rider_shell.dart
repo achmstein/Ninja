@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
-import '../auth/auth_service.dart';
+import '../../core/auth/auth_service.dart';
 import '../../features/auth/pin_widgets.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'no_branch_screen.dart';
-import 'rider_header.dart';
+import '../../core/widgets/rider_header.dart';
 import 'rider_nav_bar.dart';
 
 /// The app frame, laid out for a phone: the business and branch at the top,

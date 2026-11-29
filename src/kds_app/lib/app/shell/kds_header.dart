@@ -5,15 +5,15 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/kitchen/providers/kitchen_orders_provider.dart';
 import '../../l10n/app_localizations.dart';
-import '../auth/auth_service.dart';
-import '../network/api_errors.dart';
+import '../../core/auth/auth_service.dart';
+import '../../core/network/api_errors.dart';
 import 'package:ninja_app_core/providers/locale_provider.dart';
 import 'package:ninja_app_core/theme/app_theme.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
 import '../../features/kitchen/widgets/history_dialog.dart';
 import '../../features/kitchen/widgets/station_switcher.dart';
-import 'branch_switcher.dart';
-import 'kds_toast.dart';
+import '../../core/widgets/branch_switcher.dart';
+import '../../core/widgets/kds_toast.dart';
 
 /// The single app-chrome row, as kds_web's kitchen-header: brand + branch
 /// on the start side; the day's history and the settings menu on the end
