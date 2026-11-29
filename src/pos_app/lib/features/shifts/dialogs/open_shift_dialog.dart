@@ -5,14 +5,12 @@ import 'package:forui/forui.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/network/api_errors.dart';
-import 'package:ninja_app_core/providers/branch_provider.dart';
 import '../../../core/widgets/pos_dialog.dart';
 import '../../../core/widgets/pos_toast.dart';
 import '../../../l10n/app_localizations.dart';
-import '../providers/shifts_provider.dart';
-import '../data/shifts_repository.dart';
 import '../widgets/amount_entry.dart';
 import '../../../core/theme/type_roles.dart';
+import '../application/shift_commands.dart';
 
 /// Opens the branch's drawer shift with the counted opening float. A float
 /// of exactly 0 is legitimate, so the cashier must type something — even a
@@ -51,11 +49,7 @@ class _OpenShiftDialogState extends ConsumerState<_OpenShiftDialog> {
     final l10n = AppLocalizations.of(context)!;
     setState(() => _pending = true);
     try {
-      await ref.read(shiftsRepositoryProvider).openShift(amount, requestId: _requestId);
-      unawaited(ref.read(currentShiftProvider.notifier).refresh());
-      // Opening the shift turned the branch's taking-orders / reservations
-      // flags on (through Tenant.API)
-      unawaited(ref.read(branchProvider.notifier).refresh());
+      await ref.read(shiftCommandsProvider).open(amount, requestId: _requestId);
       if (!mounted) return;
       showPosToast(context, PosToastType.success, l10n.shiftOpened);
       Navigator.of(context, rootNavigator: true).pop(true);

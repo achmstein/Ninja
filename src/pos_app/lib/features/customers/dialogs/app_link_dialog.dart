@@ -13,6 +13,7 @@ import '../../../core/widgets/toast_helpers.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/customer_search_repository.dart';
 import '../../../core/theme/type_roles.dart';
+import '../application/customer_directory.dart';
 
 /// Where customers open the menu: the brand's customer host, else the
 /// business's API host when provisioning has not said (the till has no page
@@ -32,7 +33,7 @@ Future<void> sendAppLink(BuildContext context, WidgetRef ref, {required String i
   final l10n = AppLocalizations.of(context)!;
   final ClaimLink link;
   try {
-    link = await ref.read(counterCustomerRepositoryProvider).claimLink(id);
+    link = await ref.read(customerDirectoryProvider).claimLink(id);
   } on ClaimLinkException catch (e) {
     if (context.mounted) {
       showErrorToast(context, switch (e.reason) {

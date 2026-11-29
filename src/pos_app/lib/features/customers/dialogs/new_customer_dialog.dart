@@ -13,6 +13,7 @@ import '../../sale/models/sale_line.dart';
 import '../providers/customer_providers.dart';
 import '../data/customer_search_repository.dart';
 import '../../../core/theme/type_roles.dart';
+import '../application/customer_directory.dart';
 
 const _lookupDebounce = Duration(milliseconds: 300);
 const _minPhoneDigits = 7;
@@ -107,7 +108,7 @@ class _NewCustomerFormState extends ConsumerState<NewCustomerForm> {
       return;
     }
     try {
-      final found = await ref.read(counterCustomerRepositoryProvider).lookup(phone: askPhone, name: askName);
+      final found = await ref.read(customerDirectoryProvider).lookup(phone: askPhone, name: askName);
       if (!mounted || _asked != question) return;
       setState(() => _lookup = found);
     } catch (_) {
@@ -127,7 +128,7 @@ class _NewCustomerFormState extends ConsumerState<NewCustomerForm> {
     }
     setState(() => _saving = true);
     try {
-      final result = await ref.read(counterCustomerRepositoryProvider).add(name: name, phone: phone);
+      final result = await ref.read(customerDirectoryProvider).add(name: name, phone: phone);
       if (!mounted) return;
       switch (result) {
         case CustomerAdded(:final user):

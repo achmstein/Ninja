@@ -11,7 +11,6 @@ import '../tickets/models/pricing.dart';
 import '../tickets/models/ticket_detail.dart';
 import '../tickets/providers/pricing_provider.dart';
 import '../tickets/providers/tickets_provider.dart';
-import '../tickets/data/tickets_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/config/app_config.dart';
 import '../../core/layout/breakpoints.dart';
@@ -22,6 +21,7 @@ import '../../core/widgets/pos_toast.dart';
 import 'sending.dart';
 import 'sending_lines.dart';
 import '../../core/theme/type_roles.dart';
+import '../tickets/application/ticket_commands.dart';
 
 part 'sending_ticket_screen_view.dart';
 
@@ -110,7 +110,7 @@ class _SendingTicketScreenState extends ConsumerState<SendingTicketScreen> {
     _poll = Timer.periodic(AppConfig.ticketByOrderPoll, (_) async {
       int? ticketId;
       try {
-        ticketId = await ref.read(ticketsRepositoryProvider).getTicketByOrder(orderId);
+        ticketId = await ref.read(ticketCommandsProvider).ticketForOrder(orderId);
       } catch (_) {
         return;
       }

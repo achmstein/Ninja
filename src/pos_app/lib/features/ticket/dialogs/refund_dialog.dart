@@ -11,13 +11,11 @@ import '../../../core/network/api_errors.dart';
 import '../../../core/widgets/pos_toast.dart';
 import '../../../core/widgets/pos_dialog.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../shifts/providers/shifts_provider.dart';
 import '../../tickets/models/enums.dart';
 import '../../tickets/models/refund.dart';
 import '../../tickets/models/ticket_detail.dart';
-import '../../tickets/providers/tickets_provider.dart';
-import '../../tickets/data/tickets_repository.dart';
 import '../../../core/theme/type_roles.dart';
+import '../../tickets/application/ticket_commands.dart';
 
 /// Owner-only: issues a credit note against a settled ticket. Lines are
 /// picked by quantity — what is left of each after earlier credit notes —
@@ -133,7 +131,7 @@ class _RefundDialogState extends ConsumerState<_RefundDialog> {
     final onAccount = _tender == PaymentTender.account;
     setState(() => _pending = true);
     try {
-      final result = await ref.read(ticketsRepositoryProvider).refund(
+      final result = await ref.read(ticketCommandsProvider).refund(
             ticket.id,
             RefundRequest(
               lines: [
@@ -147,9 +145,6 @@ class _RefundDialogState extends ConsumerState<_RefundDialog> {
             ),
             requestId: _requestId,
           );
-      ref.invalidate(ticketProvider(ticket.id));
-      unawaited(ref.read(openTicketsProvider.notifier).refresh());
-      unawaited(ref.read(currentShiftProvider.notifier).refresh());
       if (!mounted) return;
       showPosToast(context, PosToastType.success, l10n.ticketRefunded(money(context, result.amount), result.number));
       Navigator.of(context, rootNavigator: true).pop(result);

@@ -15,6 +15,7 @@ import '../dialogs/new_customer_dialog.dart';
 import '../recent_customers.dart';
 import '../data/customer_search_repository.dart';
 import '../../../core/theme/type_roles.dart';
+import '../application/customer_directory.dart';
 
 part 'customer_search_screen_view.dart';
 
@@ -120,7 +121,7 @@ class _CustomerSearchScreenState extends ConsumerState<CustomerSearchScreen> {
 
   Future<void> _loadEveryone() async {
     try {
-      final users = await ref.read(customerSearchRepositoryProvider).search('', max: customerListMax);
+      final users = await ref.read(customerDirectoryProvider).search('', max: customerListMax);
       if (mounted) setState(() => _everyone = users);
     } catch (_) {
       if (mounted) setState(() => _everyoneFailed = true);
@@ -154,7 +155,7 @@ class _CustomerSearchScreenState extends ConsumerState<CustomerSearchScreen> {
       _loading = true;
     });
     try {
-      final users = await ref.read(customerSearchRepositoryProvider).search(search, max: _matchesMax);
+      final users = await ref.read(customerDirectoryProvider).search(search, max: _matchesMax);
       // A late answer to an older question is dropped
       if (!mounted || _search != search) return;
       setState(() {

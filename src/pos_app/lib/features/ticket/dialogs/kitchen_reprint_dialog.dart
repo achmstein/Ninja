@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
-import '../../orders/data/order_repository.dart';
 import '../../../core/network/api_errors.dart';
 import '../../printing/kitchen_printing.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
@@ -11,6 +10,7 @@ import '../../../core/widgets/pos_toast.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../tickets/models/ticket_detail.dart';
 import '../../../core/theme/type_roles.dart';
+import '../../tickets/application/ticket_commands.dart';
 
 /// Whether the bill can send its kitchen tickets again: the branch has a
 /// station that prints, and the bill has orders on it
@@ -72,7 +72,7 @@ class _KitchenReprintDialogState extends ConsumerState<_KitchenReprintDialog> {
     final l10n = AppLocalizations.of(context)!;
     setState(() => _sending.add(orderId));
     try {
-      await ref.read(orderRepositoryProvider).reprintTickets(orderId);
+      await ref.read(ticketCommandsProvider).reprintKitchen(orderId);
       if (!mounted) return;
       setState(() => _sent.add(orderId));
       showPosToast(context, PosToastType.success, l10n.kitchenTicketsSent);

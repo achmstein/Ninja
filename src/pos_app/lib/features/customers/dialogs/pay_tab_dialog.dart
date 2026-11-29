@@ -12,15 +12,14 @@ import '../../../core/widgets/pos_toast.dart';
 import '../../../core/widgets/pos_dialog.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../receipt/tab_payment_sheet.dart';
-import '../../shifts/providers/shifts_provider.dart';
 import '../../ticket/tenders.dart';
 import '../../ticket/widgets/tender_grid.dart';
 import '../../tickets/models/enums.dart';
 import '../../tickets/models/tab_payment.dart';
 import '../../tickets/data/tickets_repository.dart';
 import '../models/customer_card.dart';
-import '../providers/customer_providers.dart';
 import '../../../core/theme/type_roles.dart';
+import '../../tickets/application/ticket_commands.dart';
 
 /// Take money against a customer's tab: cash into the drawer, card or
 /// InstaPay to the terminal. What is owed is prefilled — the common case is
@@ -92,7 +91,7 @@ class _PayTabDialogState extends ConsumerState<_PayTabDialog> {
     if (amount <= 0 || _saving) return;
     setState(() => _saving = true);
     try {
-      final result = await ref.read(ticketsRepositoryProvider).recordTabPayment(
+      final result = await ref.read(ticketCommandsProvider).recordTabPayment(
             TabPaymentRequest(
               customerId: widget.customer.id,
               customerName: widget.customer.name.isNotEmpty ? widget.customer.name : null,
@@ -101,8 +100,6 @@ class _PayTabDialogState extends ConsumerState<_PayTabDialog> {
             ),
             requestId: _requestId,
           );
-      invalidateCustomerFrom(ref, widget.customer.id);
-      unawaited(ref.read(currentShiftProvider.notifier).refresh());
       if (!mounted) return;
       final slip = TabPaymentSlip(
         number: result.number,

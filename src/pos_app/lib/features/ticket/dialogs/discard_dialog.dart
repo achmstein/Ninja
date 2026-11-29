@@ -8,9 +8,8 @@ import '../../../core/network/api_errors.dart';
 import '../../../core/widgets/pos_dialog.dart';
 import '../../../core/widgets/pos_toast.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../tickets/providers/tickets_provider.dart';
-import '../../tickets/data/tickets_repository.dart';
 import '../../../core/theme/type_roles.dart';
+import '../../tickets/application/ticket_commands.dart';
 
 /// Throws away an open ticket nothing ever landed on — opened for the wrong
 /// table, or for a walk-in who changed their mind at the counter. Unlike a
@@ -48,8 +47,7 @@ class _DiscardDialogState extends ConsumerState<_DiscardDialog> {
     final l10n = AppLocalizations.of(context)!;
     setState(() => _pending = true);
     try {
-      await ref.read(ticketsRepositoryProvider).discard(widget.ticketId, requestId: _requestId);
-      unawaited(ref.read(openTicketsProvider.notifier).refresh());
+      await ref.read(ticketCommandsProvider).discard(widget.ticketId, requestId: _requestId);
       if (!mounted) return;
       showPosToast(context, PosToastType.success, l10n.ticketDiscarded);
       Navigator.of(context, rootNavigator: true).pop(true);

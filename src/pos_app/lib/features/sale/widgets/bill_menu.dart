@@ -18,12 +18,10 @@ import '../../ticket/dialogs/discard_dialog.dart';
 import '../../ticket/dialogs/discount_dialog.dart';
 import '../../ticket/dialogs/kitchen_reprint_dialog.dart';
 import '../../ticket/dialogs/void_dialog.dart';
-import '../../shifts/providers/shifts_provider.dart';
 import '../../tickets/models/ticket_detail.dart';
-import '../../tickets/providers/tickets_provider.dart';
-import '../../tickets/data/tickets_repository.dart';
 import '../bill_actions.dart';
 import '../../../core/theme/type_roles.dart';
+import '../../tickets/application/ticket_commands.dart';
 
 /// The rest a bill can do, from the order screen it is rung up on: a
 /// discount, the bill on paper, the kitchen's tickets again, picking lines to
@@ -109,11 +107,8 @@ class _BillMenuState extends ConsumerState<BillMenu> with SingleTickerProviderSt
     if (!sure || !mounted) return;
     try {
       await ref
-          .read(ticketsRepositoryProvider)
+          .read(ticketCommandsProvider)
           .returnPartPayment(widget.ticket.id, part.id, requestId: const Uuid().v4());
-      ref.invalidate(ticketProvider(widget.ticket.id));
-      unawaited(ref.read(openTicketsProvider.notifier).refresh());
-      unawaited(ref.read(currentShiftProvider.notifier).refresh());
       if (mounted) showPosToast(context, PosToastType.success, l10n.partGivenBack);
     } catch (e) {
       if (mounted) showPosToast(context, PosToastType.error, describeError(e, l10n));

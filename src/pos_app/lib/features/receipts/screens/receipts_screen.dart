@@ -14,9 +14,9 @@ import '../../floor/widgets/bill_card.dart' show ticketTypeLabel;
 import '../../receipt/receipt_preview_dialog.dart';
 import '../widgets/receipt_pane.dart';
 import '../../tickets/models/settled_ticket_summary.dart';
-import '../../tickets/data/tickets_repository.dart';
 import '../../../core/theme/type_roles.dart';
 import 'receipts_screen_parts.dart';
+import '../../tickets/application/ticket_commands.dart';
 
 const _pageSize = 50;
 const _searchDebounce = Duration(milliseconds: 250);
@@ -119,8 +119,8 @@ class _ReceiptsScreenState extends ConsumerState<ReceiptsScreen> {
     });
     try {
       final page = await ref
-          .read(ticketsRepositoryProvider)
-          .getSettledTickets(pageIndex: pageIndex, pageSize: _pageSize, receiptNumber: _receiptNumber);
+          .read(ticketCommandsProvider)
+          .settled(pageIndex: pageIndex, pageSize: _pageSize, receiptNumber: _receiptNumber);
       if (!mounted || generation != _generation) return;
       setState(() {
         _bills = [...?(reset ? null : _bills), ...page];
@@ -143,8 +143,8 @@ class _ReceiptsScreenState extends ConsumerState<ReceiptsScreen> {
     final generation = ++_generation;
     try {
       final page = await ref
-          .read(ticketsRepositoryProvider)
-          .getSettledTickets(pageIndex: 0, pageSize: _pageSize, receiptNumber: _receiptNumber);
+          .read(ticketCommandsProvider)
+          .settled(pageIndex: 0, pageSize: _pageSize, receiptNumber: _receiptNumber);
       if (!mounted || generation != _generation) return;
       final fresh = {for (final bill in page) bill.id: bill};
       setState(() => _bills = [for (final bill in _bills ?? const <SettledTicketSummary>[]) fresh[bill.id] ?? bill]);

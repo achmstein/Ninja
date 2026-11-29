@@ -19,8 +19,8 @@ import '../../tickets/busy_customers.dart';
 import '../../tickets/models/enums.dart';
 import '../../tickets/models/open_ticket.dart';
 import '../../tickets/providers/tickets_provider.dart';
-import '../../tickets/data/tickets_repository.dart';
 import '../../../core/theme/type_roles.dart';
+import '../../tickets/application/ticket_commands.dart';
 
 /// Opens a counter tab: a bill with no place, for whoever it is for. The
 /// customer is chosen exactly as on the sale pad — the same picker (search
@@ -96,7 +96,7 @@ class _NewTicketDialogState extends ConsumerState<_NewTicketDialog> {
     setState(() => _pending = true);
     try {
       final label = who?.name ?? _label.text.trim();
-      final ticketId = await ref.read(ticketsRepositoryProvider).openTicket(
+      final ticketId = await ref.read(ticketCommandsProvider).open(
             OpenTicketRequest(type: TicketType.counter, label: label.isEmpty ? null : label),
             requestId: _requestId,
           );
@@ -104,7 +104,6 @@ class _NewTicketDialogState extends ConsumerState<_NewTicketDialog> {
       if (who?.id != null && who!.id!.isNotEmpty) {
         pendingTicketCustomer[ticketId] = who;
       }
-      unawaited(ref.read(openTicketsProvider.notifier).refresh());
       if (!mounted) return;
       Navigator.of(context, rootNavigator: true).pop(ticketId);
     } catch (e) {

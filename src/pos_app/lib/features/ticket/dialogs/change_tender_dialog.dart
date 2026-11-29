@@ -9,13 +9,11 @@ import '../../../core/network/api_errors.dart';
 import '../../../core/widgets/pos_dialog.dart';
 import '../../../core/widgets/pos_toast.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../shifts/providers/shifts_provider.dart';
 import '../../tickets/models/enums.dart';
 import '../../tickets/models/ticket_detail.dart';
-import '../../tickets/providers/tickets_provider.dart';
-import '../../tickets/data/tickets_repository.dart';
 import '../tenders.dart';
 import '../../../core/theme/type_roles.dart';
+import '../../tickets/application/ticket_commands.dart';
 
 /// A settled bill's payment recorded under the wrong tender — Cash typed
 /// in when the customer paid by InstaPay — put right: the other two of
@@ -55,15 +53,12 @@ class _ChangeTenderDialogState extends ConsumerState<_ChangeTenderDialog> {
     setState(() => _pending = tender);
     try {
       // A fresh id per attempt: a refused try is not replayed by the next
-      await ref.read(ticketsRepositoryProvider).changePaymentTender(
+      await ref.read(ticketCommandsProvider).changePaymentTender(
             widget.ticket.id,
             widget.payment.id,
             tender,
             requestId: const Uuid().v4(),
           );
-      ref.invalidate(ticketProvider(widget.ticket.id));
-      // The drawer's expected cash moves with a Cash payment
-      unawaited(ref.read(currentShiftProvider.notifier).refresh());
       if (!mounted) return;
       showPosToast(context, PosToastType.success, l10n.tenderChangedToast);
       Navigator.of(context, rootNavigator: true).pop(true);

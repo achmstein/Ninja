@@ -8,16 +8,14 @@ import '../../../core/models/money.dart';
 import '../../../core/network/api_errors.dart';
 import '../../offline/offline_queue.dart';
 import '../../printing/print_service.dart';
-import 'package:ninja_app_core/providers/branch_provider.dart';
 import '../../../core/widgets/pos_dialog.dart';
 import '../../../core/widgets/pos_toast.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/shift.dart';
-import '../providers/shifts_provider.dart';
-import '../data/shifts_repository.dart';
 import '../widgets/amount_entry.dart';
 import '../widgets/shift_report.dart';
 import '../../../core/theme/type_roles.dart';
+import '../application/shift_commands.dart';
 
 /// Count the drawer and close the shift. The count comes off the keypad (a
 /// count of exactly 0 is a valid — if sad — answer, so the cashier must
@@ -68,11 +66,7 @@ class _CloseShiftDialogState extends ConsumerState<_CloseShiftDialog> {
     final l10n = AppLocalizations.of(context)!;
     setState(() => _pending = true);
     try {
-      final z = await ref.read(shiftsRepositoryProvider).closeShift(widget.shift.id, amount, requestId: _requestId);
-      unawaited(ref.read(currentShiftProvider.notifier).refresh());
-      ref.invalidate(closedShiftsProvider);
-      // Closing the shift turned the branch's flags off (through Tenant.API)
-      unawaited(ref.read(branchProvider.notifier).refresh());
+      final z = await ref.read(shiftCommandsProvider).close(widget.shift.id, amount, requestId: _requestId);
       if (!mounted) return;
       setState(() => _result = z);
       showPosToast(context, PosToastType.success, l10n.shiftClosed);

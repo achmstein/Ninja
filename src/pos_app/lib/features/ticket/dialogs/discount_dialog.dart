@@ -10,9 +10,8 @@ import '../../../core/widgets/pos_toast.dart';
 import '../../../core/widgets/pos_dialog.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../tickets/models/ticket_detail.dart';
-import '../../tickets/providers/tickets_provider.dart';
-import '../../tickets/data/tickets_repository.dart';
 import '../../../core/theme/type_roles.dart';
+import '../../tickets/application/ticket_commands.dart';
 
 /// Money off the whole bill: a percent or an amount, with a reason. The
 /// server holds a cashier to the branch's cap and lets an owner past it;
@@ -75,8 +74,6 @@ class _DiscountDialogState extends ConsumerState<_DiscountDialog> {
     setState(() => _pending = true);
     try {
       await action();
-      unawaited(ref.read(openTicketsProvider.notifier).refresh());
-      ref.invalidate(ticketProvider(widget.ticket.id));
       if (!mounted) return;
       Navigator.of(context, rootNavigator: true).pop();
     } catch (e) {
@@ -89,7 +86,7 @@ class _DiscountDialogState extends ConsumerState<_DiscountDialog> {
   Future<void> _apply() async {
     if (!_canApply) return;
     final n = _number!;
-    await _run(() => ref.read(ticketsRepositoryProvider).applyDiscount(
+    await _run(() => ref.read(ticketCommandsProvider).applyDiscount(
           widget.ticket.id,
           rate: _kind == _Kind.percent ? n / 100 : null,
           amount: _kind == _Kind.amount ? n : null,
@@ -98,7 +95,7 @@ class _DiscountDialogState extends ConsumerState<_DiscountDialog> {
         ));
   }
 
-  Future<void> _remove() => _run(() => ref.read(ticketsRepositoryProvider).removeDiscount(widget.ticket.id));
+  Future<void> _remove() => _run(() => ref.read(ticketCommandsProvider).removeDiscount(widget.ticket.id));
 
   @override
   Widget build(BuildContext context) {

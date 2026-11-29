@@ -8,9 +8,9 @@ import 'package:ninja_app_core/theme/text_styles.dart';
 import '../../../core/widgets/pos_dialog.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../catalog/models/catalog_item.dart';
-import '../../catalog/data/catalog_repository.dart';
 import '../models/sale_line.dart';
 import '../../../core/theme/type_roles.dart';
+import '../../customers/application/customer_directory.dart';
 
 /// Customization picker for an item pad tile: option chips (defaults
 /// pre-selected), quantity, special instructions. Same selection semantics
@@ -63,7 +63,7 @@ class _CustomizeFormState extends ConsumerState<_CustomizeForm> {
   Future<void> _loadPreference() async {
     final userId = widget.customerId;
     if (userId == null || userId.isEmpty) return;
-    final saved = await ref.read(catalogRepositoryProvider).getCustomerItemPreference(userId, item.id);
+    final saved = await ref.read(customerDirectoryProvider).itemPreference(userId, item.id);
     if (!mounted || _touched || saved.isEmpty) return;
     setState(() {
       var appliedAny = false;

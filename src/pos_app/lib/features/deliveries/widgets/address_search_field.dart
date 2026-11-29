@@ -7,6 +7,7 @@ import '../../../core/widgets/pos_toast.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/address_search_repository.dart';
 import '../../../core/theme/type_roles.dart';
+import '../application/address_lookup.dart';
 
 /// Google's suggestions for the street typed, from the business's own server;
 /// a pick hands [onPick] its point. One session token per search, closed by the
@@ -66,7 +67,7 @@ class _AddressSearchFieldState extends ConsumerState<AddressSearchField> {
       _asked = q;
       _searching = true;
     });
-    final found = await ref.read(addressSearchRepositoryProvider).suggest(q, session: _session!, language: language);
+    final found = await ref.read(addressLookupProvider).suggest(q, session: _session!, language: language);
     if (!mounted || _asked != q) return;
     setState(() {
       _suggestions = found;
@@ -79,7 +80,7 @@ class _AddressSearchFieldState extends ConsumerState<AddressSearchField> {
     final language = Localizations.localeOf(context).languageCode;
     final session = _session ?? newSearchSession();
     setState(() => _picking = suggestion.placeId);
-    final place = await ref.read(addressSearchRepositoryProvider).pick(suggestion, session: session, language: language);
+    final place = await ref.read(addressLookupProvider).pick(suggestion, session: session, language: language);
     if (!mounted) return;
     // The pick closes the session; the next search opens another
     _session = null;

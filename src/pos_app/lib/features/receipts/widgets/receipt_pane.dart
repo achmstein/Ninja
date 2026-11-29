@@ -19,7 +19,6 @@ import '../../../core/widgets/count_column.dart';
 import '../../../core/widgets/pos_toast.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../shifts/providers/shifts_provider.dart';
 import '../../ticket/dialogs/change_tender_dialog.dart';
 import '../../ticket/refund_math.dart';
 import '../../ticket/tenders.dart';
@@ -27,7 +26,7 @@ import '../../tickets/models/enums.dart';
 import '../../tickets/models/refund.dart';
 import '../../tickets/models/ticket_detail.dart';
 import '../../tickets/providers/tickets_provider.dart';
-import '../../tickets/data/tickets_repository.dart';
+import '../../tickets/application/ticket_commands.dart';
 
 part 'receipt_pane_receipt.dart';
 part 'receipt_pane_band.dart';
@@ -110,7 +109,7 @@ class _ReceiptPaneState extends ConsumerState<ReceiptPane> {
     final onAccount = _tender == PaymentTender.account;
     setState(() => _pending = true);
     try {
-      final result = await ref.read(ticketsRepositoryProvider).refund(
+      final result = await ref.read(ticketCommandsProvider).refund(
             ticket.id,
             RefundRequest(
               lines: [
@@ -125,9 +124,6 @@ class _ReceiptPaneState extends ConsumerState<ReceiptPane> {
             ),
             requestId: _requestId,
           );
-      ref.invalidate(ticketProvider(ticket.id));
-      unawaited(ref.read(openTicketsProvider.notifier).refresh());
-      unawaited(ref.read(currentShiftProvider.notifier).refresh());
       widget.onChanged?.call();
       if (!mounted) return;
       showPosToast(context, PosToastType.success, l10n.ticketRefunded(money(context, result.amount), result.number));

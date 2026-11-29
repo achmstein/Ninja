@@ -12,12 +12,11 @@ import '../../../core/layout/breakpoints.dart';
 import '../../../core/widgets/pos_dialog.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/shift.dart';
-import '../providers/shifts_provider.dart';
-import '../data/shifts_repository.dart';
 import '../models/till_picks.dart';
 import '../widgets/amount_entry.dart';
 import '../../../core/theme/type_roles.dart';
 import 'movement_dialog_parts.dart';
+import '../application/shift_commands.dart';
 
 /// Records cash put into or taken out of the drawer mid-shift. Amount comes
 /// off the keypad; the reason is required — an unexplained drawer movement
@@ -119,7 +118,7 @@ class _MovementDialogState extends ConsumerState<_MovementDialog> {
     setState(() => _pending = true);
     try {
       await ref
-          .read(shiftsRepositoryProvider)
+          .read(shiftCommandsProvider)
           .addMovement(
             widget.shiftId,
             CashMovementRequest(
@@ -137,8 +136,6 @@ class _MovementDialogState extends ConsumerState<_MovementDialog> {
             ),
             requestId: _requestId,
           );
-      unawaited(ref.read(currentShiftProvider.notifier).refresh());
-      ref.invalidate(shiftProvider(widget.shiftId));
       if (!mounted) return;
       showPosToast(context, PosToastType.success, l10n.movementRecorded);
       Navigator.of(context, rootNavigator: true).pop(true);

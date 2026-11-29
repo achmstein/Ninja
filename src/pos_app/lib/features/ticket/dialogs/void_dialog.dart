@@ -11,9 +11,8 @@ import '../../orders/widgets/stock_disposition_choice.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../orders/models/stock_disposition.dart';
 import '../../orders/data/order_repository.dart';
-import '../../tickets/providers/tickets_provider.dart';
-import '../../tickets/data/tickets_repository.dart';
 import '../../../core/theme/type_roles.dart';
+import '../../tickets/application/ticket_commands.dart';
 
 /// Owner-only: voids an open ticket. The reason is mandatory — a voided
 /// ticket disappears from the floor, and the reason is the only audit
@@ -87,15 +86,13 @@ class _VoidDialogState extends ConsumerState<VoidDialog> {
     final l10n = AppLocalizations.of(context)!;
     setState(() => _pending = true);
     try {
-      await ref.read(ticketsRepositoryProvider).voidTicket(
+      await ref.read(ticketCommandsProvider).voidTicket(
             widget.ticketId,
             _reason.text.trim(),
             requestId: _requestId,
             // Only orders took stock; a bill of manual lines says nothing
             stockDisposition: _hasFood ? _disposition.wire : null,
           );
-      unawaited(ref.read(openTicketsProvider.notifier).refresh());
-      ref.invalidate(ticketProvider(widget.ticketId));
       if (!mounted) return;
       showPosToast(context, PosToastType.success, l10n.ticketVoided);
       Navigator.of(context, rootNavigator: true).pop(true);

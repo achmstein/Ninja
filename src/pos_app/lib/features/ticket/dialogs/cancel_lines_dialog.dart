@@ -14,9 +14,8 @@ import '../../orders/widgets/stock_disposition_choice.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../orders/models/stock_disposition.dart';
 import '../../tickets/models/ticket_detail.dart';
-import '../../tickets/providers/tickets_provider.dart';
-import '../../tickets/data/tickets_repository.dart';
 import '../cancelled_line.dart';
+import '../../tickets/application/ticket_commands.dart';
 
 /// Owner-only, as a void is: items of an open bill the kitchen already has,
 /// cancelled without voiding the bill. A picked line of more than one says
@@ -94,7 +93,7 @@ class _CancelLinesDialogState extends ConsumerState<CancelLinesDialog> {
     final l10n = AppLocalizations.of(context)!;
     setState(() => _pending = true);
     try {
-      await ref.read(ticketsRepositoryProvider).cancelLines(
+      await ref.read(ticketCommandsProvider).cancelLines(
             widget.ticket.id,
             CancelLinesRequest(
               lines: [
@@ -105,8 +104,6 @@ class _CancelLinesDialogState extends ConsumerState<CancelLinesDialog> {
             ),
             requestId: _requestId,
           );
-      ref.invalidate(ticketProvider(widget.ticket.id));
-      unawaited(ref.read(openTicketsProvider.notifier).refresh());
       if (!mounted) return;
       showPosToast(context, PosToastType.success, l10n.itemsCancelled);
       Navigator.of(context, rootNavigator: true).pop(true);

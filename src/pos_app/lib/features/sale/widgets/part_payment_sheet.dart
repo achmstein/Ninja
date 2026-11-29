@@ -13,13 +13,11 @@ import '../../../core/widgets/numeric_keypad.dart';
 import '../../../core/widgets/pos_dialog.dart';
 import '../../../core/widgets/pos_toast.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../shifts/providers/shifts_provider.dart';
 import '../../ticket/tenders.dart';
 import '../../tickets/models/enums.dart';
-import '../../tickets/providers/tickets_provider.dart';
-import '../../tickets/data/tickets_repository.dart';
 import '../bill_payers.dart';
 import '../../../core/theme/type_roles.dart';
+import '../../tickets/application/ticket_commands.dart';
 
 /// What is being paid apart from the rest of the bill: whose it is, which
 /// lines, and what those come to. No lines and nothing owed is an amount on
@@ -112,7 +110,7 @@ class _PartPaymentSheetState extends ConsumerState<PartPaymentSheet> {
     final said = money(context, amount);
     setState(() => _taking = true);
     try {
-      await ref.read(ticketsRepositoryProvider).takePartPayment(
+      await ref.read(ticketCommandsProvider).takePartPayment(
             widget.ticketId,
             tender: _tender,
             amount: amount,
@@ -121,10 +119,6 @@ class _PartPaymentSheetState extends ConsumerState<PartPaymentSheet> {
             requestId: _requestId,
           );
       if (_tender == PaymentTender.cash) unawaited(_openDrawer());
-      ref.invalidate(ticketProvider(widget.ticketId));
-      unawaited(ref.read(openTicketsProvider.notifier).refresh());
-      // The drawer's expected cash just moved
-      unawaited(ref.read(currentShiftProvider.notifier).refresh());
       if (!mounted) return;
       showPosToast(context, PosToastType.success, l10n.partPaymentTaken(said));
       Navigator.of(context, rootNavigator: true).pop(true);
