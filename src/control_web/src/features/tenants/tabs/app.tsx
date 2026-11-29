@@ -3,6 +3,7 @@ import { ShieldCheck, Smartphone, Sparkles } from 'lucide-react'
 import type { TenantAppStatus, TenantDetail } from '@ninja/api/control'
 import { Button } from '@ninja/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@ninja/ui/card'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useFormat } from '@/lib/format'
 import { useT, type TranslationKey } from '@/lib/i18n'
 import { problemDetail } from '@/lib/problem'
@@ -10,7 +11,7 @@ import { toast } from '@/lib/toast'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { checkTenantAppMutation, linkFirebaseAppsMutation, setUpTenantAppMutation } from '../api/mutations'
-import { getTenantAppOptions, getTenantAppQueryKey } from '../api/queries'
+import { getTenantAppOptions, getTenantAppQueryKey, getTenantQueryKey } from '../api/queries'
 import { AppBuildCard } from '../app-build'
 import { AndroidKeyCard, AppleCard, GoogleSignInCard, IconsCard, PlayCard } from './app-cards'
 import { CheckLine, Item } from './app-parts'
@@ -52,7 +53,7 @@ function AppCards({ tenant, app }: { tenant: TenantDetail; app: TenantAppStatus 
   const onSaved = (status: TenantAppStatus, message: string) => {
     queryClient.setQueryData(getTenantAppQueryKey({ path }), status)
     // The upload key's fingerprint joins the record's
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getTenant' }] })
+    queryClient.invalidateQueries({ queryKey: allOf(getTenantQueryKey) })
     toast.success(message)
   }
   const onError = (e: unknown) => toast.error(problemDetail(e) || t('somethingWentWrong'))
@@ -62,7 +63,7 @@ function AppCards({ tenant, app }: { tenant: TenantDetail; app: TenantAppStatus 
     ...setUpTenantAppMutation(),
     onSuccess: (r) => {
       queryClient.setQueryData(getTenantAppQueryKey({ path }), r.app)
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getTenant' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(getTenantQueryKey) })
       const failed = r.steps.filter((s) => !s.ok)
       if (failed.length === 0) toast.success(t('appSetUpDone'))
       else toast.warning(failed.map((s) => s.detail).join(' · '))

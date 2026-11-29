@@ -9,6 +9,7 @@ import {
   type StockItemRequest,
   type TransferRequest,
 } from '@ninja/api/inventory'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { toast } from '@/lib/toast'
@@ -25,6 +26,18 @@ import {
   transferStockMutation,
   updateStockItemMutation,
 } from './api/mutations'
+import {
+  getPurchasesQueryKey,
+  getRecipeQueryKey,
+  getRecipesQueryKey,
+  getStockCountsQueryKey,
+  getStockItemQueryKey,
+  getStockItemsQueryKey,
+  getStockLevelsQueryKey,
+  getStockMovementsQueryKey,
+  getTransfersQueryKey,
+  listItemsQueryKey,
+} from './api/queries'
 import { domainMessage } from './format'
 
 /**
@@ -37,21 +50,21 @@ export function useInventoryActions() {
   const t = useT()
   const queryClient = useQueryClient()
 
-  const refresh = (...ids: string[]) => {
-    for (const id of ids) {
-      queryClient.invalidateQueries({ queryKey: [{ _id: id }] })
+  const refresh = (...builders: Parameters<typeof allOf>[0][]) => {
+    for (const builder of builders) {
+      queryClient.invalidateQueries({ queryKey: allOf(builder) })
     }
   }
 
-  const invalidateLevels = () => refresh('getStockLevels', 'getStockMovements')
-  const invalidateItems = () => refresh('getStockItems', 'getStockItem', 'getStockLevels')
-  const invalidateRecipes = () => refresh('getRecipes', 'getRecipe', 'listItems')
+  const invalidateLevels = () => refresh(getStockLevelsQueryKey, getStockMovementsQueryKey)
+  const invalidateItems = () => refresh(getStockItemsQueryKey, getStockItemQueryKey, getStockLevelsQueryKey)
+  const invalidateRecipes = () => refresh(getRecipesQueryKey, getRecipeQueryKey, listItemsQueryKey)
 
   const receivePurchase = useMutation({
     ...receivePurchaseMutation(),
     onSuccess: () => {
       invalidateLevels()
-      refresh('getPurchases')
+      refresh(getPurchasesQueryKey)
       toast.success(t('purchaseReceived'))
     },
     onError: (error) => toast.error(domainMessage(error, t('failedToReceivePurchase'))),
@@ -61,7 +74,7 @@ export function useInventoryActions() {
     ...postStockCountMutation(),
     onSuccess: () => {
       invalidateLevels()
-      refresh('getStockCounts')
+      refresh(getStockCountsQueryKey)
       toast.success(t('countPosted'))
     },
     onError: (error) => toast.error(domainMessage(error, t('failedToPostCount'))),
@@ -80,7 +93,7 @@ export function useInventoryActions() {
     ...transferStockMutation(),
     onSuccess: () => {
       invalidateLevels()
-      refresh('getTransfers')
+      refresh(getTransfersQueryKey)
       toast.success(t('transferSent'))
     },
     onError: (error) => toast.error(domainMessage(error, t('failedToTransfer'))),
@@ -99,7 +112,7 @@ export function useInventoryActions() {
   const setReorderLevel = useMutation({
     ...setReorderLevelMutation(),
     onSuccess: () => {
-      refresh('getStockLevels')
+      refresh(getStockLevelsQueryKey)
       toast.success(t('reorderLevelSaved'))
     },
     onError: (error) => toast.error(domainMessage(error, t('failedToSaveReorderLevel'))),

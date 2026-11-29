@@ -8,6 +8,7 @@ import { Button } from '@ninja/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@ninja/ui/card'
 import { Input } from '@ninja/ui/input'
 import { Label } from '@ninja/ui/label'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useT, type TranslationKey } from '@/lib/i18n'
 import { problemDetail } from '@/lib/problem'
 import { toast } from '@/lib/toast'
@@ -16,7 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { Switch } from '@/components/ui/switch'
 import { saveMapsSettingsMutation, testMapsSearchMutation } from './api/mutations'
-import { getMapsSettingsOptions, getMapsSettingsQueryKey, getPlatformOptions } from './api/queries'
+import { getMapsSettingsOptions, getMapsSettingsQueryKey, getPlatformOptions, getTenantQueryKey } from './api/queries'
 
 type KeyName = 'server' | 'browser' | 'android' | 'ios'
 
@@ -68,7 +69,7 @@ function MapsForm({ settings }: { settings: MapsSettingsDto }) {
     onSuccess: (saved) => {
       queryClient.setQueryData(getMapsSettingsQueryKey(), saved.settings)
       // Whether a business has keys to use, and which own domain to add, show on its page
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getTenant' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(getTenantQueryKey) })
       setKeys({ server: { mode: 'keep' }, browser: { mode: 'keep' }, android: { mode: 'keep' }, ios: { mode: 'keep' } })
       setWebTiles(saved.settings.webTiles)
       setReferrers(saved.settings.referrerDomains)

@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { EntitySheet, SheetActions } from '@/components/entity-sheet'
+import { getExpenseReceiptQueryKey } from '../api/queries'
 import { pickedReceipt, RECEIPT_ACCEPT } from '../receipts'
 import { useFinanceActions } from '../use-finance-actions'
 
@@ -82,7 +83,7 @@ function ReceiptViewer({ expense, onClose }: { expense: ExpenseView; onClose: ()
   // as a blob the browser shows from an object URL. Not cached: the URL
   // is revoked when the viewer closes
   const receipt = useQuery({
-    queryKey: [{ _id: 'getExpenseReceipt', id }],
+    queryKey: getExpenseReceiptQueryKey({ path: { id } }),
     queryFn: async () => {
       const { data, headers } = await apiClient.get<Blob>(`/api/finance/expenses/${id}/receipt`, {
         responseType: 'blob',

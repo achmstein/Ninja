@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
 import { Bike, Check, ChefHat, CreditCard, House, ReceiptText, Send, X } from 'lucide-react'
 import { type OrderSummary } from '@ninja/api/ordering'
+import { partOf } from '@ninja/web-core/query-keys'
 import { useBrandName } from '@/lib/brand'
 import { useArabicStyle, useLanguage, useLocalized, usePrice } from '@/lib/i18n'
 import { island, type IslandFace } from '@/lib/island'
@@ -21,7 +22,7 @@ import {
   words,
   type PillStage,
 } from '@/features/order/order-pill'
-import { getOrdersByUserOptions } from '../api/queries'
+import { getOrderQueryKey, getOrdersByUserOptions } from '../api/queries'
 
 const ICONS: Record<PillStage, typeof Send> = {
   awaitingPayment: CreditCard,
@@ -143,7 +144,7 @@ export function OrderPill() {
   const onItsWay =
     visible && order?.delivery != null && orderNumber != null && (stage === 'preparing' || stage === 'onTheWay')
   const liveQuery = useQuery({
-    queryKey: [{ _id: 'getOrder', part: 'deliveryLive', orderNumber }],
+    queryKey: partOf(getOrderQueryKey({ path: { orderId: orderNumber ?? 0 } }), 'deliveryLive'),
     queryFn: () => getDeliveryLive(orderNumber!),
     enabled: onItsWay,
     refetchInterval: onItsWay ? 30_000 : false,

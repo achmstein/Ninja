@@ -4,6 +4,7 @@ import { Link } from '@tanstack/react-router'
 import { ArrowLeft, ArrowRight, ChevronRight, Loader2, Search } from 'lucide-react'
 import { Button } from '@ninja/ui/button'
 import { Input } from '@ninja/ui/input'
+import { infiniteOf } from '@ninja/web-core/query-keys'
 import { dayKey, friendlyDay, friendlyTime } from '@/lib/friendly-day'
 import { useLanguage, useLocale, useLocalized, useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
@@ -14,6 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { BillTitle } from '@/features/deliveries/bill-title'
 import { billLabel } from '@/features/deliveries/delivery-format'
 import { getSettledTickets } from './api/mutations'
+import { getSettledTicketsQueryKey } from './api/queries'
 import { ReceiptPreview } from './receipt-preview'
 
 const PAGE_SIZE = 50
@@ -49,7 +51,7 @@ export function Receipts() {
   // search collapses it to that one bill. /settled has no total count, so a
   // full page means "maybe more" and a short page is the end.
   const query = useInfiniteQuery({
-    queryKey: [{ _id: 'getSettledTicketsInfinite', receiptNumber }],
+    queryKey: infiniteOf(getSettledTicketsQueryKey({ query: { receiptNumber } })),
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => {
       const { data } = await getSettledTickets({

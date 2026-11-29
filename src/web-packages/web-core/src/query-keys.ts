@@ -12,3 +12,21 @@ export function allOf<K extends OperationKey>(builder: (options: never) => reado
   const [key] = builder({} as never)
   return [{ _id: key._id, baseURL: key.baseURL }]
 }
+
+/**
+ * The key a hand-written infinite query of a generated operation goes under: the operation's own
+ * key, marked infinite the way the generated infinite builders mark theirs. Refreshing the operation
+ * (`allOf`) refreshes it too, and it never shares a cache entry with the operation's plain query.
+ */
+export function infiniteOf<K extends OperationKey>(key: readonly [K]): [K & { _infinite: true }] {
+  return [{ ...key[0], _infinite: true }]
+}
+
+/**
+ * The key for something read beside a generated operation by hand (another endpoint about the same
+ * thing): the operation's own key with a `part` naming what it is. Refreshing the operation
+ * (`allOf`, or the same parameters) refreshes it too, without sharing the operation's cache entry.
+ */
+export function partOf<K extends OperationKey, P extends string>(key: readonly [K], part: P): [K & { part: P }] {
+  return [{ ...key[0], part }]
+}

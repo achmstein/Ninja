@@ -6,6 +6,7 @@ export {
   getMyStaysOptions,
   getMyStaysQueryKey,
   getPlaceOptions,
+  getPlaceQueryKey,
   listPlacesOptions,
   listPlacesQueryKey,
   scanPlaceOptions,

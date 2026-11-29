@@ -7,7 +7,12 @@ import { useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
 import { toast } from '@/lib/toast'
 import { refundTicketMutation } from './api/mutations'
-import { getCurrentShiftQueryKey, getOpenTicketsQueryKey, getTicketQueryKey } from './api/queries'
+import {
+  getCurrentShiftQueryKey,
+  getOpenTicketsQueryKey,
+  getSettledTicketsQueryKey,
+  getTicketQueryKey,
+} from './api/queries'
 import { ACCOUNT_TENDER, BASE_TENDERS } from './tenders'
 
 export type RefundHolder = { id: string; name: string }
@@ -102,7 +107,7 @@ export function useRefund(ticket: TicketDetail, onDone: () => void) {
       queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
       queryClient.invalidateQueries({ queryKey: getCurrentShiftQueryKey() })
       // The receipts list says what went back on each
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getSettledTicketsInfinite' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(getSettledTicketsQueryKey) })
       toast.success(t('ticketRefunded', { number: toNumber(result.number), amount: money(result.amount) }))
       reset()
       onDone()

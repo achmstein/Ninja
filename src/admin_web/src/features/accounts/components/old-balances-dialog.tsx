@@ -50,7 +50,7 @@ export function OldBalancesDialog({ open, onOpenChange }: { open: boolean; onOpe
 
   const search = useDebounce(term.trim(), 300)
   const matches = useQuery({
-    queryKey: [...customersKeys.all, 'old-balances', search],
+    queryKey: customersKeys.oldBalances(search),
     queryFn: () =>
       customersService.getCustomers({
         search,

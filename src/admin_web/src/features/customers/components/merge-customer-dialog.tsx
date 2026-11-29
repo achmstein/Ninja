@@ -62,7 +62,7 @@ export function MergeCustomerDialog({
   }
 
   const matches = useQuery({
-    queryKey: [...customersKeys.all, 'merge', search],
+    queryKey: customersKeys.merge(search),
     queryFn: () =>
       customersService.getCustomers({
         search,

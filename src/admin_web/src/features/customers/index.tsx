@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '@ninja/ui/dropdown-menu'
 import { Input } from '@ninja/ui/input'
+import { infiniteOf } from '@ninja/web-core/query-keys'
 import { accountsKey } from '@/api/keys'
 import { useFeatures } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
@@ -24,6 +25,7 @@ import { OldBalancesButton } from '@/features/accounts/components/old-balances-d
 import { accountsService } from '@/features/accounts/services/accounts-service'
 import { useLoyaltyAccounts } from '@/features/loyalty/hooks/use-loyalty'
 import { getGuests } from './api/mutations'
+import { getGuestsQueryKey } from './api/queries'
 import { AddCustomerButton } from './components/counter-customer'
 import { CustomerPanel } from './components/customer-panel'
 import { CustomerStats } from './components/customer-stats'
@@ -81,13 +83,13 @@ export function Customers() {
   })
   const members = useLoyaltyAccounts(0, 1000)
   const orders = useQuery({
-    queryKey: [...customersKeys.all, 'order-summaries'],
+    queryKey: customersKeys.orderSummaries(),
     queryFn: () => customersService.getOrderSummaries(),
   })
 
   // Everyone, or those a search found (in the server's order: closest first)
   const directory = useQuery({
-    queryKey: [...customersKeys.lists(), 'everyone', offView, query],
+    queryKey: customersKeys.everyone(offView, query),
     queryFn: () =>
       customersService.getCustomers({
         max: query ? MOST_FOUND : EVERYONE,
@@ -106,7 +108,7 @@ export function Customers() {
   // Guests, a page at a time; Ordering folds their orders into one row
   // per phone number, most recent first
   const guests = useInfiniteQuery({
-    queryKey: [{ _id: 'getGuests' }, 'infinite', query],
+    queryKey: infiniteOf(getGuestsQueryKey({ query: { search: query || undefined } })),
     queryFn: async ({ pageParam }) => {
       const { data } = await getGuests({
         query: {

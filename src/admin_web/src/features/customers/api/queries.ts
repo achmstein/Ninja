@@ -4,5 +4,6 @@ export { getCustomerTopItemsOptions, listItemsOptions } from '@ninja/api/catalog
 export {
   getAllOrdersOptions,
   getGuestsOptions,
+  getGuestsQueryKey,
   getOrdersByUserIdOptions,
 } from '@ninja/api/ordering/@tanstack/react-query.gen'

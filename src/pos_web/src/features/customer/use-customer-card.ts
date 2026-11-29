@@ -4,7 +4,14 @@ import type { AccountSummaryViewModel } from '@ninja/api/accounts/types.gen'
 import type { AccountDto } from '@ninja/api/loyalty/types.gen'
 import { allOf } from '@ninja/web-core/query-keys'
 import { recordTabPaymentMutation } from './api/mutations'
-import { getAccountBalanceOptions, getAccountOptions, getCurrentShiftQueryKey, getShiftQueryKey } from './api/queries'
+import {
+  getAccountBalanceOptions,
+  getAccountBalanceQueryKey,
+  getAccountOptions,
+  getAccountQueryKey,
+  getCurrentShiftQueryKey,
+  getShiftQueryKey,
+} from './api/queries'
 
 // What the till may know about a customer: their points, as information,
 // and their tab, which it can take money against. Both are read by the
@@ -58,12 +65,8 @@ export function useTab(customerId: string | null | undefined, enabled = true) {
  * it opens.
  */
 export function invalidateCustomer(queryClient: QueryClient, customerId: string) {
-  queryClient.invalidateQueries({
-    queryKey: [{ _id: 'getAccountBalance', path: { customerId } }],
-  })
-  queryClient.invalidateQueries({
-    queryKey: [{ _id: 'getAccount', path: { userId: customerId } }],
-  })
+  queryClient.invalidateQueries({ queryKey: getAccountBalanceQueryKey({ path: { customerId } }) })
+  queryClient.invalidateQueries({ queryKey: getAccountQueryKey({ path: { userId: customerId } }) })
 }
 
 /** Record money taken against a tab; refreshes the tab and the shift chip. */

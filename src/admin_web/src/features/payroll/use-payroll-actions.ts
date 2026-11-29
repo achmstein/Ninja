@@ -9,6 +9,7 @@ import {
   type PayTermsRequest,
   type UpdateEmployeeRequest,
 } from '@ninja/api/payroll'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
 import { domainMessage } from '@/features/inventory/format'
@@ -25,6 +26,14 @@ import {
   setPayTermsMutation,
   updateEmployeeMutation,
 } from './api/mutations'
+import {
+  getAttendanceQueryKey,
+  getEmployeeLedgerQueryKey,
+  getEmployeeQueryKey,
+  getEmployeesQueryKey,
+  getPayslipQueryKey,
+  getPayslipsQueryKey,
+} from './api/queries'
 
 /**
  * Every write to Payroll.API: idempotency keys on the posts, query
@@ -35,16 +44,18 @@ export function usePayrollActions() {
   const t = useT()
   const queryClient = useQueryClient()
 
-  const refresh = (...ids: string[]) => {
-    for (const id of ids) {
-      queryClient.invalidateQueries({ queryKey: [{ _id: id }] })
+  const refresh = (...builders: Parameters<typeof allOf>[0][]) => {
+    for (const builder of builders) {
+      queryClient.invalidateQueries({ queryKey: allOf(builder) })
     }
   }
 
   // Anything that changes what the month is worth also refreshes its
   // draft payslip on the server, so the lists and ledgers move together
-  const invalidateEmployees = () => refresh('getEmployees', 'getEmployee', 'getEmployeeLedger', 'getPayslips')
-  const invalidatePayslips = () => refresh('getPayslips', 'getPayslip', 'getEmployeeLedger', 'getEmployees')
+  const invalidateEmployees = () =>
+    refresh(getEmployeesQueryKey, getEmployeeQueryKey, getEmployeeLedgerQueryKey, getPayslipsQueryKey)
+  const invalidatePayslips = () =>
+    refresh(getPayslipsQueryKey, getPayslipQueryKey, getEmployeeLedgerQueryKey, getEmployeesQueryKey)
 
   const idempotent = () => ({ headers: { 'x-requestid': uuidv4() } })
   const fail = (key: Parameters<typeof t>[0]) => (error: unknown) => toast.error(domainMessage(error, t(key)))
@@ -89,7 +100,7 @@ export function usePayrollActions() {
     ...deleteEmployeeMutation(),
     onSuccess: () => {
       invalidateEmployees()
-      refresh('getAttendance')
+      refresh(getAttendanceQueryKey)
       toast.success(t('employeeDeleted'))
     },
     onError: fail('failedToDeleteEmployee'),
@@ -107,7 +118,7 @@ export function usePayrollActions() {
   const mark = useMutation({
     ...markAttendanceMutation(),
     onSuccess: () => {
-      refresh('getAttendance')
+      refresh(getAttendanceQueryKey)
       invalidatePayslips()
     },
     onError: fail('failedToMarkAttendance'),
@@ -117,7 +128,7 @@ export function usePayrollActions() {
     ...postLedgerEntryMutation(),
     onSuccess: () => {
       invalidateEmployees()
-      refresh('getPayslips')
+      refresh(getPayslipsQueryKey)
       toast.success(t('ledgerEntryPosted'))
     },
     onError: fail('failedToPostLedgerEntry'),

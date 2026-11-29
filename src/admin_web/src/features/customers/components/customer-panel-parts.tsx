@@ -37,7 +37,7 @@ export function OrderFacts({ customerId }: { customerId: string }) {
   const [nowMs] = useState(() => Date.now())
   // The list's own read: already here when the page was opened from it
   const summaries = useQuery({
-    queryKey: [...customersKeys.all, 'order-summaries'],
+    queryKey: customersKeys.orderSummaries(),
     queryFn: () => customersService.getOrderSummaries(),
   })
   const summary = summaries.data?.find((o) => o.customerId === customerId)

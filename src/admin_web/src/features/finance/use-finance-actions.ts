@@ -9,6 +9,7 @@ import {
   type SupplierEntryRequest,
   type SupplierRequest,
 } from '@ninja/api/finance'
+import { allOf } from '@ninja/web-core/query-keys'
 import { useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
 import { domainMessage } from '@/features/inventory/format'
@@ -24,6 +25,17 @@ import {
   saveSupplierMutation,
   voidExpenseMutation,
 } from './api/mutations'
+import {
+  getExpenseCategoriesQueryKey,
+  getExpensesQueryKey,
+  getPartnerLedgerQueryKey,
+  getPartnersQueryKey,
+  getRecurringExpensesQueryKey,
+  getSupplierLedgerQueryKey,
+  getSuppliersQueryKey,
+  getTillPartnersQueryKey,
+  getTillSuppliersQueryKey,
+} from './api/queries'
 
 /**
  * Every write to Finance.API: idempotency keys on the posts, query
@@ -34,9 +46,9 @@ export function useFinanceActions() {
   const t = useT()
   const queryClient = useQueryClient()
 
-  const refresh = (...ids: string[]) => {
-    for (const id of ids) {
-      queryClient.invalidateQueries({ queryKey: [{ _id: id }] })
+  const refresh = (...builders: Parameters<typeof allOf>[0][]) => {
+    for (const builder of builders) {
+      queryClient.invalidateQueries({ queryKey: allOf(builder) })
     }
   }
 
@@ -46,7 +58,7 @@ export function useFinanceActions() {
   const saveCategory = useMutation({
     ...saveExpenseCategoryMutation(),
     onSuccess: () => {
-      refresh('getExpenseCategories', 'getExpenses')
+      refresh(getExpenseCategoriesQueryKey, getExpensesQueryKey)
       toast.success(t('categorySaved'))
     },
     onError: fail('failedToSave'),
@@ -55,7 +67,7 @@ export function useFinanceActions() {
   const recordExpense = useMutation({
     ...recordExpenseMutation(),
     onSuccess: () => {
-      refresh('getExpenses', 'getPartners', 'getPartnerLedger')
+      refresh(getExpensesQueryKey, getPartnersQueryKey, getPartnerLedgerQueryKey)
       toast.success(t('expenseRecorded'))
     },
     onError: fail('failedToSave'),
@@ -64,7 +76,7 @@ export function useFinanceActions() {
   const voidExpense = useMutation({
     ...voidExpenseMutation(),
     onSuccess: () => {
-      refresh('getExpenses', 'getPartners', 'getPartnerLedger')
+      refresh(getExpensesQueryKey, getPartnersQueryKey, getPartnerLedgerQueryKey)
       toast.success(t('expenseVoided'))
     },
     onError: fail('failedToSave'),
@@ -73,7 +85,7 @@ export function useFinanceActions() {
   const attachReceipt = useMutation({
     ...attachExpenseReceiptMutation(),
     onSuccess: () => {
-      refresh('getExpenses')
+      refresh(getExpensesQueryKey)
       toast.success(t('receiptAttached'))
     },
     onError: fail('failedToSave'),
@@ -82,7 +94,7 @@ export function useFinanceActions() {
   const removeReceipt = useMutation({
     ...removeExpenseReceiptMutation(),
     onSuccess: () => {
-      refresh('getExpenses')
+      refresh(getExpensesQueryKey)
       toast.success(t('receiptRemoved'))
     },
     onError: fail('failedToSave'),
@@ -91,7 +103,7 @@ export function useFinanceActions() {
   const saveRecurring = useMutation({
     ...saveRecurringExpenseMutation(),
     onSuccess: () => {
-      refresh('getRecurringExpenses', 'getExpenses')
+      refresh(getRecurringExpensesQueryKey, getExpensesQueryKey)
       toast.success(t('recurringBillSaved'))
     },
     onError: fail('failedToSave'),
@@ -100,7 +112,7 @@ export function useFinanceActions() {
   const saveSupplier = useMutation({
     ...saveSupplierMutation(),
     onSuccess: () => {
-      refresh('getSuppliers', 'getTillSuppliers')
+      refresh(getSuppliersQueryKey, getTillSuppliersQueryKey)
       toast.success(t('supplierSaved'))
     },
     onError: fail('failedToSave'),
@@ -109,7 +121,7 @@ export function useFinanceActions() {
   const postSupplierEntry = useMutation({
     ...postSupplierEntryMutation(),
     onSuccess: () => {
-      refresh('getSuppliers', 'getSupplierLedger')
+      refresh(getSuppliersQueryKey, getSupplierLedgerQueryKey)
       toast.success(t('ledgerEntryPosted'))
     },
     onError: fail('failedToSave'),
@@ -118,7 +130,7 @@ export function useFinanceActions() {
   const savePartner = useMutation({
     ...savePartnerMutation(),
     onSuccess: () => {
-      refresh('getPartners', 'getTillPartners')
+      refresh(getPartnersQueryKey, getTillPartnersQueryKey)
       toast.success(t('partnerSaved'))
     },
     onError: fail('failedToSave'),
@@ -127,7 +139,7 @@ export function useFinanceActions() {
   const postPartnerEntry = useMutation({
     ...postPartnerEntryMutation(),
     onSuccess: () => {
-      refresh('getPartners', 'getPartnerLedger')
+      refresh(getPartnersQueryKey, getPartnerLedgerQueryKey)
       toast.success(t('ledgerEntryPosted'))
     },
     onError: fail('failedToSave'),

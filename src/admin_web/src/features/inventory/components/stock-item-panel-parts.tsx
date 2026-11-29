@@ -4,6 +4,7 @@ import { Link } from '@tanstack/react-router'
 import { type StockLevelView } from '@ninja/api/inventory'
 import { Input } from '@ninja/ui/input'
 import { Label } from '@ninja/ui/label'
+import { infiniteOf } from '@ninja/web-core/query-keys'
 import { useLocalized, useT } from '@/lib/i18n'
 import { formatEgp, toNumber } from '@/lib/money'
 import { cn } from '@/lib/utils'
@@ -14,7 +15,12 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { SectionCard } from '@/components/section-card'
 import { When } from '@/components/when'
 import { getStockMovements } from '../api/mutations'
-import { listItemsOptions, getRecipesOptions, getStockItemCostsOptions } from '../api/queries'
+import {
+  getRecipesOptions,
+  getStockItemCostsOptions,
+  getStockMovementsQueryKey,
+  listItemsOptions,
+} from '../api/queries'
 import {
   costChange,
   formatQuantity,
@@ -208,7 +214,7 @@ export function CostHistory({ stockItemId, unit }: { stockItemId: number; unit: 
 export function Movements({ stockItemId }: { stockItemId: number }) {
   const t = useT()
   const query = useInfiniteQuery({
-    queryKey: [{ _id: 'getStockMovements', stockItemId, infinite: true }],
+    queryKey: infiniteOf(getStockMovementsQueryKey({ query: { stockItemId } })),
     queryFn: async ({ pageParam, signal }) => {
       const { data } = await getStockMovements({
         query: {

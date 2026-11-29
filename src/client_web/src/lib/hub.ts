@@ -18,6 +18,7 @@ import {
   getMyTransactionsQueryKey,
   getOrderQueryKey,
   getOrdersByUserQueryKey,
+  getPlaceQueryKey,
   listItemsQueryKey,
   listPlacesQueryKey,
   scanPlaceQueryKey,
@@ -190,7 +191,7 @@ export function useHub() {
     const onRoom = () => {
       refreshBills()
       queryClient.invalidateQueries({ queryKey: listPlacesQueryKey() })
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getPlace' }] })
+      queryClient.invalidateQueries({ queryKey: allOf(getPlaceQueryKey) })
       queryClient.invalidateQueries({ queryKey: allOf(scanPlaceQueryKey) })
       queryClient.invalidateQueries({
         queryKey: getAvailablePlacesQueryKey(),
