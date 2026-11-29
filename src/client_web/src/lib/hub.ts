@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { HubConnectionBuilder, HubConnectionState, type HubConnection } from '@microsoft/signalr'
 import { useAuth } from 'react-oidc-context'
 import { allOf } from '@ninja/web-core/query-keys'
+import { myServiceRequestsKey } from '@/api/keys'
 import { getGuestId, useGuestStore } from '@/stores/guest-store'
 import { getActivePlace, usePlaceStore } from '@/stores/place-store'
 import {
@@ -217,7 +218,7 @@ export function useHub() {
     // follows (the query refetches), and the moment a waiter is on the way
     // is said out loud — it is what they were waiting for
     const onServiceRequest = (event?: ServiceRequestChangedEvent) => {
-      queryClient.invalidateQueries({ queryKey: ['my-service-requests'] })
+      queryClient.invalidateQueries({ queryKey: myServiceRequestsKey() })
       if (event?.status === REQUEST_STATUS.acknowledged) {
         toast.success(
           event.acknowledgedBy ? translate('onTheWayBy', { name: event.acknowledgedBy }) : translate('onTheWay')

@@ -1,6 +1,7 @@
 import { getStoredUser } from '@/config/oidc-config'
 import { useStaffHub, type HubTools } from '@ninja/web-core/hub'
 import { playAlertSound } from '@ninja/web-core/sound'
+import { serviceRequestsKey } from '@/api/keys'
 import { getActiveBranchId } from '@/stores/branch-store'
 import { brandQueryKey, type Brand } from '@/lib/brand'
 import { translate, useLanguage } from '@/lib/i18n'
@@ -48,7 +49,7 @@ const RIDERS = ['getRidersOverview', 'getRiderDeliveries', 'getDeliveryTimeline'
 
 // Service requests are cached under a hand-made key, not an operation id
 const refreshServiceRequests = ({ queryClient }: HubTools) =>
-  queryClient.invalidateQueries({ queryKey: ['service-requests'], refetchType: 'all' })
+  queryClient.invalidateQueries({ queryKey: serviceRequestsKey(), refetchType: 'all' })
 
 /**
  * The back office's live updates (mounted in the signed-in layout): hub events

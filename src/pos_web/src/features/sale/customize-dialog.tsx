@@ -5,6 +5,7 @@ import type { CatalogItemDto, ItemCustomizationDto, UserItemPreferenceDto } from
 import { Button } from '@ninja/ui/button'
 import { Input } from '@ninja/ui/input'
 import { Label } from '@ninja/ui/label'
+import { itemPreferenceForCustomerKey } from '@/api/keys'
 import { apiClient } from '@/lib/api-client'
 import { useLocalized, useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
@@ -128,7 +129,7 @@ function CustomizeForm({
   // The attached customer's saved choices for this item. A miss (404) just
   // leaves the defaults; the lookup never blocks adding the item.
   const { data: preference } = useQuery({
-    queryKey: ['itemPreferenceForCustomer', customerId, item.id],
+    queryKey: itemPreferenceForCustomerKey(customerId, item.id),
     queryFn: async () => {
       const response = await apiClient.get<UserItemPreferenceDto>(
         `/api/catalog/preferences/${item.id}/for/${customerId}`

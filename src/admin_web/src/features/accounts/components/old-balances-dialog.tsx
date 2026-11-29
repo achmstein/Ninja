@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { NotebookPen, X } from 'lucide-react'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@ninja/ui/dialog'
 import { Input } from '@ninja/ui/input'
+import { accountsKey } from '@/api/keys'
 import { useT } from '@/lib/i18n'
 import { showPhone } from '@/lib/phone'
 import { toast } from '@/lib/toast'
@@ -98,7 +99,7 @@ export function OldBalancesDialog({ open, onOpenChange }: { open: boolean; onOpe
       }
     }
     setSaving(false)
-    queryClient.invalidateQueries({ queryKey: ['accounts'] })
+    queryClient.invalidateQueries({ queryKey: accountsKey() })
     queryClient.invalidateQueries({ queryKey: customersKeys.all })
     const done = lines.length - failed.length
     if (done > 0) toast.success(t('oldBalancesSaved', { count: done }))

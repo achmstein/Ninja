@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@ninja/ui/dialog'
 import { Input } from '@ninja/ui/input'
+import { staffKey } from '@/api/keys'
 import { useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
@@ -32,7 +33,7 @@ export function RenameRiderDialog({
   const rename = useMutation({
     mutationFn: () => customersService.updateName(userId, value.trim()),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['staff'] })
+      queryClient.invalidateQueries({ queryKey: staffKey() })
       refreshRiders(queryClient)
       toast.success(t('riderRenamed'))
       onOpenChange(false)

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { serviceRequestsKey } from '@/api/keys'
 import { useFeatures } from '@/lib/brand'
 import { isOpenReservation } from '@/features/places/status'
 import { serviceRequestsService } from '@/features/requests/service'
@@ -25,7 +26,7 @@ export function useNavGroups(): NavGroup[] {
 
   // Open service-request count badge on Live, same freshness
   const { data: serviceRequests = [] } = useQuery({
-    queryKey: ['service-requests'],
+    queryKey: serviceRequestsKey(),
     queryFn: () => serviceRequestsService.pending(),
     refetchInterval: 60_000,
   })

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Megaphone, Plus, Send, Users } from 'lucide-react'
 import { Input } from '@ninja/ui/input'
+import { announcementsKey } from '@/api/keys'
 import { useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
@@ -31,7 +32,7 @@ export function AnnouncementsManagement() {
   const [error, setError] = useState('')
 
   const query = useQuery({
-    queryKey: ['announcements'],
+    queryKey: announcementsKey(),
     queryFn: () => announcementsService.list(),
   })
   const announcements = query.data ?? []
@@ -39,7 +40,7 @@ export function AnnouncementsManagement() {
   const send = useMutation({
     mutationFn: () => announcementsService.send(title.trim(), body.trim()),
     onSuccess: (announcement) => {
-      queryClient.invalidateQueries({ queryKey: ['announcements'] })
+      queryClient.invalidateQueries({ queryKey: announcementsKey() })
       toast.success(t('announcementSentTo', { count: announcement.recipientCount }))
       setTitle('')
       setBody('')

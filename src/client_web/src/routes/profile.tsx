@@ -17,6 +17,7 @@ import {
   Wallet,
 } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
+import { myProfileKey } from '@/api/keys'
 import { useGuestStore } from '@/stores/guest-store'
 import { useBranches, useSelectedBranch } from '@/lib/branch'
 import { callHref, showPhone, useBrandName, useBrandWordmark, useFeatures } from '@/lib/brand'
@@ -87,7 +88,7 @@ function ProfilePage() {
   const userId = profile?.sub ?? ''
 
   const myProfileQuery = useQuery({
-    queryKey: ['my-profile'],
+    queryKey: myProfileKey(),
     queryFn: getMyProfile,
     enabled: auth.isAuthenticated,
     retry: false,

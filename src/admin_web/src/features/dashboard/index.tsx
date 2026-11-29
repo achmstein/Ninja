@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { isOwner } from '@/config/oidc-config'
 import { useAuth } from 'react-oidc-context'
+import { serviceRequestsKey } from '@/api/keys'
 import { useFeatures, useIsCloudKitchen } from '@/lib/brand'
 import { businessDateOf, businessDayWindow, elapsedOf } from '@/lib/business-day'
 import { useLocale, useLocalized, useT } from '@/lib/i18n'
@@ -71,7 +72,7 @@ export function Dashboard() {
     refetchInterval: 60_000,
   })
   const requestsQuery = useQuery({
-    queryKey: ['service-requests'],
+    queryKey: serviceRequestsKey(),
     queryFn: () => serviceRequestsService.pending(),
     refetchInterval: 60_000,
     enabled: !cloudKitchen,

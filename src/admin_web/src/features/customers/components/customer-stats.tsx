@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ChevronDown } from 'lucide-react'
+import { accountsKey } from '@/api/keys'
 import { useFeatures } from '@/lib/brand'
 import { useBusinessTimeZone } from '@/lib/business-clock'
 import { useLocale, useT } from '@/lib/i18n'
@@ -29,7 +30,7 @@ export function CustomerStats() {
 
   const features = useFeatures()
   const accounts = useQuery({
-    queryKey: ['accounts'],
+    queryKey: accountsKey(),
     queryFn: () => accountsService.getAccounts(),
     enabled: open && features.tabs,
   })

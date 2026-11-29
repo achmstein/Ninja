@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import type { CatalogItemDto } from '@ninja/api/catalog/types.gen'
+import { customerTopItemsKey } from '@/api/keys'
 import { apiClient } from '@/lib/api-client'
 import { toNumber } from '@/lib/money'
 import { listCategoriesOptions, listItemsOptions } from './api/queries'
@@ -47,7 +48,7 @@ export function useMenu({
   // The attached customer's most-ordered items, ranked. A walk-in (no id) or a
   // customer without enough history gets nothing; the chip then hides.
   const { data: usualIds = [] } = useQuery({
-    queryKey: ['customerTopItems', customerId],
+    queryKey: customerTopItemsKey(customerId),
     queryFn: async () => (await apiClient.get<number[]>(`/api/catalog/customers/${customerId}/top-items`)).data,
     enabled: !!customerId,
     staleTime: 60_000,

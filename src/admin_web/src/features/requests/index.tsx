@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getRouteApi, Link } from '@tanstack/react-router'
 import { BellRing, Check, CheckCircle2, CreditCard, Gamepad2, User, Users } from 'lucide-react'
+import { serviceRequestsKey } from '@/api/keys'
 import { useLocale, useLocalized, useT, type TranslationKey } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
 import { Badge } from '@/components/ui/badge'
@@ -62,13 +63,13 @@ export function ServiceRequests() {
   }, [])
 
   const requestsQuery = useQuery({
-    queryKey: ['service-requests'],
+    queryKey: serviceRequestsKey(),
     queryFn: () => serviceRequestsService.pending(),
     // SignalR ServiceRequestCreated invalidates this; poll is a fallback
     refetchInterval: 30_000,
   })
 
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: ['service-requests'] })
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: serviceRequestsKey() })
 
   const acknowledge = useMutation({
     mutationFn: (id: number) => serviceRequestsService.acknowledge(id),

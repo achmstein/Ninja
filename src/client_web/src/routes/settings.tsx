@@ -4,6 +4,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { BellRing, Download, KeyRound, Loader2, Megaphone, Pencil, Trash2 } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
 import { Switch } from '@ninja/ui/switch'
+import { myProfileKey, notificationPreferencesKey } from '@/api/keys'
 import { usePhoneRule } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
 import { formatPhone, isValidPhone, normalizePhone } from '@/lib/phone'
@@ -57,14 +58,14 @@ function SettingsPage() {
   const name = profile?.name || profile?.preferred_username
 
   const myProfileQuery = useQuery({
-    queryKey: ['my-profile'],
+    queryKey: myProfileKey(),
     queryFn: getMyProfile,
     enabled: auth.isAuthenticated,
     retry: false,
   })
 
   const preferencesQuery = useQuery({
-    queryKey: ['notification-preferences'],
+    queryKey: notificationPreferencesKey(),
     queryFn: getNotificationPreferences,
     enabled: auth.isAuthenticated,
     retry: false,
@@ -74,12 +75,12 @@ function SettingsPage() {
     mutationFn: updateNotificationPreferences,
     onMutate: async (next: NotificationPreferences) => {
       await queryClient.cancelQueries({
-        queryKey: ['notification-preferences'],
+        queryKey: notificationPreferencesKey(),
       })
       queryClient.setQueryData(['notification-preferences'], next)
     },
     onError: () => {
-      queryClient.invalidateQueries({ queryKey: ['notification-preferences'] })
+      queryClient.invalidateQueries({ queryKey: notificationPreferencesKey() })
       toast.error(t('anErrorOccurred'))
     },
   })
@@ -190,7 +191,7 @@ function SettingsPage() {
         initialName={namePartsOf(myProfileQuery.data, name)}
         initialPhone={myProfileQuery.data?.phoneNumber ?? ''}
         onSaved={() => {
-          queryClient.invalidateQueries({ queryKey: ['my-profile'] })
+          queryClient.invalidateQueries({ queryKey: myProfileKey() })
         }}
       />
       <ChangePasswordDialog open={passwordOpen} onOpenChange={setPasswordOpen} />

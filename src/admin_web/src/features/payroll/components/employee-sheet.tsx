@@ -8,6 +8,7 @@ import { Input } from '@ninja/ui/input'
 import { Label } from '@ninja/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ninja/ui/select'
 import { useAllowedBranches } from '@ninja/web-core/branches'
+import { staffKey } from '@/api/keys'
 import { useBranchStore } from '@/stores/branch-store'
 import { formatDay } from '@/lib/business-day'
 import { useLocalized, useT } from '@/lib/i18n'
@@ -124,7 +125,7 @@ export function EmployeeForm({
   // Staff accounts, for linking a login. Everyone with a staff role; the
   // ones already linked to someone else are refused by the API.
   const accounts = useQuery({
-    queryKey: ['staff'],
+    queryKey: staffKey(),
     queryFn: () => customersService.getCustomers({ role: 'Admin,Owner,Cashier', max: 200 }),
   })
   const accountOptions = (accounts.data ?? []).map((account) => ({

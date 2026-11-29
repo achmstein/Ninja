@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
+import { accountsKey } from '@/api/keys'
 import { useLocale, useLocalized, useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { cn } from '@/lib/utils'
@@ -209,7 +210,7 @@ export function TabSection({ customer }: { customer: Customer }) {
 
   // Keyed under 'accounts' so the charge/payment dialogs' invalidation hits it
   const account = useQuery({
-    queryKey: ['accounts', 'detail', customer.id],
+    queryKey: accountsKey('detail', customer.id),
     queryFn: () => accountsService.getAccount(customer.id),
   })
   const balance = account.data?.balance ?? 0

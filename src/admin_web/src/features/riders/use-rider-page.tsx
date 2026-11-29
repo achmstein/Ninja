@@ -4,6 +4,7 @@ import { useTable } from '@tanstack/react-table'
 import { getRealmRoles } from '@/config/oidc-config'
 import { History } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
+import { staffKey } from '@/api/keys'
 import { useLanguage, useT } from '@/lib/i18n'
 import { useTableUrlState } from '@/hooks/use-table-url-state'
 import { Button } from '@/components/ui/button'
@@ -41,7 +42,7 @@ export function useRiderPage({ userId }: { userId: string }) {
   const [choosingBranches, setChoosingBranches] = useState(false)
   // Under the Staff page's key, so saving there or here refreshes both
   const account = useQuery({
-    queryKey: ['staff', 'account', userId],
+    queryKey: staffKey('account', userId),
     queryFn: () => customersService.getCustomer(userId),
     enabled: isOwner,
   })

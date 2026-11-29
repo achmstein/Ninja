@@ -5,6 +5,7 @@ import { getRealmRoles } from '@/config/oidc-config'
 import { Pencil, Store, UserPlus } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
 import { Switch } from '@ninja/ui/switch'
+import { staffKey } from '@/api/keys'
 import { useLocale, useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
@@ -43,7 +44,7 @@ export function StaffManagement() {
 
   // Staff = users holding the Owner, Admin, Cashier, Kitchen or Rider realm role
   const staffQuery = useQuery({
-    queryKey: ['staff'],
+    queryKey: staffKey(),
     queryFn: () =>
       customersService.getCustomers({
         role: 'Admin,Owner,Cashier,Kitchen,Rider',
@@ -56,7 +57,7 @@ export function StaffManagement() {
   const toggleEnabled = useMutation({
     mutationFn: (userId: string) => customersService.toggleEnabled(userId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['staff'] })
+      queryClient.invalidateQueries({ queryKey: staffKey() })
       toast.success(t('accountUpdated'))
     },
     onError: () => toast.error(t('failedToUpdateAccount')),

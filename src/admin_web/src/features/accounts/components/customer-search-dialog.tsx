@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { User } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@ninja/ui/dialog'
+import { usersKey } from '@/api/keys'
 import { useT } from '@/lib/i18n'
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -35,7 +36,7 @@ export function CustomerSearchDialog({ open, onOpenChange, onSelectCustomer }: C
   }, [searchTerm])
 
   const { data: users = [], isLoading } = useQuery({
-    queryKey: ['users', debouncedTerm],
+    queryKey: usersKey(debouncedTerm),
     queryFn: () => accountsService.getUsers(debouncedTerm || undefined),
     enabled: open,
   })

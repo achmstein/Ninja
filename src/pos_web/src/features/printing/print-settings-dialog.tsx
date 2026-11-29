@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Banknote, Download, Printer, RotateCw } from 'lucide-react'
 import { Button } from '@ninja/ui/button'
+import { printConnectorStatusKey } from '@/api/keys'
 import { useBrand, useBrandName } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
@@ -33,7 +34,7 @@ export function PrintSettingsDialog({ open, onOpenChange }: { open: boolean; onO
   const testSheet = useRef<HTMLDivElement>(null)
 
   const status = useQuery({
-    queryKey: ['print-connector-status'],
+    queryKey: printConnectorStatusKey(),
     queryFn: connectorStatus,
     enabled: open,
     staleTime: 0,

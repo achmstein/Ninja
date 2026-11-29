@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { customerLookupKey } from '@/api/keys'
 import { apiClient } from '@/lib/api-client'
 import { normalizeName } from '@/lib/names'
 import { digitCount } from '@/lib/phone'
@@ -54,7 +55,7 @@ export function useCustomerLookup(phone: string, name: string, enabled: boolean)
   const nameTerm = normalizeName(name).length >= MIN_NAME_LENGTH ? name.trim() : ''
   const debounced = useDebounced({ phone: phoneTerm, name: nameTerm }, LOOKUP_DEBOUNCE_MS)
   return useQuery({
-    queryKey: ['customerLookup', debounced.phone, debounced.name],
+    queryKey: customerLookupKey(debounced.phone, debounced.name),
     queryFn: async () => {
       const response = await apiClient.get<CustomerLookup>('/api/identity/customers/lookup', {
         params: {
@@ -118,7 +119,7 @@ export function useAddedAtCounter(
   const known = customer?.addedAtCounter
   const phone = customer?.phone ?? ''
   const query = useQuery({
-    queryKey: ['customerLookup', phone, ''],
+    queryKey: customerLookupKey(phone, ''),
     queryFn: async () => {
       const response = await apiClient.get<CustomerLookup>('/api/identity/customers/lookup', {
         params: { phone },

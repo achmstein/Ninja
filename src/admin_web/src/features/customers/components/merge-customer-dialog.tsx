@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowDown } from 'lucide-react'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@ninja/ui/dialog'
 import { Input } from '@ninja/ui/input'
+import { accountsKey } from '@/api/keys'
 import { useT } from '@/lib/i18n'
 import { showPhone } from '@/lib/phone'
 import { toast } from '@/lib/toast'
@@ -78,7 +79,7 @@ export function MergeCustomerDialog({
     onSuccess: () => {
       // The services move their rows off the bus, a beat after this answer
       queryClient.invalidateQueries({ queryKey: customersKeys.all })
-      queryClient.invalidateQueries({ queryKey: ['accounts'] })
+      queryClient.invalidateQueries({ queryKey: accountsKey() })
       queryClient.invalidateQueries({ queryKey: loyaltyKeys.all })
       toast.success(t('mergeDone', { name: into ? getCustomerDisplayName(into) : '' }))
       const keptId = into!.id

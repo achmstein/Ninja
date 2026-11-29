@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@ninja/ui/dialog'
 import { Input } from '@ninja/ui/input'
+import { accountsKey } from '@/api/keys'
 import { useT } from '@/lib/i18n'
 import { editablePhone } from '@/lib/phone'
 import { toast } from '@/lib/toast'
@@ -59,7 +60,7 @@ function DetailsForm({ customer, onOpenChange }: { customer: Customer; onOpenCha
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: customersKeys.all })
       // The tabs and the points list carry the name too
-      queryClient.invalidateQueries({ queryKey: ['accounts'] })
+      queryClient.invalidateQueries({ queryKey: accountsKey() })
       toast.success(t('customerDetailsSaved'))
       onOpenChange(false)
     },

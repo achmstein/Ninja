@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { serviceRequestsKey } from '@/api/keys'
 import { useIsCloudKitchen } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
 import { PageTabs } from '@/components/page-tabs'
@@ -19,7 +20,7 @@ export function LiveTabs({ value }: { value: 'orders' | 'calls' }) {
     refetchInterval: 60_000,
   })
   const { data: calls = [] } = useQuery({
-    queryKey: ['service-requests'],
+    queryKey: serviceRequestsKey(),
     queryFn: () => serviceRequestsService.pending(),
     refetchInterval: 30_000,
     enabled: !cloudKitchen,

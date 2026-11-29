@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@ninja/ui/dialog'
 import { Input } from '@ninja/ui/input'
 import { Label } from '@ninja/ui/label'
+import { accountsKey } from '@/api/keys'
 import { useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
@@ -33,7 +34,7 @@ export function RecordPaymentDialog({ open, onOpenChange, account }: RecordPayme
       })
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['accounts'] })
+      queryClient.invalidateQueries({ queryKey: accountsKey() })
       toast.success(t('paymentRecorded'))
       handleClose()
     },

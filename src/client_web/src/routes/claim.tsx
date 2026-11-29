@@ -4,6 +4,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { Eye, EyeOff, Link2Off, Loader2 } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useAuth } from 'react-oidc-context'
+import { claimPreviewKey } from '@/api/keys'
 import { showPhone, useBrandName } from '@/lib/brand'
 import { useLanguage, useT, type TranslationKey } from '@/lib/i18n'
 import { blurSwap } from '@/lib/motion'
@@ -76,7 +77,7 @@ function ClaimPage() {
   const [formProblem, setFormProblem] = useState<ClaimProblem | null>(null)
 
   const preview = useQuery({
-    queryKey: ['claimPreview', token],
+    queryKey: claimPreviewKey(token),
     queryFn: () => previewClaim(token!),
     enabled: !!token,
     retry: false,

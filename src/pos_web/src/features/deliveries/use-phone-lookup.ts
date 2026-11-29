@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { identityUserSearchKey } from '@/api/keys'
 import { apiClient } from '@/lib/api-client'
 import { digitCount, normalizePhone } from '@/lib/phone'
 import { useDebounced } from '@/lib/use-debounced'
@@ -32,7 +33,7 @@ export function useAccountByPhone(phone: string, country: string, enabled: boole
   const typed = digitCount(phone) >= SUGGEST_PHONE_DIGITS ? phone.trim() : ''
   const search = useDebounced(typed, 300)
   const query = useQuery({
-    queryKey: ['identityUserSearch', search, 'deliveryPhone'],
+    queryKey: identityUserSearchKey(search, 'deliveryPhone'),
     queryFn: async () =>
       (
         await apiClient.get<IdentityUser[]>('/api/identity/users', {

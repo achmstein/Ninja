@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Store } from 'lucide-react'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@ninja/ui/dialog'
 import { Switch } from '@ninja/ui/switch'
+import { staffKey } from '@/api/keys'
 import { useFeatures } from '@/lib/brand'
 import { useLocalized, useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
@@ -59,7 +60,7 @@ function BranchesForm({ user, onOpenChange }: { user: Customer; onOpenChange: (o
     mutationFn: () =>
       customersService.setBranches(user.id, allBranches ? [] : [...selected].sort((a, b) => a - b), allBranches),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['staff'] })
+      queryClient.invalidateQueries({ queryKey: staffKey() })
       toast.success(t('branchesUpdated'))
       onOpenChange(false)
     },

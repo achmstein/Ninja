@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '@ninja/ui/dropdown-menu'
 import { Input } from '@ninja/ui/input'
+import { accountsKey } from '@/api/keys'
 import { useFeatures } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
 import { showPhone } from '@/lib/phone'
@@ -74,7 +75,7 @@ export function Customers() {
 
   // What the other services know of each customer, read whole and joined to the rows
   const accounts = useQuery({
-    queryKey: ['accounts'],
+    queryKey: accountsKey(),
     queryFn: () => accountsService.getAccounts(),
     enabled: features.tabs,
   })

@@ -4,6 +4,7 @@ import { UserCheck, UserRound } from 'lucide-react'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@ninja/ui/dialog'
 import { Input } from '@ninja/ui/input'
 import { Label } from '@ninja/ui/label'
+import { customerLookupKey, loyaltyAccountKey } from '@/api/keys'
 import { useBrand, useFeatures } from '@/lib/brand'
 import { useLocale, useT } from '@/lib/i18n'
 import { normalizeName, normalizePhone, showPhone } from '@/lib/phone'
@@ -57,7 +58,7 @@ export function AddCustomerDialog({ open, onOpenChange, onOpenCustomer }: AddCus
   const lookupName = useDebounced(normalizeName(name).length >= MIN_NAME_LENGTH ? name.trim() : '', LOOKUP_DEBOUNCE_MS)
 
   const lookup = useQuery({
-    queryKey: ['customerLookup', lookupPhone, lookupName],
+    queryKey: customerLookupKey(lookupPhone, lookupName),
     queryFn: ({ signal }) =>
       counterCustomersService.lookup(
         {
@@ -216,7 +217,7 @@ function MatchCard({ customer, onOpen }: { customer: Customer; onOpen: () => voi
   const locale = useLocale()
   const features = useFeatures()
   const loyalty = useQuery({
-    queryKey: ['loyaltyAccount', customer.id],
+    queryKey: loyaltyAccountKey(customer.id),
     queryFn: () => loyaltyService.getAccount(customer.id),
     enabled: features.loyalty,
     retry: false,

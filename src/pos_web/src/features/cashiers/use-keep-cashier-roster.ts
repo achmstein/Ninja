@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { tillStaffKey } from '@/api/keys'
 import { useBranchStore } from '@/stores/branch-store'
 import { apiClient } from '@/lib/api-client'
 import { cashiersOf, ROSTER_KEY, type StaffUser } from './roster'
@@ -10,7 +11,7 @@ const TILL_ROLES = 'Admin,Owner,Cashier'
 export function useKeepCashierRoster() {
   const branchId = useBranchStore((s) => s.branchId)
   const { data } = useQuery({
-    queryKey: ['tillStaff'],
+    queryKey: tillStaffKey(),
     queryFn: async () => {
       const response = await apiClient.get<StaffUser[]>('/api/identity/users', {
         params: { role: TILL_ROLES, enabled: true, max: 200 },

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@ninja/ui/dialog'
 import { Input } from '@ninja/ui/input'
+import { staffKey } from '@/api/keys'
 import { useT } from '@/lib/i18n'
 import { editablePhone } from '@/lib/phone'
 import { toast } from '@/lib/toast'
@@ -58,7 +59,7 @@ function DetailsForm({ user, onOpenChange }: { user: Customer; onOpenChange: (op
       if (password) await customersService.setPassword(user.id, password)
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['staff'] })
+      queryClient.invalidateQueries({ queryKey: staffKey() })
       toast.success(t('accountUpdated'))
       onOpenChange(false)
     },

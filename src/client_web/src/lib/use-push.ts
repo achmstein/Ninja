@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from 'react-oidc-context'
 import { ensurePushToken, onForegroundMessage, pushConfigured } from '@ninja/web-core/push'
 import { allOf } from '@ninja/web-core/query-keys'
+import { roomAvailabilitySubscriptionKey } from '@/api/keys'
 import {
   getMyReservationsQueryKey,
   getMyStaysQueryKey,
@@ -50,7 +51,7 @@ export function usePushRegistration() {
           })
           queryClient.invalidateQueries({ queryKey: listPlacesQueryKey() })
           queryClient.invalidateQueries({
-            queryKey: ['room-availability-subscription'],
+            queryKey: roomAvailabilitySubscriptionKey(),
           })
         }
       })

@@ -3,6 +3,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Pencil, UserPlus, X } from 'lucide-react'
 import { Input } from '@ninja/ui/input'
+import { identityUserSearchKey } from '@/api/keys'
 import { apiClient } from '@/lib/api-client'
 import { Highlight, matchRanges } from '@/lib/highlight'
 import { useLanguage, useT } from '@/lib/i18n'
@@ -33,7 +34,7 @@ const toCustomer = (user: IdentityCustomer): SaleCustomer => ({
 })
 
 const usersQuery = (search: string, max: number) => ({
-  queryKey: ['identityUserSearch', search, 'customerSearch', max],
+  queryKey: identityUserSearchKey(search, 'customerSearch', max),
   queryFn: async () =>
     (
       await apiClient.get<IdentityCustomer[]>('/api/identity/users', {

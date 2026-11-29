@@ -4,6 +4,7 @@ import { Bell, Loader2 } from 'lucide-react'
 import { motion } from 'motion/react'
 import { Switch } from '@ninja/ui/switch'
 import { ensurePushToken, pushConfigured } from '@ninja/web-core/push'
+import { roomAvailabilitySubscriptionKey } from '@/api/keys'
 import { useBranchStore } from '@/stores/branch-store'
 import { useLanguage, useT } from '@/lib/i18n'
 import { getRoomAvailabilitySubscription, subscribe, unsubscribe } from '@/lib/services/notifications'
@@ -21,7 +22,7 @@ export function NotifyBanner() {
   const [busy, setBusy] = useState(false)
 
   const subscriptionQuery = useQuery({
-    queryKey: ['room-availability-subscription'],
+    queryKey: roomAvailabilitySubscriptionKey(),
     queryFn: getRoomAvailabilitySubscription,
   })
   const isSubscribed = subscriptionQuery.data?.isSubscribed ?? false
@@ -43,7 +44,7 @@ export function NotifyBanner() {
     } finally {
       setBusy(false)
       queryClient.invalidateQueries({
-        queryKey: ['room-availability-subscription'],
+        queryKey: roomAvailabilitySubscriptionKey(),
       })
     }
   }

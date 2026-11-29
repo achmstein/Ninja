@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { Input } from '@ninja/ui/input'
 import { Label } from '@ninja/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ninja/ui/select'
+import { staffKey } from '@/api/keys'
 import { useFeatures } from '@/lib/brand'
 import { useLocalized, useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
@@ -74,7 +75,7 @@ export function AddStaffDialog({ open, onOpenChange, defaults, onCreated }: AddS
         allBranches: everyBranch,
       }),
     onSuccess: (userId) => {
-      queryClient.invalidateQueries({ queryKey: ['staff'] })
+      queryClient.invalidateQueries({ queryKey: staffKey() })
       if (userId && onCreated) onCreated(userId)
       toast.success(
         t(
