@@ -1,4 +1,4 @@
-import { create } from 'zustand'
+import { brandNow, useBrand } from '@ninja/web-core/brand'
 import { useLanguage } from '@/lib/i18n'
 
 /** What the money is called on a price tag, in each language: `12.50 EGP` / `12.50 ج.م`. */
@@ -27,11 +27,15 @@ export const CURRENCY_LABELS: Record<string, { en: string; ar: string }> = {
 
 export const DEFAULT_CURRENCY = 'EGP'
 
-/** The tenant's currency (ISO 4217), set by the brand when it loads; pounds until then. */
-export const useCurrency = create<{ code: string; set: (code: string) => void }>()((set) => ({
-  code: DEFAULT_CURRENCY,
-  set: (code) => set({ code: code || DEFAULT_CURRENCY }),
-}))
+/** The tenant's currency (ISO 4217), as its brand says; pounds until the brand is known. */
+export function useCurrencyCode(): string {
+  return useBrand()?.locale.currency || DEFAULT_CURRENCY
+}
+
+/** The same, for code outside React (a price formatted in a handler or for print). */
+export function currencyCodeNow(): string {
+  return brandNow()?.locale.currency || DEFAULT_CURRENCY
+}
 
 export function currencyLabel(code: string, language: 'en' | 'ar'): string {
   return CURRENCY_LABELS[code]?.[language] ?? code
@@ -46,6 +50,6 @@ export function formatMoney(value: number | string | null | undefined, code: str
 /** The label alone ("EGP" / "ج.م"), for a price input's unit. */
 export function useCurrencyLabel(): string {
   const language = useLanguage((s) => s.language)
-  const code = useCurrency((s) => s.code)
+  const code = useCurrencyCode()
   return currencyLabel(code, language)
 }

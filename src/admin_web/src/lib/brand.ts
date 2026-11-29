@@ -1,8 +1,6 @@
 import { createStaffBrand, useBrand, type Brand, type FeatureKey } from '@ninja/web-core/brand'
 import { applyBrandTheme } from '@ninja/web-core/brand-theme'
-import { useCurrency } from '@/lib/currency'
 import { useLanguage } from '@/lib/i18n'
-import { setPhoneCountry } from '@/lib/phone'
 
 export {
   ALL_FEATURES,
@@ -21,11 +19,7 @@ export { PLATFORM_NAME } from '@ninja/web-core/platform'
 export const { applyBrand, bootBrand, useBrandEffects } = createStaffBrand({
   useLanguage,
   app: 'admin',
-  onApply: (brand) => {
-    // Prices are the business's whatever the surface wears
-    useCurrency.getState().set(brand.locale.currency)
-    // And its phone numbers are read and shown its country's way
-    setPhoneCountry(brand.locale.country)
+  onApply: () => {
     applyBrandTheme(null)
   },
 })

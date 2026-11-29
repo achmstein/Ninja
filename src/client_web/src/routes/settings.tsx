@@ -216,9 +216,9 @@ function UpdateProfileDialog({
   const t = useT()
   const [first, setFirst] = useState(initialName[0])
   const [last, setLast] = useState(initialName[1])
-  const country = usePhoneRule((s) => s.country)
+  const country = usePhoneRule().country
   // A mobile as the business's country writes one; none until the tenant's locale lands
-  const phonePlaceholder = usePhoneRule((s) => s.placeholder)
+  const phonePlaceholder = usePhoneRule().placeholder
 
   // Shown the local way; read however it is typed or a phone's autofill hands it over
   const [phone, setPhone] = useState(() => formatPhone(initialPhone, country))

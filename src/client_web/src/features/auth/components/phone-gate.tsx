@@ -73,7 +73,7 @@ export function usePhoneGate() {
   const auth = useAuth()
   const { resolvedTheme } = useTheme()
   const language = useLanguage((s) => s.language)
-  const country = usePhoneRule((s) => s.country)
+  const country = usePhoneRule().country
   const [open, setOpen] = useState(false)
   const name = useRef('')
 
@@ -113,8 +113,8 @@ function PhoneGateDialog({
   onPhone: (phone: string) => void
 }) {
   const t = useT()
-  const country = usePhoneRule((s) => s.country)
-  const phonePlaceholder = usePhoneRule((s) => s.placeholder)
+  const country = usePhoneRule().country
+  const phonePlaceholder = usePhoneRule().placeholder
   const [phone, setPhone] = useState(() => formatPhone('', country))
   const [leaving, setLeaving] = useState(false)
   const phoneOk = isValidPhone(phone, country)

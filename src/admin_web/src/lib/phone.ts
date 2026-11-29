@@ -13,6 +13,7 @@ import {
   type CountryCode,
   type PhoneNumber,
 } from 'libphonenumber-js/mobile'
+import { brandNow } from '@ninja/web-core/brand'
 
 /** Arabic-Indic (٠-٩) and Persian (۰-۹) digits as 0-9; everything else untouched. */
 export function toLatinDigits(text: string): string {
@@ -89,13 +90,9 @@ export function formatPhone(stored: string | null | undefined, country: string):
   return number.country === region(country) ? number.formatNational() : number.formatInternational()
 }
 
-// The business's country, set when its brand lands (lib/brand): what a kept
-// number is shown against wherever one is drawn.
-let home = 'EG'
-
-export function setPhoneCountry(country: string | null | undefined): void {
-  home = country || 'EG'
-}
+// The business's country, as its brand says (Egypt until it is known): what a
+// kept number is shown against wherever one is drawn.
+const homeCountry = (): string => brandNow()?.locale.country || 'EG'
 
 /**
  * A kept number as people here write it (010 12345678, or +44 … for one from
@@ -105,13 +102,13 @@ export function setPhoneCountry(country: string | null | undefined): void {
  * the element was not told dir="ltr". For a field's value use editablePhone.
  */
 export function showPhone(stored: string | null | undefined): string {
-  const shown = formatPhone(stored, home)
+  const shown = formatPhone(stored, homeCountry())
   return shown ? `\u2066${shown}\u2069` : shown
 }
 
 /** The same number bare, for a field someone types in or text that is searched. */
 export function editablePhone(stored: string | null | undefined): string {
-  return formatPhone(stored, home)
+  return formatPhone(stored, homeCountry())
 }
 
 /** How many digits have been typed, whatever the script: when a lookup is worth making. */
@@ -120,7 +117,7 @@ export function digitCount(input: string): number {
 }
 
 /** The number as WhatsApp wants it: country code first, no plus, no trunk 0. */
-export function internationalDigits(phone: string, country = home): string {
+export function internationalDigits(phone: string, country = homeCountry()): string {
   const number = readPhone(phone, country)
   return number?.isPossible() ? number.number.slice(1) : clean(phone).replace('+', '')
 }
@@ -128,7 +125,7 @@ export function internationalDigits(phone: string, country = home): string {
 // A WhatsApp link for a customer's phone, with an optional message. wa.me
 // opens the chat in the WhatsApp app or the web client, nothing to
 // integrate - staff message the customer from their own account.
-export function whatsAppLink(phone: string, country = home, text?: string): string {
+export function whatsAppLink(phone: string, country = homeCountry(), text?: string): string {
   const base = `https://wa.me/${internationalDigits(phone, country)}`
   return text ? `${base}?text=${encodeURIComponent(text)}` : base
 }

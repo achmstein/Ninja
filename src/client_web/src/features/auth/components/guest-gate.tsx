@@ -27,7 +27,7 @@ import { GuestSignInChoices } from './sign-in-options'
  */
 export function useGuestGate() {
   const [open, setOpen] = useState(false)
-  const country = usePhoneRule((s) => s.country)
+  const country = usePhoneRule().country
 
   const contact = useGuestStore((s) => s.contact)
   const setContact = useGuestStore((s) => s.setContact)
@@ -93,9 +93,9 @@ function GuestGateDialog({
 }) {
   const t = useT()
   const [name, setName] = useState(initialName)
-  const country = usePhoneRule((s) => s.country)
+  const country = usePhoneRule().country
   // A mobile as the business's country writes one; none until the tenant's locale lands
-  const phonePlaceholder = usePhoneRule((s) => s.placeholder)
+  const phonePlaceholder = usePhoneRule().placeholder
 
   // Shown the local way; read however it is typed or a phone's autofill hands it over
   const [phone, setPhone] = useState(() => formatPhone(initialPhone, country))

@@ -1,4 +1,4 @@
-import { create } from 'zustand'
+import { useBrand } from '@/lib/brand'
 
 /** What the money is called on a price tag, in each language: `12.50 EGP` / `12.50 ج.م`. */
 export const CURRENCY_LABELS: Record<string, { en: string; ar: string }> = {
@@ -26,11 +26,10 @@ export const CURRENCY_LABELS: Record<string, { en: string; ar: string }> = {
 
 export const DEFAULT_CURRENCY = 'EGP'
 
-/** The tenant's currency (ISO 4217), set by the brand when it loads; pounds until then. */
-export const useCurrency = create<{ code: string; set: (code: string) => void }>()((set) => ({
-  code: DEFAULT_CURRENCY,
-  set: (code) => set({ code: code || DEFAULT_CURRENCY }),
-}))
+/** The tenant's currency (ISO 4217), as its brand says; pounds until the brand is known. */
+export function useCurrencyCode(): string {
+  return useBrand()?.locale.currency || DEFAULT_CURRENCY
+}
 
 export function currencyLabel(code: string, language: 'en' | 'ar'): string {
   return CURRENCY_LABELS[code]?.[language] ?? code

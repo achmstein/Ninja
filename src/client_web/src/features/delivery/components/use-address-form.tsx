@@ -35,7 +35,7 @@ export function useAddressForm({
   const branch = useSelectedBranch()
   const country = useBrand()?.locale.country ?? 'EG'
   // A mobile as the business's country writes one, to show in the field
-  const phonePlaceholder = usePhoneRule((s) => s.placeholder)
+  const phonePlaceholder = usePhoneRule().placeholder
   const guestPhone = useGuestStore((s) => s.contact?.phone ?? '')
   const guestName = useGuestStore((s) => s.contact?.name ?? '')
   const isGuest = !auth.isAuthenticated

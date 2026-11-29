@@ -1,4 +1,4 @@
-import { formatMoney, useCurrency } from './currency'
+import { formatMoney, useCurrencyCode } from './currency'
 import { useLanguage } from './i18n'
 
 // Same money shape the admin dashboard uses, in the business's currency:
@@ -7,7 +7,7 @@ import { useLanguage } from './i18n'
 // accepts both.
 export function useMoney() {
   const language = useLanguage((s) => s.language)
-  const currency = useCurrency((s) => s.code)
+  const currency = useCurrencyCode()
   return (value: number | string | null | undefined): string => formatMoney(value, currency, language)
 }
 

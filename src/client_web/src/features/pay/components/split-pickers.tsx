@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Check, Loader2, UserRound, UserRoundCheck, UserRoundMinus, UserRoundPlus } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { currencyLabel, useCurrency } from '@/lib/currency'
+import { currencyLabel, useCurrencyCode } from '@/lib/currency'
 import { useLanguage, usePrice, useT } from '@/lib/i18n'
 import { spring, springSoft } from '@/lib/motion'
 import { cn } from '@/lib/utils'
@@ -57,7 +57,7 @@ export function SeatsTable({
   const price = usePrice()
   const reduced = useReducedMotion()
   const language = useLanguage((s) => s.language)
-  const currency = useCurrency((s) => s.code)
+  const currency = useCurrencyCode()
   const plan = seatPlan(total, paid, held, seats)
   const mine = pickedSeats(selected, plan.free)
   const share = equalShare(total, remaining, mine.length, seats)
@@ -241,7 +241,7 @@ export function AmountPicker({
   const t = useT()
   const price = usePrice()
   const language = useLanguage((s) => s.language)
-  const currency = useCurrency((s) => s.code)
+  const currency = useCurrencyCode()
   const [clamped, setClamped] = useState(false)
   const amount = Math.min(customShare(text), remaining)
   const left = money(Math.max(0, remaining - amount))

@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { useQuery, type QueryClient } from '@tanstack/react-query'
 import { create } from 'zustand'
 import { type TenantFeatures, type TenantResponse, type TenantWordmark } from '@ninja/api/tenant'
-import { useCurrency } from '@/lib/currency'
 import { useArabicStyle, useLanguage, type Language } from '@/lib/i18n'
 import { useBusinessTheme } from '@/context/theme-provider'
 import { useTheme, type ResolvedTheme } from '@/context/theme-provider'
@@ -82,15 +81,20 @@ function writeCachedBrand(brand: Brand) {
  * country writes it, to show in the field. The tenant sends both with the rest
  * of its locale; until they land, only a number with its country code reads.
  */
-export const usePhoneRule = create<{
-  country: string
-  placeholder: string
-  set: (country?: string | null, placeholder?: string | null) => void
-}>((set) => ({
-  country: '',
-  placeholder: '',
-  set: (country, placeholder) => set({ country: country ?? '', placeholder: placeholder ?? '' }),
-}))
+export function usePhoneRule(): { country: string; placeholder: string } {
+  const locale = useBrand()?.locale
+  return { country: locale?.country ?? '', placeholder: locale?.phonePlaceholder ?? '' }
+}
+
+/** The business's country for code outside React, from the brand as the cache holds it */
+const phoneCountryNow = (): string => brandNow()?.locale.country ?? ''
+
+let brandCache: QueryClient | null = null
+
+/** The brand as the cache holds it now, for code outside React; undefined before it is known */
+export function brandNow(): Brand | undefined {
+  return brandCache?.getQueryData<Brand>(brandQueryKey())
+}
 
 /**
  * A kept number as people here write it (010 12345678, or +44 … for one from
@@ -98,12 +102,12 @@ export const usePhoneRule = create<{
  * its groups keep their order; a field's value takes formatPhone instead.
  */
 export const showPhone = (stored: string | null | undefined): string => {
-  const shown = formatPhone(stored, usePhoneRule.getState().country)
+  const shown = formatPhone(stored, phoneCountryNow())
   return shown ? `\u2066${shown}\u2069` : shown
 }
 
 /** The tel: link that dials a kept number. */
-export const callHref = (stored: string | null | undefined): string => telHref(stored, usePhoneRule.getState().country)
+export const callHref = (stored: string | null | undefined): string => telHref(stored, phoneCountryNow())
 
 export const usePaused = create<{ paused: boolean; set: (paused: boolean) => void }>((set) => ({
   paused: false,
@@ -123,6 +127,7 @@ declare global {
 }
 
 export async function bootBrand(queryClient: QueryClient) {
+  brandCache = queryClient
   const cached = readCachedBrand()
   if (cached) {
     queryClient.setQueryData(brandQueryKey(), cached)
@@ -176,8 +181,6 @@ export function applyBrand(brand: Brand) {
   setLink('manifest', `/api/tenant/manifest?app=${APP}&lang=${language}`)
   // Under a preview, the panel's unsaved seeds paint over the saved ones
   paint(draftedTheme() ?? brand)
-  useCurrency.getState().set(brand.locale.currency)
-  usePhoneRule.getState().set(brand.locale.country, brand.locale.phonePlaceholder)
 }
 
 /** The seeds as tokens on the page, so a draft moves them too. */

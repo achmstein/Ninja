@@ -71,6 +71,21 @@ function setLink(rel: string, href: string, type?: string) {
   if (link.getAttribute('href') !== href) link.setAttribute('href', href)
 }
 
+let brandCache: QueryClient | null = null
+
+/**
+ * The query cache the brand lives in, kept when the app boots it, so code outside React (a price
+ * printed, a number shown in a toast) reads the brand as it stands instead of a copy kept beside it
+ */
+export function rememberBrandCache(queryClient: QueryClient) {
+  brandCache = queryClient
+}
+
+/** The brand as the cache holds it now, for code outside React; undefined before it is known */
+export function brandNow(): Brand | undefined {
+  return brandCache?.getQueryData<Brand>(brandQueryKey())
+}
+
 export function useBrand(): Brand | undefined {
   return useQuery(brandQueryOptions()).data
 }
@@ -128,6 +143,7 @@ export function createStaffBrand({ app, useLanguage, onApply, recheckMs }: Staff
    * cache we wait for the network, briefly, so the first paint is not unbranded.
    */
   async function bootBrand(queryClient: QueryClient) {
+    rememberBrandCache(queryClient)
     const cached = readCachedBrand()
     if (cached) {
       queryClient.setQueryData(brandQueryKey(), cached)

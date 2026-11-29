@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import type { LocalizedText } from '@ninja/api/catalog'
-import { formatMoney, formatMoneyWhole, useCurrency } from '@/lib/currency'
+import { formatMoney, formatMoneyWhole, useCurrencyCode } from '@/lib/currency'
 import { openingLanguage } from '@/lib/opening-language'
 import { preview } from '@/lib/preview'
 import { arStandard } from './i18n.ar-standard'
@@ -724,7 +724,7 @@ export function translate(key: TranslationKey, params?: TranslateParams): string
 // with its rate form ("12 EGP") and its discount form ("-12.00 EGP")
 export function usePrice() {
   const language = useLanguage((s) => s.language)
-  const currency = useCurrency((s) => s.code)
+  const currency = useCurrencyCode()
   type Value = number | string | null | undefined
   const price = (value: Value) => formatMoney(value, currency, language)
   return Object.assign(price, {
