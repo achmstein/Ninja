@@ -9,6 +9,7 @@ import { toast } from '@/lib/toast'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { NumericKeypad } from '@/components/numeric-keypad'
 import { openShiftMutation } from './api/mutations'
+import { getBranchesQueryKey, getCurrentShiftQueryKey } from './api/queries'
 
 type OpenShiftDialogProps = {
   open: boolean
@@ -34,10 +35,10 @@ export function OpenShiftDialog({ open, onOpenChange }: OpenShiftDialogProps) {
   const openShift = useMutation({
     ...openShiftMutation(),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getCurrentShift' }] })
+      queryClient.invalidateQueries({ queryKey: getCurrentShiftQueryKey() })
       // Opening the shift turned the branch's taking-orders / reservations
       // flags on (through Tenant.API)
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getBranches' }] })
+      queryClient.invalidateQueries({ queryKey: getBranchesQueryKey() })
       toast.success(t('shiftOpened'))
       onOpenChange(false)
       navigate({ to: '/shift' })

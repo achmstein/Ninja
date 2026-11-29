@@ -21,6 +21,7 @@ import { DiscountDialog } from '@/features/ticket/discount-dialog'
 import { KitchenReprintDialog, useCanReprintKitchen } from '@/features/ticket/kitchen-reprint'
 import { VoidTicketDialog } from '@/features/ticket/void-dialog'
 import { returnPartPaymentMutation } from './api/mutations'
+import { getCurrentShiftQueryKey } from './api/queries'
 
 /**
  * The rest a bill can do, from the sale screen it is rung up on: a discount,
@@ -59,7 +60,7 @@ export function BillMenu({
     onError: handleServerError,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] })
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getCurrentShift' }] })
+      queryClient.invalidateQueries({ queryKey: getCurrentShiftQueryKey() })
       toast.success(t('partGivenBack'))
     },
   })

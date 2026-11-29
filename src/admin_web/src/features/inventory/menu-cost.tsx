@@ -19,7 +19,14 @@ import { Stat, StatStrip } from '@/components/stat-strip'
 import { StatusChip } from '@/components/status-chip'
 import { ItemSheet, type ItemSheetState } from '@/features/menu/components/item-sheet'
 import { deleteItemMutation } from './api/mutations'
-import { listCategoriesOptions, listItemsOptions, getRecipeCostsOptions } from './api/queries'
+import {
+  getRecipeCostsOptions,
+  getRecipeCostsQueryKey,
+  getRecipesQueryKey,
+  listCategoriesOptions,
+  listItemsOptions,
+  listItemsQueryKey,
+} from './api/queries'
 import { getMenuCostColumns } from './menu-cost-columns'
 import { DEFAULT_FOOD_COST_TARGET, summarize, toMenuCostRows } from './menu-cost-rows'
 import { StockTabs } from './stock-tabs'
@@ -54,9 +61,9 @@ export function MenuCost() {
     onSuccess: () => {
       setDeleteItem(null)
       setSheet(null)
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'listItems' }] })
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getRecipes' }] })
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getRecipeCosts' }] })
+      queryClient.invalidateQueries({ queryKey: listItemsQueryKey() })
+      queryClient.invalidateQueries({ queryKey: getRecipesQueryKey() })
+      queryClient.invalidateQueries({ queryKey: getRecipeCostsQueryKey() })
     },
   })
 

@@ -14,7 +14,7 @@ import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/page-header'
 import { RowActions } from '@/components/row-actions'
 import { updateBranchMutation, updateBranchSettingsMutation } from './api/mutations'
-import { getAllBranchesOptions } from './api/queries'
+import { getAllBranchesOptions, getAllBranchesQueryKey, getBranchesQueryKey } from './api/queries'
 import { BranchSheet, type BranchSetting } from './branch-sheet'
 import { BranchDialog } from './components/branch-dialog'
 import { DeliveryDialog } from './components/delivery-dialog'
@@ -52,8 +52,8 @@ export function BranchesManagement() {
   const openBranch = branches.find((b) => String(b.id) === openId) ?? null
 
   const refresh = () => {
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getAllBranches' }] })
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getBranches' }] })
+    queryClient.invalidateQueries({ queryKey: getAllBranchesQueryKey() })
+    queryClient.invalidateQueries({ queryKey: getBranchesQueryKey() })
   }
 
   const updateSettings = useMutation({

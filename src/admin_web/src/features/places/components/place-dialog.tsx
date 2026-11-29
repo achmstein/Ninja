@@ -27,6 +27,7 @@ import {
   setPlaceTariffMutation,
   updatePlaceMutation,
 } from '../api/mutations'
+import { listPlacesQueryKey } from '../api/queries'
 import { PLACE_ROOM, placeKindKey, placeKinds, tariffOptions } from '../status'
 import { problemDetail } from '../use-places'
 import {
@@ -154,7 +155,7 @@ export function PlaceDialog({ place, places, open, onOpenChange }: PlaceDialogPr
           body: { kind, ...details, tariff, reservable },
         })
       }
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'listPlaces' }] })
+      queryClient.invalidateQueries({ queryKey: listPlacesQueryKey() })
       toast.success(t('placeSaved'))
       onOpenChange(false)
     } catch (error) {

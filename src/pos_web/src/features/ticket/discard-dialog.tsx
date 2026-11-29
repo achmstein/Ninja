@@ -5,7 +5,7 @@ import { useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { discardTicketMutation } from './api/mutations'
-import { getTicketQueryKey } from './api/queries'
+import { getOpenTicketsQueryKey, getTicketQueryKey } from './api/queries'
 
 type DiscardTicketDialogProps = {
   ticketId: number
@@ -36,7 +36,7 @@ export function DiscardTicketDialog({ ticketId, open, onOpenChange }: DiscardTic
           path: { id: ticketId },
         }),
       })
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getOpenTickets' }] })
+      queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
       toast.success(t('ticketDiscarded'))
     },
   })

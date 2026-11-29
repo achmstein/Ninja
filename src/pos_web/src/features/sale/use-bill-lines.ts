@@ -11,6 +11,7 @@ import {
   assignTicketLinesCustomerMutation,
   moveTicketLinesMutation,
 } from './api/mutations'
+import { getOpenTicketsQueryKey } from './api/queries'
 import type { SaleCustomer } from './cart'
 
 /**
@@ -24,7 +25,7 @@ export function useBillLines(ticket: TicketDetail | undefined) {
   const ticketId = toNumber(ticket?.id)
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] })
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getOpenTickets' }] })
+    queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
   }
 
   const moveLines = useMutation({ ...moveTicketLinesMutation(), onSuccess: refresh })

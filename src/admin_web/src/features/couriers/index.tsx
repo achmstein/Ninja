@@ -24,7 +24,7 @@ import { Money } from '@/components/money'
 import { PageHeader } from '@/components/page-header'
 import { Section } from '@/components/section'
 import { addCourierProviderMutation, updateCourierProviderMutation } from './api/mutations'
-import { getCourierProvidersOptions, getCourierBalancesOptions } from './api/queries'
+import { getCourierBalancesOptions, getCourierProvidersOptions, getCourierProvidersQueryKey } from './api/queries'
 import { CourierAccount } from './courier-account'
 import { CourierConnection } from './courier-connection'
 
@@ -212,7 +212,7 @@ function CourierForm({ provider, onSaved }: { provider: CourierProviderView | nu
   const [isActive, setIsActive] = useState(provider?.isActive ?? true)
   const saved = () => {
     queryClient.invalidateQueries({
-      queryKey: [{ _id: 'getCourierProviders' }],
+      queryKey: getCourierProvidersQueryKey(),
     })
     toast.success(t('courierCompanySaved'))
     onSaved()

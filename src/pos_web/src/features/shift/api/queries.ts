@@ -8,6 +8,9 @@ export {
 export { getTillEmployeesOptions } from '@ninja/api/payroll/@tanstack/react-query.gen'
 export {
   getClosedShiftsOptions,
+  getClosedShiftsQueryKey,
   getCurrentShiftOptions,
+  getCurrentShiftQueryKey,
   getShiftOptions,
 } from '@ninja/api/sales/@tanstack/react-query.gen'
+export { getBranchesQueryKey } from '@ninja/api/tenant/@tanstack/react-query.gen'

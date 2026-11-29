@@ -14,6 +14,7 @@ import {
   assignTicketLinesCustomerMutation,
   moveTicketLinesMutation,
 } from './api/mutations'
+import { getOpenTicketsQueryKey } from './api/queries'
 import type { MoveTarget } from './move-target-dialog'
 
 /**
@@ -42,7 +43,7 @@ export function useBillMoves({
     ...moveTicketLinesMutation(),
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] })
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getOpenTickets' }] })
+      queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
       toast.success(t('linesMoved'))
       onMoved()
       navigate({

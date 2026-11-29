@@ -89,7 +89,7 @@ export function Availability() {
       }
       toast.error(t('failedToUpdateAvailability'))
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: [{ _id: 'listItems' }] }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: listItemsQueryKey() }),
   })
 
   const setAvailable = (item: CatalogItemDto, isAvailable: boolean) =>

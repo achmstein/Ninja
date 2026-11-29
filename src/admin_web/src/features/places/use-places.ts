@@ -23,10 +23,15 @@ import {
   startWalkInMutation,
 } from './api/mutations'
 import {
-  getPendingOrdersOptions,
   getOpenReservationsOptions,
+  getOpenReservationsQueryKey,
   getOpenStaysOptions,
+  getOpenStaysQueryKey,
+  getPendingOrdersOptions,
+  getReservationHistoryQueryKey,
+  getStayHistoryQueryKey,
   listPlacesOptions,
+  listPlacesQueryKey,
 } from './api/queries'
 import { comparePlaces, reservationForPlace, stayForPlace } from './status'
 
@@ -124,15 +129,15 @@ export function useStayActions() {
   const queryClient = useQueryClient()
 
   const invalidate = () => {
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'listPlaces' }] })
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getOpenStays' }] })
+    queryClient.invalidateQueries({ queryKey: listPlacesQueryKey() })
+    queryClient.invalidateQueries({ queryKey: getOpenStaysQueryKey() })
     queryClient.invalidateQueries({
-      queryKey: [{ _id: 'getOpenReservations' }],
+      queryKey: getOpenReservationsQueryKey(),
     })
     queryClient.invalidateQueries({ queryKey: [{ _id: 'getStay' }] })
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getStayHistory' }] })
+    queryClient.invalidateQueries({ queryKey: getStayHistoryQueryKey() })
     queryClient.invalidateQueries({
-      queryKey: [{ _id: 'getReservationHistory' }],
+      queryKey: getReservationHistoryQueryKey(),
     })
     queryClient.invalidateQueries({
       queryKey: [{ _id: 'getPlaceReservationHistory' }],

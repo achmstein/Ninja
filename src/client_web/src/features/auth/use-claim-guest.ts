@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from 'react-oidc-context'
 import { useGuestStore } from '@/stores/guest-store'
 import { claimGuestOrders } from './api/mutations'
+import { getMyBillsQueryKey, getOrdersByUserQueryKey } from './api/queries'
 
 /**
  * A guest who signs in takes their orders with them. The device still
@@ -28,8 +29,8 @@ export function useClaimGuestOrders() {
     })
       .then(() => {
         clear()
-        void queryClient.invalidateQueries({ queryKey: [{ _id: 'getOrdersByUser' }] })
-        void queryClient.invalidateQueries({ queryKey: [{ _id: 'getMyBills' }] })
+        void queryClient.invalidateQueries({ queryKey: getOrdersByUserQueryKey() })
+        void queryClient.invalidateQueries({ queryKey: getMyBillsQueryKey() })
       })
       .catch(() => {})
       .finally(() => {

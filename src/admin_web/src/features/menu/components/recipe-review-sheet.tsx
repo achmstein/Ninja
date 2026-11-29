@@ -22,6 +22,7 @@ import { fromLocalizedValue, isBlank, LocalizedFields, LocalizedInput } from '@/
 import { unitLabel } from '@/features/inventory/format'
 import { toApi } from '@/features/inventory/recipe-model'
 import { createStockItemMutation, setRecipeMutation, trackByUnitMutation } from '../api/mutations'
+import { getRecipesQueryKey, getStockItemsQueryKey } from '../api/queries'
 import { menuOptionsOf } from '../menu-options'
 import {
   isRecipeReady,
@@ -163,8 +164,8 @@ export function RecipeReviewSheet({ proposals, items, shelf, onOpenChange, onBac
     } catch {
       toast.error(t('failedToTrack'))
       setSaving(null)
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getRecipes' }] })
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getStockItems' }] })
+      queryClient.invalidateQueries({ queryKey: getRecipesQueryKey() })
+      queryClient.invalidateQueries({ queryKey: getStockItemsQueryKey() })
       return
     }
 

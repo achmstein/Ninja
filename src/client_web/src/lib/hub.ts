@@ -4,6 +4,19 @@ import { HubConnectionBuilder, HubConnectionState, type HubConnection } from '@m
 import { useAuth } from 'react-oidc-context'
 import { getGuestId, useGuestStore } from '@/stores/guest-store'
 import { getActivePlace, usePlaceStore } from '@/stores/place-store'
+import {
+  getAvailableItemsQueryKey,
+  getAvailablePlacesQueryKey,
+  getBranchesQueryKey,
+  getMyAccountQueryKey,
+  getMyBillsQueryKey,
+  getMyReservationsQueryKey,
+  getMyStaysQueryKey,
+  getMyTransactionsQueryKey,
+  getOrdersByUserQueryKey,
+  listItemsQueryKey,
+  listPlacesQueryKey,
+} from '../api/queries'
 import { pillShowsOrder } from '../features/order/order-pill'
 import { translate } from './i18n'
 import { getStoredUser } from './oidc'
@@ -122,7 +135,7 @@ export function useHub() {
     // one, paid closes it. Read again rather than patched, so the page
     // always shows the till's own arithmetic
     const refreshBills = () => {
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getMyBills' }] })
+      queryClient.invalidateQueries({ queryKey: getMyBillsQueryKey() })
     }
 
     // A settled bill can land on the customer's tab. Accounts posts that
@@ -132,9 +145,9 @@ export function useHub() {
     let accountTimer: ReturnType<typeof setTimeout> | null = null
     const refreshAccount = () => {
       const invalidate = () => {
-        queryClient.invalidateQueries({ queryKey: [{ _id: 'getMyAccount' }] })
+        queryClient.invalidateQueries({ queryKey: getMyAccountQueryKey() })
         queryClient.invalidateQueries({
-          queryKey: [{ _id: 'getMyTransactions' }],
+          queryKey: getMyTransactionsQueryKey(),
         })
       }
       invalidate()
@@ -147,7 +160,7 @@ export function useHub() {
     // saw their order change state with nothing said about it.
     const onOrder = (event?: OrderStatusChangedEvent) => {
       queryClient.invalidateQueries({ queryKey: [{ _id: 'getOrder' }] })
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getOrdersByUser' }] })
+      queryClient.invalidateQueries({ queryKey: getOrdersByUserQueryKey() })
       refreshBills()
 
       const orderId = event?.orderId ?? 0
@@ -171,28 +184,28 @@ export function useHub() {
     // A clock started or stopped: its time lands on the bill when it stops
     const onRoom = () => {
       refreshBills()
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'listPlaces' }] })
+      queryClient.invalidateQueries({ queryKey: listPlacesQueryKey() })
       queryClient.invalidateQueries({ queryKey: [{ _id: 'getPlace' }] })
       queryClient.invalidateQueries({ queryKey: [{ _id: 'scanPlace' }] })
       queryClient.invalidateQueries({
-        queryKey: [{ _id: 'getAvailablePlaces' }],
+        queryKey: getAvailablePlacesQueryKey(),
       })
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getMyStays' }] })
+      queryClient.invalidateQueries({ queryKey: getMyStaysQueryKey() })
       queryClient.invalidateQueries({
-        queryKey: [{ _id: 'getMyReservations' }],
+        queryKey: getMyReservationsQueryKey(),
       })
     }
     const onBranchSettings = () => {
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getBranches' }] })
+      queryClient.invalidateQueries({ queryKey: getBranchesQueryKey() })
     }
     // An item went sold out (or came back) at the till: every menu query
     // refetches, each carrying the branch header, so the customer sees it
     // grey out without reloading
     const onCatalog = () => {
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'listItems' }] })
+      queryClient.invalidateQueries({ queryKey: listItemsQueryKey() })
       queryClient.invalidateQueries({ queryKey: [{ _id: 'getItemsByType' }] })
       queryClient.invalidateQueries({
-        queryKey: [{ _id: 'getAvailableItems' }],
+        queryKey: getAvailableItemsQueryKey(),
       })
     }
 

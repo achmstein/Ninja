@@ -15,6 +15,7 @@ import { EntitySheet } from '@/components/entity-sheet'
 import { LocalizedFields, LocalizedInput } from '@/components/localized-input'
 import { hasText } from '@/features/assistant/assist/helpers'
 import { importMenuMutation } from '../api/mutations'
+import { listCategoriesQueryKey, listItemsQueryKey } from '../api/queries'
 import {
   isReviewCategoryReady,
   isReviewItemReady,
@@ -112,8 +113,8 @@ export function MenuReviewSheet({ proposal, categories, onOpenChange }: MenuRevi
       return
     }
 
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'listItems' }] })
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'listCategories' }] })
+    queryClient.invalidateQueries({ queryKey: listItemsQueryKey() })
+    queryClient.invalidateQueries({ queryKey: listCategoriesQueryKey() })
     toast.success(t('menuScanCreated', { count }))
     onOpenChange(false)
   }

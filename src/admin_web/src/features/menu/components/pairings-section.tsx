@@ -16,6 +16,7 @@ import { SheetActions } from '@/components/entity-sheet'
 import { ImageWithFallback } from '@/components/image-fallback'
 import { usePairingsAssist } from '@/features/assistant/assist/use-pairings-assist'
 import { setItemPairingsMutation } from '../api/mutations'
+import { listItemsQueryKey } from '../api/queries'
 import { itemPictureUrl } from '../pictures'
 
 /** Catalog refuses more; a handful is a suggestion, more is the menu again. */
@@ -71,7 +72,7 @@ function PairingsForm({ item, items, saved }: PairingsSectionProps & { saved: nu
   const save = useMutation({
     ...setItemPairingsMutation(),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: [{ _id: 'listItems' }] })
+      await queryClient.invalidateQueries({ queryKey: listItemsQueryKey() })
       toast.success(t('pairingsSaved'))
     },
     onError: () => toast.error(t('somethingWentWrong')),

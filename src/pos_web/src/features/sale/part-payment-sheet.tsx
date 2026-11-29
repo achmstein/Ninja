@@ -12,6 +12,7 @@ import { NumericKeypad } from '@/components/numeric-keypad'
 import { openCashDrawer } from '@/features/printing/print-sheets'
 import { BASE_TENDERS } from '@/features/ticket/tenders'
 import { takePartPaymentMutation } from './api/mutations'
+import { getCurrentShiftQueryKey, getOpenTicketsQueryKey } from './api/queries'
 import { partAmountProblem } from './part-amounts'
 
 /**
@@ -82,9 +83,9 @@ export function PartPaymentSheet({
     onSuccess: () => {
       if (tender.name === 'Cash') void openCashDrawer()
       queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] })
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getOpenTickets' }] })
+      queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
       // The drawer's expected cash just moved
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getCurrentShift' }] })
+      queryClient.invalidateQueries({ queryKey: getCurrentShiftQueryKey() })
       toast.success(t('partPaymentTaken', { amount: money(amount) }))
       onTaken()
     },

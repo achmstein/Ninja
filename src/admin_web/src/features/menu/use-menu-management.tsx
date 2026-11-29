@@ -15,7 +15,7 @@ import {
   reorderItemsMutation,
   toggleItemAvailabilityMutation,
 } from './api/mutations'
-import { listCategoriesOptions, listItemsOptions } from './api/queries'
+import { listCategoriesOptions, listCategoriesQueryKey, listItemsOptions, listItemsQueryKey } from './api/queries'
 import { type ItemSheetState } from './components/item-sheet'
 import { type Section } from './index'
 import { CATEGORIES_KEY, ITEMS_KEY, NO_CATEGORIES, NO_ITEMS, route } from './index-model'
@@ -81,8 +81,8 @@ export function useMenuManagement() {
     return query ? result.filter((s) => s.items.length > 0) : result
   }, [items, categories, orderedCategories, query, localized])
 
-  const invalidateItems = () => queryClient.invalidateQueries({ queryKey: [{ _id: 'listItems' }] })
-  const invalidateCategories = () => queryClient.invalidateQueries({ queryKey: [{ _id: 'listCategories' }] })
+  const invalidateItems = () => queryClient.invalidateQueries({ queryKey: listItemsQueryKey() })
+  const invalidateCategories = () => queryClient.invalidateQueries({ queryKey: listCategoriesQueryKey() })
 
   // Availability flips optimistically: update the cached list first, roll
   // back if the server rejects it.

@@ -12,10 +12,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { NumericKeypad } from '@/components/numeric-keypad'
 import { addCashMovementMutation } from './api/mutations'
 import {
+  getCurrentShiftQueryKey,
   getTillCategoriesOptions,
+  getTillEmployeesOptions,
   getTillPartnersOptions,
   getTillSuppliersOptions,
-  getTillEmployeesOptions,
 } from './api/queries'
 
 // CashMovementType enum values (Sales.Domain: PayIn=0, PayOut=1)
@@ -117,7 +118,7 @@ export function MovementDialog({ shiftId, direction, open, onOpenChange }: Movem
   const addMovement = useMutation({
     ...addCashMovementMutation(),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getCurrentShift' }] })
+      queryClient.invalidateQueries({ queryKey: getCurrentShiftQueryKey() })
       queryClient.invalidateQueries({ queryKey: [{ _id: 'getShift' }] })
       toast.success(t('movementRecorded'))
       onOpenChange(false)

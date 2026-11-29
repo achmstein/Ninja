@@ -2,6 +2,12 @@ import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from 'react-oidc-context'
 import { ensurePushToken, onForegroundMessage, pushConfigured } from '@ninja/web-core/push'
+import {
+  getMyReservationsQueryKey,
+  getMyStaysQueryKey,
+  getOrdersByUserQueryKey,
+  listPlacesQueryKey,
+} from '../api/queries'
 import { useLanguage } from './i18n'
 import { subscribe, unsubscribe } from './services/notifications'
 
@@ -30,17 +36,17 @@ export function usePushRegistration() {
         const type = data?.type ?? ''
         if (type.startsWith('order')) {
           queryClient.invalidateQueries({
-            queryKey: [{ _id: 'getOrdersByUser' }],
+            queryKey: getOrdersByUserQueryKey(),
           })
           queryClient.invalidateQueries({ queryKey: [{ _id: 'getOrder' }] })
         } else {
           queryClient.invalidateQueries({
-            queryKey: [{ _id: 'getMyStays' }],
+            queryKey: getMyStaysQueryKey(),
           })
           queryClient.invalidateQueries({
-            queryKey: [{ _id: 'getMyReservations' }],
+            queryKey: getMyReservationsQueryKey(),
           })
-          queryClient.invalidateQueries({ queryKey: [{ _id: 'listPlaces' }] })
+          queryClient.invalidateQueries({ queryKey: listPlacesQueryKey() })
           queryClient.invalidateQueries({
             queryKey: ['room-availability-subscription'],
           })

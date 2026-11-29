@@ -2,8 +2,11 @@
 // Its screens and hooks import them from here, never from @ninja/api directly.
 export {
   getMyReservationsOptions,
+  getMyReservationsQueryKey,
   getMyStaysOptions,
+  getMyStaysQueryKey,
   getPlaceOptions,
   listPlacesOptions,
+  listPlacesQueryKey,
   scanPlaceOptions,
 } from '@ninja/api/spaces/@tanstack/react-query.gen'

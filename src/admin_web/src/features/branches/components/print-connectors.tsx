@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils'
 import { formatWhen } from '@/lib/when'
 import { Button } from '@/components/ui/button'
 import { createConnectorPairingMutation, deletePrintConnectorMutation } from '../api/mutations'
+import { getPrintConnectorsQueryKey } from '../api/queries'
 
 /** The installer every business downloads; pairing is what makes it theirs. */
 export const CONNECTOR_FILE = 'ninja-print-connector.exe'
@@ -49,7 +50,7 @@ export function PrintConnectors({ branchId, connectors }: { branchId: number; co
     ...deletePrintConnectorMutation(),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: [{ _id: 'getPrintConnectors' }],
+        queryKey: getPrintConnectorsQueryKey(),
       })
       toast.success(t('connectorRemoved'))
     },

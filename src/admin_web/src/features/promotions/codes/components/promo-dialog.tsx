@@ -14,6 +14,7 @@ import { DatePicker } from '@/components/date-picker'
 import { EntitySheet, SheetActions } from '@/components/entity-sheet'
 import { Field, FieldGrid, SwitchRow } from '@/components/field'
 import { createPromoMutation, updatePromoMutation } from '../../api/mutations'
+import { listPromosQueryKey } from '../../api/queries'
 import { PROMO_KIND } from '../promo-kind'
 
 interface PromoDialogProps {
@@ -61,7 +62,7 @@ function PromoForm({ promo, onOpenChange }: { promo: PromoCodeDto | null; onOpen
   const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => setForm((f) => ({ ...f, [key]: value }))
 
   const onSuccess = () => {
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'listPromos' }] })
+    queryClient.invalidateQueries({ queryKey: listPromosQueryKey() })
     toast.success(t('promoSaved'))
     onOpenChange(false)
   }

@@ -14,6 +14,7 @@ import { useDeliveryActions } from '@/features/deliveries/use-deliveries'
 import { useOfflineCharge } from '@/features/offline/offline-charge'
 import { saveCustomerPreferences, startSend } from '@/features/sending/sending'
 import { createPosOrderMutation } from './api/mutations'
+import { getDeliveriesQueryKey, getOpenTicketsQueryKey } from './api/queries'
 import { toBasketItems } from './basket-items'
 import { lineKey, useSale, type SaleCustomer, type SaleLine } from './cart'
 import { sendToBranchId, toPosDeliveryRequest } from './sale-delivery'
@@ -91,7 +92,7 @@ export function usePlaceOrder({
 
   const landed = () => {
     queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] })
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getOpenTickets' }] })
+    queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
   }
 
   /** What Ordering is told for these lines and this person */
@@ -161,8 +162,8 @@ export function usePlaceOrder({
       if (delivering) {
         const rider = sendTo == null && !again ? (delivery?.rider ?? null) : null
         clear()
-        queryClient.invalidateQueries({ queryKey: [{ _id: 'getDeliveries' }] })
-        queryClient.invalidateQueries({ queryKey: [{ _id: 'getOpenTickets' }] })
+        queryClient.invalidateQueries({ queryKey: getDeliveriesQueryKey() })
+        queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
         if (rider) deliveryActions.assign(orderId, rider.userId)
         toast.success(
           again
@@ -181,7 +182,7 @@ export function usePlaceOrder({
       // paid when they come for it; the call centre takes the next call
       if (callCentre) {
         clear()
-        queryClient.invalidateQueries({ queryKey: [{ _id: 'getOpenTickets' }] })
+        queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
         toast.success(
           again
             ? t('orderAlreadyPlaced')

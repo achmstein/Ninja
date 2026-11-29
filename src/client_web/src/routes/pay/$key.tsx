@@ -8,6 +8,7 @@ import { useLanguage, useT } from '@/lib/i18n'
 import { getOnlinePaymentOptions } from '@/features/pay/api/queries'
 import { DemoCheckout } from '@/features/pay/components/demo-checkout'
 import { Outcome } from '@/features/pay/components/pay-outcome'
+import { getMyBillsQueryKey, getOrdersByUserQueryKey } from '../../api/queries'
 
 export const Route = createFileRoute('/pay/$key')({
   // simulate: a demo business's pretend checkout, which is this page itself
@@ -59,10 +60,10 @@ function PayReturnPage() {
   // The bill (or the order) has moved on: what shows it reads it again
   useEffect(() => {
     if (status && status !== 'Pending') {
-      void queryClient.invalidateQueries({ queryKey: [{ _id: 'getMyBills' }] })
+      void queryClient.invalidateQueries({ queryKey: getMyBillsQueryKey() })
       void queryClient.invalidateQueries({ queryKey: [{ _id: 'getBillToPay' }] })
       void queryClient.invalidateQueries({ queryKey: [{ _id: 'getPlaceBillToPay' }] })
-      void queryClient.invalidateQueries({ queryKey: [{ _id: 'getOrdersByUser' }] })
+      void queryClient.invalidateQueries({ queryKey: getOrdersByUserQueryKey() })
       void queryClient.invalidateQueries({ queryKey: [{ _id: 'getOrderToPay' }] })
     }
   }, [status, queryClient])

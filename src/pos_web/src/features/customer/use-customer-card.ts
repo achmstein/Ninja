@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import type { AccountSummaryViewModel } from '@ninja/api/accounts/types.gen'
 import type { AccountDto } from '@ninja/api/loyalty/types.gen'
 import { recordTabPaymentMutation } from './api/mutations'
-import { getAccountBalanceOptions, getAccountOptions } from './api/queries'
+import { getAccountBalanceOptions, getAccountOptions, getCurrentShiftQueryKey } from './api/queries'
 
 // What the till may know about a customer: their points, as information,
 // and their tab, which it can take money against. Both are read by the
@@ -72,7 +72,7 @@ export function usePayTab(customerId: string) {
     ...recordTabPaymentMutation(),
     onSuccess: () => {
       invalidateCustomer(queryClient, customerId)
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getCurrentShift' }] })
+      queryClient.invalidateQueries({ queryKey: getCurrentShiftQueryKey() })
       queryClient.invalidateQueries({ queryKey: [{ _id: 'getShift' }] })
     },
   })

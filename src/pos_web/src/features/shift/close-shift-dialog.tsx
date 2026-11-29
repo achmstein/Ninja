@@ -13,6 +13,7 @@ import { NumericKeypad } from '@/components/numeric-keypad'
 import { useOfflineQueue } from '@/features/offline/offline-queue'
 import { printSheets } from '@/features/printing/print-sheets'
 import { closeShiftMutation } from './api/mutations'
+import { getBranchesQueryKey, getClosedShiftsQueryKey, getCurrentShiftQueryKey } from './api/queries'
 import { ShiftReport } from './shift-report'
 import { ShiftReportSheet } from './shift-report-sheet'
 
@@ -48,7 +49,7 @@ export function CloseShiftDialog({ shift, open, onOpenChange }: CloseShiftDialog
   // fetch would otherwise leave it behind
   useEffect(() => {
     if (open) {
-      void queryClient.invalidateQueries({ queryKey: [{ _id: 'getCurrentShift' }] })
+      void queryClient.invalidateQueries({ queryKey: getCurrentShiftQueryKey() })
     }
   }, [open, queryClient])
 
@@ -56,10 +57,10 @@ export function CloseShiftDialog({ shift, open, onOpenChange }: CloseShiftDialog
     ...closeShiftMutation(),
     onSuccess: (data) => {
       setResult(data)
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getCurrentShift' }] })
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getClosedShifts' }] })
+      queryClient.invalidateQueries({ queryKey: getCurrentShiftQueryKey() })
+      queryClient.invalidateQueries({ queryKey: getClosedShiftsQueryKey() })
       // Closing the shift turned the branch's flags off (through Tenant.API)
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getBranches' }] })
+      queryClient.invalidateQueries({ queryKey: getBranchesQueryKey() })
       toast.success(t('shiftClosed'))
     },
   })

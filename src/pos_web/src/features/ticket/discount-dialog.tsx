@@ -9,6 +9,7 @@ import { useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { applyTicketDiscountMutation, removeTicketDiscountMutation } from './api/mutations'
+import { getOpenTicketsQueryKey } from './api/queries'
 
 type DiscountDialogProps = {
   ticket: TicketDetail
@@ -50,7 +51,7 @@ export function DiscountDialog({ ticket, open, onOpenChange }: DiscountDialogPro
 
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] })
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getOpenTickets' }] })
+    queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
     onOpenChange(false)
   }
 

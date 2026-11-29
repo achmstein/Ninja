@@ -21,6 +21,7 @@ import { localizedFields, mergeLocalized } from '@/features/assistant/assist/use
 import { LOCALIZE_CATEGORY } from '@/features/assistant/assist/use-localize-assist'
 import { useNameAssist } from '@/features/assistant/assist/use-name-assist'
 import { createCategoryMutation, updateCategoryMutation } from '../api/mutations'
+import { listCategoriesQueryKey, listItemsQueryKey } from '../api/queries'
 
 interface CategoryDialogProps {
   open: boolean
@@ -86,8 +87,8 @@ function CategoryForm({
   }
 
   const onSuccess = () => {
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'listCategories' }] })
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'listItems' }] })
+    queryClient.invalidateQueries({ queryKey: listCategoriesQueryKey() })
+    queryClient.invalidateQueries({ queryKey: listItemsQueryKey() })
     toast.success(isEditing ? t('categoryUpdatedSuccess') : t('categoryCreatedSuccess'))
     onOpenChange(false)
   }

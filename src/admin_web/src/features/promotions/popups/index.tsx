@@ -17,7 +17,7 @@ import { StatusChip } from '@/components/status-chip'
 import { MenuTabs } from '@/features/menu/menu-tabs'
 import { promotionPictureUrl } from '@/features/menu/pictures'
 import { deletePromotionMutation, updatePromotionMutation } from '../api/mutations'
-import { listPromotionsOptions } from '../api/queries'
+import { listPromotionsOptions, listPromotionsQueryKey } from '../api/queries'
 import { PromotionSheet } from './components/promotion-sheet'
 
 /** The request that saves a promotion as it is, with only its switch changed */
@@ -53,7 +53,7 @@ export function PromotionsManagement() {
   const [deleting, setDeleting] = useState<PromotionDto | null>(null)
 
   const query = useQuery(listPromotionsOptions())
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: [{ _id: 'listPromotions' }] })
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: listPromotionsQueryKey() })
 
   const toggle = useMutation({
     ...updatePromotionMutation(),

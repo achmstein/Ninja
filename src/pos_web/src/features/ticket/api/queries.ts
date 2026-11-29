@@ -2,7 +2,10 @@
 // Its screens and hooks import them from here, never from @ninja/api directly.
 export { getKitchenStationsOptions, getOrderOptions } from '@ninja/api/ordering/@tanstack/react-query.gen'
 export {
+  getCurrentShiftQueryKey,
   getOpenTicketsOptions,
+  getOpenTicketsQueryKey,
+  getSettledTicketsQueryKey,
   getTicketOptions,
   getTicketQueryKey,
   listOnlinePaymentsOptions,

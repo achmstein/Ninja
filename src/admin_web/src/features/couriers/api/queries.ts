@@ -4,9 +4,11 @@ export {
   getCourierCallsOptions,
   getCourierConnectionOptions,
   getCourierProvidersOptions,
+  getCourierProvidersQueryKey,
 } from '@ninja/api/ordering/@tanstack/react-query.gen'
 export {
   getCourierBalancesOptions,
+  getCourierBalancesQueryKey,
   getCourierJobsOptions,
   getCourierPayoutsOptions,
 } from '@ninja/api/sales/@tanstack/react-query.gen'

@@ -19,7 +19,7 @@ import { ToggleChip } from '@/components/toggle-chip'
 import { useAiAvailable } from '@/features/assistant/assist/use-ai-available'
 import { promotionPictureUrl } from '@/features/menu/pictures'
 import { createPromotionMutation, updatePromotionMutation, uploadPromotionPictureMutation } from '../../api/mutations'
-import { listCategoriesOptions, listItemsOptions } from '../../api/queries'
+import { listCategoriesOptions, listItemsOptions, listPromotionsQueryKey } from '../../api/queries'
 import { PictureStage } from './promotion-sheet-parts'
 
 type Link = 'None' | 'Item' | 'Category' | 'Book'
@@ -152,7 +152,7 @@ function PromotionForm({
           path: { id: Number(saved.id) },
           body: { file: picture.file },
         })
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'listPromotions' }] })
+      queryClient.invalidateQueries({ queryKey: listPromotionsQueryKey() })
       toast.success(t('promotionSaved'))
       onOpenChange(false)
     } catch (err) {

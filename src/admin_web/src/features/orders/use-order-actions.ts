@@ -8,6 +8,7 @@ import {
   deleteOrderMutation,
   rejectGuestOrderMutation,
 } from './api/mutations'
+import { getAllOrdersQueryKey, getGuestsQueryKey, getPendingOrdersQueryKey } from './api/queries'
 
 // Confirm/cancel with idempotency keys + query invalidation, shared by the
 // orders table, the live board, and the detail sheet.
@@ -16,11 +17,11 @@ export function useOrderActions() {
   const queryClient = useQueryClient()
 
   const invalidateOrders = () => {
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getAllOrders' }] })
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getPendingOrders' }] })
+    queryClient.invalidateQueries({ queryKey: getAllOrdersQueryKey() })
+    queryClient.invalidateQueries({ queryKey: getPendingOrdersQueryKey() })
     queryClient.invalidateQueries({ queryKey: [{ _id: 'getOrder' }] })
     // A guest's count and spend move with their orders
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getGuests' }] })
+    queryClient.invalidateQueries({ queryKey: getGuestsQueryKey() })
   }
 
   const confirmOrder = useMutation({

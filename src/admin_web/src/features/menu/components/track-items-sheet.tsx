@@ -20,6 +20,12 @@ import { assistErrorMessage, assistRetryAfter } from '@/features/assistant/assis
 import { useAiAvailable } from '@/features/assistant/assist/use-ai-available'
 import { stockItemsQueryOptions } from '@/features/inventory/queries'
 import { proposeRecipesMutation, trackByUnitMutation } from '../api/mutations'
+import {
+  getRecipeCostsQueryKey,
+  getRecipesQueryKey,
+  getStockItemsQueryKey,
+  getStockLevelsQueryKey,
+} from '../api/queries'
 import { PROPOSE_BATCH, toMenuItemToTrack } from '../track-items'
 import { RecipeReviewSheet } from './recipe-review-sheet'
 
@@ -88,10 +94,10 @@ export function TrackItemsSheet({ untracked, onOpenChange }: TrackItemsSheetProp
   const busy = progress !== null
 
   const finish = () => {
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getRecipes' }] })
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getRecipeCosts' }] })
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getStockItems' }] })
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getStockLevels' }] })
+    queryClient.invalidateQueries({ queryKey: getRecipesQueryKey() })
+    queryClient.invalidateQueries({ queryKey: getRecipeCostsQueryKey() })
+    queryClient.invalidateQueries({ queryKey: getStockItemsQueryKey() })
+    queryClient.invalidateQueries({ queryKey: getStockLevelsQueryKey() })
   }
 
   // Each picked item becomes a pcs stock item named after it, one per sale

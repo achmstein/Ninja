@@ -6,4 +6,4 @@ export {
   quotePromoOptions,
 } from '@ninja/api/catalog/@tanstack/react-query.gen'
 export { getAccountOptions, getPointsValueOptions } from '@ninja/api/loyalty/@tanstack/react-query.gen'
-export { getOrdersByUserOptions } from '@ninja/api/ordering/@tanstack/react-query.gen'
+export { getOrdersByUserOptions, getOrdersByUserQueryKey } from '@ninja/api/ordering/@tanstack/react-query.gen'

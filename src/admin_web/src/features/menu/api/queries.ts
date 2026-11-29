@@ -8,4 +8,11 @@ export {
   listItemsOptions,
   listItemsQueryKey,
 } from '@ninja/api/catalog/@tanstack/react-query.gen'
-export { getRecipeCostsOptions, getRecipesOptions } from '@ninja/api/inventory/@tanstack/react-query.gen'
+export {
+  getRecipeCostsOptions,
+  getRecipeCostsQueryKey,
+  getRecipesOptions,
+  getRecipesQueryKey,
+  getStockItemsQueryKey,
+  getStockLevelsQueryKey,
+} from '@ninja/api/inventory/@tanstack/react-query.gen'

@@ -11,7 +11,12 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EntitySheet, SheetActions } from '@/components/entity-sheet'
 import { updateKitchenStation } from '../api/mutations'
-import { listCategoriesOptions, getKitchenStationsOptions, getPrintConnectorsOptions } from '../api/queries'
+import {
+  getKitchenStationsOptions,
+  getKitchenStationsQueryKey,
+  getPrintConnectorsOptions,
+  listCategoriesOptions,
+} from '../api/queries'
 import { PrintConnectors } from './print-connectors'
 import { StationForm } from './station-form'
 
@@ -101,7 +106,7 @@ export function KitchenDialog({ branch, onOpenChange }: KitchenDialogProps) {
     },
     onSettled: () =>
       queryClient.invalidateQueries({
-        queryKey: [{ _id: 'getKitchenStations' }],
+        queryKey: getKitchenStationsQueryKey(),
       }),
     onError: (e) => toast.error(refusal(e) ?? t('failedToSaveStation')),
   })

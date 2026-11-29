@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils'
 import { MorphButton, type MorphPhase } from '@/components/motion/morph-button'
 import { hasOptions, optionColor, tariffOptions } from '@/features/places/places'
 import { reservePlaceMutation } from '../api/mutations'
+import { getMyReservationsQueryKey, listPlacesQueryKey } from '../api/queries'
 
 /** How long the tick shows before whoever showed the form puts it away (the scan sheet), ms */
 const SUCCESS_HOLD_MS = 700
@@ -50,8 +51,8 @@ export function HoldForm({
   const startTickBeat = useTickBeat((s) => s.start)
 
   const invalidate = useCallback(() => {
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getMyReservations' }] })
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'listPlaces' }] })
+    queryClient.invalidateQueries({ queryKey: getMyReservationsQueryKey() })
+    queryClient.invalidateQueries({ queryKey: listPlacesQueryKey() })
     queryClient.invalidateQueries({ queryKey: [{ _id: 'getPlace' }] })
     queryClient.invalidateQueries({ queryKey: [{ _id: 'scanPlace' }] })
   }, [queryClient])

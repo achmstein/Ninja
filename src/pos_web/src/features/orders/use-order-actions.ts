@@ -3,6 +3,7 @@ import { useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { toast } from '@/lib/toast'
 import { cancelOrderMutation, confirmOrderMutation, rejectGuestOrderMutation } from './api/mutations'
+import { getPendingOrdersQueryKey } from './api/queries'
 
 /**
  * Confirm / cancel a pending order, the same two calls the admin board
@@ -18,7 +19,7 @@ export function useOrderActions() {
   const queryClient = useQueryClient()
 
   const invalidateOrders = () => {
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getPendingOrders' }] })
+    queryClient.invalidateQueries({ queryKey: getPendingOrdersQueryKey() })
     queryClient.invalidateQueries({ queryKey: [{ _id: 'getOrder' }] })
   }
 

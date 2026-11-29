@@ -10,7 +10,7 @@ import { useProfileGate } from '@/features/auth/components/profile-gate'
 import { SignInOptions } from '@/features/auth/components/sign-in-options'
 import { PLACE_AVAILABLE, PlaceIcon, STAY_RUNNING } from '@/features/places/places'
 import { joinStayMutation } from '../api/mutations'
-import { getPlaceOptions, scanPlaceOptions } from '../api/queries'
+import { getMyStaysQueryKey, getPlaceOptions, scanPlaceOptions } from '../api/queries'
 import { HoldSheet } from './hold-sheet'
 import { TariffLine } from './place-card-parts'
 
@@ -67,7 +67,7 @@ export function ScanSheet({
   const joinStay = useMutation({
     ...joinStayMutation(),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getMyStays' }] })
+      queryClient.invalidateQueries({ queryKey: getMyStaysQueryKey() })
       onDone()
     },
     onError: () => toast.error(t('failedToJoinSession')),

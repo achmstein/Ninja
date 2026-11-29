@@ -28,7 +28,7 @@ import { stockItemsQueryOptions } from '@/features/inventory/queries'
 import { isUnitRecipe } from '@/features/inventory/stock-rules'
 import { useInventoryActions } from '@/features/inventory/use-inventory-actions'
 import { proposeRecipesMutation } from '../api/mutations'
-import { getRecipesOptions } from '../api/queries'
+import { getRecipeCostsQueryKey, getRecipesOptions, getRecipesQueryKey, getStockItemsQueryKey } from '../api/queries'
 import { menuOptionsOf } from '../menu-options'
 import { toMenuItemToTrack } from '../track-items'
 import { RecipeBriefSheet } from './recipe-brief-sheet'
@@ -94,9 +94,9 @@ export function StockRuleSection({ item }: StockRuleSectionProps) {
   }
   const closeProposal = () => {
     setProposal(null)
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getRecipes' }] })
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getRecipeCosts' }] })
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getStockItems' }] })
+    queryClient.invalidateQueries({ queryKey: getRecipesQueryKey() })
+    queryClient.invalidateQueries({ queryKey: getRecipeCostsQueryKey() })
+    queryClient.invalidateQueries({ queryKey: getStockItemsQueryKey() })
   }
   const proposeButton = assistAvailable && (
     <AiButton pending={propose.isPending} onClick={() => setBriefOpen(true)}>

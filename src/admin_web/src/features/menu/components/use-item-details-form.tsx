@@ -23,6 +23,7 @@ import {
   updateItemMutation,
   uploadItemPictureMutation,
 } from '../api/mutations'
+import { listItemsQueryKey } from '../api/queries'
 import { itemPictureUrl } from '../pictures'
 import { bodyFromDraft, fromProposal, type DraftGroup } from './customization-draft'
 import {
@@ -207,7 +208,7 @@ export function useItemDetailsForm({ item, categories, defaultCategoryId, onSave
 
     // The item is saved at this point — a problem with its option groups or
     // its photo must not read as a failed save.
-    const invalidate = () => queryClient.invalidateQueries({ queryKey: [{ _id: 'listItems' }] })
+    const invalidate = () => queryClient.invalidateQueries({ queryKey: listItemsQueryKey() })
     if (proposals.length > 0) {
       try {
         if (!itemId) throw new Error('no item id')

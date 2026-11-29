@@ -18,6 +18,7 @@ import { fromLocalizedValue, isBlank, LocalizedInput, toLocalizedValue } from '@
 import { FormFillButton } from '@/features/assistant/assist/form-fill-button'
 import { localizedFields, mergeLocalized } from '@/features/assistant/assist/use-form-fill'
 import { createBranchMutation, updateBranchMutation } from '../api/mutations'
+import { getAllBranchesQueryKey, getBranchesQueryKey } from '../api/queries'
 import { BranchMap } from './branch-map'
 
 interface BranchDialogProps {
@@ -82,8 +83,8 @@ function BranchForm({
   const [error, setError] = useState('')
 
   const onSuccess = () => {
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getAllBranches' }] })
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getBranches' }] })
+    queryClient.invalidateQueries({ queryKey: getAllBranchesQueryKey() })
+    queryClient.invalidateQueries({ queryKey: getBranchesQueryKey() })
     toast.success(isEditing ? t('branchUpdatedSuccess') : t('branchCreatedSuccess'))
     onOpenChange(false)
   }

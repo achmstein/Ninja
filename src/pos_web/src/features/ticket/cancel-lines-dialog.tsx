@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/dialog'
 import { StockDispositionChoice } from '@/components/stock-disposition-choice'
 import { cancelTicketLinesMutation } from './api/mutations'
-import { getOrderOptions } from './api/queries'
+import { getOpenTicketsQueryKey, getOrderOptions } from './api/queries'
 import { isCancellable } from './cancel-lines'
 
 export { isCancellable }
@@ -91,7 +91,7 @@ export function CancelLinesDialog({
     ...cancelTicketLinesMutation(),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] })
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getOpenTickets' }] })
+      queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
       toast.success(t('itemsCancelled', { count: items }))
       onOpenChange(false)
       onDone()

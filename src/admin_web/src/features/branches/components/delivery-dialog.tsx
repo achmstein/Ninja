@@ -13,6 +13,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { Field, FieldGrid } from '@/components/field'
 import { StatusChip } from '@/components/status-chip'
 import { updateBranchMutation } from '../api/mutations'
+import { getAllBranchesQueryKey, getBranchesQueryKey } from '../api/queries'
 import { parseDeliverySettings, stopsDelivering, type DeliverySettings } from '../delivery-settings'
 import { Waiting } from './branch-map'
 
@@ -83,8 +84,8 @@ function DeliveryForm({ branch, onClose }: { branch: BranchResponse; onClose: ()
   const save = useMutation({
     ...updateBranchMutation(),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getAllBranches' }] })
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getBranches' }] })
+      queryClient.invalidateQueries({ queryKey: getAllBranchesQueryKey() })
+      queryClient.invalidateQueries({ queryKey: getBranchesQueryKey() })
       toast.success(t('branchUpdatedSuccess'))
       onClose()
     },

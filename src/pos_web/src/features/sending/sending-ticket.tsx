@@ -11,7 +11,7 @@ import { useOfflineCharge } from '@/features/offline/offline-charge'
 import { counterBill, NO_PRICING } from '@/features/offline/pricing'
 import { useBranchPricing } from '@/features/offline/use-branch-pricing'
 import { saleTotal, useSale } from '@/features/sale/cart'
-import { getTicketByOrderOptions, getTicketOptions } from './api/queries'
+import { getOpenTicketsQueryKey, getTicketByOrderOptions, getTicketOptions } from './api/queries'
 import { dropSend, sendOrder, useSending } from './sending'
 import { SendingLines } from './sending-lines'
 
@@ -77,7 +77,7 @@ export function SendingTicket({ requestId }: { requestId: string }) {
         if (cancelled) return
         leaving.current = true
         dropSend(requestId)
-        queryClient.invalidateQueries({ queryKey: [{ _id: 'getOpenTickets' }] })
+        queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
         navigate({
           to: '/ticket/$ticketId',
           params: { ticketId: String(foundTicketId) },

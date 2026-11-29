@@ -3,7 +3,7 @@ import { useBranchStore } from '@/stores/branch-store'
 import { useFeatures } from '@/lib/brand'
 import { handleServerError } from '@/lib/handle-server-error'
 import { updateBranchSettingsMutation } from './api/mutations'
-import { listPlacesOptions, getBranchesOptions } from './api/queries'
+import { getBranchesOptions, getBranchesQueryKey, listPlacesOptions } from './api/queries'
 
 /**
  * The branch's two customer-facing switches, taking orders and taking
@@ -23,7 +23,7 @@ export function useBranchFlags() {
   const update = useMutation({
     ...updateBranchSettingsMutation(),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getBranches' }] })
+      queryClient.invalidateQueries({ queryKey: getBranchesQueryKey() })
     },
     onError: handleServerError,
   })

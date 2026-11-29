@@ -4,5 +4,7 @@ export {
   listCategoriesOptions,
   listItemsOptions,
   listPromosOptions,
+  listPromosQueryKey,
   listPromotionsOptions,
+  listPromotionsQueryKey,
 } from '@ninja/api/catalog/@tanstack/react-query.gen'

@@ -10,7 +10,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { ErrorState } from '@/components/error-state'
 import { Field } from '@/components/field'
 import { newCourierWebhookSecretMutation, setCourierConnectionMutation } from './api/mutations'
-import { getCourierConnectionOptions } from './api/queries'
+import { getCourierConnectionOptions, getCourierProvidersQueryKey } from './api/queries'
 import { CourierTestKit } from './courier-account'
 import { refusal } from './index'
 
@@ -34,7 +34,7 @@ export function CourierConnection({ providerId }: { providerId: number }) {
       queryKey: [{ _id: 'getCourierConnection' }],
     })
     queryClient.invalidateQueries({
-      queryKey: [{ _id: 'getCourierProviders' }],
+      queryKey: getCourierProvidersQueryKey(),
     })
   }
   const save = useMutation({

@@ -15,7 +15,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { SheetActions } from '@/components/entity-sheet'
 import { Field, FieldGrid } from '@/components/field'
 import { removeBranchItemOverrideMutation, setBranchItemOverrideMutation } from '../api/mutations'
-import { getBranchOverridesOptions } from '../api/queries'
+import { getBranchOverridesOptions, listItemsQueryKey } from '../api/queries'
 
 /** The footer's Save sits outside the form and submits it by this id */
 const FORM_ID = 'branch-override-form'
@@ -72,7 +72,7 @@ export function BranchOverrideSection({ item }: BranchOverrideSectionProps) {
           queryClient.invalidateQueries({
             queryKey: [{ _id: 'getBranchOverrides' }],
           }),
-          queryClient.invalidateQueries({ queryKey: [{ _id: 'listItems' }] }),
+          queryClient.invalidateQueries({ queryKey: listItemsQueryKey() }),
         ])
       }
     />

@@ -10,7 +10,7 @@ import { toast } from '@/lib/toast'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { StockDispositionChoice } from '@/components/stock-disposition-choice'
 import { voidTicketMutation } from './api/mutations'
-import { getOrderOptions } from './api/queries'
+import { getOpenTicketsQueryKey, getOrderOptions } from './api/queries'
 
 type VoidTicketDialogProps = {
   ticketId: number
@@ -57,7 +57,7 @@ export function VoidTicketDialog({ ticketId, orderIds, open, onOpenChange }: Voi
     ...voidTicketMutation(),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] })
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getOpenTickets' }] })
+      queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
       toast.success(t('ticketVoided'))
       onOpenChange(false)
       navigate({ to: '/' })

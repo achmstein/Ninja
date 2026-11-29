@@ -9,6 +9,7 @@ import type { OfflinePayment } from '@/features/offline/offline-replay'
 import { openCashDrawer, takesCash } from '@/features/printing/print-sheets'
 import type { ReceiptPayment } from '@/features/receipt/receipt-sheet'
 import { settleTicketMutation } from './api/mutations'
+import { getCurrentShiftQueryKey, getOpenTicketsQueryKey } from './api/queries'
 import { settleReceiptPayments, settleSignature } from './model/settle'
 import type { PendingPayment, SettledView } from './settle-parts'
 
@@ -88,9 +89,9 @@ export function useSettleTicket({
         void openCashDrawer()
       }
       queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] })
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getOpenTickets' }] })
+      queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
       // The drawer's expected cash and the shift's sales just moved
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getCurrentShift' }] })
+      queryClient.invalidateQueries({ queryKey: getCurrentShiftQueryKey() })
       // Whatever went on a tab changed what its holder owes
       for (const p of sent) {
         if (p.customerId) invalidateCustomer(queryClient, p.customerId)

@@ -3,10 +3,15 @@
 export { getPendingOrdersOptions } from '@ninja/api/ordering/@tanstack/react-query.gen'
 export {
   getOpenReservationsOptions,
+  getOpenReservationsQueryKey,
   getOpenStaysOptions,
+  getOpenStaysQueryKey,
   getPlaceReservationHistoryOptions,
   getPlaceStayHistoryOptions,
   getReservationHistoryOptions,
+  getReservationHistoryQueryKey,
   getStayHistoryOptions,
+  getStayHistoryQueryKey,
   listPlacesOptions,
+  listPlacesQueryKey,
 } from '@ninja/api/spaces/@tanstack/react-query.gen'

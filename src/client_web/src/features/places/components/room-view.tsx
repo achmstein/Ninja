@@ -18,6 +18,7 @@ import {
 import { OpenBills } from '@/features/bills/components/open-bills'
 import { type LiveBills } from '@/features/bills/live-bills'
 import { leaveStayMutation } from '../api/mutations'
+import { getMyStaysQueryKey, listPlacesQueryKey } from '../api/queries'
 import { StayClock } from './stay-clock'
 import { StayRequests } from './stay-requests'
 
@@ -50,8 +51,8 @@ function LeaveStay({ stay, onLeft }: { stay: StayViewModel; onLeft: () => void }
   const leave = useMutation({
     ...leaveStayMutation(),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getMyStays' }] })
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'listPlaces' }] })
+      queryClient.invalidateQueries({ queryKey: getMyStaysQueryKey() })
+      queryClient.invalidateQueries({ queryKey: listPlacesQueryKey() })
       onLeft()
     },
     onError: () => toast.error(t('failedToLeaveSession')),

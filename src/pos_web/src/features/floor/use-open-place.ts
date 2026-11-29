@@ -9,6 +9,7 @@ import { TICKET_TYPE_TABLE } from '@/lib/ticket-types'
 import { billLabel } from '@/features/deliveries/delivery-format'
 import { PLACE_AVAILABLE, isHolding, isTimed } from '@/features/places/status'
 import { openTicketMutation } from './api/mutations'
+import { getOpenTicketsQueryKey } from './api/queries'
 
 /**
  * Opening things from the floor. A place with no clock opens a bill; one with a clock and nothing
@@ -40,7 +41,7 @@ export function useOpenPlace({
   const openTable = useMutation({
     ...openTicketMutation(),
     onSuccess: (result) => {
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getOpenTickets' }] })
+      queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
       // A new bill has nothing on it yet: straight to the pad, pointed at it
       navigate({ to: '/order/$ticketId', params: { ticketId: String(result.ticketId) } })
     },

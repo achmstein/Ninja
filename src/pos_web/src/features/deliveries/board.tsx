@@ -8,6 +8,7 @@ import { useFeatures } from '@/lib/brand'
 import { useLanguage, useT } from '@/lib/i18n'
 import { toNumber, useMoney } from '@/lib/money'
 import { cn } from '@/lib/utils'
+import { getDeliveriesQueryKey } from './api/queries'
 import { BOARD_LANES, byLane, byRider, type BoardLane, type RiderGroup } from './delivery-board'
 import { DeliveryCard } from './delivery-card'
 import { DeliveryOrderDialog } from './delivery-order-dialog'
@@ -78,7 +79,7 @@ export function DeliveriesBoard() {
           aria-label={t('refresh')}
           onClick={() =>
             queryClient.invalidateQueries({
-              queryKey: [{ _id: 'getDeliveries' }],
+              queryKey: getDeliveriesQueryKey(),
             })
           }
         >

@@ -22,7 +22,10 @@ import {
 import {
   getCourierProvidersOptions,
   getDeliveriesOptions,
+  getDeliveriesQueryKey,
+  getOpenTicketsQueryKey,
   getRidersOptions,
+  getRidersQueryKey,
   getTillDeliveryQuoteOptions,
 } from './api/queries'
 
@@ -99,9 +102,9 @@ export function useTillDeliveryQuote(location = '', enabled = true, zoneId: numb
 export function useDeliveryActions() {
   const queryClient = useQueryClient()
   const refresh = () => {
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getDeliveries' }] })
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getRiders' }] })
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'getOpenTickets' }] })
+    queryClient.invalidateQueries({ queryKey: getDeliveriesQueryKey() })
+    queryClient.invalidateQueries({ queryKey: getRidersQueryKey() })
+    queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
   }
   const failed = (error: unknown) => {
     // Someone else moved it first: show where it is now, then say so

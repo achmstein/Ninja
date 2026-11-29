@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from 'react-oidc-context'
 import { apiClient } from '@/lib/api-client'
 import { useNetworkStatus, watchNetwork } from '@/lib/network-status'
+import { getCurrentShiftQueryKey, getOpenTicketsQueryKey } from './api/queries'
 import { drainOfflineSales, loadOfflineSales, useOfflineQueue } from './offline-queue'
 import { useBranchPricing } from './use-branch-pricing'
 
@@ -40,8 +41,8 @@ export function useOfflineSync() {
       void drainOfflineSales().then((replayed) => {
         if (!replayed || cancelled) return
         // The replayed sales are bills on the floor and money in the drawer now
-        queryClient.invalidateQueries({ queryKey: [{ _id: 'getOpenTickets' }] })
-        queryClient.invalidateQueries({ queryKey: [{ _id: 'getCurrentShift' }] })
+        queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
+        queryClient.invalidateQueries({ queryKey: getCurrentShiftQueryKey() })
       })
     }
     drain()

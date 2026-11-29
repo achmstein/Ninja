@@ -15,7 +15,7 @@ import { STAY_RUNNING } from '@/features/places/status'
 import { usePlaces } from '@/features/places/use-places'
 import type { SaleCustomer } from '@/features/sale/cart'
 import { openTicketMutation } from './api/mutations'
-import { getOpenTicketsOptions } from './api/queries'
+import { getOpenTicketsOptions, getOpenTicketsQueryKey } from './api/queries'
 
 type NewTicketDialogProps = {
   open: boolean
@@ -98,7 +98,7 @@ export function NewTicketDialog({ open, onOpenChange }: NewTicketDialogProps) {
   const openTicket = useMutation({
     ...openTicketMutation(),
     onSuccess: (result) => {
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getOpenTickets' }] })
+      queryClient.invalidateQueries({ queryKey: getOpenTicketsQueryKey() })
       // Client-side link: the tab has no customer field, so remember the
       // picked account for the sale pad to pre-select when items are added.
       const who = openingFor.current

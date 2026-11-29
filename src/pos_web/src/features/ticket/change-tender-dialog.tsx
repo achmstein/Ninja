@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { changePaymentTenderMutation } from './api/mutations'
+import { getCurrentShiftQueryKey, getSettledTicketsQueryKey } from './api/queries'
 import { BASE_TENDERS, tenderLabelKey } from './tenders'
 
 /** The payment being put right; null keeps the dialog closed. */
@@ -43,8 +44,8 @@ export function ChangeTenderDialog({ ticketId, payment, onOpenChange }: ChangeTe
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [{ _id: 'getTicket' }] })
       // The drawer's expected cash moves with it
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getCurrentShift' }] })
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getSettledTickets' }] })
+      queryClient.invalidateQueries({ queryKey: getCurrentShiftQueryKey() })
+      queryClient.invalidateQueries({ queryKey: getSettledTicketsQueryKey() })
       toast.success(t('tenderChanged'))
       onOpenChange(false)
     },

@@ -28,6 +28,7 @@ import {
   testPrintKitchenStationMutation,
   updateKitchenStationMutation,
 } from '../api/mutations'
+import { getKitchenStationsQueryKey } from '../api/queries'
 import { refusal } from './kitchen-dialog'
 
 export function StationForm({
@@ -81,7 +82,7 @@ export function StationForm({
     return map
   }, [stations, station, localized])
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: [{ _id: 'getKitchenStations' }] })
+  const refresh = () => queryClient.invalidateQueries({ queryKey: getKitchenStationsQueryKey() })
 
   const onError = (e: unknown) => {
     const reason = refusal(e)

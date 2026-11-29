@@ -3,6 +3,7 @@
 export {
   getDeliveryQuoteOptions,
   getMyAddressesOptions,
+  getMyAddressesQueryKey,
   resolveDeliveryBranchOptions,
 } from '@ninja/api/ordering/@tanstack/react-query.gen'
 export { autocompletePlacesOptions } from '@ninja/api/tenant/@tanstack/react-query.gen'

@@ -4,4 +4,5 @@ export {
   getDeliveryTimelineOptions,
   getRiderDeliveriesOptions,
   getRidersOverviewOptions,
+  getRidersOverviewQueryKey,
 } from '@ninja/api/ordering/@tanstack/react-query.gen'

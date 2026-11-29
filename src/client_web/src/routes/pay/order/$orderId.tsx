@@ -13,6 +13,7 @@ import { toast } from '@/lib/toast'
 import { cancelUnpaidOrderMutation, startOrderPaymentMutation } from '@/features/pay/api/mutations'
 import { getOrderToPayOptions } from '@/features/pay/api/queries'
 import { Outcome } from '@/features/pay/components/pay-outcome'
+import { getOrdersByUserQueryKey } from '../../../api/queries'
 
 export const Route = createFileRoute('/pay/order/$orderId')({
   // start: just placed, so straight on to paying it, with nothing to press
@@ -93,7 +94,7 @@ function PayOrderPage() {
     ...cancelUnpaidOrderMutation(),
     onSuccess: () => {
       toast.success(t('payAheadCancelled'))
-      void queryClient.invalidateQueries({ queryKey: [{ _id: 'getOrdersByUser' }] })
+      void queryClient.invalidateQueries({ queryKey: getOrdersByUserQueryKey() })
       void navigate({ to: '/', replace: true })
     },
     onError: (error) => {

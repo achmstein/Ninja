@@ -8,7 +8,7 @@ import { toast } from '@/lib/toast'
 import { toLocalizedValue } from '@/components/localized-input'
 import { useCustomizationsAssist } from '@/features/assistant/assist/use-customizations-assist'
 import { createCustomizationMutation, deleteCustomizationMutation, updateCustomizationMutation } from '../api/mutations'
-import { getItemCustomizationsOptions } from '../api/queries'
+import { getItemCustomizationsOptions, listItemsQueryKey } from '../api/queries'
 import { bodyFromDraft, fromProposal, type DraftGroup } from './customization-draft'
 import { type CustomizationsSectionProps, bodyFromDto } from './customizations-section'
 
@@ -60,7 +60,7 @@ export function useCustomizationsSection({ item }: CustomizationsSectionProps) {
     queryClient.invalidateQueries({
       queryKey: [{ _id: 'getItemCustomizations' }],
     })
-    queryClient.invalidateQueries({ queryKey: [{ _id: 'listItems' }] })
+    queryClient.invalidateQueries({ queryKey: listItemsQueryKey() })
   }
 
   const deleteGroup = useMutation({

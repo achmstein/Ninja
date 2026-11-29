@@ -20,7 +20,7 @@ import { RowActions } from '@/components/row-actions'
 import { StatusChip } from '@/components/status-chip'
 import { MenuTabs } from '@/features/menu/menu-tabs'
 import { deletePromoMutation, setPromoActiveMutation } from '../api/mutations'
-import { listPromosOptions } from '../api/queries'
+import { listPromosOptions, listPromosQueryKey } from '../api/queries'
 import { PromoDialog } from './components/promo-dialog'
 import { PROMO_KIND } from './promo-kind'
 
@@ -41,7 +41,7 @@ export function PromoCodesManagement() {
   const promosQuery = useQuery(listPromosOptions())
   const promos = useMemo(() => promosQuery.data ?? [], [promosQuery.data])
 
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: [{ _id: 'listPromos' }] })
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: listPromosQueryKey() })
 
   const setActive = useMutation({
     ...setPromoActiveMutation(),

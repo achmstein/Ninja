@@ -14,6 +14,7 @@ import { labelKind, storedLabel, type LabelKind } from '@/features/delivery/addr
 import { addressBody, fromSaved } from '@/features/delivery/delivery'
 import { pointOf, useLocationPermission, useMyLocation, type LatLng } from '@/features/delivery/geo'
 import { addMyAddressMutation, deleteMyAddressMutation, updateMyAddressMutation } from '../api/mutations'
+import { getMyAddressesQueryKey } from '../api/queries'
 import { COUNTRY_CENTRES } from './address-sheet'
 
 /** An address as typed: the area, the street and the door, the pin and how far it can be trusted, and saving it */
@@ -93,7 +94,7 @@ export function useAddressForm({
   })
   const phone = typedPhone ?? profile.data?.phoneNumber?.trim() ?? ''
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: [{ _id: 'getMyAddresses' }] })
+  const refresh = () => queryClient.invalidateQueries({ queryKey: getMyAddressesQueryKey() })
   const add = useMutation({ ...addMyAddressMutation(), onSuccess: refresh })
   const update = useMutation({ ...updateMyAddressMutation(), onSuccess: refresh })
   const remove = useMutation({ ...deleteMyAddressMutation(), onSuccess: refresh })

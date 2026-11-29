@@ -20,7 +20,7 @@ import { cartTotal, useCart } from '@/features/order/cart'
 import { checkoutBlock, NO_EXTRAS, orderBody, orderSignature, type OrderExtras } from '@/features/order/order-payload'
 import { usePayAhead } from '@/features/pay/pay-ahead'
 import { saveUserPreferencesMutation, createOrderMutation } from './api/mutations'
-import { getUserPreferencesQueryKey } from './api/queries'
+import { getOrdersByUserQueryKey, getUserPreferencesQueryKey } from './api/queries'
 
 /**
  * Placing the cart as an order, the one way every surface does it (the cart
@@ -100,7 +100,7 @@ export function usePlaceOrder({
           },
         })
       }
-      queryClient.invalidateQueries({ queryKey: [{ _id: 'getOrdersByUser' }] })
+      queryClient.invalidateQueries({ queryKey: getOrdersByUserQueryKey() })
       if (onPlaced) onPlaced(clear)
       else clear()
       // Paid ahead: straight on to paying it. The same request answered again carries no number; the

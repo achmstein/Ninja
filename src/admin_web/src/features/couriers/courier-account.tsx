@@ -13,7 +13,12 @@ import { Spinner } from '@/components/ui/spinner'
 import { ErrorState } from '@/components/error-state'
 import { When } from '@/components/when'
 import { sendCourierTestJobMutation, addCourierPayoutMutation } from './api/mutations'
-import { getCourierCallsOptions, getCourierJobsOptions, getCourierPayoutsOptions } from './api/queries'
+import {
+  getCourierBalancesQueryKey,
+  getCourierCallsOptions,
+  getCourierJobsOptions,
+  getCourierPayoutsOptions,
+} from './api/queries'
 import { BalanceWords, outcomeKey, refusal } from './index'
 
 /**
@@ -153,7 +158,7 @@ export function CourierAccount({
     ...addCourierPayoutMutation(),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: [{ _id: 'getCourierBalances' }],
+        queryKey: getCourierBalancesQueryKey(),
       })
       queryClient.invalidateQueries({
         queryKey: [{ _id: 'getCourierPayouts' }],
