@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/models/money.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/network/sales_exception.dart';
 import '../models/enums.dart';
 import '../models/move_lines.dart';
 import '../models/open_ticket.dart';
@@ -13,15 +14,7 @@ import '../models/tab_payment.dart';
 import '../models/ticket_detail.dart';
 import '../models/ticket_summary.dart';
 
-/// A rule the server refused (a 400 with a plain-text reason) — surfaced
-/// to the cashier as the toast text, like pos_web shows `response.data`.
-class SalesException implements Exception {
-  final String message;
-  const SalesException(this.message);
-
-  @override
-  String toString() => message;
-}
+export '../../../core/network/sales_exception.dart';
 
 class TicketNotFound implements Exception {
   const TicketNotFound();

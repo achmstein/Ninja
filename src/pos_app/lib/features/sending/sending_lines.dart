@@ -5,9 +5,9 @@ import 'package:ninja_app_core/models/localized_text.dart';
 import 'package:ninja_app_core/motion/motion.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
 import '../../l10n/app_localizations.dart';
-import '../models/money.dart';
+import '../../core/models/money.dart';
 import 'sending.dart';
-import '../theme/type_roles.dart';
+import '../../core/theme/type_roles.dart';
 
 /// Lines the cashier has charged that the server has not confirmed yet,
 /// laid out as the bill's own rows. On their way they read a little faded,

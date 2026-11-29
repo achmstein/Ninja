@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../core/sending/sending.dart';
+import '../sending/sending.dart';
 import 'application/bill_landing.dart';
 
 /// Lines charged onto a bill that the server has not confirmed yet

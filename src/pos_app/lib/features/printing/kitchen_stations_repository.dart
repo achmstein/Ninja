@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../network/api_client.dart';
+import '../../core/network/api_client.dart';
 
 /// The branch's kitchen stations, as far as the till needs them
 abstract interface class KitchenStationsRepository {

@@ -7,7 +7,7 @@ import 'package:ninja_app_core/theme/sizes.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/models/money.dart';
 import '../../../core/network/api_errors.dart';
-import '../../../core/printing/print_service.dart';
+import '../../printing/print_service.dart';
 import '../../../core/utils/bidi.dart';
 import '../../../core/widgets/numeric_keypad.dart';
 import '../../../core/widgets/pos_dialog.dart';

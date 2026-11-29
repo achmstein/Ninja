@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import '../../l10n/app_localizations.dart';
-import '../brand/brand_provider.dart';
+import '../../core/brand/brand_provider.dart';
 import 'package:ninja_staff_ui/brand_mark.dart';
-import '../layout/breakpoints.dart';
+import '../../core/layout/breakpoints.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
 import '../../features/call_centre/call_centre_mode.dart';
-import '../theme/type_roles.dart';
+import '../../core/theme/type_roles.dart';
 
 /// Header branch switcher, same contract as pos_web's: the business's mark and
 /// name with the active branch under them, and a menu of branches. Picking a branch scopes every branch-aware API call via the

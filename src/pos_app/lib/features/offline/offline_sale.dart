@@ -1,6 +1,6 @@
-import '../../features/sale/models/sale_line.dart';
-import '../../features/tickets/models/settle.dart';
-import '../models/money.dart';
+import '../sale/models/sale_line.dart';
+import '../tickets/models/settle.dart';
+import '../../core/models/money.dart';
 
 enum OfflineSaleStatus { queued, failed }
 

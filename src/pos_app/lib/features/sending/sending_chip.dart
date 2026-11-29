@@ -4,13 +4,13 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
 import '../../l10n/app_localizations.dart';
-import '../models/money.dart';
-import '../layout/breakpoints.dart';
-import '../utils/bidi.dart';
-import '../widgets/compact_chip.dart';
-import '../widgets/pos_dialog.dart';
+import '../../core/models/money.dart';
+import '../../core/layout/breakpoints.dart';
+import '../../core/utils/bidi.dart';
+import '../../core/widgets/compact_chip.dart';
+import '../../core/widgets/pos_dialog.dart';
 import 'sending.dart';
-import '../theme/type_roles.dart';
+import '../../core/theme/type_roles.dart';
 
 /// Header chip, red, while a charge never reached the server: wherever the
 /// cashier has gone since, it is in sight. Tap → each one with its bill, why

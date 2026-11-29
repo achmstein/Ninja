@@ -6,7 +6,7 @@ import 'package:ninja_printing/ninja_printing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 import '../../l10n/app_localizations.dart';
-import '../network/api_client.dart';
+import '../../core/network/api_client.dart';
 import 'kitchen_stations_repository.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'package:ninja_app_core/providers/locale_provider.dart';

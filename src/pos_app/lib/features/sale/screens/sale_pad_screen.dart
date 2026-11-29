@@ -8,7 +8,7 @@ import '../../../core/brand/brand_provider.dart';
 import '../../../core/layout/breakpoints.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
-import '../../../core/sending/sending.dart';
+import '../../sending/sending.dart';
 import '../../../core/services/branch_names.dart';
 import '../../../core/widgets/pos_toast.dart';
 import '../../../l10n/app_localizations.dart';

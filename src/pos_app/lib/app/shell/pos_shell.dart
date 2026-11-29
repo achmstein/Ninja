@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
-import '../auth/auth_service.dart';
+import '../../core/auth/auth_service.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
-import 'kitchen_printer_banner.dart';
-import 'no_branch_screen.dart';
+import '../../features/printing/kitchen_printer_banner.dart';
+import '../../core/widgets/no_branch_screen.dart';
 import 'pos_header.dart';
 
 /// The app frame: one 64 dp header row and the screen beneath it. No

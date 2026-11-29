@@ -1,5 +1,5 @@
 import 'package:ninja_printing/ninja_printing.dart';
-import '../../features/sale/models/sale_line.dart';
+import '../sale/models/sale_line.dart';
 import 'offline_sale.dart';
 
 /// A sale rung up offline as the kitchen reads it. The server makes the

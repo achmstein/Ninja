@@ -8,8 +8,8 @@ import '../../features/shifts/dialogs/open_shift_dialog.dart';
 import '../../features/shifts/providers/shifts_provider.dart';
 import '../../features/shifts/widgets/trading_chip.dart';
 import '../../l10n/app_localizations.dart';
-import '../models/dates.dart';
-import 'compact_chip.dart';
+import '../../core/models/dates.dart';
+import '../../core/widgets/compact_chip.dart';
 
 /// The shift chip on a phone: its dot alone, green while a shift is open and
 /// grey when none is. It says and does what [ShiftChip] does, to the shift

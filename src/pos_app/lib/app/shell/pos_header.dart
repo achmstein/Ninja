@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import '../../l10n/app_localizations.dart';
-import '../auth/auth_service.dart';
+import '../../core/auth/auth_service.dart';
 import '../../features/auth/cashier_roster.dart';
 import '../../features/auth/pin_dialogs.dart';
 import 'package:ninja_app_core/providers/locale_provider.dart';
@@ -11,12 +11,12 @@ import '../../features/shifts/widgets/shift_chip.dart';
 import '../../features/shifts/widgets/trading_chip.dart';
 import 'package:ninja_app_core/theme/app_theme.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
-import '../layout/breakpoints.dart';
+import '../../core/layout/breakpoints.dart';
 import 'branch_switcher.dart';
 import 'compact_status_chips.dart';
-import 'offline_chip.dart';
-import '../sending/sending_chip.dart';
-import '../theme/type_roles.dart';
+import '../../features/offline/offline_chip.dart';
+import '../../features/sending/sending_chip.dart';
+import '../../core/theme/type_roles.dart';
 
 /// The single app-chrome row: brand + branch on the start side, drawer
 /// shift status on the end side. Language, theme and sign-out are a

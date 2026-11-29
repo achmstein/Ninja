@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
-import 'package:pos_app/core/printing/kitchen_printing.dart';
+import 'package:pos_app/features/printing/kitchen_printing.dart';
 import 'package:ninja_app_core/theme/app_theme.dart';
 import 'package:pos_app/features/ticket/dialogs/kitchen_reprint_dialog.dart';
 import 'package:pos_app/features/tickets/models/ticket_detail.dart';

@@ -4,7 +4,7 @@ import 'package:forui/forui.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import '../../orders/data/order_repository.dart';
 import '../../../core/network/api_errors.dart';
-import '../../../core/printing/kitchen_printing.dart';
+import '../../printing/kitchen_printing.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
 import '../../../core/widgets/pos_dialog.dart';
 import '../../../core/widgets/pos_toast.dart';

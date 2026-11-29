@@ -11,7 +11,7 @@ import '../../../core/models/dates.dart';
 import '../../../core/models/friendly_day.dart';
 import '../../../core/models/money.dart';
 import '../../../core/network/api_errors.dart';
-import '../../../core/printing/print_service.dart';
+import '../../printing/print_service.dart';
 import '../../../core/services/branch_names.dart';
 import '../../../core/theme/type_roles.dart';
 import '../../../core/utils/bidi.dart';

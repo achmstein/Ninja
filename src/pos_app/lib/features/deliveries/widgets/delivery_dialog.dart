@@ -6,7 +6,7 @@ import '../../../core/models/money.dart';
 import 'package:ninja_app_core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/pos_dialog.dart';
 import '../../../core/widgets/pos_toast.dart';
-import '../../../core/widgets/stock_disposition_choice.dart';
+import '../../orders/widgets/stock_disposition_choice.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../orders/models/stock_disposition.dart';
 import '../delivery_errors.dart';

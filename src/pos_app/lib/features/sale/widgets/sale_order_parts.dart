@@ -3,7 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:ninja_app_core/theme/app_theme.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
 import '../../../core/models/money.dart';
-import '../../../core/sending/sending.dart';
+import '../../sending/sending.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../places/models/place.dart';
 import '../../ticket/dialogs/discount_dialog.dart';

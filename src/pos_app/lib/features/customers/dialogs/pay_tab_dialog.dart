@@ -5,7 +5,7 @@ import 'package:forui/forui.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/models/money.dart';
-import '../../../core/printing/print_service.dart';
+import '../../printing/print_service.dart';
 import 'package:ninja_app_core/theme/app_theme.dart';
 import '../../../core/widgets/numeric_keypad.dart';
 import '../../../core/widgets/pos_toast.dart';

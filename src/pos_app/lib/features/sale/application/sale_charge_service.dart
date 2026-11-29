@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ninja_app_core/network/network_status.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'package:uuid/uuid.dart';
-import '../../../core/sending/sending.dart';
+import '../../sending/sending.dart';
 import '../../catalog/data/catalog_repository.dart';
 import '../../customers/data/customer_search_repository.dart';
 import '../../orders/data/order_repository.dart';

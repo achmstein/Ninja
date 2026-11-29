@@ -1,5 +1,5 @@
 import 'package:ninja_app_core/network/app_failure.dart';
-import '../../features/tickets/data/tickets_repository.dart';
+import 'sales_exception.dart';
 import '../../l10n/app_localizations.dart';
 
 /// The one line the cashier sees when a call fails: the server's own

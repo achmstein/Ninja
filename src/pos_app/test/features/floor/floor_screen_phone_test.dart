@@ -6,7 +6,7 @@ import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'package:ninja_app_core/theme/app_theme.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
 import 'package:pos_app/core/brand/brand_provider.dart';
-import 'package:pos_app/core/demo/demo.dart';
+import 'package:pos_app/app/demo/demo.dart';
 import 'package:pos_app/features/floor/screens/floor_screen.dart';
 import 'package:pos_app/features/floor/widgets/bill_card.dart';
 import 'package:pos_app/features/floor/widgets/place_list.dart';

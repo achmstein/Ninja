@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../app.dart' show rootNavigatorKey;
-import '../auth/auth_service.dart';
+import '../../core/auth/auth_service.dart';
 import 'package:ninja_staff_ui/brand_mark.dart';
 import '../../l10n/app_localizations.dart';
-import '../widgets/pos_shell.dart';
+import '../shell/pos_shell.dart';
 import '../../features/deliveries/screens/deliveries_board_screen.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/call_centre/call_centre_mode.dart';
@@ -19,7 +19,7 @@ import '../../features/shifts/screens/shift_detail_screen.dart';
 import '../../features/shifts/screens/shift_history_screen.dart';
 import '../../features/shifts/screens/shift_screen.dart';
 import '../../features/ticket/screens/ticket_screen.dart';
-import '../sending/sending_ticket_screen.dart';
+import '../../features/sending/sending_ticket_screen.dart';
 
 /// What shows while the till reads its session and business: Ninja's own
 /// chrome, as control_web's splash draws it (the business's mark takes over once

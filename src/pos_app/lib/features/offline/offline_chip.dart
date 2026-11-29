@@ -4,13 +4,13 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import '../../l10n/app_localizations.dart';
 import 'package:ninja_app_core/network/network_status.dart';
-import '../offline/offline_queue.dart';
-import '../offline/offline_sale.dart';
-import '../layout/breakpoints.dart';
-import 'compact_chip.dart';
+import 'offline_queue.dart';
+import 'offline_sale.dart';
+import '../../core/layout/breakpoints.dart';
+import '../../core/widgets/compact_chip.dart';
 import 'package:ninja_app_core/theme/app_theme.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
-import '../theme/type_roles.dart';
+import '../../core/theme/type_roles.dart';
 
 /// Header chip for the one state the cashier must know about: the network
 /// is down (sales are kept on the till), sales are being sent now that it

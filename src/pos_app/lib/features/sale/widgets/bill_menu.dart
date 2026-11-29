@@ -9,7 +9,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/auth/auth_service.dart';
 import '../../../core/models/money.dart';
 import '../../../core/network/api_errors.dart';
-import '../../../core/printing/print_service.dart';
+import '../../printing/print_service.dart';
 import '../../../core/utils/bidi.dart';
 import '../../../core/widgets/pos_toast.dart';
 import '../../../l10n/app_localizations.dart';

@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ninja_app_core/widgets/confirm_dialog.dart';
 import '../../core/models/money.dart';
 import '../../core/network/api_errors.dart';
-import '../../core/printing/print_service.dart';
+import '../printing/print_service.dart';
 import '../../core/widgets/pos_toast.dart';
 import '../../l10n/app_localizations.dart';
 import '../orders/models/order.dart';

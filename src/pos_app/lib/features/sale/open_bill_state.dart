@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/layout/breakpoints.dart';
-import '../../core/sending/sending.dart';
+import '../sending/sending.dart';
 import '../orders/models/order.dart';
 import '../orders/providers/pending_orders_provider.dart';
 import '../places/providers/places_provider.dart';

@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ninja_app_core/motion/motion.dart';
-import '../../core/offline/offline_sale.dart';
-import '../../core/printing/print_service.dart';
-import '../../core/printing/printer_settings.dart';
+import '../offline/offline_sale.dart';
+import '../printing/print_service.dart';
+import '../printing/printer_settings.dart';
 import '../../core/widgets/pos_toast.dart';
 import '../../l10n/app_localizations.dart';
 import '../receipt/receipt_sheet.dart';

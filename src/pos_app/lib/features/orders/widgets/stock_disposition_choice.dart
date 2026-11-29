@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
-import '../../features/orders/models/stock_disposition.dart';
-import '../../l10n/app_localizations.dart';
-import '../brand/brand_provider.dart';
-import 'pos_dialog.dart';
-import '../theme/type_roles.dart';
+import '../models/stock_disposition.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../core/brand/brand_provider.dart';
+import '../../../core/widgets/pos_dialog.dart';
+import '../../../core/theme/type_roles.dart';
 
 /// "Was the food made?" when the till cancels or voids an order that took its
 /// ingredients: waste it, or back to stock. Two cards side by side (mirrored

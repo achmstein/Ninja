@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/sending/sending.dart';
+import '../../sending/sending.dart';
 import '../../tickets/providers/tickets_provider.dart';
 
 /// Lines charged onto a bill that the server has not confirmed yet

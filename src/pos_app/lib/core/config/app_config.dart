@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ninja_app_core/config.dart';
 import 'package:ninja_app_core/tenant_connection.dart';
-import '../demo/demo.dart';
+import '../../app/demo/demo.dart';
 import '../services/signalr_service.dart';
 
 /// Application configuration for the POS tablet app. Which business it talks

@@ -6,13 +6,13 @@ import 'package:ninja_app_core/network/api_client.dart' show inBranch;
 import 'package:ninja_app_core/network/network_status.dart';
 import 'package:ninja_app_core/providers/locale_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../features/catalog/data/catalog_repository.dart';
-import '../../features/orders/data/order_repository.dart';
-import '../../features/sale/models/pos_order_request.dart';
-import '../../features/sale/models/sale_line.dart';
-import '../../features/tickets/providers/tickets_provider.dart';
+import '../catalog/data/catalog_repository.dart';
+import '../orders/data/order_repository.dart';
+import '../sale/models/pos_order_request.dart';
+import '../sale/models/sale_line.dart';
+import '../tickets/providers/tickets_provider.dart';
 import '../../l10n/app_localizations.dart';
-import '../network/api_errors.dart';
+import '../../core/network/api_errors.dart';
 
 const _sendsKey = 'pos.sending';
 

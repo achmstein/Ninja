@@ -7,7 +7,7 @@ import 'package:ninja_app_core/theme/sizes.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/brand/brand_provider.dart';
 import 'package:ninja_app_core/motion/motion.dart';
-import '../../../core/offline/offline_sale.dart';
+import '../../offline/offline_sale.dart';
 import '../../../core/widgets/numeric_keypad.dart';
 import '../../../core/widgets/pos_toast.dart';
 import '../../../l10n/app_localizations.dart';

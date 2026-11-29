@@ -34,8 +34,8 @@ import 'package:ninja_app_core/brand/tenant_brand.dart';
 import 'package:ninja_app_core/models/branch.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import 'package:ninja_app_core/data/branch_repository.dart';
-import '../auth/auth_service.dart';
-import '../data/branch_settings_repository.dart';
+import '../../core/auth/auth_service.dart';
+import '../../core/data/branch_settings_repository.dart';
 
 /// Design-time mode: `flutter run --dart-define=POS_DEMO=true`.
 ///

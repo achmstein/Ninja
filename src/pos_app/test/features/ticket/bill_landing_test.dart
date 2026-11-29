@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
-import 'package:pos_app/core/sending/sending.dart';
+import 'package:pos_app/features/sending/sending.dart';
 import 'package:pos_app/features/sale/models/sale_line.dart';
 import 'package:pos_app/features/ticket/application/bill_landing.dart';
 import 'package:pos_app/features/tickets/models/enums.dart';

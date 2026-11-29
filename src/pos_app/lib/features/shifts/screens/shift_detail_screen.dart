@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../../core/layout/breakpoints.dart';
-import '../../../core/printing/print_service.dart';
+import '../../printing/print_service.dart';
 import '../../../core/widgets/pos_toast.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/shift.dart';

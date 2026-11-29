@@ -7,7 +7,7 @@ import 'package:forui/forui.dart';
 import 'package:ninja_app_core/brand/brand_provider.dart';
 import 'package:ninja_app_core/brand/tenant_brand.dart';
 import 'package:ninja_app_core/theme/app_theme.dart';
-import 'package:pos_app/core/widgets/stock_disposition_choice.dart';
+import 'package:pos_app/features/orders/widgets/stock_disposition_choice.dart';
 import 'package:pos_app/features/orders/models/stock_disposition.dart';
 import 'package:pos_app/l10n/app_localizations.dart';
 
