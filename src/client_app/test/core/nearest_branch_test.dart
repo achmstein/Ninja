@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ninja_app_core/models/branch.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
-import 'package:ninja_client/core/providers/branch_switch.dart';
+import 'package:ninja_client/core/providers/branch_order.dart';
 import 'package:ninja_client/core/services/location_service.dart';
 
 Branch _branch(int id, {int order = 0, double? lat, double? lng, bool active = true, bool ordering = true}) => Branch(

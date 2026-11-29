@@ -11,7 +11,7 @@ import '../../../core/services/sound_service.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/utils/money.dart';
-import '../../../core/widgets/profile_gate.dart';
+import '../../profile/widgets/profile_gate.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/place.dart';
 import '../screens/places_screen.dart' show tariffLine;

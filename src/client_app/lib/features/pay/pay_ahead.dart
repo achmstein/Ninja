@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/network/api_client.dart';
-import '../../core/providers/current_place_provider.dart';
+import '../places/providers/current_place_provider.dart';
 import 'models/pay_view.dart';
 import 'pay_math.dart';
 import 'data/pay_repository.dart';

@@ -18,15 +18,16 @@ import 'core/brand/tenant_brand.dart';
 import 'core/brand/brand_style.dart';
 import 'core/brand/styles.dart';
 import 'core/providers/branch_provider.dart';
-import 'core/providers/current_place_provider.dart';
+import 'features/places/providers/current_place_provider.dart';
 import 'core/providers/locale_provider.dart';
 import 'features/notifications/services/firebase_service.dart';
-import 'core/services/delivery_card_service.dart';
+import 'features/orders/services/delivery_card_service.dart';
 import 'app/session_notification/session_notification_service.dart';
 import 'core/services/signalr_service.dart';
 import 'core/theme/theme_provider.dart';
 import 'core/theme/ninja_theme.dart';
 import 'core/ui/island.dart';
+import 'features/cart/services/cart_service.dart';
 import 'features/cart/widgets/tray_flights.dart';
 import 'features/menu/providers/favorites_provider.dart';
 import 'features/menu/data/menu_repository.dart';
@@ -35,6 +36,7 @@ import 'features/bills/data/bills_repository.dart';
 import 'features/orders/data/order_repository.dart';
 import 'features/places/data/place_repository.dart';
 import 'features/settings/providers/settings_provider.dart';
+import 'features/places/providers/at_branch_provider.dart';
 
 void main() async {
   // debugPrint still writes in a release build, and what the app logs names customers (their name,
@@ -90,6 +92,19 @@ class _NinjaAppState extends ConsumerState<NinjaApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // A first visit opens at the owner's first branch: the nearest one instead once the phone says
+    // where the customer is, unless they are at a branch already
+    ref.listenManual(branchProvider.select((s) => s.guessed), (_, guessed) {
+      if (guessed) {
+        unawaited(ref.read(branchProvider.notifier).moveToNearest(atBranch: () => ref.read(atBranchProvider)));
+      }
+    }, fireImmediately: true);
+    // The customer moved to another branch: the order comes along
+    ref.listenManual<int?>(selectedBranchIdProvider, (previous, next) {
+      if (previous != null && next != null && previous != next) {
+        unawaited(ref.read(cartProvider.notifier).followBranch(next));
+      }
+    });
     _initializeApp();
   }
 

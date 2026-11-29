@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:ninja_client/core/services/delivery_card_service.dart';
+import 'package:ninja_client/features/orders/services/delivery_card_service.dart';
 import 'package:ninja_client/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 

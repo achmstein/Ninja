@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../ui/ui.dart';
-import '../theme/theme_provider.dart';
+import '../../../core/ui/ui.dart';
+import '../../../core/theme/theme_provider.dart';
 import 'package:ninja_app_core/models/branch.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
-import '../providers/branch_provider.dart';
-import '../providers/branch_switch.dart';
-import '../services/location_service.dart';
-import '../../l10n/app_localizations.dart';
-import 'app_text.dart';
+import '../../../core/providers/branch_provider.dart';
+import '../../../core/providers/branch_order.dart';
+import '../../../core/services/location_service.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../core/widgets/app_text.dart';
+import '../application/branch_switch.dart';
 
 /// A branch's quiet facts on one line: open or not, and how far
 class BranchFacts extends StatelessWidget {

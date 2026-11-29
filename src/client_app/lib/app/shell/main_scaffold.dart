@@ -8,9 +8,8 @@ import '../../core/brand/brand_provider.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import '../../core/motion/motion.dart';
 import '../../core/providers/branch_provider.dart';
-import '../../core/providers/branch_switch.dart';
 import 'nearest_branch_primer.dart';
-import '../../core/providers/current_place_provider.dart';
+import '../../features/places/providers/current_place_provider.dart';
 import '../../core/shell/item_layer.dart';
 import 'dock_bill.dart';
 import 'top_bar.dart';
@@ -31,6 +30,7 @@ import '../../features/places/providers/place_providers.dart';
 import '../../features/profile/providers/loyalty_provider.dart';
 import 'dock_parts.dart';
 import '../../core/providers/current_route_provider.dart';
+import '../../features/cart/widgets/order_moved_notice.dart';
 
 part 'main_scaffold_view.dart';
 

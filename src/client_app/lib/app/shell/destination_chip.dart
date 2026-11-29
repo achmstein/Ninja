@@ -5,7 +5,7 @@ import '../../core/brand/brand_style.dart';
 import '../../features/bills/widgets/open_bills.dart';
 import '../../features/service_request/widgets/request_tiles.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
-import '../../core/providers/current_place_provider.dart';
+import '../../features/places/providers/current_place_provider.dart';
 import '../../core/widgets/app_text.dart';
 import '../../features/service_request/models/service_request.dart';
 import '../../l10n/app_localizations.dart';

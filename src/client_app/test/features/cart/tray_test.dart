@@ -6,7 +6,7 @@ import 'package:ninja_client/core/brand/brand_provider.dart';
 import 'package:ninja_client/core/brand/tenant_brand.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import 'package:ninja_client/core/providers/branch_provider.dart';
-import 'package:ninja_client/core/providers/current_place_provider.dart';
+import 'package:ninja_client/features/places/providers/current_place_provider.dart';
 import 'package:ninja_client/core/providers/locale_provider.dart';
 import 'package:ninja_client/core/ui/ui.dart';
 import 'package:ninja_client/core/utils/money.dart';

@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
-import 'branch_provider.dart';
-import '../../features/places/models/place.dart';
-import '../../features/places/data/place_repository.dart';
+import '../../../core/providers/branch_provider.dart';
+import '../models/place.dart';
+import '../data/place_repository.dart';
 
 // A new key: what was stored before the Places remodel carried the printed
 // sticker's id, which is not the place id

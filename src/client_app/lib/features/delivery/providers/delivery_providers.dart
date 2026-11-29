@@ -5,11 +5,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/auth/auth_service.dart';
 import '../../../core/brand/brand_provider.dart';
 import '../../../core/providers/branch_provider.dart';
-import '../../../core/providers/branch_switch.dart';
-import '../../../core/providers/current_place_provider.dart';
+import '../../places/providers/current_place_provider.dart';
 import '../../cart/services/cart_service.dart';
 import '../models/delivery_address.dart';
 import '../data/delivery_repository.dart';
+import '../../places/providers/at_branch_provider.dart';
 
 /// The signed-in customer's saved addresses; none where the business does not deliver
 class MyAddressesNotifier extends AsyncNotifier<List<DeliveryAddress>> {

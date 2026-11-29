@@ -4,17 +4,18 @@ import '../../../core/brand/brand_provider.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import '../../../core/motion/motion.dart';
 import '../../../core/providers/branch_provider.dart';
-import '../../../core/providers/branch_switch.dart';
 import '../../../core/services/location_service.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/widgets/app_text.dart';
-import '../../../core/widgets/branch_switcher.dart';
+import '../../places/widgets/branch_switcher.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/delivery.dart';
 import '../providers/delivery_providers.dart';
 import 'address_sheet.dart';
+import '../../places/providers/at_branch_provider.dart';
+import '../../places/application/branch_switch.dart';
 
 /// In the open order, where the business delivers and the customer is not at
 /// a table: collect it or have it brought (client_web's delivery-choice.tsx).

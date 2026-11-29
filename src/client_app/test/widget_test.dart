@@ -13,6 +13,8 @@ import 'package:ninja_client/core/brand/brand_theme.dart';
 import 'package:ninja_client/core/brand/tenant_brand.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import 'package:ninja_client/main.dart';
+import 'package:ninja_client/core/services/branch_service.dart';
+import 'package:ninja_app_core/models/branch.dart';
 
 /// The tenant answering like Tenant.API's GET /api/tenant
 class _Tenant implements TenantRepository {
@@ -28,6 +30,14 @@ class _Tenant implements TenantRepository {
 
   @override
   Future<TenantBrand> getBrand() async => brand;
+}
+
+/// A business whose branch list is empty: the app opens without asking the server
+class _NoBranches implements BranchRepository {
+  const _NoBranches();
+
+  @override
+  Future<List<Branch>> getBranches() async => const [];
 }
 
 const _wordmark = TenantWordmark(url: 'https://api.test/api/tenant/images/wordmark-en?v=7', width: 600, height: 120);
@@ -283,7 +293,10 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [tenantRepositoryProvider.overrideWithValue(const _Tenant())],
+        overrides: [
+          tenantRepositoryProvider.overrideWithValue(const _Tenant()),
+          branchRepositoryProvider.overrideWithValue(const _NoBranches()),
+        ],
         child: const NinjaApp(),
       ),
     );

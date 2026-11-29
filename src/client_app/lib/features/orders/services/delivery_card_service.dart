@@ -5,16 +5,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../features/orders/models/order.dart';
-import '../../features/orders/data/order_repository.dart';
-import '../../l10n/app_localizations.dart';
-import '../auth/auth_service.dart';
-import '../brand/brand_provider.dart';
-import '../config/app_config.dart';
-import '../providers/branch_provider.dart';
-import '../providers/locale_provider.dart';
-import '../../app/router/app_router.dart';
-import 'signalr_service.dart';
+import '../models/order.dart';
+import '../data/order_repository.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../core/auth/auth_service.dart';
+import '../../../core/brand/brand_provider.dart';
+import '../../../core/config/app_config.dart';
+import '../../../core/providers/branch_provider.dart';
+import '../../../core/providers/locale_provider.dart';
+import '../../../app/router/app_router.dart';
+import '../../../core/services/signalr_service.dart';
 
 const _channel = MethodChannel('com.chillax.client/delivery_card');
 

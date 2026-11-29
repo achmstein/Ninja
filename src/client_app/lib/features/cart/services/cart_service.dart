@@ -3,7 +3,11 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/providers/branch_provider.dart';
+import '../../menu/data/menu_repository.dart';
+import 'order_move.dart';
 import '../../profile/providers/loyalty_provider.dart';
 import '../models/cart_item.dart';
 
@@ -17,6 +21,27 @@ class CartNotifier extends Notifier<Cart> {
   Cart build() {
     _restore();
     return Cart();
+  }
+
+  /// The order at another branch the customer moved to (the app calls it on every move): the items stay, at that branch's prices, and one it does not
+  /// serve goes (order_move.dart); what changed is said ([orderMoveProvider])
+  Future<void> followBranch(int branchId) async {
+    if (state.isEmpty) return;
+    try {
+      // Only what can be ordered there: a sold out item leaves the order as one the branch does not serve
+      final menu = (await ref.read(menuRepositoryProvider).getMenuItems(branchId: branchId))
+          .where((item) => item.isAvailable)
+          .toList();
+      // Moved again meanwhile: that move carries the order
+      if (ref.read(selectedBranchIdProvider) != branchId) return;
+      final move = moveLines(state.items, menu);
+      if (!move.changed) return;
+      setItems(move.items);
+      ref.read(orderMoveProvider.notifier).say(OrderMoveNotice(branchId, move));
+    } catch (e) {
+      // The menu could not be had: the order goes as it is, and the branch's own check of it says what is off
+      debugPrint('Moving the order: $e');
+    }
   }
 
   @override

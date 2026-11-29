@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../brand/brand_style.dart';
-import '../ui/ui.dart';
-import '../auth/auth_service.dart';
-import '../../features/settings/providers/settings_provider.dart';
-import '../../l10n/app_localizations.dart';
-import 'app_text.dart';
-import '../brand/brand_provider.dart';
+import '../../../core/brand/brand_style.dart';
+import '../../../core/ui/ui.dart';
+import '../../../core/auth/auth_service.dart';
+import '../../settings/providers/settings_provider.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../core/widgets/app_text.dart';
+import '../../../core/brand/brand_provider.dart';
 
 /// Ensures the user has a complete profile (name + phone) before proceeding.
 ///
