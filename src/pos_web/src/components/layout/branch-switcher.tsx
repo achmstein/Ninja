@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { Check, ChevronsUpDown, Headset } from 'lucide-react'
+import { BrandMark } from '@ninja/ui/brand-mark'
 import { Button } from '@ninja/ui/button'
 import {
   DropdownMenu,
@@ -15,7 +16,6 @@ import { useBranchStore } from '@/stores/branch-store'
 import { useBrandName } from '@/lib/brand'
 import { useLocalized, useT } from '@/lib/i18n'
 import { useCallCentre } from '@/hooks/use-call-centre'
-import { BrandMark } from '@/components/brand-mark'
 
 /**
  * Header branch switcher, same contract as admin_web's sidebar one: picking

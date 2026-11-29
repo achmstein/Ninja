@@ -8,6 +8,7 @@
     "./alert": "./src/alert.tsx",
     "./badge": "./src/badge.tsx",
     "./boot-splash": "./src/boot-splash.tsx",
+    "./brand-mark": "./src/brand-mark.tsx",
     "./button": "./src/button.tsx",
     "./card": "./src/card.tsx",
     "./checkbox": "./src/checkbox.tsx",

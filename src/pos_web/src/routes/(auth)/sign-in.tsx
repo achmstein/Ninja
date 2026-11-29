@@ -4,6 +4,7 @@ import { createFileRoute, useNavigate, useSearch } from '@tanstack/react-router'
 import { loginPageParams } from '@/config/oidc-config'
 import { Loader2, RefreshCw } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
+import { BrandMark } from '@ninja/ui/brand-mark'
 import { Button } from '@ninja/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@ninja/ui/card'
 import { PoweredBy } from '@ninja/ui/ninja-wordmark'
@@ -11,7 +12,6 @@ import { useTheme } from '@ninja/web-core/theme'
 import { useBrandName } from '@/lib/brand'
 import { useLanguage } from '@/lib/i18n'
 import { useT } from '@/lib/i18n'
-import { BrandMark } from '@/components/brand-mark'
 
 const searchSchema = z.object({
   redirect: z.string().optional(),
