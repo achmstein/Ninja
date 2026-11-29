@@ -1,28 +1,14 @@
-import 'package:ninja_app_core/models/localized_text.dart';
 import '../../../core/models/money.dart';
 import '../../orders/models/order.dart';
 export 'delivery_quote.dart';
 export 'known_address.dart';
+import 'package:ninja_models/delivery_line.dart';
+export 'package:ninja_models/delivery_line.dart';
 
 /// Where a delivery stands for the till, from the server's stage: nobody has
 /// it, a rider has it, the rider is bringing it back, it is back (the order
 /// to cancel), its cash is still out, or settled
 enum DeliveryLane { waiting, withRider, failed, returned, cashDue, done }
-
-/// One line of the bag, as the till reads it back to the rider
-class DeliveryLine {
-  final LocalizedText name;
-  final int units;
-  final LocalizedText? options;
-
-  const DeliveryLine({required this.name, required this.units, this.options});
-
-  factory DeliveryLine.fromJson(Map<String, dynamic> json) => DeliveryLine(
-        name: LocalizedText.parse(json['productName']),
-        units: toInt(json['units']),
-        options: LocalizedText.parseNullable(json['customizationsDescription']),
-      );
-}
 
 /// A delivery on the till's board (`GET /api/orders/deliveries`): the
 /// order, what to collect at the door, and where it goes

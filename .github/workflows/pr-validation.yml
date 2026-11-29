@@ -201,6 +201,9 @@ jobs:
           # What the till, kitchen and rider apps shared by copying
           - app: ninja_staff_ui
             codegen: false
+          # The models more than one app parses from the same answer
+          - app: ninja_models
+            codegen: false
     defaults:
       run:
         working-directory: src/${{ matrix.app }}

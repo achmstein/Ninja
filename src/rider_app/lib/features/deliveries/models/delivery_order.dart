@@ -1,4 +1,6 @@
 import 'package:ninja_app_core/models/localized_text.dart';
+import 'package:ninja_models/delivery_line.dart';
+export 'package:ninja_models/delivery_line.dart';
 
 /// Where a delivery has got to, as the server says it
 enum DeliveryStage {
@@ -58,23 +60,6 @@ DateTime? _time(Object? value) => value is String ? DateTime.tryParse(value)?.to
 String? _text(Object? value) {
   final text = value is String ? value.trim() : null;
   return text == null || text.isEmpty ? null : text;
-}
-
-/// One line of the order, as the rider checks the bag against it
-class DeliveryLine {
-  final LocalizedText name;
-  final int units;
-  final LocalizedText? options;
-  final String? instructions;
-
-  const DeliveryLine({required this.name, required this.units, this.options, this.instructions});
-
-  factory DeliveryLine.fromJson(Map<String, dynamic> json) => DeliveryLine(
-        name: LocalizedText.parse(json['productName']),
-        units: _num(json['units']).round(),
-        options: LocalizedText.parseNullable(json['customizationsDescription']),
-        instructions: _text(json['specialInstructions']),
-      );
 }
 
 /// A delivery given to this rider: whom it is for, where it goes, what is in

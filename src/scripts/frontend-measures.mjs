@@ -38,6 +38,7 @@ const FLUTTER_PACKAGES = [
   "ninja_app_core",
   "ninja_printing",
   "ninja_staff_ui",
+  "ninja_models",
 ];
 const MAX_LINES = 400;
 

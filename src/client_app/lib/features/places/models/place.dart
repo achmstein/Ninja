@@ -4,6 +4,8 @@ import '../../../core/ui/ui.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 export 'stay.dart';
 export 'place_scan.dart';
+import 'package:ninja_models/rate_option.dart';
+export 'package:ninja_models/rate_option.dart';
 
 /// What a place is, for icons and words. What it *does* comes from its
 /// tariff (a timed place has one), not from its kind.
@@ -179,22 +181,6 @@ class Reservation {
       seatedAt: json['seatedAt'] != null ? DateTime.parse(json['seatedAt'] as String) : null,
     );
   }
-}
-
-/// One way time at a place is charged: a room has "single" and "multi", a
-/// timed table usually one.
-class RateOption {
-  final String code;
-  final LocalizedText name;
-  final double hourlyRate;
-
-  const RateOption({required this.code, required this.name, required this.hourlyRate});
-
-  factory RateOption.fromJson(Map<String, dynamic> json) => RateOption(
-        code: json['code'] as String? ?? '',
-        name: LocalizedText.parse(json['name']),
-        hourlyRate: (json['hourlyRate'] as num?)?.toDouble() ?? 0,
-      );
 }
 
 List<RateOption> parseRateOptions(dynamic tariff) {

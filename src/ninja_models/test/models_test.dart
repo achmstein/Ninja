@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ninja_app_core/models/branch.dart';
-import 'package:ninja_app_core/models/localized_text.dart';
+import 'package:ninja_models/branch.dart';
+import 'package:ninja_models/localized_text.dart';
 
 void main() {
   const zamalek = Branch(id: 4, name: LocalizedText(en: 'Zamalek', ar: 'الزمالك'), displayOrder: 1, deliveryFee: 20);

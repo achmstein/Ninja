@@ -652,6 +652,13 @@ packages:
       relative: true
     source: path
     version: "1.0.0"
+  ninja_models:
+    dependency: transitive
+    description:
+      path: "../ninja_models"
+      relative: true
+    source: path
+    version: "1.0.0"
   ninja_printing:
     dependency: "direct main"
     description:

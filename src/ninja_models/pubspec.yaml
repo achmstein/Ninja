@@ -1,0 +1,21 @@
+name: ninja_models
+description: "The models more than one app parses from the same server answer: two-language text, a branch, a stay's members and segments, a place's rates, a delivery's lines (docs/frontend-architecture-plan.md, ninja_models)"
+publish_to: 'none'
+version: 1.0.0
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Immutable models with value equality and copyWith; the generated code is committed
+  # (*.freezed.dart): `dart run build_runner build` after changing one
+  freezed_annotation: ^3.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  build_runner: ^2.4.8
+  freezed: ^3.2.3
