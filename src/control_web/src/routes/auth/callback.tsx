@@ -1,42 +1,20 @@
-import { useEffect } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { Loader2 } from 'lucide-react'
-import { useAuth } from 'react-oidc-context'
-import { Button } from '@ninja/ui/button'
+import { AuthCallback } from '@ninja/ui/auth-callback'
 import { useT } from '@/lib/i18n'
 
 export const Route = createFileRoute('/auth/callback')({
-  component: AuthCallback,
+  component: Callback,
 })
 
-function AuthCallback() {
+function Callback() {
   const t = useT()
-  const auth = useAuth()
   const navigate = useNavigate()
-
-  useEffect(() => {
-    if (auth.isAuthenticated) {
-      const redirect = sessionStorage.getItem('auth_redirect')
-      sessionStorage.removeItem('auth_redirect')
-      navigate({ to: redirect || '/', replace: true })
-    }
-  }, [auth.isAuthenticated, navigate])
-
-  if (auth.error) {
-    return (
-      <div className='flex h-svh flex-col items-center justify-center gap-4'>
-        <h1 className='text-2xl font-bold'>{t('signInFailed')}</h1>
-        <p className='text-muted-foreground'>{auth.error.message}</p>
-        <Button size='lg' onClick={() => navigate({ to: '/sign-in', replace: true })}>
-          {t('retry')}
-        </Button>
-      </div>
-    )
-  }
-
   return (
-    <div className='flex h-svh items-center justify-center'>
-      <Loader2 className='h-8 w-8 animate-spin' />
-    </div>
+    <AuthCallback
+      failedTitle={t('signInFailed')}
+      retryLabel={t('retry')}
+      onSignedIn={(to) => navigate({ to, replace: true })}
+      onRetry={() => navigate({ to: '/sign-in', replace: true })}
+    />
   )
 }

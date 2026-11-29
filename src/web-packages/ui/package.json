@@ -6,6 +6,7 @@
   "description": "Components the web apps shared by copying: the Ninja wordmark, the boot splash and the shadcn primitives that were the same in several apps. TypeScript source; each app compiles it and lists src/ as a Tailwind source.",
   "exports": {
     "./alert": "./src/alert.tsx",
+    "./auth-callback": "./src/auth-callback.tsx",
     "./badge": "./src/badge.tsx",
     "./boot-splash": "./src/boot-splash.tsx",
     "./brand-mark": "./src/brand-mark.tsx",
@@ -47,7 +48,8 @@
     "@radix-ui/react-switch": "*",
     "class-variance-authority": "*",
     "lucide-react": "*",
-    "react": "*"
+    "react": "*",
+    "react-oidc-context": "*"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
