@@ -1,5 +1,5 @@
 import { toNumber } from '@/lib/money'
-import type { ReceiptPayment } from '@/features/receipt/receipt-sheet'
+import type { ReceiptPayment } from '@/features/receipts/receipt-sheet'
 import { ONLINE_TENDER, type TenderName } from '../tenders'
 
 /** Someone on this bill with an account, and what their share comes to. */

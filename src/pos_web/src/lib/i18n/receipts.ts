@@ -11,4 +11,8 @@ export const receiptsMessages = {
   searchReceiptNumber: { en: 'Receipt number', ar: 'رقم الإيصال' },
   noReceipts: { en: 'No receipts yet', ar: 'لا توجد إيصالات بعد' },
   receiptLoadFailed: { en: "Couldn't load this receipt.", ar: 'تعذّر تحميل هذا الإيصال.' },
+  billNotPaid: { en: 'Bill · not paid yet', ar: 'فاتورة · لم تُدفع بعد' },
+  taxNumber: { en: 'Tax no. {number}', ar: 'رقم ضريبي {number}' },
+  offlineReceiptNote: { en: 'Taken offline', ar: 'دون اتصال' },
+  kitchenChit: { en: 'Kitchen', ar: 'المطبخ' },
 }

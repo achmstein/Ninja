@@ -7,7 +7,7 @@ import 'package:ninja_app_core/theme/app_theme.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
 import '../../../core/layout/breakpoints.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../ticket/tenders.dart';
+import '../../tickets/tenders.dart';
 import '../models/shift.dart';
 import '../../../core/theme/type_roles.dart';
 

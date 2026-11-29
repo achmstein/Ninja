@@ -9,7 +9,7 @@ import '../orders/data/order_repository.dart';
 import '../places/providers/places_provider.dart';
 import '../places/stay_actions.dart';
 import '../places/status.dart';
-import '../ticket/dialogs/move_target_dialog.dart';
+import '../tickets/dialogs/move_target_dialog.dart';
 import '../tickets/models/move_lines.dart';
 import '../tickets/models/ticket_detail.dart';
 import '../tickets/providers/tickets_provider.dart';

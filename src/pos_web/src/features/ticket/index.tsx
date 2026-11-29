@@ -12,7 +12,7 @@ import { pendingForTicket, usePendingOrders } from '@/features/orders/use-pendin
 import { isRunning } from '@/features/places/status'
 import { useStay, useStayActions } from '@/features/places/use-places'
 import { printSheets } from '@/features/printing/print-sheets'
-import { type ReceiptPayment } from '@/features/receipt/receipt-sheet'
+import { type ReceiptPayment } from '@/features/receipts/receipt-sheet'
 import { saleTotal } from '@/features/sale/cart'
 import { totalWith } from '@/features/sending/bill'
 import { SendingLines } from '@/features/sending/sending-lines'

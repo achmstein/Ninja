@@ -7,7 +7,7 @@ import '../../../core/utils/bidi.dart';
 import '../../../l10n/app_localizations.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
 import '../../tickets/models/ticket_detail.dart';
-import '../../ticket/cancelled_line.dart';
+import '../../tickets/cancelled_line.dart';
 import '../bill_lines.dart';
 import '../bill_people.dart';
 import '../../../core/theme/type_roles.dart';

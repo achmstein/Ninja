@@ -6,7 +6,7 @@ import { toNumber } from '@/lib/money'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { pendingForTicket, usePendingOrders } from '@/features/orders/use-pending-orders'
 import { useStayActions } from '@/features/places/use-places'
-import { ReceiptSheet, type ReceiptPayment } from '@/features/receipt/receipt-sheet'
+import { ReceiptSheet, type ReceiptPayment } from '@/features/receipts/receipt-sheet'
 import { SettleDialog, type SettleOutcome } from '@/features/ticket/settle-dialog'
 import { useOnlinePayments } from '@/features/ticket/use-online-payments'
 

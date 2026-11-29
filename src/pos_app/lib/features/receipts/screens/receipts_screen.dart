@@ -11,7 +11,7 @@ import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../floor/widgets/bill_card.dart' show ticketTypeLabel;
-import '../../receipt/receipt_preview_dialog.dart';
+import '../sheets/receipt_preview_dialog.dart';
 import '../widgets/receipt_pane.dart';
 import '../../tickets/models/settled_ticket_summary.dart';
 import '../../../core/theme/type_roles.dart';

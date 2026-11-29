@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../../core/models/money.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../receipt/sheet_widgets.dart';
-import '../../ticket/tenders.dart';
+import '../../receipts/sheets/sheet_widgets.dart';
+import '../../tickets/tenders.dart';
 import '../models/shift.dart';
 import 'shift_report.dart' show drawerPartLabel, signedMoney;
 

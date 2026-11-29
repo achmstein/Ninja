@@ -5,7 +5,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
 import '../sale/providers/sale_provider.dart';
-import '../ticket/screens/settle_screen.dart';
+import '../tickets/screens/settle_screen.dart';
 import '../tickets/models/enums.dart';
 import '../tickets/models/pricing.dart';
 import '../tickets/models/ticket_detail.dart';

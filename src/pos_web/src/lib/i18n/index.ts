@@ -18,7 +18,6 @@ import { offlineMessages } from './offline'
 import { ordersMessages } from './orders'
 import { placesMessages } from './places'
 import { printingMessages } from './printing'
-import { receiptMessages } from './receipt'
 import { receiptsMessages } from './receipts'
 import { requestsMessages } from './requests'
 import { routesMessages } from './routes'
@@ -46,7 +45,6 @@ const dictionary = {
   ...ordersMessages,
   ...placesMessages,
   ...printingMessages,
-  ...receiptMessages,
   ...receiptsMessages,
   ...requestsMessages,
   ...routesMessages,

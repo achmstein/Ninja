@@ -7,7 +7,7 @@ import '../orders/models/order.dart';
 import '../orders/providers/pending_orders_provider.dart';
 import '../places/providers/places_provider.dart';
 import '../places/status.dart';
-import '../ticket/application/bill_landing.dart';
+import '../tickets/application/bill_landing.dart';
 import '../tickets/models/ticket_detail.dart';
 import '../tickets/providers/tickets_provider.dart';
 import '../tickets/data/tickets_repository.dart';

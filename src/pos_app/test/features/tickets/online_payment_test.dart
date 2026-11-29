@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pos_app/features/ticket/tenders.dart';
+import 'package:pos_app/features/tickets/tenders.dart';
 import 'package:pos_app/features/tickets/models/enums.dart';
 import 'package:pos_app/features/tickets/models/online_payment.dart';
 import 'package:pos_app/l10n/app_localizations_en.dart';

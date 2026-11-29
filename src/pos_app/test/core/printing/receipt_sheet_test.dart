@@ -5,7 +5,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import 'package:pos_app/core/models/money.dart';
 import 'package:ninja_printing/ninja_printing.dart';
-import 'package:pos_app/features/receipt/receipt_sheet.dart';
+import 'package:pos_app/features/receipts/sheets/receipt_sheet.dart';
 import 'package:pos_app/features/tickets/models/enums.dart';
 import 'package:pos_app/features/tickets/models/ticket_detail.dart';
 import 'package:pos_app/l10n/app_localizations.dart';

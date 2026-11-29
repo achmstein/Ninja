@@ -6,7 +6,7 @@ import 'package:ninja_app_core/theme/sizes.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/auth/auth_service.dart';
 import '../../l10n/app_localizations.dart';
-import '../ticket/dialogs/cancel_lines_dialog.dart';
+import '../tickets/dialogs/cancel_lines_dialog.dart';
 import '../tickets/models/ticket_detail.dart';
 import '../tickets/providers/tickets_provider.dart';
 import 'bill_lines.dart';

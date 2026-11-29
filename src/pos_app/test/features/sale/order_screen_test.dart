@@ -37,7 +37,7 @@ import 'package:pos_app/features/shifts/models/shift.dart';
 import 'package:pos_app/features/shifts/data/shifts_repository.dart';
 import 'package:pos_app/features/tables/models/dining_table.dart';
 import 'package:pos_app/features/tables/data/tables_repository.dart';
-import 'package:pos_app/features/ticket/dialogs/move_target_dialog.dart';
+import 'package:pos_app/features/tickets/dialogs/move_target_dialog.dart';
 import 'package:pos_app/features/tickets/models/enums.dart';
 import 'package:pos_app/features/tickets/models/move_lines.dart';
 import 'package:pos_app/features/tickets/models/online_payment.dart';

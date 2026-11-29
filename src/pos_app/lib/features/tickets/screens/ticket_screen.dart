@@ -1,0 +1,375 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forui/forui.dart';
+import 'package:go_router/go_router.dart';
+import 'package:ninja_app_core/theme/sizes.dart';
+import '../../../core/auth/auth_service.dart';
+import 'package:ninja_app_core/models/localized_text.dart';
+import '../../../core/services/branch_names.dart';
+import '../../sending/sending.dart';
+import '../../sending/sending_lines.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../floor/widgets/bill_card.dart' show ticketTypeLabel;
+import '../../orders/models/order.dart';
+import '../../orders/providers/pending_orders_provider.dart';
+import '../../places/providers/places_provider.dart';
+import '../../places/status.dart';
+import '../../places/widgets/stay_bar.dart';
+import '../../places/widgets/stay_members.dart';
+import '../../sale/bill_lines.dart';
+import '../models/online_payment.dart';
+import '../models/pricing.dart';
+import '../providers/online_payments_providers.dart';
+import '../widgets/online_payments_card.dart';
+import '../models/ticket_detail.dart';
+import '../providers/tickets_provider.dart';
+import '../models/tickets.dart';
+import '../lines.dart';
+import '../../../core/theme/type_roles.dart';
+import '../bill_sending.dart';
+import '../ticket_actions.dart';
+import '../widgets/ticket_header.dart';
+import '../widgets/ticket_lines.dart';
+import '../widgets/bill_record.dart';
+import '../widgets/ticket_action_bar.dart';
+import '../widgets/bill_states.dart';
+
+/// One bill: what is on it, who it was for, and the way to take the money.
+/// Arriving from the sale pad with `autoSettle`, the walk-in is standing at
+/// the till, so the settle dialog opens by itself — once, and only after
+/// the ticket is known to still be open.
+class TicketScreen extends ConsumerStatefulWidget {
+  final int ticketId;
+  final bool autoSettle;
+
+  /// Where Back goes: the floor, or the receipts list that opened this bill
+  final String backTo;
+
+  const TicketScreen({super.key, required this.ticketId, this.autoSettle = false, this.backTo = '/'});
+
+  @override
+  ConsumerState<TicketScreen> createState() => _TicketScreenState();
+}
+
+class _TicketScreenState extends ConsumerState<TicketScreen> with BillSending {
+  ProviderSubscription<AsyncValue<TicketDetail>>? _subscription;
+  bool _autoSettleConsumed = false;
+  bool _leaving = false;
+  bool _selecting = false;
+  final Set<int> _selected = {};
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _subscription = ref.listenManual(ticketProvider(widget.ticketId), _onTicket, fireImmediately: true);
+    followSending();
+  }
+
+  @override
+  void dispose() {
+    _subscription?.close();
+    super.dispose();
+  }
+
+  @override
+  int get billId => widget.ticketId;
+
+  void _onTicket(AsyncValue<TicketDetail>? previous, AsyncValue<TicketDetail> next) {
+    // Gone: an empty room ticket auto-discarded when its session ended, or
+    // any ticket deleted out from under the screen. A 404 is the only honest
+    // signal that the bill no longer exists — hand the cashier back.
+    if (next.error is TicketNotFound) {
+      _leave();
+      return;
+    }
+    final ticket = next.value;
+    if (ticket == null || !widget.autoSettle || _autoSettleConsumed) return;
+    _autoSettleConsumed = true;
+    if (!ticket.isOpen) return;
+    // The listener may fire during initState; the dialog needs a frame
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _actions.settle(ticket);
+    });
+  }
+
+  void _leave() {
+    if (_leaving) return;
+    _leaving = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.go(widget.backTo);
+    });
+  }
+
+  TicketActions get _actions => TicketActions(ref, context, widget.ticketId, onBusy: _setBusy);
+
+  void _toggleSelecting() => setState(() {
+        _selecting = !_selecting;
+        _selected.clear();
+      });
+
+  void _toggleLine(int id) => setState(() {
+        if (!_selected.remove(id)) _selected.add(id);
+      });
+
+  void _setBusy(bool busy) {
+    if (mounted) setState(() => _busy = busy);
+  }
+
+  void _stopSelecting() {
+    if (!mounted) return;
+    setState(() {
+      _selecting = false;
+      _selected.clear();
+    });
+  }
+
+  /// The selected lines go to another bill (one list of every place they
+  /// can go), and the till follows them there. Shared with the order screen
+  /// (sale/bill_lines)
+  Future<void> _move(TicketDetail ticket) async {
+    final to = await movePickedLines(context, ref, ticket, {..._selected}, onBusy: _setBusy);
+    if (to == null || !mounted) return;
+    _stopSelecting();
+    context.go('/ticket/${to.ticketId}');
+  }
+
+  /// The selected lines are told whose they are: a whole order through
+  /// Ordering, part of one as a snapshot on just those lines (sale/bill_lines)
+  Future<void> _assign(TicketDetail ticket) async {
+    final named = await assignPickedLines(context, ref, ticket, {..._selected}, onBusy: _setBusy);
+    if (named) _stopSelecting();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final l10n = AppLocalizations.of(context)!;
+    final async = ref.watch(ticketProvider(widget.ticketId));
+    // Voiding and refunding are Owner-only (the server enforces the same rule)
+    final isOwner = ref.watch(authServiceProvider.select((s) => s.isOwner));
+    // Online payments: what guests paid, or are paying, from their phones
+    final online = ref.watch(onlinePaymentsProvider(widget.ticketId)).value ?? const <OnlinePaymentView>[];
+    // A payment that just landed may have settled the bill by itself
+    ref.listen(onlinePaymentsProvider(widget.ticketId), (previous, next) {
+      final before = previous?.value?.where((p) => p.isPaid).length ?? 0;
+      final after = next.value?.where((p) => p.isPaid).length ?? 0;
+      if (after != before) ref.invalidate(ticketProvider(widget.ticketId));
+    });
+
+    // Redirecting to the floor — don't flash the stale bill on the way out
+    if (async.error is TicketNotFound || _leaving) return const SizedBox.shrink();
+
+    // A refresh keeps the last bill on screen; only the first load is blank
+    final ticket = async.value;
+    if (ticket == null) {
+      return async.isLoading ? const TicketSkeleton() : BillNotFound(l10n: l10n, backTo: widget.backTo);
+    }
+
+    final lines = ticket.lines;
+    final sends = ticket.isOpen ? sendsFor(ref.watch(sendingProvider)) : const <Sending>[];
+    revealSends(sends.length);
+    final onTheirWay = sends.where((s) => s.status != SendStatus.failed).toList();
+    final landed = ref.watch(landedOrdersProvider);
+    // App orders for this table or session that have not been accepted yet —
+    // they are not on the bill until someone taps Confirm
+    final waiting = ticket.isOpen
+        ? pendingForTicket(ref.watch(pendingOrdersProvider).value ?? const [], sessionId: ticket.sessionId, placeId: ticket.placeId)
+        : const <Order>[];
+    // A room ticket's time only lands when its session ends, so the screen
+    // shows the running clock and guards the settle until then. The session
+    // is read by id, not off the active list: once it has ended the bill is
+    // still open, and the people in the room are still its account holders
+    final sessionAsync = ticket.isOpen && ticket.sessionId != null ? ref.watch(stayProvider(ticket.sessionId!)) : null;
+    final session = sessionAsync?.value;
+    // A room ticket whose session hasn't arrived yet: shimmer the room card in
+    // its place rather than showing nothing until it lands.
+    final sessionLoading = sessionAsync != null && !sessionAsync.hasValue;
+    final activeSession = session != null && session.isRunning ? session : null;
+    // Ended, bill still open: the time has landed and the roster stays
+    // editable so every share can find its tab
+    final endedSession = session != null && !session.isRunning ? session : null;
+    final groups = groupLinesByCustomer(lines);
+    final shared = !(groups.length == 1 && groups.single.unattributed);
+    // Selecting moves individual lines to another ticket, so the rounds
+    // come back apart the moment the cashier is choosing between them
+    final selecting = _selecting && !ticket.isSettled;
+    List<TicketLineView> shown(List<TicketLineView> source) => selecting ? source : mergeIdenticalLines(source);
+
+    // The place is the headline: a cashier arrives here from a tile that
+    // said "Table 1" and is standing in front of that table. The kind of
+    // place is only spelled out when the name does not already say it —
+    // the fallback for a counter ticket, which has no name of its own.
+    final typeLabel = ticketTypeLabel(l10n, ticket.type);
+    final placeName = ticket.locationName?.localized(context) ?? '';
+    final location = placeName.isNotEmpty ? placeName : typeLabel;
+    final title = placeName.isNotEmpty ? placeName : (ticket.label ?? typeLabel);
+
+    final canDiscard = canDiscardBill(ticket, sendsCount: sends.length);
+    final canVoid = !canDiscard && isOwner;
+
+    // The bill on the start side, the panel on the end side, ruled off like
+    // the sale pad: the room (its clock, rate, people, the way to end it)
+    // and the money with what is done with it stay in view however long
+    // the bill grows. A narrow screen stacks the room over the bill and
+    // keeps the money at the foot.
+    final size = MediaQuery.sizeOf(context);
+    final wide = size.width >= 900;
+    final rule = BorderSide(color: theme.colors.border);
+
+    final header = Container(
+      height: Sizes.header,
+      padding: const EdgeInsets.symmetric(horizontal: Sizes.gap, vertical: Sizes.gapSm),
+      decoration: BoxDecoration(border: Border(bottom: rule)),
+      child: TicketHeader(
+        ticket: ticket,
+        title: title,
+        backTo: widget.backTo,
+        selecting: _selecting,
+        canSelect: lines.isNotEmpty,
+        canDiscard: canDiscard,
+        canVoid: canVoid,
+        onToggleSelecting: _toggleSelecting,
+        onDiscard: _actions.discard,
+        onVoid: () => _actions.voidGuarded(activeSession),
+        onDiscount: () => _actions.discount(ticket),
+      ),
+    );
+
+    // The room, while there is one: running, its whole card; ended with the
+    // bill still open, the time it came to where the clock stood (its money
+    // is a line on the bill now), and the people, still editable so every
+    // share finds its tab
+    final room = <Widget>[
+      if (sessionLoading) const StayPanelSkeleton(),
+      if (activeSession != null) StayBar(session: activeSession, panel: true),
+      if (endedSession != null) ...[
+        EndedTimeCard(session: endedSession),
+        const SizedBox(height: Sizes.gapXl),
+        TypeLabel(l10n.inTheRoom),
+        const SizedBox(height: Sizes.gapSm),
+        StayMembers(session: endedSession),
+      ],
+    ];
+
+    final bill = <Widget>[
+      // Who took it, only when another branch did (a phone order sent here):
+      // why a bill nobody here rang up is on the floor, and whom to ask.
+      // Taken here, everyone on shift knows, and the line was noise
+      if ((ticket.takenBy ?? '').isNotEmpty && ticket.takenAtBranchId != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: Sizes.gap),
+          child: Text(
+            l10n.takenByAt(ticket.takenBy!, branchNameOf(ref.watch(allBranchesProvider).value, ticket.takenAtBranchId, context)),
+            style: theme.type.detail.copyWith(color: theme.colors.mutedForeground),
+          ),
+        ),
+      // Confirmed here, they land on this bill — which is why the guard
+      // stops a settle while any are still waiting
+      if (waiting.isNotEmpty) ...[
+        WaitingOrdersCard(orders: waiting),
+        const SizedBox(height: Sizes.gapLg),
+      ],
+      if (lines.isEmpty)
+        // Nothing to say while a session runs: the clock in the panel is the
+        // bill so far; nor while lines are on their way
+        if (activeSession == null && sends.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 64),
+            child: Text(l10n.emptyTicket,
+                textAlign: TextAlign.center, style: theme.type.body.copyWith(color: theme.colors.mutedForeground)),
+          )
+        else
+          const SizedBox.shrink()
+      else if (!shared)
+        BillLineList(lines: shown(lines), selecting: selecting, selected: _selected, onToggle: _toggleLine, landed: landed)
+      else
+        BillLineGroups(
+          groups: groups,
+          location: location,
+          shown: shown,
+          selecting: selecting,
+          selected: _selected,
+          onToggle: _toggleLine,
+          landed: landed,
+        ),
+      KeyedSubtree(key: sendingKey, child: SendingLines(sends: sends)),
+      if (online.isNotEmpty && !ticket.isVoided) ...[
+        const SizedBox(height: Sizes.gapLg),
+        OnlinePaymentsCard(
+          ticket: ticket,
+          payments: online,
+          onRefund: _busy ? null : _actions.refundOnline,
+          onRelease: _busy ? null : _actions.releaseOnline,
+        ),
+      ],
+      if (ticket.isVoided) ...[
+        const SizedBox(height: Sizes.gapLg),
+        VoidTombstone(ticket: ticket),
+      ],
+      BillRecord(ticket: ticket),
+    ];
+
+    // Every bill is laid out the same: the header across the top, the money
+    // and what is done with it in the bar across the foot, so Settle, the
+    // Select actions and Print are always in the same place. A room adds
+    // only its panel (the clock, the rate, the people, the way to end it)
+    // beside the lines; a narrow screen puts it over them.
+    final withPanel = wide && room.isNotEmpty;
+
+    final foot = TicketActionBar(
+      ticket: ticket,
+      activeSession: activeSession,
+      selecting: selecting,
+      selectedCount: _selected.length,
+      busy: _busy,
+      canRefund: isOwner && ticket.refundedTotal < ticket.total,
+      paidOnline: online.paidOnline,
+      total: onTheirWay.isEmpty ? ticket.total : totalWith(ticket, onTheirWay.fold(0, (sum, s) => sum + s.total)),
+      confirming: onTheirWay.isNotEmpty,
+      // Not while a guest is at the provider's checkout, nor before every
+      // line charged here is in: the money is never taken against a bill the
+      // server has not got all of
+      onSettle: lines.isEmpty || online.anyPending || sends.isNotEmpty
+          ? null
+          : () => _actions.settle(ticket, waiting: waiting, activeSession: activeSession, members: session?.members ?? const []),
+      onPrint: () => _actions.print(ticket),
+      onRefund: () => _actions.refund(ticket),
+      onAssign: () => _assign(ticket),
+      onMove: () => _move(ticket),
+    );
+
+    Widget scroll(List<Widget> children) => SingleChildScrollView(
+          padding: const EdgeInsets.all(Sizes.gapLg),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+        );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        header,
+        Expanded(
+          child: withPanel
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: scroll(bill)),
+                    Container(
+                      width: size.width >= 1280 ? 380 : 340,
+                      // A light tint: the room's own surface beside the bill, not more of its list
+                      decoration: BoxDecoration(
+                        color: theme.colors.muted.withValues(alpha: 0.4),
+                        border: BorderDirectional(start: rule),
+                      ),
+                      child: scroll(room),
+                    ),
+                  ],
+                )
+              : scroll([...room, if (room.isNotEmpty) const SizedBox(height: Sizes.gapXl), ...bill]),
+        ),
+        foot,
+      ],
+    );
+  }
+}

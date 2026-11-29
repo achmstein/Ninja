@@ -13,7 +13,7 @@ import '../../../core/widgets/numeric_keypad.dart';
 import '../../../core/widgets/pos_dialog.dart';
 import '../../../core/widgets/pos_toast.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../ticket/tenders.dart';
+import '../../tickets/tenders.dart';
 import '../../tickets/models/enums.dart';
 import '../bill_payers.dart';
 import '../../../core/theme/type_roles.dart';

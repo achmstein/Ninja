@@ -17,7 +17,7 @@ import '../call_centre/call_centre_mode.dart';
 import '../deliveries/delivery_errors.dart';
 import '../deliveries/providers/deliveries_provider.dart';
 import '../deliveries/widgets/delivery_form_dialog.dart';
-import '../ticket/screens/settle_screen.dart';
+import '../tickets/screens/settle_screen.dart';
 import '../tickets/models/pricing.dart';
 import '../tickets/providers/pricing_provider.dart';
 import '../tickets/providers/tickets_provider.dart';

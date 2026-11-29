@@ -8,7 +8,7 @@ import '../floor/widgets/bill_card.dart' show ticketTypeLabel;
 import '../orders/models/order.dart';
 import '../places/models/place.dart';
 import '../places/stay_actions.dart';
-import '../ticket/screens/settle_screen.dart';
+import '../tickets/screens/settle_screen.dart';
 import '../tickets/models/online_payment.dart';
 import '../tickets/models/ticket_detail.dart';
 import '../tickets/data/online_payments_repository.dart';

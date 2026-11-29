@@ -1,4 +1,4 @@
-import '../ticket/lines.dart';
+import '../tickets/lines.dart';
 import '../tickets/models/ticket_detail.dart';
 import 'models/sale_line.dart';
 

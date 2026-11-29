@@ -6,7 +6,7 @@ import '../../../core/models/money.dart';
 import '../../sending/sending.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../places/models/place.dart';
-import '../../ticket/dialogs/discount_dialog.dart';
+import '../../tickets/dialogs/discount_dialog.dart';
 import '../../tickets/models/ticket_detail.dart';
 import '../../../core/theme/type_roles.dart';
 

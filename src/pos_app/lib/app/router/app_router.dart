@@ -18,7 +18,7 @@ import '../../features/settings/screens/settings_screen.dart';
 import '../../features/shifts/screens/shift_detail_screen.dart';
 import '../../features/shifts/screens/shift_history_screen.dart';
 import '../../features/shifts/screens/shift_screen.dart';
-import '../../features/ticket/screens/ticket_screen.dart';
+import '../../features/tickets/screens/ticket_screen.dart';
 import '../../features/sending/sending_ticket_screen.dart';
 
 /// What shows while the till reads its session and business: Ninja's own

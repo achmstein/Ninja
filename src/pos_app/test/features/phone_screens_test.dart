@@ -14,7 +14,7 @@ import 'package:pos_app/features/offline/offline_sale.dart';
 import 'package:pos_app/features/availability/screens/availability_screen.dart';
 import 'package:pos_app/features/catalog/models/catalog_item.dart';
 import 'package:pos_app/features/catalog/data/catalog_repository.dart';
-import 'package:pos_app/features/receipt/receipt_preview_dialog.dart';
+import 'package:pos_app/features/receipts/sheets/receipt_preview_dialog.dart';
 import 'package:pos_app/features/receipts/screens/receipts_screen.dart';
 import 'package:pos_app/features/settings/screens/settings_screen.dart';
 import 'package:pos_app/features/tickets/models/enums.dart';
