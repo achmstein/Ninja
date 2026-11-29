@@ -20,8 +20,14 @@ dependencies:
   uuid: ^4.3.3
   signalr_netcore: ^1.3.7
   audioplayers: ^6.1.0
+  # Immutable models with value equality and copyWith (docs/frontend-architecture-plan.md, "Models")
+  freezed_annotation: ^3.1.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  # The models' generated code is committed (lib/models/*.freezed.dart): `dart run build_runner build`
+  # after changing one; the apps need no generation for it
+  build_runner: ^2.4.8
+  freezed: ^3.2.3

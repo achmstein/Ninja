@@ -1,56 +1,45 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'localized_text.dart';
 
-class Branch {
-  final int id;
-  final LocalizedText name;
-  final LocalizedText? address;
-  final String? phone;
-  final int displayOrder;
-  final String dayStartTime;
-  final String dayEndTime;
-  final bool isOrderingEnabled;
-  final bool isReservationsEnabled;
-  /// Printed on receipts, when the branch has one
-  final String? taxNumber;
+part 'branch.freezed.dart';
 
-  /// The line under the receipt; the app's own thank-you when empty
-  final LocalizedText? receiptFooter;
+/// A branch of the business, as the server lists it: its name and address, its business day,
+/// what it takes (orders, reservations, deliveries and on what terms) and where it is
+@freezed
+abstract class Branch with _$Branch {
+  const Branch._();
 
-  /// Whether the branch is open to customers at all (a closed one is still listed, said so)
-  final bool isActive;
+  const factory Branch({
+    required int id,
+    required LocalizedText name,
+    LocalizedText? address,
+    String? phone,
+    required int displayOrder,
+    @Default('17:00') String dayStartTime,
+    @Default('05:00') String dayEndTime,
+    @Default(true) bool isOrderingEnabled,
+    @Default(true) bool isReservationsEnabled,
 
-  /// The branch's point, when the owner put it on the map
-  final double? latitude;
-  final double? longitude;
+    /// Printed on receipts, when the branch has one
+    String? taxNumber,
 
-  /// The branch's delivery terms: whether it delivers, how far, its fee and minimum, and whether only signed-in customers may order one
-  final bool isDeliveryEnabled;
-  final double? deliveryRadiusKm;
-  final double deliveryFee;
-  final double deliveryMinimumOrder;
-  final bool requireSignInForDelivery;
+    /// The line under the receipt; the app's own thank-you when empty
+    LocalizedText? receiptFooter,
 
-  const Branch({
-    required this.id,
-    required this.name,
-    this.address,
-    this.phone,
-    required this.displayOrder,
-    this.dayStartTime = '17:00',
-    this.dayEndTime = '05:00',
-    this.isOrderingEnabled = true,
-    this.isReservationsEnabled = true,
-    this.taxNumber,
-    this.receiptFooter,
-    this.isActive = true,
-    this.latitude,
-    this.longitude,
-    this.isDeliveryEnabled = false,
-    this.deliveryRadiusKm,
-    this.deliveryFee = 0,
-    this.deliveryMinimumOrder = 0,
-    this.requireSignInForDelivery = false,
-  });
+    /// Whether the branch is open to customers at all (a closed one is still listed, said so)
+    @Default(true) bool isActive,
+
+    /// The branch's point, when the owner put it on the map
+    double? latitude,
+    double? longitude,
+
+    /// The branch's delivery terms: whether it delivers, how far, its fee and minimum, and whether only signed-in customers may order one
+    @Default(false) bool isDeliveryEnabled,
+    double? deliveryRadiusKm,
+    @Default(0) double deliveryFee,
+    @Default(0) double deliveryMinimumOrder,
+    @Default(false) bool requireSignInForDelivery,
+  }) = _Branch;
 
   /// Where the branch is, for the distance to it and the way there; null when the owner gave it no point
   ({double lat, double lng})? get point => latitude != null && longitude != null ? (lat: latitude!, lng: longitude!) : null;

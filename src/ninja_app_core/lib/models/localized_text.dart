@@ -1,17 +1,23 @@
 import 'package:flutter/widgets.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'localized_text.freezed.dart';
 
 /// Text the business writes in its own languages: English, Arabic or both.
 /// A business that works in one language fills only that side and the other is
 /// null, so each side means what its name says. Reading answers in the asked
 /// language and falls back to the other one; an empty side counts as missing.
-class LocalizedText {
-  /// English text; null when the business writes this in Arabic only
-  final String? en;
+@freezed
+abstract class LocalizedText with _$LocalizedText {
+  const LocalizedText._();
 
-  /// Arabic text; null when the business writes this in English only
-  final String? ar;
+  const factory LocalizedText({
+    /// English text; null when the business writes this in Arabic only
+    String? en,
 
-  const LocalizedText({this.en, this.ar});
+    /// Arabic text; null when the business writes this in English only
+    String? ar,
+  }) = _LocalizedText;
 
   /// Create from JSON map; a blank side is null
   factory LocalizedText.fromJson(Map<String, dynamic> json) {
@@ -94,15 +100,6 @@ class LocalizedText {
 
   @override
   String toString() => primary;
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-    return other is LocalizedText && other.en == en && other.ar == ar;
-  }
-
-  @override
-  int get hashCode => (en?.hashCode ?? 0) ^ (ar?.hashCode ?? 0);
 }
 
 /// Extension to easily get localized text from context
