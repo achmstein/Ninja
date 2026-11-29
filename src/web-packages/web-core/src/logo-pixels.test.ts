@@ -10,7 +10,7 @@ import {
   needsAdapting,
   removeBackground,
   type Pixels,
-} from './logo-cleanup'
+} from './logo-pixels'
 
 type Rgba = [number, number, number, number]
 const WHITE: Rgba = [255, 255, 255, 255]
