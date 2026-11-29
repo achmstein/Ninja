@@ -1,6 +1,6 @@
 import { ArrowLeft } from 'lucide-react'
+import { Button } from '@ninja/ui/button'
 import { useT } from '@/lib/i18n'
-import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 
 /** A column down the middle: across a whole tablet a row would run from one edge to the other */

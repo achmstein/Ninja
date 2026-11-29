@@ -1,10 +1,12 @@
 import { useEffect } from 'react'
 import { Banknote, Loader2, Minus, Plus, User } from 'lucide-react'
 import type { TicketDetail } from '@ninja/api/sales/types.gen'
+import { Button } from '@ninja/ui/button'
+import { Input } from '@ninja/ui/input'
+import { Label } from '@ninja/ui/label'
 import { useLocalized, useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -13,8 +15,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { useRefund } from './use-refund'
 
 type RefundDialogProps = {

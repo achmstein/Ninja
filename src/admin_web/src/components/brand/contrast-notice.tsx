@@ -1,7 +1,7 @@
 import { TriangleAlert } from 'lucide-react'
+import { Alert, AlertDescription, AlertTitle } from '@ninja/ui/alert'
 import { contrastIssues, MIN_CONTRAST, type BrandThemeInput, type ContrastIssue } from '@/lib/brand-theme'
 import { useT, type TranslationKey } from '@/lib/i18n'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 
 const PAIR_LABEL: Record<ContrastIssue['pair'], TranslationKey> = {
   foreground: 'contrastOnPage',

@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
 import { type RowData } from '@tanstack/react-table'
 import { X } from 'lucide-react'
+import { Separator } from '@ninja/ui/separator'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Separator } from '@/components/ui/separator'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { type AppTable } from './features'
 

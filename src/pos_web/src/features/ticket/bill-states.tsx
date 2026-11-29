@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
+import { Button } from '@ninja/ui/button'
 import { useT } from '@/lib/i18n'
-import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 

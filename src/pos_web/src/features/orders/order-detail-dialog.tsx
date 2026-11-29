@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Check, CircleAlert, MessageSquare, RefreshCw, ShieldQuestion, UserX, X } from 'lucide-react'
 import type { OrderSummary } from '@ninja/api/ordering/types.gen'
+import { Button } from '@ninja/ui/button'
+import { Separator } from '@ninja/ui/separator'
 import { useLocalized, useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
 import { phoneInText } from '@/lib/phone'
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -15,7 +16,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { DeliveryDetails, DeliveryFeeRow } from '@/features/deliveries/delivery-details'
 import { getOrderOptions } from './api/queries'

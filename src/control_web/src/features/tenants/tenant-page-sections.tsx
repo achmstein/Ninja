@@ -16,6 +16,15 @@ import {
   DatabaseZap,
   ImagePlus,
 } from 'lucide-react'
+import { Badge } from '@ninja/ui/badge'
+import { Button } from '@ninja/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@ninja/ui/dropdown-menu'
 import {
   canBringBack,
   canConvert,
@@ -31,15 +40,6 @@ import {
   planLabelKey,
   subscriptionStatus,
 } from '@/lib/tenant'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import { Spinner } from '@/components/ui/spinner'
 import { PageHeader } from '@/components/page-header'
 import { KindBadge, StatusBadge, SubscriptionBadge, UpdateBadge } from '@/components/tenant-badges'

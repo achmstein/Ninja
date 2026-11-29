@@ -1,8 +1,8 @@
 import type { ShiftView } from '@ninja/api/sales/types.gen'
+import { Badge } from '@ninja/ui/badge'
 import { useLocale, useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
 import { cn } from '@/lib/utils'
-import { Badge } from '@/components/ui/badge'
 import { tenderLabelKey } from '@/features/ticket/tenders'
 import { drawerFormula } from './drawer'
 

@@ -1,15 +1,15 @@
 import { ArrowDownIcon, ArrowUpIcon, CaretSortIcon, EyeNoneIcon } from '@radix-ui/react-icons'
 import { type RowData } from '@tanstack/react-table'
-import { useT } from '@/lib/i18n'
-import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+} from '@ninja/ui/dropdown-menu'
+import { useT } from '@/lib/i18n'
+import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
 import { type AppColumn } from './features'
 
 type DataTableColumnHeaderProps<TData extends RowData, TValue> = React.HTMLAttributes<HTMLDivElement> & {

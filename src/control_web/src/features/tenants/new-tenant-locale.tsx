@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react'
 import { Check, ChevronsUpDown } from 'lucide-react'
+import { Button } from '@ninja/ui/button'
+import { Label } from '@ninja/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ninja/ui/select'
 import { useT } from '@/lib/i18n'
 import type { Language } from '@/lib/language'
 import { COUNTRIES, CURRENCIES, CURRENCY_LABELS, allTimeZones, countryOf, type Country } from '@/lib/locale'
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
-import { Label } from '@/components/ui/label'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 
 export type LocaleValue = {

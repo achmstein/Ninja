@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Check, Truck } from 'lucide-react'
 import type { CourierProviderView } from '@ninja/api/ordering/types.gen'
+import { Button } from '@ninja/ui/button'
+import { Input } from '@ninja/ui/input'
+import { Label } from '@ninja/ui/label'
 import { useT } from '@/lib/i18n'
 import { toNumber, useMoney } from '@/lib/money'
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { useCourierProviders, useDeliveryActions, type BoardDelivery } from './use-deliveries'
 
 /**

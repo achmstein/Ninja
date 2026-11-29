@@ -10,12 +10,12 @@ import {
   History,
   Lock,
 } from 'lucide-react'
+import { Badge } from '@ninja/ui/badge'
+import { Button } from '@ninja/ui/button'
+import { Separator } from '@ninja/ui/separator'
 import { useLanguage, useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { useNetworkStatus } from '@/lib/network-status'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CloseShiftDialog } from './close-shift-dialog'
 import { MovementDialog, type MovementDirection } from './movement-dialog'

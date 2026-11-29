@@ -3,8 +3,8 @@ import { createFileRoute, Outlet, useNavigate, useRouter } from '@tanstack/react
 import { getRealmRoles } from '@/config/oidc-config'
 import { Loader2 } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
+import { Button } from '@ninja/ui/button'
 import { useT } from '@/lib/i18n'
-import { Button } from '@/components/ui/button'
 import { AppHeader } from '@/components/layout/app-header'
 
 // Everything the control panel calls is covered by Control.API's "Platform"

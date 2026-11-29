@@ -1,8 +1,8 @@
 import { type LocalizedText } from '@ninja/api/inventory'
+import { Input } from '@ninja/ui/input'
 import { useLocalized, useT } from '@/lib/i18n'
 import { formatEgp, toNumber } from '@/lib/money'
 import { cn } from '@/lib/utils'
-import { Input } from '@/components/ui/input'
 import { costChange, unitLabel } from '../format'
 import { type Amounts } from '../lines'
 

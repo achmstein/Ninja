@@ -1,9 +1,9 @@
 import type { Ref } from 'react'
 import { AlertTriangle, RotateCw, Trash2 } from 'lucide-react'
+import { Button } from '@ninja/ui/button'
 import { useLanguage, useT } from '@/lib/i18n'
 import { useMoney } from '@/lib/money'
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
 import type { SaleLine } from '@/features/sale/cart'
 import { dropSend, sendOrder, type Sending } from './sending'
 

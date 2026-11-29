@@ -3,11 +3,24 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Components the staff apps shared by copying: the Ninja wordmark, the boot splash. TypeScript source; each app compiles it and lists src/ as a Tailwind source.",
+  "description": "Components the web apps shared by copying: the Ninja wordmark, the boot splash and the shadcn primitives that were the same in several apps. TypeScript source; each app compiles it and lists src/ as a Tailwind source.",
   "exports": {
+    "./alert": "./src/alert.tsx",
+    "./badge": "./src/badge.tsx",
     "./boot-splash": "./src/boot-splash.tsx",
+    "./button": "./src/button.tsx",
+    "./card": "./src/card.tsx",
+    "./checkbox": "./src/checkbox.tsx",
+    "./dialog": "./src/dialog.tsx",
+    "./dropdown-menu": "./src/dropdown-menu.tsx",
+    "./input": "./src/input.tsx",
+    "./label": "./src/label.tsx",
     "./ninja-wordmark": "./src/ninja-wordmark.tsx",
-    "./platform": "./src/platform.ts"
+    "./platform": "./src/platform.ts",
+    "./scroll-area": "./src/scroll-area.tsx",
+    "./select": "./src/select.tsx",
+    "./separator": "./src/separator.tsx",
+    "./switch": "./src/switch.tsx"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -20,6 +33,17 @@
     "@ninja/web-core": "*"
   },
   "peerDependencies": {
+    "@radix-ui/react-checkbox": "*",
+    "@radix-ui/react-dialog": "*",
+    "@radix-ui/react-dropdown-menu": "*",
+    "@radix-ui/react-label": "*",
+    "@radix-ui/react-scroll-area": "*",
+    "@radix-ui/react-select": "*",
+    "@radix-ui/react-separator": "*",
+    "@radix-ui/react-slot": "*",
+    "@radix-ui/react-switch": "*",
+    "class-variance-authority": "*",
+    "lucide-react": "*",
     "react": "*"
   },
   "devDependencies": {

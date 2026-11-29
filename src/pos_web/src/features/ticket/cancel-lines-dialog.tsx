@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query'
 import { Minus, Plus } from 'lucide-react'
 import type { TicketLineView } from '@ninja/api/sales/types.gen'
+import { Button } from '@ninja/ui/button'
+import { Input } from '@ninja/ui/input'
 import { useFeatures } from '@/lib/brand'
 import { handleServerError } from '@/lib/handle-server-error'
 import { useLocalized, useT } from '@/lib/i18n'
 import { toNumber, useMoney } from '@/lib/money'
 import { defaultDispositionFor, orderIdsOn, type StockDisposition } from '@/lib/stock-disposition'
 import { toast } from '@/lib/toast'
-import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -17,7 +18,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
 import { StockDispositionChoice } from '@/components/stock-disposition-choice'
 import { cancelTicketLinesMutation } from './api/mutations'
 import { getOrderOptions } from './api/queries'

@@ -1,5 +1,5 @@
+import { Label } from '@ninja/ui/label'
 import { useT } from '@/lib/i18n'
-import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 
 /**

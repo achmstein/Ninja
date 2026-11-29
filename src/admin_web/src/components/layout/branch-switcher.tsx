@@ -1,10 +1,6 @@
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Check, ChevronsUpDown } from 'lucide-react'
-import { useAllowedBranches } from '@ninja/web-core/branches'
-import { useBranchStore } from '@/stores/branch-store'
-import { useBrandName } from '@/lib/brand'
-import { useLocalized, useT } from '@/lib/i18n'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,7 +8,11 @@ import {
   DropdownMenuLabel,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+} from '@ninja/ui/dropdown-menu'
+import { useAllowedBranches } from '@ninja/web-core/branches'
+import { useBranchStore } from '@/stores/branch-store'
+import { useBrandName } from '@/lib/brand'
+import { useLocalized, useT } from '@/lib/i18n'
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/components/ui/sidebar'
 import { LogoSlot } from './logo-slot'
 

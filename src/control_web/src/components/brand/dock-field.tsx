@@ -1,5 +1,5 @@
+import { Label } from '@ninja/ui/label'
 import { useT } from '@/lib/i18n'
-import { Label } from '@/components/ui/label'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { DEFAULT_COLOR } from './color-field'
 

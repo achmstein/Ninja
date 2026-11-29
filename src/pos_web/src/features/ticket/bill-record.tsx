@@ -1,8 +1,8 @@
 import { Ban } from 'lucide-react'
 import type { TicketDetail } from '@ninja/api/sales'
+import { Button } from '@ninja/ui/button'
 import { useLocale, useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
-import { Button } from '@/components/ui/button'
 import { CORRECTABLE_TENDERS, type TenderFix } from './change-tender-dialog'
 import { tenderLabelKey } from './tenders'
 

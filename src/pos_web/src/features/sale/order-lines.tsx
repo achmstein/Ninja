@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 import { Check, Minus, Plus, Trash2 } from 'lucide-react'
 import type { TicketLineView } from '@ninja/api/sales/types.gen'
+import { Button } from '@ninja/ui/button'
 import { useLanguage, useLocalized, useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
 import { CancelledNote, mergeIdenticalLines, PAID_DIM, PaidTag } from '@/features/ticket/bill-lines'
 import { lineKey, type SaleLine } from './cart'
 

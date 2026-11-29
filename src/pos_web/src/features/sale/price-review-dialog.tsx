@@ -1,7 +1,7 @@
 import { AlertTriangle, ArrowRightLeft } from 'lucide-react'
+import { Button } from '@ninja/ui/button'
 import { useLocalized, useT } from '@/lib/i18n'
 import { useMoney } from '@/lib/money'
-import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,

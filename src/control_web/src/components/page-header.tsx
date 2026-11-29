@@ -1,8 +1,8 @@
 import { Link, type LinkProps } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
+import { Button } from '@ninja/ui/button'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
 
 type PageHeaderProps = {
   title: React.ReactNode

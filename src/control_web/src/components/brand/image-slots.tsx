@@ -1,11 +1,11 @@
 import { useRef } from 'react'
 import { ChevronDown, ImagePlus, X } from 'lucide-react'
+import { Button } from '@ninja/ui/button'
+import { Label } from '@ninja/ui/label'
 import { MAIN_SLOTS, VARIANT_SLOTS, isMark, isPhoto, type ImageSlot } from '@/lib/brand-slots'
 import { useT, type TranslationKey } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { Label } from '@/components/ui/label'
 import { Spinner } from '@/components/ui/spinner'
 
 export const SLOT_LABELS: Record<ImageSlot, TranslationKey> = {

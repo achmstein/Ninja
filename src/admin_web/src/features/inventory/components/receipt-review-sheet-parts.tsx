@@ -1,12 +1,12 @@
 import { type StockItemView } from '@ninja/api/inventory'
+import { Checkbox } from '@ninja/ui/checkbox'
+import { Input } from '@ninja/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ninja/ui/select'
 import { bilingual, useLocalized, useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Input } from '@/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Combobox, type ComboboxOption } from '@/components/combobox'
 import {
   fromLocalizedValue,

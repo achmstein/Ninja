@@ -1,4 +1,9 @@
 import { ChevronDown } from 'lucide-react'
+import { Button } from '@ninja/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@ninja/ui/card'
+import { Input } from '@ninja/ui/input'
+import { Label } from '@ninja/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ninja/ui/select'
 import {
   MODULES,
   TENANT_KINDS,
@@ -12,13 +17,8 @@ import {
   type TenantPlanName,
   type TenantSeedName,
 } from '@/lib/tenant'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { ColorField } from '@/components/brand/color-field'

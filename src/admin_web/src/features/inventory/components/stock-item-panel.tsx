@@ -1,18 +1,18 @@
 import { useState } from 'react'
 import { Archive, ArchiveRestore, ArrowLeft, MoreHorizontal, PackagePlus, Pencil } from 'lucide-react'
 import { type StockItemView, type StockLevelView } from '@ninja/api/inventory'
-import { useLocalized, useT } from '@/lib/i18n'
-import { formatEgp, toNumber } from '@/lib/money'
-import { cn } from '@/lib/utils'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+} from '@ninja/ui/dropdown-menu'
+import { useLocalized, useT } from '@/lib/i18n'
+import { formatEgp, toNumber } from '@/lib/money'
+import { cn } from '@/lib/utils'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { formatQuantity, packsOf, unitLabel } from '../format'

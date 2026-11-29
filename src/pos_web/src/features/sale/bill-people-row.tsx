@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { Plus, UserMinus, UserPlus } from 'lucide-react'
+import { Button } from '@ninja/ui/button'
 import { useT } from '@/lib/i18n'
-import { Button } from '@/components/ui/button'
 import { CustomerCard } from '@/features/customer/customer-card'
 import { shortNames } from './bill-people'
 import { samePerson } from './cart'

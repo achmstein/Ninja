@@ -1,8 +1,8 @@
 import { useNavigate } from '@tanstack/react-router'
 import { PackageCheck, PanelLeftClose, PanelLeftOpen, Plus, ReceiptText, ShoppingCart, IdCard } from 'lucide-react'
+import { Button } from '@ninja/ui/button'
 import { useFeatures } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
-import { Button } from '@/components/ui/button'
 import { useSale } from '@/features/sale/cart'
 
 /**

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Clock, Loader2, Play, ReceiptText } from 'lucide-react'
 import type { PlaceViewModel, ReservationViewModel } from '@ninja/api/spaces/types.gen'
+import { Button } from '@ninja/ui/button'
+import { Label } from '@ninja/ui/label'
 import { useFeatures } from '@/lib/brand'
 import { useLocalized, useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
-import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -13,7 +14,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
 import { RateOptionToggle } from './rate-option-toggle'
 import { findOption, hasOptions, isRoom, tariffOptions } from './status'
 import { useStayActions } from './use-places'

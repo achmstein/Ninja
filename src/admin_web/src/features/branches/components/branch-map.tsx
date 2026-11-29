@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Loader2, MapPin, Search, X } from 'lucide-react'
 import type { GeoJSONSource, Map as MapLibre } from 'maplibre-gl'
+import { Input } from '@ninja/ui/input'
 import { googleWebKey, useAddressSearch, type LatLng } from '@/lib/address-search'
 import { useBrand } from '@/lib/brand'
 import { useLanguage, useT } from '@/lib/i18n'
@@ -8,7 +9,6 @@ import { circleRing } from '@/lib/maps'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { rtlTextUrl, STYLE } from './free-map'
 
 /** Google's map, in its own chunk: fetched only when it may be drawn */

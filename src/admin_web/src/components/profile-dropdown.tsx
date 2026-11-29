@@ -1,9 +1,5 @@
 import { Link } from '@tanstack/react-router'
 import { useAuth } from 'react-oidc-context'
-import { useT } from '@/lib/i18n'
-import useDialogState from '@/hooks/use-dialog-state'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -13,7 +9,11 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+} from '@ninja/ui/dropdown-menu'
+import { useT } from '@/lib/i18n'
+import useDialogState from '@/hooks/use-dialog-state'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
 import { SignOutDialog } from '@/components/sign-out-dialog'
 import { usePush } from '@/features/push/use-push'
 

@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Check, Loader2, MapPinned, Send } from 'lucide-react'
+import { Button } from '@ninja/ui/button'
 import { useBrandName, useCustomerOrigin } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { whatsAppLink } from '@/lib/phone'
 import { toast } from '@/lib/toast'
-import { Button } from '@/components/ui/button'
 import { createLocationShareMutation } from './api/mutations'
 import { getLocationShareOptions } from './api/queries'
 

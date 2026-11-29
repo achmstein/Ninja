@@ -1,17 +1,10 @@
 import { useState } from 'react'
 import { Loader2, Play } from 'lucide-react'
 import { type PlaceViewModel } from '@ninja/api/spaces'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@ninja/ui/dialog'
+import { Label } from '@ninja/ui/label'
 import { useLocalized, useT } from '@/lib/i18n'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { hasOptions, tariffLine, tariffOptions } from '../status'
 import { useStayActions } from '../use-places'

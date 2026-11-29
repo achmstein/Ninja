@@ -1,4 +1,5 @@
 import { createContext, useContext, useId, useState } from 'react'
+import { Label } from '@ninja/ui/label'
 import { useContentLanguages } from '@/lib/content-languages'
 import { useLanguage, useT } from '@/lib/i18n'
 import { type Lang, type LocalizedValue } from '@/lib/localized-value'
@@ -10,7 +11,6 @@ import {
   InputGroupInput,
   InputGroupTextarea,
 } from '@/components/ui/input-group'
-import { Label } from '@/components/ui/label'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { NinjaMark } from '@/components/ninja-mark'
 import { localizedFields, mergeLocalized, useFormFill } from '@/features/assistant/assist/use-form-fill'

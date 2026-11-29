@@ -1,8 +1,8 @@
 import { createContext, useContext, useId, useState } from 'react'
+import { Label } from '@ninja/ui/label'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupTextarea } from '@/components/ui/input-group'
-import { Label } from '@/components/ui/label'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 
 export type Lang = 'en' | 'ar'

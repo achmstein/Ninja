@@ -1,10 +1,10 @@
 import { Bike, MapPin, Navigation, Phone } from 'lucide-react'
 import type { DeliveryView } from '@ninja/api/ordering/types.gen'
+import { Button } from '@ninja/ui/button'
 import { useLanguage, useLocalized, useT } from '@/lib/i18n'
 import { toNumber, useMoney } from '@/lib/money'
 import { showPhone } from '@/lib/phone'
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
 import { directionsUrl, distanceParts, formatAddressLine, telHref, type AddressParts } from './delivery-format'
 import { PinQualityLabel } from './pin-quality'
 

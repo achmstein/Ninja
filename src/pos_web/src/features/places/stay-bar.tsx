@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Square } from 'lucide-react'
 import type { StayViewModel } from '@ninja/api/spaces/types.gen'
+import { Button } from '@ninja/ui/button'
 import { useLocalized, useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { RateOptionToggle } from './rate-option-toggle'
 import {

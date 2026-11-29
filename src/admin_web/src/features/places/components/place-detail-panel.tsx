@@ -17,11 +17,11 @@ import {
 } from 'lucide-react'
 import { type OrderSummary } from '@ninja/api/ordering'
 import { type PlaceViewModel, type ReservationViewModel, type StayViewModel } from '@ninja/api/spaces'
+import { Separator } from '@ninja/ui/separator'
 import { formatWhen } from '@/lib/when'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Separator } from '@/components/ui/separator'
 import { PendingOrderCard } from '@/features/orders/components/pending-order-card'
 import { formatEgp } from '@/features/orders/status'
 import {

@@ -3,10 +3,10 @@ import { AxiosError } from 'axios'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Check, Printer } from 'lucide-react'
 import type { TicketLineView } from '@ninja/api/sales/types.gen'
+import { Button } from '@ninja/ui/button'
 import { useLocalized, useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { toast } from '@/lib/toast'
-import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,

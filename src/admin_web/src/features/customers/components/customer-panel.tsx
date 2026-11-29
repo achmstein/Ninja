@@ -4,6 +4,13 @@ import { Link } from '@tanstack/react-router'
 import { isOwner } from '@/config/oidc-config'
 import { ArrowLeft, Ban, CircleCheck, Merge, Pencil, MessageCircle, MoreHorizontal } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@ninja/ui/dropdown-menu'
 import { useFeatures } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
 import { showPhone, whatsAppLink } from '@/lib/phone'
@@ -12,13 +19,6 @@ import { cn } from '@/lib/utils'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { ErrorState } from '@/components/error-state'

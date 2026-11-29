@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { Armchair, DoorOpen, Plus, Search, ShoppingBag, Trophy, type LucideIcon } from 'lucide-react'
 import type { TicketSummary } from '@ninja/api/sales/types.gen'
 import type { PlaceViewModel, ReservationViewModel, StayViewModel } from '@ninja/api/spaces/types.gen'
+import { Input } from '@ninja/ui/input'
 import { useFeatures } from '@/lib/brand'
 import { useLocalized, useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { cn } from '@/lib/utils'
-import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   elapsedSeconds,

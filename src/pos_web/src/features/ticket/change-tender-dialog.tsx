@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Button } from '@ninja/ui/button'
 import { useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
-import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,

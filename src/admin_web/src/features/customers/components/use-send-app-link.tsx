@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Smartphone } from 'lucide-react'
+import { DropdownMenuItem } from '@ninja/ui/dropdown-menu'
 import { useT } from '@/lib/i18n'
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import type { Customer } from '../types'
 import { AppLinkDialog } from './app-link-dialog'
 

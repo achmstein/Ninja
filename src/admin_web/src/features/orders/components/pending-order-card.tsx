@@ -1,18 +1,18 @@
 import { Check, MessageSquare, MoreHorizontal, Phone, ShieldQuestion, User, UserX, X } from 'lucide-react'
 import { type OrderSummary } from '@ninja/api/ordering'
-import { useLocale, useLocalized, useT } from '@/lib/i18n'
-import { showPhone } from '@/lib/phone'
-import { cn } from '@/lib/utils'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { Separator } from '@/components/ui/separator'
+} from '@ninja/ui/dropdown-menu'
+import { Separator } from '@ninja/ui/separator'
+import { useLocale, useLocalized, useT } from '@/lib/i18n'
+import { showPhone } from '@/lib/phone'
+import { cn } from '@/lib/utils'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { QueueCard } from '@/components/queue-card'
 import { PlaceKindIcon } from '@/features/places/components/place-kind-icon'
 import { formatEgp, orderSourceKey, orderUrgency, relativeTime, urgencyTextClass } from '../status'

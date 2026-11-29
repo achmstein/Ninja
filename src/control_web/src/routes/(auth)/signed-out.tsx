@@ -2,10 +2,10 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { loginPageParams } from '@/config/oidc-config'
 import { LogIn } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
+import { Button } from '@ninja/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@ninja/ui/card'
 import { useTheme } from '@ninja/web-core/theme'
 import { useT } from '@/lib/i18n'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 export const Route = createFileRoute('/(auth)/signed-out')({
   component: SignedOut,

@@ -1,15 +1,15 @@
 import type { ComponentType } from 'react'
 import { MoreHorizontal } from 'lucide-react'
-import { useT } from '@/lib/i18n'
-import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+} from '@ninja/ui/dropdown-menu'
+import { useT } from '@/lib/i18n'
+import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
 
 export type RowAction = {
   label: string

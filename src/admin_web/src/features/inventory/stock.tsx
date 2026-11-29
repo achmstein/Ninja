@@ -16,11 +16,6 @@ import {
 } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
 import { type StockLevelView } from '@ninja/api/inventory'
-import { useAllowedBranches } from '@ninja/web-core/branches'
-import { useLocalized, useT, type TranslationKey } from '@/lib/i18n'
-import { toNumber } from '@/lib/money'
-import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -30,8 +25,13 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { Input } from '@/components/ui/input'
+} from '@ninja/ui/dropdown-menu'
+import { Input } from '@ninja/ui/input'
+import { useAllowedBranches } from '@ninja/web-core/branches'
+import { useLocalized, useT, type TranslationKey } from '@/lib/i18n'
+import { toNumber } from '@/lib/money'
+import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ConfirmDialog } from '@/components/confirm-dialog'

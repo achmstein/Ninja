@@ -1,9 +1,9 @@
 import { ArrowRightLeft, Loader2, Printer, Undo2, UserPlus } from 'lucide-react'
 import type { StayViewModel } from '@ninja/api/spaces'
+import { Button } from '@ninja/ui/button'
 import { useT } from '@/lib/i18n'
 import { useMoney } from '@/lib/money'
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
 import { TimeSoFar } from '@/features/places/time-so-far'
 
 // Side by side in the bar, every action the main action's height; the main one wide

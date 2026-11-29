@@ -1,6 +1,14 @@
 import { type ReactNode } from 'react'
 import { Link, useLocation } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@ninja/ui/dropdown-menu'
 import { useT } from '@/lib/i18n'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import {
@@ -16,14 +24,6 @@ import {
 } from '@/components/ui/sidebar'
 import { ActiveMarker } from '@/components/motion'
 import { Badge } from '../ui/badge'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '../ui/dropdown-menu'
 import { checkIsActive } from './nav-active'
 import { type NavCollapsible, type NavLink, type NavGroup as NavGroupProps } from './types'
 

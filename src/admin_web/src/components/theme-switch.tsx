@@ -1,10 +1,10 @@
 import { useEffect } from 'react'
 import { Check, Moon, Sun } from 'lucide-react'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@ninja/ui/dropdown-menu'
 import { useTheme } from '@ninja/web-core/theme'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 
 export function ThemeSwitch() {
   const t = useT()

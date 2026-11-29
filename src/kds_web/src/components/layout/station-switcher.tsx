@@ -1,6 +1,5 @@
 import { Check, ChefHat, ChevronsUpDown, LayoutGrid } from 'lucide-react'
-import { useLocalized, useT } from '@/lib/i18n'
-import { Button } from '@/components/ui/button'
+import { Button } from '@ninja/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,7 +7,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+} from '@ninja/ui/dropdown-menu'
+import { useLocalized, useT } from '@/lib/i18n'
 import { useStation } from '@/features/board/use-station'
 
 /**

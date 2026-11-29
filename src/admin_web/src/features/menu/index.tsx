@@ -14,18 +14,18 @@ import {
   List,
 } from 'lucide-react'
 import { type CatalogItemDto, type CatalogTypeDto } from '@ninja/api/catalog'
-import { MENU_SCAN_ACCEPT } from '@/lib/image'
-import { toNumber } from '@/lib/money'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { Input } from '@/components/ui/input'
+} from '@ninja/ui/dropdown-menu'
+import { Input } from '@ninja/ui/input'
+import { MENU_SCAN_ACCEPT } from '@/lib/image'
+import { toNumber } from '@/lib/money'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'

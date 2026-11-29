@@ -1,9 +1,9 @@
 import { Check, Languages } from 'lucide-react'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@ninja/ui/dropdown-menu'
 import { useLanguage, type Language } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { useDirection } from '@/context/direction-provider'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 
 /** Language picker; keeps the document direction in sync (Arabic → RTL). */
 export function LanguageSwitch() {

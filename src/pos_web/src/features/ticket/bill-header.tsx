@@ -11,10 +11,10 @@ import {
   ShoppingCart,
   Trash2,
 } from 'lucide-react'
+import { Badge } from '@ninja/ui/badge'
+import { Button } from '@ninja/ui/button'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@ninja/ui/dropdown-menu'
 import { useLanguage, useT } from '@/lib/i18n'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { BillTitle } from '@/features/deliveries/bill-title'
 
 /**

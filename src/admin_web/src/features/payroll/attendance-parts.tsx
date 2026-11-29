@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Check, Minus, Umbrella, X } from 'lucide-react'
+import { Input } from '@ninja/ui/input'
+import { Label } from '@ninja/ui/label'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { ATTENDANCE } from './format'
 

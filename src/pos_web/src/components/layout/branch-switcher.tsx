@@ -1,12 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { Check, ChevronsUpDown, Headset } from 'lucide-react'
-import { useAllowedBranches } from '@ninja/web-core/branches'
-import { useBranchStore } from '@/stores/branch-store'
-import { useBrandName } from '@/lib/brand'
-import { useLocalized, useT } from '@/lib/i18n'
-import { useCallCentre } from '@/hooks/use-call-centre'
-import { Button } from '@/components/ui/button'
+import { Button } from '@ninja/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,7 +9,12 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+} from '@ninja/ui/dropdown-menu'
+import { useAllowedBranches } from '@ninja/web-core/branches'
+import { useBranchStore } from '@/stores/branch-store'
+import { useBrandName } from '@/lib/brand'
+import { useLocalized, useT } from '@/lib/i18n'
+import { useCallCentre } from '@/hooks/use-call-centre'
 import { BrandMark } from '@/components/brand-mark'
 
 /**

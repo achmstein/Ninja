@@ -2,8 +2,8 @@ import { useEffect } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { Loader2 } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
+import { Button } from '@ninja/ui/button'
 import { useT } from '@/lib/i18n'
-import { Button } from '@/components/ui/button'
 
 export const Route = createFileRoute('/auth/callback')({
   component: AuthCallback,

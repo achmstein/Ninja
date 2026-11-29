@@ -1,8 +1,8 @@
 import { type ReactNode } from 'react'
 import { AlertTriangle, Check, MapPin, Send, UserRound } from 'lucide-react'
+import { Label } from '@ninja/ui/label'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { Label } from '@/components/ui/label'
 import { type Step } from './phone-delivery-form'
 
 /**

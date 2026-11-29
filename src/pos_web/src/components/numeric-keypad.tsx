@@ -1,6 +1,6 @@
 import { Delete } from 'lucide-react'
+import { Button } from '@ninja/ui/button'
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
 
 const MAX_LENGTH = 9
 

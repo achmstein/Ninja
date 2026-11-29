@@ -1,16 +1,9 @@
 import { useState } from 'react'
+import { Button } from '@ninja/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@ninja/ui/dialog'
+import { Input } from '@ninja/ui/input'
+import { Label } from '@ninja/ui/label'
 import { useT } from '@/lib/i18n'
-import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Spinner } from '@/components/ui/spinner'
 import { CopyButton } from '@/components/copy-button'
 import { type Handover } from './team-table'

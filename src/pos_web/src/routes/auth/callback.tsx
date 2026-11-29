@@ -3,10 +3,10 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { getStoredUser, loginPageParams } from '@/config/oidc-config'
 import { Loader2 } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
+import { Button } from '@ninja/ui/button'
 import { useTheme } from '@ninja/web-core/theme'
 import { useLanguage, useT } from '@/lib/i18n'
 import { claimSignInRetry } from '@/lib/sign-in-retry'
-import { Button } from '@/components/ui/button'
 import { pickedSomeoneElse } from '@/features/cashiers/roster'
 
 export const Route = createFileRoute('/auth/callback')({

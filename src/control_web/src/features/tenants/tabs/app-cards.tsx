@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { KeyRound } from 'lucide-react'
 import type { TenantAppStatus, TenantDetail } from '@ninja/api/control'
+import { Button } from '@ninja/ui/button'
+import { Input } from '@ninja/ui/input'
 import { readFileBase64, readFileText } from '@/lib/files'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
@@ -15,8 +17,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 import {
   generateAndroidKeyMutation,

@@ -1,15 +1,15 @@
 import { DropdownMenuTrigger } from '@radix-ui/react-dropdown-menu'
 import { MixerHorizontalIcon } from '@radix-ui/react-icons'
 import { type RowData } from '@tanstack/react-table'
-import { useT } from '@/lib/i18n'
-import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-} from '@/components/ui/dropdown-menu'
+} from '@ninja/ui/dropdown-menu'
+import { useT } from '@/lib/i18n'
+import { Button } from '@/components/ui/button'
 import { type AppTable } from './features'
 
 type DataTableViewOptionsProps<TData extends RowData> = {

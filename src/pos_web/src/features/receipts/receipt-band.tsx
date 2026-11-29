@@ -1,8 +1,8 @@
 import { ChevronDown } from 'lucide-react'
 import type { TicketDetail } from '@ninja/api/sales'
+import { Button } from '@ninja/ui/button'
 import { useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
-import { Button } from '@/components/ui/button'
 import { CORRECTABLE_TENDERS, type TenderFix } from '@/features/ticket/change-tender-dialog'
 
 /**

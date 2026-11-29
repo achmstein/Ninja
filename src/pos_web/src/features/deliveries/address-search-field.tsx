@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Loader2, MapPin, Search } from 'lucide-react'
+import { Input } from '@ninja/ui/input'
 import { useAddressSearch, type PickedPlace } from '@/lib/address-search'
 import { useBrand } from '@/lib/brand'
 import { useLanguage, useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
-import { Input } from '@/components/ui/input'
 
 /**
  * The street the caller names, searched with Google through the business's

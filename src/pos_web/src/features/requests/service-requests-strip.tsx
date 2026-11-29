@@ -10,9 +10,9 @@ import {
   User,
   type LucideIcon,
 } from 'lucide-react'
+import { Badge } from '@ninja/ui/badge'
+import { Button } from '@ninja/ui/button'
 import { useLocale, useLocalized, useT, type TranslationKey } from '@/lib/i18n'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { relativeTime } from '@/features/orders/status'
 import { useSecondsClock } from '@/features/places/use-places'
 import {

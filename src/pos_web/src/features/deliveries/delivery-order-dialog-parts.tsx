@@ -1,9 +1,9 @@
 import { Check, UserRound } from 'lucide-react'
 import type { RiderView } from '@ninja/api/ordering/types.gen'
+import { Button } from '@ninja/ui/button'
 import { useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
 
 export function Confirm({
   text,

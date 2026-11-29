@@ -1,7 +1,7 @@
 import { AlertTriangle, Bike, Loader2, Store, UserRound, X } from 'lucide-react'
+import { Button } from '@ninja/ui/button'
 import { useLocalized, useT } from '@/lib/i18n'
 import { showPhone } from '@/lib/phone'
-import { Button } from '@/components/ui/button'
 import { useBranchName } from '@/features/branch/use-branch-name'
 import { PinQualityLabel } from '@/features/deliveries/pin-quality'
 import type { SaleDelivery } from './cart'

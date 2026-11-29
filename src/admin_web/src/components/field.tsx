@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from 'react'
+import { Label } from '@ninja/ui/label'
+import { Switch } from '@ninja/ui/switch'
 import { cn } from '@/lib/utils'
-import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
 import { InfoTip } from '@/components/info-tip'
 
 /**

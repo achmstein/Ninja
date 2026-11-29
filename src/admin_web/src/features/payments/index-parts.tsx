@@ -1,7 +1,7 @@
+import { Input } from '@ninja/ui/input'
 import { useT } from '@/lib/i18n'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Field } from '@/components/field'
 import { type SecretEdit } from './form'
 

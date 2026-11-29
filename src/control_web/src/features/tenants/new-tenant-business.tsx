@@ -1,9 +1,9 @@
 import { ChefHat, Coffee, Gamepad2, Store, UtensilsCrossed, type LucideIcon } from 'lucide-react'
 import type { BusinessType } from '@ninja/api/control'
+import { Label } from '@ninja/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ninja/ui/select'
 import { useT, type TranslationKey } from '@/lib/i18n'
 import type { ModuleName } from '@/lib/tenant'
-import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 
 export const BUSINESS_TYPES: BusinessType[] = ['CoffeeShop', 'Restaurant', 'CloudKitchen', 'GameStation', 'Other']

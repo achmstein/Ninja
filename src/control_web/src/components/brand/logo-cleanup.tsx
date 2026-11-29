@@ -1,20 +1,13 @@
 import { useState, type ReactNode } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
+import { Button } from '@ninja/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@ninja/ui/dialog'
+import { Label } from '@ninja/ui/label'
 import { cleanLogo, releaseLogo, type CleanedLogo, type LogoChoice, type LogoImage } from '@ninja/web-core/logo-cleanup'
 import { isMark, isPhoto, type ImageSlot } from '@/lib/brand-slots'
 import { useT, type TranslationKey } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
 
 /** The most the server keeps on the long side: the mark 1024, a wide logo 1600 (TenantBrandStore). */
 const maxSideOf = (slot: ImageSlot) => (isMark(slot) ? 1024 : 1600)

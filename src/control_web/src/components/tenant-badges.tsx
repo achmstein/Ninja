@@ -1,3 +1,4 @@
+import { Badge } from '@ninja/ui/badge'
 import { useT } from '@/lib/i18n'
 import {
   kindLabelKey,
@@ -10,7 +11,6 @@ import {
   type TenantStatusName,
 } from '@/lib/tenant'
 import { cn } from '@/lib/utils'
-import { Badge } from '@/components/ui/badge'
 
 // The one place colour means something: green is up, amber is in motion,
 // red needs a look, grey is off.

@@ -2,10 +2,7 @@ import { useState } from 'react'
 import { loginPageParams } from '@/config/oidc-config'
 import { KeyRound, Languages, LogOut, Moon, Printer, Settings, Sun, Users } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
-import { useTheme } from '@ninja/web-core/theme'
-import { useLanguage, useT } from '@/lib/i18n'
-import { useCallCentre } from '@/hooks/use-call-centre'
-import { Button } from '@/components/ui/button'
+import { Button } from '@ninja/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,7 +10,10 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+} from '@ninja/ui/dropdown-menu'
+import { useTheme } from '@ninja/web-core/theme'
+import { useLanguage, useT } from '@/lib/i18n'
+import { useCallCentre } from '@/hooks/use-call-centre'
 import { BranchSwitcher } from '@/components/layout/branch-switcher'
 import { TradingChip } from '@/features/branch/trading-chip'
 import { useKeepCashierRoster } from '@/features/cashiers/use-keep-cashier-roster'

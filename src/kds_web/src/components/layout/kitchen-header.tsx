@@ -1,18 +1,18 @@
 import { Download, Languages, LogOut, Maximize, Minimize, Moon, Settings, Sun, VolumeX } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
-import { useTheme } from '@ninja/web-core/theme'
-import { useLanguage, useT } from '@/lib/i18n'
-import { toast } from '@/lib/toast'
-import { useInstallPrompt } from '@/lib/use-install-prompt'
-import { useFullscreen } from '@/hooks/use-fullscreen'
-import { Button } from '@/components/ui/button'
+import { Button } from '@ninja/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+} from '@ninja/ui/dropdown-menu'
+import { useTheme } from '@ninja/web-core/theme'
+import { useLanguage, useT } from '@/lib/i18n'
+import { toast } from '@/lib/toast'
+import { useInstallPrompt } from '@/lib/use-install-prompt'
+import { useFullscreen } from '@/hooks/use-fullscreen'
 import { BranchSwitcher } from '@/components/layout/branch-switcher'
 import { StationSwitcher } from '@/components/layout/station-switcher'
 import { BoardTally } from '@/features/board/board-tally'

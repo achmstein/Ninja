@@ -2,21 +2,21 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Check, Image, MessageCircle, MoreHorizontal, Plus, Trash2, Undo2, X } from 'lucide-react'
 import type { LeadDto, LeadStatus } from '@ninja/api/control'
-import { useFormat } from '@/lib/format'
-import { useT, type TranslationKey } from '@/lib/i18n'
-import { leadOrigin, whatsappNumber } from '@/lib/lead'
-import { problemDetail } from '@/lib/problem'
-import { toast } from '@/lib/toast'
-import { cn } from '@/lib/utils'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Badge } from '@ninja/ui/badge'
+import { Button } from '@ninja/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+} from '@ninja/ui/dropdown-menu'
+import { useFormat } from '@/lib/format'
+import { useT, type TranslationKey } from '@/lib/i18n'
+import { leadOrigin, whatsappNumber } from '@/lib/lead'
+import { problemDetail } from '@/lib/problem'
+import { toast } from '@/lib/toast'
+import { cn } from '@/lib/utils'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'

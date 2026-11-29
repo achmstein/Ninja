@@ -4,18 +4,18 @@ import { Link } from '@tanstack/react-router'
 import { CookingPot, MoreHorizontal, Package, X } from 'lucide-react'
 import { type CatalogItemDto } from '@ninja/api/catalog'
 import { type RecipesProposal } from '@ninja/api/inventory'
-import { useContentLanguages } from '@/lib/content-languages'
-import { useLocalized, useT } from '@/lib/i18n'
-import { toNumber } from '@/lib/money'
-import { toast } from '@/lib/toast'
-import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+} from '@ninja/ui/dropdown-menu'
+import { useContentLanguages } from '@/lib/content-languages'
+import { useLocalized, useT } from '@/lib/i18n'
+import { toNumber } from '@/lib/money'
+import { toast } from '@/lib/toast'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { AiButton } from '@/components/ai-button'

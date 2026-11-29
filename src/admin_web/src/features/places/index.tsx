@@ -7,21 +7,21 @@ import {
   type StayViewModel,
   type TariffViewModel,
 } from '@ninja/api/spaces'
-import { useFeatures } from '@/lib/brand'
-import { useLocalized, useT, type TranslationKey } from '@/lib/i18n'
-import { cn } from '@/lib/utils'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+} from '@ninja/ui/dropdown-menu'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ninja/ui/select'
+import { Switch } from '@ninja/ui/switch'
+import { useFeatures } from '@/lib/brand'
+import { useLocalized, useT, type TranslationKey } from '@/lib/i18n'
+import { cn } from '@/lib/utils'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Switch } from '@/components/ui/switch'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { EmptyState } from '@/components/empty-state'
 import { Main } from '@/components/layout/main'

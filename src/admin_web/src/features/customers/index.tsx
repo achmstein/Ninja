@@ -2,18 +2,18 @@ import { useMemo } from 'react'
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { ArrowUpDown, Search, UserRound, Users } from 'lucide-react'
 import { getGuests } from '@ninja/api/ordering'
-import { useFeatures } from '@/lib/brand'
-import { useT } from '@/lib/i18n'
-import { showPhone } from '@/lib/phone'
-import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { Input } from '@/components/ui/input'
+} from '@ninja/ui/dropdown-menu'
+import { Input } from '@ninja/ui/input'
+import { useFeatures } from '@/lib/brand'
+import { useT } from '@/lib/i18n'
+import { showPhone } from '@/lib/phone'
+import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EmptyState } from '@/components/empty-state'

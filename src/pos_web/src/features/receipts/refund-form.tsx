@@ -1,9 +1,9 @@
 import { Banknote, Check, Minus, Plus, User } from 'lucide-react'
+import { Button } from '@ninja/ui/button'
+import { Input } from '@ninja/ui/input'
 import { useLocalized, useT } from '@/lib/i18n'
 import { useMoney } from '@/lib/money'
 import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { useRefund } from '@/features/ticket/use-refund'
 
 const label = 'text-muted-foreground type-label pt-4 pb-1'
