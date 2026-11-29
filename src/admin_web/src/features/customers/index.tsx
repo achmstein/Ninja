@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ArrowUpDown, Search, UserRound, Users } from 'lucide-react'
 import {
   DropdownMenu,
@@ -9,7 +9,6 @@ import {
   DropdownMenuTrigger,
 } from '@ninja/ui/dropdown-menu'
 import { Input } from '@ninja/ui/input'
-import { infiniteOf } from '@ninja/web-core/query-keys'
 import { accountsKey } from '@/api/keys'
 import { useFeatures } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
@@ -24,19 +23,17 @@ import { PageHeader } from '@/components/page-header'
 import { OldBalancesButton } from '@/features/accounts/components/old-balances-dialog'
 import { accountsService } from '@/features/accounts/services/accounts-service'
 import { useLoyaltyAccounts } from '@/features/loyalty/hooks/use-loyalty'
-import { getGuests } from './api/mutations'
-import { getGuestsQueryKey } from './api/queries'
 import { AddCustomerButton } from './components/counter-customer'
 import { CustomerPanel } from './components/customer-panel'
 import { CustomerStats } from './components/customer-stats'
 import { GuestPanel } from './components/guest-panel'
 import { allowedFilter, type CustomerFilter } from './filter'
 import { customersKeys, useCustomerCount } from './hooks/use-customers'
+import { useGuests } from './hooks/use-guests'
 import {
   type Column,
   DrawnRows,
   EVERYONE,
-  GUESTS_PAGE,
   ListRow,
   MOST_FOUND,
   More,
@@ -105,26 +102,8 @@ export function Customers() {
     enabled: false,
   })
 
-  // Guests, a page at a time; Ordering folds their orders into one row
-  // per phone number, most recent first
-  const guests = useInfiniteQuery({
-    queryKey: infiniteOf(getGuestsQueryKey({ query: { search: query || undefined } })),
-    queryFn: async ({ pageParam }) => {
-      const { data } = await getGuests({
-        query: {
-          pageIndex: pageParam,
-          pageSize: GUESTS_PAGE,
-          search: query || undefined,
-        },
-        throwOnError: true,
-      })
-      return data
-    },
-    initialPageParam: 0,
-    getNextPageParam: (last) => (last.hasNextPage ? Number(last.pageIndex ?? 0) + 1 : undefined),
-    enabled: guestsView,
-  })
-  const guestRows = useMemo(() => guests.data?.pages.flatMap((page) => page.items ?? []) ?? [], [guests.data])
+  // Guests, a page at a time (hooks/use-guests)
+  const { guests, rows: guestRows } = useGuests(query, guestsView)
 
   const everyone = useMemo<CustomerRow[]>(() => {
     const balances = new Map((accounts.data ?? []).map((a) => [a.customerId, a.balance]))

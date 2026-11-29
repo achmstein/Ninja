@@ -1,0 +1,40 @@
+// The orders feature's strings, as the web alone has them (lib/i18n/index.ts)
+export const ordersMessages = {
+  // Pending orders (customer app orders waiting for a cashier to accept them)
+  pendingOrders: { en: 'Waiting for confirmation', ar: 'بانتظار التأكيد' },
+  confirmOrder: { en: 'Confirm', ar: 'تأكيد' },
+  cancelOrder: { en: 'Cancel order', ar: 'إلغاء الطلب' },
+  // The confirm as an identity check
+  guestFirstOrderHere: { en: 'first order here', ar: 'أول طلب هنا' },
+  accountHolder: { en: 'Account', ar: 'حساب' },
+  guestOrdersBefore: { en: '{count} orders here before', ar: '{count} طلبات هنا من قبل' },
+  nobodyAtTheTable: { en: 'Nobody at the table', ar: 'لا أحد على الطاولة' },
+  guestTurnedAway: { en: 'Turned away for today', ar: 'مرفوض حتى الغد' },
+  cancelOrderConfirm: { en: 'Cancel order?', ar: 'إلغاء الطلب؟' },
+  keepOrder: { en: 'Keep it', ar: 'أبقِه' },
+  // A delivery platform's order
+  sourceTalabat: { en: 'Talabat', ar: 'طلبات' },
+  platformRiderAt: { en: 'Rider at {time}', ar: 'المندوب {time}' },
+  platformCollect: { en: 'Customer collects', ar: 'يستلمها العميل' },
+  platformOwnRider: { en: 'Our rider', ar: 'مندوبنا' },
+  platformCollectCash: { en: 'Collect {amount}', ar: 'تحصيل {amount}' },
+  platformCancelled: { en: 'Cancelled on Talabat', ar: 'أُلغي على طلبات' },
+  platformRejectReason: { en: 'Why? Talabat tells the customer', ar: 'السبب؟ طلبات تُبلغ العميل' },
+  rejectTooBusy: { en: 'Too busy', ar: 'مشغولون جدًا' },
+  rejectItemUnavailable: { en: 'Item sold out', ar: 'صنف غير متوفر' },
+  rejectClosed: { en: 'Closed', ar: 'مغلق' },
+  rejectNoCourier: { en: 'No rider available', ar: 'لا يوجد مندوب' },
+  rejectOutsideArea: { en: 'Outside delivery area', ar: 'خارج منطقة التوصيل' },
+  rejectPrank: { en: 'Prank order', ar: 'طلب وهمي' },
+  orderConfirmed: { en: 'Order confirmed', ar: 'تم تأكيد الطلب' },
+  failedToConfirmOrder: { en: 'Could not confirm the order', ar: 'تعذّر تأكيد الطلب' },
+  failedToCancelOrder: { en: 'Could not cancel the order', ar: 'تعذّر إلغاء الطلب' },
+  justNow: { en: 'just now', ar: 'الآن' },
+  minutesAgo: { en: '{minutes} min ago', ar: 'منذ {minutes} دقيقة' },
+  hoursAgo: { en: '{hours} h ago', ar: 'منذ {hours} ساعة' },
+  loyaltyDiscount: { en: 'Loyalty discount', ar: 'خصم الولاء' },
+  orderDetailsFailed: {
+    en: "Couldn't load this order's items. You can still confirm or cancel it.",
+    ar: 'تعذّر جلب أصناف هذا الطلب. يمكنك مع ذلك تأكيده أو إلغاؤه.',
+  },
+}
