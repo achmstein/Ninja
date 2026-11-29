@@ -1,11 +1,16 @@
-import type { ReactNode, Ref } from 'react'
+import { createContext, use, type ReactNode, type Ref } from 'react'
 import { Link } from '@tanstack/react-router'
 import { motion, type MotionStyle } from 'motion/react'
 import { useIsland } from '@/lib/island'
 import { spring } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { BrandWordmark } from '@/components/brand/brand-mark'
-import { ScanCodeButton } from '@/features/places/components/table-scanner'
+
+/**
+ * What the bar's end corner holds while the customer is at no place: the app's root gives it (the
+ * way to scan a table's or a room's code), so the bar draws it without knowing the places feature
+ */
+export const TopBarChips = createContext<ReactNode>(null)
 
 /**
  * The top bar in the Ninja style's chrome: slim, and the top of what it is
@@ -33,6 +38,7 @@ export function NinjaTopBar({
 }) {
   // The island is up in the chips' corner (the order's status, or a message for a moment)
   const pill = useIsland((s) => s.busy)
+  const chipsContent = use(TopBarChips)
   const brand = (
     <Link to='/' className='flex min-w-0 items-center gap-2'>
       {/* However tall the business made its logo, it keeps room above and below it in the bar */}
@@ -60,8 +66,8 @@ export function NinjaTopBar({
           aria-hidden={pill || undefined}
         >
           {/* Where the customer is (the table, the branch they are at) the dock's row says; here, while they are at
-              none, the way to scan a table's or a room's code. The branch is changed from the You page and from booking */}
-          <ScanCodeButton />
+              none, the way to scan a table's or a room's code (TopBarChips). The branch is changed from the You page and from booking */}
+          {chipsContent}
         </motion.div>
       )}
     </motion.div>

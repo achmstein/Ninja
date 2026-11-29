@@ -1,8 +1,9 @@
-import { createContext, useContext, useId, useState } from 'react'
+import { createContext, use, useContext, useId, useState } from 'react'
 import { Label } from '@ninja/ui/label'
 import { useContentLanguages } from '@/lib/content-languages'
 import { useLanguage, useT } from '@/lib/i18n'
 import { type Lang, type LocalizedValue } from '@/lib/localized-value'
+import { OtherLanguageFillHook } from '@/lib/other-language-fill'
 import { cn } from '@/lib/utils'
 import {
   InputGroup,
@@ -13,7 +14,6 @@ import {
 } from '@/components/ui/input-group'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { NinjaMark } from '@/components/ninja-mark'
-import { localizedFields, mergeLocalized, useFormFill } from '@/features/assistant/assist/use-form-fill'
 
 // The pure helpers live with the value's type, so logic that only shapes
 // text needs no component; re-exported here for the forms
@@ -160,7 +160,8 @@ export function LocalizedInput({
   const only = useOnlyLang()
 
   // The field's own assistant: the other language of what is typed
-  const formFill = useFormFill()
+  const useOtherLanguageFill = use(OtherLanguageFillHook)
+  const formFill = useOtherLanguageFill()
   const [ownSuggested, setOwnSuggested] = useState<Partial<Record<Lang, boolean>>>({})
   const hasEn = value.en.trim() !== ''
   const hasAr = value.ar.trim() !== ''
@@ -173,14 +174,13 @@ export function LocalizedInput({
           pending: formFill.isPending,
           onClick: async () => {
             try {
-              const filled = await formFill.fill(named, localizedFields('text', named, value, multiline))
-              const merged = mergeLocalized('text', value, filled)
+              const merged = await formFill.fill(named, value, multiline ?? false)
               if (merged[missing] === value[missing]) return
               onChange(merged, missing)
               setOwnSuggested((prev) => ({ ...prev, [missing]: true }))
               setLang(missing)
             } catch {
-              // useFormFill has said what went wrong
+              // the assistant has said what went wrong
             }
           },
         }

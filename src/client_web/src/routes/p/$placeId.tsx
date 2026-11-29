@@ -7,10 +7,10 @@ import { usePlaceStore } from '@/stores/place-store'
 import { useT, useLocalized } from '@/lib/i18n'
 import { springSoft } from '@/lib/motion'
 import { toast } from '@/lib/toast'
-import { moveToBranch, useSayOrderMoved } from '@/lib/use-branch-switch'
 import { BrandWordmark } from '@/components/brand/brand-mark'
 import { getPlaceOptions } from '@/features/places/api/queries'
 import { PLACE_TABLE } from '@/features/places/places'
+import { moveToBranch, useSayOrderMoved } from '@/features/places/use-branch-switch'
 
 export const Route = createFileRoute('/p/$placeId')({
   component: PlaceLinkPage,

@@ -23,7 +23,6 @@ import { useBranches, useSelectedBranch } from '@/lib/branch'
 import { callHref, showPhone, useBrandName, useBrandWordmark, useFeatures } from '@/lib/brand'
 import { useLocalized, usePrice, useT } from '@/lib/i18n'
 import { getMyProfile } from '@/lib/services/identity'
-import { useAtBranch } from '@/lib/use-branch-switch'
 import { unregisterPush } from '@/lib/use-push'
 import { cn } from '@/lib/utils'
 import {
@@ -38,7 +37,6 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { BranchSheet } from '@/components/branch-switcher'
 import { BrandMark, BrandWordmark } from '@/components/brand/brand-mark'
 import { PoweredByNinja } from '@/components/brand/powered-by-ninja'
 import { Notice } from '@/components/ninja/page/notice'
@@ -53,6 +51,8 @@ import { AddressSheet } from '@/features/delivery/components/address-sheet'
 import { useInstallAction } from '@/features/install/components/use-install-action'
 import { getAccountOptions } from '@/features/loyalty/api/queries'
 import { TIER_KEYS, useTierProgress } from '@/features/loyalty/loyalty'
+import { BranchSheet } from '@/features/places/components/branch-switcher'
+import { useAtBranch } from '@/features/places/use-branch-switch'
 
 export const Route = createFileRoute('/profile')({
   component: ProfilePage,

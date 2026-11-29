@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { apiClient, API_VERSION } from '@/lib/api-client'
-import { PREVIEW_MINUTES, useDockPreview } from '@/lib/dock-preview'
 import { type PillStage } from '@/features/order/order-pill'
+import { PREVIEW_MINUTES, useDockPreview } from '@/features/shell/dock-preview'
 
 /** The order on its way, as the dock says it */
 export type LiveOrder = {

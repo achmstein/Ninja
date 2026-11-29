@@ -4,8 +4,6 @@ import { HubConnectionBuilder, HubConnectionState, type HubConnection } from '@m
 import { useAuth } from 'react-oidc-context'
 import { allOf } from '@ninja/web-core/query-keys'
 import { myServiceRequestsKey } from '@/api/keys'
-import { getGuestId, useGuestStore } from '@/stores/guest-store'
-import { getActivePlace, usePlaceStore } from '@/stores/place-store'
 import {
   getAvailableItemsQueryKey,
   getAvailablePlacesQueryKey,
@@ -22,12 +20,14 @@ import {
   listItemsQueryKey,
   listPlacesQueryKey,
   scanPlaceQueryKey,
-} from '../api/queries'
-import { pillShowsOrder } from '../features/order/order-pill'
-import { translate } from './i18n'
-import { getStoredUser } from './oidc'
-import { REQUEST_STATUS, type ServiceRequestChangedEvent } from './services/notifications'
-import { toast } from './toast'
+} from '@/api/queries'
+import { getGuestId, useGuestStore } from '@/stores/guest-store'
+import { getActivePlace, usePlaceStore } from '@/stores/place-store'
+import { translate } from '@/lib/i18n'
+import { getStoredUser } from '@/lib/oidc'
+import { REQUEST_STATUS, type ServiceRequestChangedEvent } from '@/lib/services/notifications'
+import { toast } from '@/lib/toast'
+import { pillShowsOrder } from '@/features/order/order-pill'
 
 // One SignalR connection for the whole app (mobile parity: single hub with
 // OrderStatusChanged / RoomStatusChanged / BranchSettingsChanged /

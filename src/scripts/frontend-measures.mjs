@@ -176,7 +176,9 @@ function sharedIntoFeature() {
     for (const f of web[app]) {
       const inApp = posix(relative(join(SRC, app, "src"), f));
       if (!/^(lib|components|hooks|stores|shared)\//.test(inApp)) continue;
-      for (const m of read(f).matchAll(/from '(@\/features\/[^']+)'/g))
+      for (const m of read(f).matchAll(
+        /from '(@\/features\/[^']+|(?:\.\.\/)+features\/[^']+)'/g,
+      ))
         out.push(`${rel(f)} -> ${m[1]}`);
     }
   for (const app of FLUTTER_APPS)

@@ -5,9 +5,9 @@ import { useLocalized } from '@/lib/i18n'
 import { ease, springOpen } from '@/lib/motion'
 import { useEntrance } from '@/components/motion/use-entrance'
 import { DOCK_EDGES, DOCK_H } from '@/components/ninja/shell/chrome'
-import { useDockRowShown } from '@/components/ninja/shell/use-dock-row'
 import { useLiveBills } from '@/features/bills/live-bills'
 import { placeCardId } from '@/features/places/places'
+import { useDockRowShown } from '@/features/shell/use-dock-row'
 import { ReservationFace } from './reservation-face'
 
 /**

@@ -14,6 +14,8 @@ import { listenForInstallOffer } from '@/lib/install-prompt'
 import { toast } from '@/lib/toast'
 import { AuthProvider } from './context/auth-provider'
 import { DirectionProvider } from './context/direction-provider'
+import { useOtherLanguageFill } from './features/assistant/assist/use-form-fill'
+import { OtherLanguageFillHook } from './lib/other-language-fill'
 // Generated Routes
 import { routeTree } from './routeTree.gen'
 import './styles/index.css'
@@ -102,7 +104,10 @@ if (!rootElement.innerHTML) {
             <DirectionProvider>
               {/* Every animation in the admin steps aside when the device asks for less motion */}
               <MotionConfig reducedMotion='user'>
-                <RouterProvider router={router} />
+                {/* The shared two-language fields ask the assistant for the other language through this */}
+                <OtherLanguageFillHook value={useOtherLanguageFill}>
+                  <RouterProvider router={router} />
+                </OtherLanguageFillHook>
               </MotionConfig>
             </DirectionProvider>
           </ThemeProvider>

@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { type FormField } from '@ninja/api/catalog'
 import { useContentLanguages } from '@/lib/content-languages'
 import { type LocalizedValue } from '@/lib/localized-value'
+import { type OtherLanguageFill } from '@/lib/other-language-fill'
 import { toast } from '@/lib/toast'
 import { fillFormMutation } from '../api/mutations'
 import { assistErrorMessage } from './errors'
@@ -93,4 +94,15 @@ export function useFormFill() {
   }
 
   return { fill, isPending: mutation.isPending, available }
+}
+
+/** The other language of one two-language field, for the shared fields (lib/other-language-fill.ts) */
+export function useOtherLanguageFill(): OtherLanguageFill {
+  const { fill, isPending, available } = useFormFill()
+  return {
+    available,
+    isPending,
+    fill: async (label, value, long) =>
+      mergeLocalized('text', value, await fill(label, localizedFields('text', label, value, long))),
+  }
 }

@@ -4,11 +4,11 @@ import { useAuth } from 'react-oidc-context'
 import type { CustomerAddressView, DeliveringBranch, DeliveryView, LocalizedText } from '@ninja/api/ordering'
 import type { BranchResponse } from '@ninja/api/tenant'
 import { GUEST_OWNER, useDeliveryStore, type DeliveryAddress } from '@/stores/delivery-store'
-import { useAtBranch } from '@/lib/at-branch'
 import { useBranches, useSelectedBranch } from '@/lib/branch'
 import { useFeatures } from '@/lib/brand'
 import { formatAddressLine, type AddressParts, type AddressWords } from '@/features/delivery/address-line'
 import type { OrderDestination } from '@/features/delivery/order-destination'
+import { useAtBranch } from '@/features/places/at-branch'
 import { getDeliveryQuoteOptions, getMyAddressesOptions, resolveDeliveryBranchOptions } from './api/queries'
 
 /** What stands in the way of a delivery, for the tray to say */
