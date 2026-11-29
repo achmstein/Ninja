@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/sale_delivery.dart';
 import '../models/sale_line.dart';
+import 'package:ninja_app_core/storage/key_value_store.dart';
 
 const _prefsKey = 'ninja-pos-sale';
 
@@ -66,19 +67,15 @@ class SaleState {
       );
 }
 
-SaleState _initial = const SaleState();
-
-/// Read before `runApp`, like the locale: the cart is whole before any
-/// screen can point it somewhere, so a restore landing late can never
-/// overwrite what the pad just did.
-Future<void> initializeSale() async {
+/// The cart as the till kept it, from the store read before `runApp`: whole before any screen can
+/// point it somewhere, so a restore landing late can never overwrite what the pad just did
+SaleState _keptSale(KeyValueStore store) {
   try {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_prefsKey);
-    if (raw != null) _initial = SaleState.fromJson(json.decode(raw) as Map<String, dynamic>);
+    final raw = store.getString(_prefsKey);
+    return raw == null ? const SaleState() : SaleState.fromJson(json.decode(raw) as Map<String, dynamic>);
   } catch (_) {
     // A cart that cannot be read is not worth keeping
-    _initial = const SaleState();
+    return const SaleState();
   }
 }
 
@@ -86,7 +83,7 @@ Future<void> initializeSale() async {
 /// accidental app restart mid-sale; cleared when the sale lands.
 class SaleNotifier extends Notifier<SaleState> {
   @override
-  SaleState build() => _initial;
+  SaleState build() => _keptSale(ref.read(keyValueStoreProvider));
 
   Future<void> _persist() async {
     try {

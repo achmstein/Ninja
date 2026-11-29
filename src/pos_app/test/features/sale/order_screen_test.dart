@@ -8,7 +8,6 @@ import 'package:ninja_app_core/models/localized_text.dart';
 import 'package:pos_app/core/auth/auth_service.dart';
 import 'package:pos_app/core/models/money.dart';
 import 'package:pos_app/features/printing/kitchen_printing.dart';
-import 'package:pos_app/features/sending/sending.dart';
 import 'package:pos_app/core/utils/bidi.dart';
 import 'package:pos_app/features/call_centre/call_centre_mode.dart';
 import 'package:pos_app/features/catalog/models/catalog_item.dart';
@@ -23,7 +22,6 @@ import 'package:pos_app/features/places/models/place.dart';
 import 'package:pos_app/features/places/providers/places_provider.dart';
 import 'package:pos_app/features/places/widgets/stay_strip.dart';
 import 'package:pos_app/features/sale/models/pos_order_request.dart';
-import 'package:pos_app/features/sale/providers/sale_provider.dart';
 import 'package:pos_app/features/sale/screens/sale_pad_screen.dart';
 import 'package:pos_app/features/sale/widgets/cart_line_row.dart';
 import 'package:pos_app/features/sale/widgets/item_tile.dart';
@@ -54,6 +52,7 @@ import 'package:pos_app/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/phone.dart';
+import 'package:ninja_app_core/storage/key_value_store.dart';
 
 /// The order screen on an open bill: what is on it under what is being rung
 /// up, nobody asked for a name until Send, and Settle when nothing is new.
@@ -320,8 +319,7 @@ void main() {
   setUpAll(loadTillFonts);
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
-    await initializeSale();
-    await initializeSending();
+    await KeyValueStore.load();
   });
 
   for (final locale in phoneLocales) {

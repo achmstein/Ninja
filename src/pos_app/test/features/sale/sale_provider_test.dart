@@ -5,6 +5,7 @@ import 'package:pos_app/features/sale/models/sale_delivery.dart';
 import 'package:pos_app/features/sale/models/sale_line.dart';
 import 'package:pos_app/features/sale/providers/sale_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ninja_app_core/storage/key_value_store.dart';
 
 SaleLine latte({int quantity = 1, List<SaleCustomization> customizations = const []}) => SaleLine(
       productId: 1,
@@ -28,7 +29,7 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
-    await initializeSale();
+    await KeyValueStore.load();
   });
 
   test('the same item merges into one line, a different option is another line', () {
@@ -74,7 +75,7 @@ void main() {
     SharedPreferences.setMockInitialValues({
       'ninja-pos-sale': json.encode(SaleState(lines: [latte()], delivery: delivery).toJson()),
     });
-    await initializeSale();
+    await KeyValueStore.load();
 
     final container = ProviderContainer();
     addTearDown(container.dispose);
@@ -99,7 +100,7 @@ void main() {
         SaleState(lines: [latte(quantity: 2)], note: 'no sugar', target: 104).toJson(),
       ),
     });
-    await initializeSale();
+    await KeyValueStore.load();
 
     final container = ProviderContainer();
     addTearDown(container.dispose);

@@ -16,6 +16,7 @@ import 'package:pos_app/features/tickets/models/settle.dart';
 import 'package:pos_app/features/tickets/models/ticket_summary.dart';
 import 'package:pos_app/features/tickets/data/tickets_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ninja_app_core/storage/key_value_store.dart';
 
 class _FakeOrders implements OrderRepository {
   Object? failWith;
@@ -88,7 +89,7 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
-    await initializeOfflineQueue();
+    await KeyValueStore.load();
     networkStatus.reportSuccess();
     orders = _FakeOrders();
     tickets = _FakeTickets();
@@ -222,7 +223,7 @@ void main() {
 
   test('the queue survives a restart', () async {
     await container.read(offlineQueueProvider.notifier).enqueue(sale('s9'));
-    await initializeOfflineQueue();
+    await KeyValueStore.load();
     final fresh = ProviderContainer();
     addTearDown(fresh.dispose);
     expect(fresh.read(offlineQueueProvider).single.id, 's9');

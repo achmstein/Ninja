@@ -12,22 +12,20 @@ import '../../core/config/app_config.dart';
 import 'package:ninja_app_core/network/api_client.dart' show inBranch;
 import 'package:ninja_app_core/network/network_status.dart';
 import 'offline_sale.dart';
+import 'package:ninja_app_core/storage/key_value_store.dart';
 
 const _salesKey = 'pos.offline.sales';
 const _nextNumberKey = 'pos.offline.next';
 
-List<OfflineSale> _initial = const [];
-
-/// Read before `runApp`, like the cart: what was sold during the last
-/// outage is whole before any screen can ask about it
-Future<void> initializeOfflineQueue() async {
-  final prefs = await SharedPreferences.getInstance();
-  final raw = prefs.getString(_salesKey);
-  if (raw == null) return;
+/// What was sold during the last outage, from the store read before `runApp`, like the cart: whole
+/// before any screen can ask about it
+List<OfflineSale> _keptSales(KeyValueStore store) {
+  final raw = store.getString(_salesKey);
+  if (raw == null) return const [];
   try {
-    _initial = [for (final e in json.decode(raw) as List<dynamic>) OfflineSale.fromJson(e as Map<String, dynamic>)];
+    return [for (final e in json.decode(raw) as List<dynamic>) OfflineSale.fromJson(e as Map<String, dynamic>)];
   } catch (_) {
-    _initial = const [];
+    return const [];
   }
 }
 
@@ -51,7 +49,7 @@ class OfflineQueueNotifier extends Notifier<List<OfflineSale>> {
   bool _draining = false;
 
   @override
-  List<OfflineSale> build() => _initial;
+  List<OfflineSale> build() => _keptSales(ref.read(keyValueStoreProvider));
 
   int get queuedCount => state.where((s) => s.status == OfflineSaleStatus.queued).length;
   int get failedCount => state.where((s) => s.status == OfflineSaleStatus.failed).length;

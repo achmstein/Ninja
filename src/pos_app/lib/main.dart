@@ -13,14 +13,9 @@ import 'app.dart';
 import 'core/config/app_config.dart';
 import 'package:ninja_app_core/tenant_connection.dart';
 import 'app/demo/demo.dart';
-import 'features/offline/offline_queue.dart';
-import 'features/sending/sending.dart';
-import 'features/printing/printer_settings.dart';
 import 'package:ninja_app_core/providers/locale_provider.dart';
 import 'core/layout/device_mode.dart';
 import 'features/connect/connect_screen.dart';
-import 'features/call_centre/call_centre_mode.dart';
-import 'features/sale/providers/sale_provider.dart';
 
 void main() async {
   // Preserve the native splash screen
@@ -44,13 +39,9 @@ void main() async {
 
   // Initialize locale and branch before app starts
   await initializeLocale(override: kDemoMode ? kDemoLocale : null);
-  // What the device kept between runs: the branch and the brand start from it
+  // What the device kept between runs: the branch, the brand, the cart, the printers, the call-centre
+  // mode, the offline sales and the charges on their way start from it
   await KeyValueStore.load();
-  await initializePrinterSettings();
-  await initializeSale();
-  await initializeCallCentre();
-  await initializeOfflineQueue();
-  await initializeSending();
   // Which business this tablet serves; the connect screen asks when none is known
   await TenantConnection.initialize();
 

@@ -13,6 +13,7 @@ import '../sale/models/sale_line.dart';
 import '../tickets/providers/tickets_provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/network/api_errors.dart';
+import 'package:ninja_app_core/storage/key_value_store.dart';
 
 const _sendsKey = 'pos.sending';
 
@@ -121,24 +122,21 @@ class Sending {
 /// What happened to one attempt; the state already says so too
 enum SendOutcome { placed, alreadyPlaced, failed }
 
-List<Sending> _initial = const [];
-
-/// Read before `runApp`, like the cart and the offline queue: a charge cut
-/// off by a restart is on its bill before any screen can ask
-Future<void> initializeSending() async {
+/// The charges on their way, from the store read before `runApp`, like the cart and the offline
+/// queue: one cut off by a restart is on its bill before any screen can ask
+List<Sending> _keptSends(KeyValueStore store) {
   try {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_sendsKey);
-    if (raw == null) return;
-    _initial = [for (final e in json.decode(raw) as List<dynamic>) Sending.fromJson(e as Map<String, dynamic>)];
+    final raw = store.getString(_sendsKey);
+    if (raw == null) return const [];
+    return [for (final e in json.decode(raw) as List<dynamic>) Sending.fromJson(e as Map<String, dynamic>)];
   } catch (_) {
-    _initial = const [];
+    return const [];
   }
 }
 
 class SendingNotifier extends Notifier<List<Sending>> {
   @override
-  List<Sending> build() => _initial;
+  List<Sending> build() => _keptSends(ref.read(keyValueStoreProvider));
 
   /// Puts a charge on the till and starts sending it
   Future<SendOutcome> start(Sending send) async {

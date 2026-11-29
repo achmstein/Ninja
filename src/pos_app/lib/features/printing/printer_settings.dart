@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ninja_app_core/storage/key_value_store.dart';
 
 const _hostKey = 'pos.printer.host';
 const _portKey = 'pos.printer.port';
@@ -36,22 +37,18 @@ class PrinterSettings {
           : null;
 }
 
-PrinterSettings _initial = const PrinterSettings();
-
-/// Read before `runApp`, like the locale, so the first settle can print
-Future<void> initializePrinterSettings() async {
-  final prefs = await SharedPreferences.getInstance();
-  _initial = PrinterSettings(
-    host: prefs.getString(_hostKey) ?? '',
-    port: prefs.getInt(_portKey) ?? PrinterSettings.defaultPort,
-    kitchenHost: prefs.getString(_kitchenHostKey) ?? '',
-    kitchenPort: prefs.getInt(_kitchenPortKey) ?? PrinterSettings.defaultPort,
-  );
-}
-
+/// What the till kept, from the store read before `runApp`, so the first settle can print
 class PrinterSettingsNotifier extends Notifier<PrinterSettings> {
   @override
-  PrinterSettings build() => _initial;
+  PrinterSettings build() {
+    final store = ref.read(keyValueStoreProvider);
+    return PrinterSettings(
+      host: store.getString(_hostKey) ?? '',
+      port: store.getInt(_portKey) ?? PrinterSettings.defaultPort,
+      kitchenHost: store.getString(_kitchenHostKey) ?? '',
+      kitchenPort: store.getInt(_kitchenPortKey) ?? PrinterSettings.defaultPort,
+    );
+  }
 
   Future<void> save(PrinterSettings settings) async {
     state = settings;

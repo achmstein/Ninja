@@ -9,6 +9,7 @@ import 'package:pos_app/features/tickets/models/enums.dart';
 import 'package:pos_app/features/tickets/models/pricing.dart';
 import 'package:pos_app/features/tickets/models/ticket_detail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ninja_app_core/storage/key_value_store.dart';
 
 SaleLine _line(int productId, {double price = 50, int quantity = 1}) =>
     SaleLine(productId: productId, nameEn: 'Item $productId', nameAr: null, price: price, quantity: quantity);
@@ -118,7 +119,7 @@ void main() {
   group('sending a part of a round', () {
     setUp(() async {
       SharedPreferences.setMockInitialValues({});
-      await initializeSale();
+      await KeyValueStore.load();
     });
 
     test('what is new goes person by person, in the order they first appear', () {
