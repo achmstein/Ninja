@@ -1,5 +1,3 @@
-import { useEffect, useState } from 'react'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import {
   ArrowLeft,
   CalendarClock,
@@ -19,52 +17,27 @@ import {
 } from 'lucide-react'
 import { type OrderSummary } from '@ninja/api/ordering'
 import { type PlaceViewModel, type ReservationViewModel, type StayViewModel } from '@ninja/api/spaces'
-import { useCustomerOrigin, useFeatures } from '@/lib/brand'
-import { useLocale, useLocalized, useT } from '@/lib/i18n'
-import { placeQrUrl } from '@/lib/qr'
-import { toast } from '@/lib/toast'
-import { dayHeading, dayKey, formatWhen } from '@/lib/when'
+import { formatWhen } from '@/lib/when'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
-import { ConfirmDialog } from '@/components/confirm-dialog'
-import { When } from '@/components/when'
-import { CustomerSearchDialog } from '@/features/accounts/components/customer-search-dialog'
-import type { KeycloakUser } from '@/features/accounts/types'
 import { PendingOrderCard } from '@/features/orders/components/pending-order-card'
 import { formatEgp } from '@/features/orders/status'
-import { useOrderActions } from '@/features/orders/use-order-actions'
-import { getPlaceReservationHistoryOptions, getPlaceStayHistoryOptions } from '../api/queries'
-import { ReservationOutcome } from '../reservations-history'
 import {
   elapsedSeconds,
-  estimateStayCost,
   findOption,
   formatBillingHours,
   formatClock,
-  formatDuration,
   hasOptions,
-  isHolding,
-  isRunning,
-  PLACE_OUT_OF_SERVICE,
-  placeStatusConfig,
-  STAY_CANCELLED,
-  stayBilledHours,
   tariffLine,
-  tariffOptions,
+  isHolding,
 } from '../status'
-import { useStayActions } from '../use-places'
+import { PlaceDialogs, PlaceHistory } from './place-detail-sections'
 import { RateOptionToggle } from './rate-option-toggle'
+import { usePlaceDetailPanel } from './use-place-detail'
 
-const HISTORY_PAGE = 20
-
-function displayName(user: KeycloakUser): string {
-  const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ')
-  return fullName || user.username
-}
-
-interface PlaceDetailPanelProps {
+export interface PlaceDetailPanelProps {
   place: PlaceViewModel
   /** The running stay on the place, if any */
   stay: StayViewModel | undefined
@@ -84,122 +57,27 @@ interface PlaceDetailPanelProps {
  * has one) with its controls, the orders waiting on it with Confirm in
  * reach, and its past stays below.
  */
-export function PlaceDetailPanel({
-  place,
-  stay,
-  reservation,
-  orders,
-  onBack,
-  onHold,
-  onWalkIn,
-  onStartHeld,
-}: PlaceDetailPanelProps) {
-  const t = useT()
-  const customerOrigin = useCustomerOrigin()
-  const features = useFeatures()
-  const locale = useLocale()
-  const localized = useLocalized()
-  const actions = useStayActions()
-  const orderActions = useOrderActions()
-  const placeId = Number(place.id)
-  const timed = Boolean(place.isTimed)
-
-  // 1s clock for the live timer and the hold countdown
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(timer)
-  }, [])
-
-  // The parent keys this panel by place id, so switching places resets this
-  const [historyLimit, setHistoryLimit] = useState(HISTORY_PAGE)
-  const historyQuery = useQuery({
-    ...getPlaceStayHistoryOptions({
-      path: { id: placeId },
-      query: { limit: historyLimit },
-    }),
-    enabled: timed,
-    placeholderData: keepPreviousData,
-  })
-  const history = historyQuery.data ?? []
-
-  // Past reservations: shown for a place that takes them, or that ever did
-  const [reservationLimit, setReservationLimit] = useState(HISTORY_PAGE)
-  const reservationsQuery = useQuery({
-    ...getPlaceReservationHistoryOptions({
-      path: { id: placeId },
-      query: { limit: reservationLimit },
-    }),
-    placeholderData: keepPreviousData,
-    enabled: features.reservations,
-  })
-  const pastReservations = reservationsQuery.data ?? []
-
-  const [confirmEnd, setConfirmEnd] = useState(false)
-  const [confirmCancel, setConfirmCancel] = useState(false)
-  const [pendingOption, setPendingOption] = useState<string | null>(null)
-  const [cancelOrder, setCancelOrder] = useState<number | null>(null)
-  const [rejectOrder, setRejectOrder] = useState<number | null>(null)
-  // Customer picker: names the owner (assign) or adds a member
-  const [pickerFor, setPickerFor] = useState<'member' | 'assign' | null>(null)
-
-  const running = isRunning(stay)
-  const held = !running && reservation != null && isHolding(reservation)
-  // A party seated on their reservation at a plain table: theirs until the staff clear it
-  const seated = !running ? (place.seatedReservation ?? null) : null
-  const outOfService = Number(place.status) === PLACE_OUT_OF_SERVICE
-  const placeStatus = placeStatusConfig[Number(place.status ?? 0)]
-
-  const stayId = Number(stay?.id)
-  const reservationId = Number(reservation?.id)
-  const options = tariffOptions(stay?.tariff)
-  const currentOption = stay?.currentOptionCode ?? null
-  const estimate = stay && running ? estimateStayCost(stay, now) : null
-  const expiresInSeconds =
-    held && reservation.expiresAt ? Math.max(0, (new Date(reservation.expiresAt).getTime() - now) / 1000) : null
-
-  const copyQrLink = () => {
-    navigator.clipboard.writeText(placeQrUrl(customerOrigin, placeId))
-    toast.success(t('placeLinkCopied'))
-  }
-
-  const confirmHold = () => {
-    if (!reservation) return
-    // The customer asked for the clock to start the moment the counter
-    // confirms the reservation. With a rate to pick that they did not
-    // pick, ask first; otherwise the server starts at the rate they asked for
-    if (reservation.startOnConfirm && hasOptions(place.tariff) && !reservation.requestedOptionCode) {
-      onStartHeld(reservation, 'confirm')
-    } else {
-      actions.confirm(reservationId, null, Boolean(reservation.startOnConfirm))
-    }
-  }
-
-  // Seat the party: at a timed place with a choice of rates, ask which;
-  // at a plain table there is no clock to start
-  const startHeld = () => {
-    if (!reservation) return
-    if (timed && hasOptions(place.tariff)) onStartHeld(reservation, 'start')
-    else actions.seat(reservationId, null, timed)
-  }
-
-  const members = stay?.members ?? []
-
+export function PlaceDetailPanel(props: PlaceDetailPanelProps) {
+  const { place, stay, reservation, orders, onBack, onHold, onWalkIn } = props
+  const f = usePlaceDetailPanel(props)
+  // Worked out here, not read off f, so TypeScript narrows the reservation and the seated booking with them
+  const held = !f.running && reservation != null && isHolding(reservation)
+  const seated = f.seated
   return (
     <div className='flex h-full flex-col'>
       {/* Header */}
       <div className='flex flex-none items-center justify-between gap-2 border-b p-4'>
         <div className='flex min-w-0 items-center gap-3'>
-          <Button size='icon' variant='ghost' className='-ms-2 sm:hidden' onClick={onBack} aria-label={t('goBack')}>
+          <Button size='icon' variant='ghost' className='-ms-2 sm:hidden' onClick={onBack} aria-label={f.t('goBack')}>
             <ArrowLeft className='rtl:rotate-180' />
           </Button>
-          <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${placeStatus?.dotClass ?? 'bg-muted'}`} />
+          <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${f.placeStatus?.dotClass ?? 'bg-muted'}`} />
           <div className='min-w-0'>
-            <h2 className='truncate text-sm font-semibold'>{localized(place.name)}</h2>
-            <p className='text-muted-foreground truncate text-xs tabular-nums'>{tariffLine(place, t, localized)}</p>
+            <h2 className='truncate text-sm font-semibold'>{f.localized(place.name)}</h2>
+            <p className='text-muted-foreground truncate text-xs tabular-nums'>{tariffLine(place, f.t, f.localized)}</p>
           </div>
         </div>
-        <Button size='icon' variant='ghost' onClick={copyQrLink} aria-label={t('copyPlaceLink')}>
+        <Button size='icon' variant='ghost' onClick={f.copyQrLink} aria-label={f.t('copyPlaceLink')}>
           <QrCode className='h-4 w-4' />
         </Button>
       </div>
@@ -207,34 +85,34 @@ export function PlaceDetailPanel({
       <ScrollArea className='min-h-0 flex-1'>
         {/* Now: the clock and its controls; a plain table only has a
             "now" while somebody has reserved it or sits on their reservation */}
-        {(timed || held || seated) && (
+        {(f.timed || held || seated) && (
           <div className='border-b'>
-            {stay && running ? (
+            {stay && f.running ? (
               <div className='flex flex-col items-center gap-4 px-4 py-6'>
                 <span className='font-mono text-5xl font-light tracking-widest tabular-nums'>
-                  {formatClock(elapsedSeconds(stay, now))}
+                  {formatClock(elapsedSeconds(stay, f.now))}
                 </span>
-                {currentOption && (
+                {f.currentOption && (
                   <p className='text-muted-foreground text-sm'>
-                    {localized(findOption(stay.tariff, currentOption)?.name ?? stay.currentOptionName)}
+                    {f.localized(findOption(stay.tariff, f.currentOption)?.name ?? stay.currentOptionName)}
                   </p>
                 )}
 
                 {hasOptions(stay.tariff) && (
                   <RateOptionToggle
                     className='w-full max-w-xs'
-                    options={options}
-                    value={currentOption}
+                    options={f.options}
+                    value={f.currentOption}
                     onChange={(code) => {
-                      if (code !== currentOption) setPendingOption(code)
+                      if (code !== f.currentOption) f.setPendingOption(code)
                     }}
-                    disabled={actions.isBusy}
+                    disabled={f.actions.isBusy}
                   />
                 )}
 
-                {members.length > 0 ? (
+                {f.members.length > 0 ? (
                   <div className='flex flex-wrap items-center justify-center gap-2'>
-                    {members.map((member) => {
+                    {f.members.map((member) => {
                       const isOwner = member.role === 'Owner'
                       return (
                         <Badge key={member.customerId} variant='outline' className='gap-1.5 py-1'>
@@ -243,13 +121,13 @@ export function PlaceDetailPanel({
                           ) : (
                             <User className='h-3 w-3' />
                           )}
-                          {member.customerName || t('guest')}
+                          {member.customerName || f.t('guest')}
                           {!isOwner && (
                             <button
                               type='button'
-                              aria-label={t('memberRemove')}
-                              disabled={actions.isBusy}
-                              onClick={() => actions.removeMember(stayId, member.customerId!)}
+                              aria-label={f.t('memberRemove')}
+                              disabled={f.actions.isBusy}
+                              onClick={() => f.actions.removeMember(f.stayId, member.customerId!)}
                             >
                               <X className='text-muted-foreground hover:text-destructive h-3 w-3' />
                             </button>
@@ -260,12 +138,12 @@ export function PlaceDetailPanel({
                     {/* Compact inline add so it reads as part of the chip row */}
                     <button
                       type='button'
-                      disabled={actions.isBusy}
-                      onClick={() => setPickerFor('member')}
+                      disabled={f.actions.isBusy}
+                      onClick={() => f.setPickerFor('member')}
                       className='text-muted-foreground hover:text-foreground hover:border-foreground/40 inline-flex items-center gap-1 rounded-md border border-dashed px-2 py-1 text-xs font-medium transition-colors disabled:opacity-50'
                     >
                       <UserPlus className='h-3 w-3' />
-                      {t('add')}
+                      {f.t('add')}
                     </button>
                   </div>
                 ) : (
@@ -279,45 +157,45 @@ export function PlaceDetailPanel({
                     <Button
                       variant='outline'
                       size='sm'
-                      disabled={actions.isBusy}
-                      onClick={() => setPickerFor(stay.customerId ? 'member' : 'assign')}
+                      disabled={f.actions.isBusy}
+                      onClick={() => f.setPickerFor(stay.customerId ? 'member' : 'assign')}
                     >
                       <UserPlus />
-                      {t(stay.customerId ? 'addCustomer' : 'assignCustomer')}
+                      {f.t(stay.customerId ? 'addCustomer' : 'assignCustomer')}
                     </Button>
                   </>
                 )}
 
                 {/* What the bill would say if the clock stopped now: time
                     per rate, rounded the way the server rounds */}
-                {estimate && estimate.hours > 0 && (
+                {f.estimate && f.estimate.hours > 0 && (
                   <div className='w-full max-w-xs space-y-1 rounded-lg border p-3 text-sm'>
-                    {estimate.lines
+                    {f.estimate.lines
                       .filter((line) => line.hours > 0)
                       .map((line) => (
                         <div key={line.code} className='flex justify-between'>
-                          <span className='text-muted-foreground'>{localized(line.name)}</span>
+                          <span className='text-muted-foreground'>{f.localized(line.name)}</span>
                           <span className='tabular-nums'>
-                            {formatBillingHours(line.hours, t)} · {formatEgp(line.amount)}
+                            {formatBillingHours(line.hours, f.t)} · {formatEgp(line.amount)}
                           </span>
                         </div>
                       ))}
                     <Separator className='my-2' />
                     <div className='flex justify-between font-semibold'>
-                      <span>{t('estimate')}</span>
-                      <span className='tabular-nums'>{formatEgp(estimate.amount)}</span>
+                      <span>{f.t('estimate')}</span>
+                      <span className='tabular-nums'>{formatEgp(f.estimate.amount)}</span>
                     </div>
                   </div>
                 )}
 
                 <div className='flex gap-2'>
-                  <Button variant='outline' disabled={actions.isBusy} onClick={() => setConfirmCancel(true)}>
+                  <Button variant='outline' disabled={f.actions.isBusy} onClick={() => f.setConfirmCancel(true)}>
                     <X />
-                    {t('cancelTime')}
+                    {f.t('cancelTime')}
                   </Button>
-                  <Button variant='destructive' disabled={actions.isBusy} onClick={() => setConfirmEnd(true)}>
+                  <Button variant='destructive' disabled={f.actions.isBusy} onClick={() => f.setConfirmEnd(true)}>
                     <Square />
-                    {t('end')}
+                    {f.t('end')}
                   </Button>
                 </div>
               </div>
@@ -326,26 +204,26 @@ export function PlaceDetailPanel({
                 <div className='flex size-16 items-center justify-center rounded-full bg-sky-500/10'>
                   <Users className='size-7 text-sky-500' />
                 </div>
-                <p className='font-medium'>{t('seated')}</p>
+                <p className='font-medium'>{f.t('seated')}</p>
                 <p className='text-muted-foreground flex items-center gap-1 text-sm'>
                   <User className='size-4' />
-                  {seated.customerName || t('guest')}
-                  {seated.partySize ? ` · ${t('partyOf', { count: seated.partySize })}` : ''}
+                  {seated.customerName || f.t('guest')}
+                  {seated.partySize ? ` · ${f.t('partyOf', { count: seated.partySize })}` : ''}
                 </p>
                 {seated.seatedAt && (
                   <p className='text-muted-foreground text-sm tabular-nums'>
-                    {t('seatedSince', {
-                      time: formatWhen(seated.seatedAt, 'time', locale, t),
+                    {f.t('seatedSince', {
+                      time: formatWhen(seated.seatedAt, 'time', f.locale, f.t),
                     })}
                   </p>
                 )}
                 <Button
                   className='mt-2'
-                  disabled={actions.isBusy}
-                  onClick={() => actions.completeReservation(Number(seated.reservationId))}
+                  disabled={f.actions.isBusy}
+                  onClick={() => f.actions.completeReservation(Number(seated.reservationId))}
                 >
                   <LogOut className='me-1 h-4 w-4 rtl:rotate-180' />
-                  {t('partyLeft')}
+                  {f.t('partyLeft')}
                 </Button>
               </div>
             ) : held ? (
@@ -354,83 +232,88 @@ export function PlaceDetailPanel({
                   <Clock className='size-7 text-amber-500' />
                 </div>
                 <p className='font-medium'>
-                  {reservation.customerName ? t('heldFor', { name: reservation.customerName }) : t('held')}
+                  {reservation.customerName ? f.t('heldFor', { name: reservation.customerName }) : f.t('held')}
                 </p>
                 {!reservation.customerId && (
-                  <Button variant='outline' size='sm' disabled={actions.isBusy} onClick={() => setPickerFor('assign')}>
+                  <Button
+                    variant='outline'
+                    size='sm'
+                    disabled={f.actions.isBusy}
+                    onClick={() => f.setPickerFor('assign')}
+                  >
                     <UserPlus />
-                    {t('assignCustomer')}
+                    {f.t('assignCustomer')}
                   </Button>
                 )}
-                {expiresInSeconds != null && (
+                {f.expiresInSeconds != null && (
                   <p className='font-mono text-sm text-amber-600 tabular-nums dark:text-amber-500'>
-                    {t('expiresIn', {
-                      countdown: formatClock(expiresInSeconds).slice(3),
+                    {f.t('expiresIn', {
+                      countdown: formatClock(f.expiresInSeconds).slice(3),
                     })}
                   </p>
                 )}
                 {reservation.startOnConfirm && (
                   <p className='text-muted-foreground flex items-center gap-1.5 text-sm'>
                     <TimerReset className='size-4' />
-                    {t('startsOnConfirm')}
+                    {f.t('startsOnConfirm')}
                     {/* The rate the customer asked to start at */}
                     {reservation.requestedOptionName && (
-                      <Badge variant='secondary'>{localized(reservation.requestedOptionName)}</Badge>
+                      <Badge variant='secondary'>{f.localized(reservation.requestedOptionName)}</Badge>
                     )}
                   </p>
                 )}
                 <div className='mt-2 flex flex-wrap justify-center gap-2'>
-                  <Button variant='outline' disabled={actions.isBusy} onClick={() => setConfirmCancel(true)}>
+                  <Button variant='outline' disabled={f.actions.isBusy} onClick={() => f.setConfirmCancel(true)}>
                     <X />
-                    {t('cancel')}
+                    {f.t('cancel')}
                   </Button>
-                  {timed && (
+                  {f.timed && (
                     <Button
                       variant={reservation.startOnConfirm ? 'default' : 'outline'}
-                      disabled={actions.isBusy}
-                      onClick={confirmHold}
+                      disabled={f.actions.isBusy}
+                      onClick={f.confirmHold}
                     >
                       <CheckCircle2 />
-                      {t('confirm')}
+                      {f.t('confirm')}
                     </Button>
                   )}
                   {!reservation.startOnConfirm && (
-                    <Button disabled={actions.isBusy} onClick={startHeld}>
-                      {timed ? <Play className='me-1 h-4 w-4 rtl:rotate-180' /> : <CheckCircle2 />}
-                      {t(timed ? 'start' : 'seatParty')}
+                    <Button disabled={f.actions.isBusy} onClick={f.startHeld}>
+                      {f.timed ? <Play className='me-1 h-4 w-4 rtl:rotate-180' /> : <CheckCircle2 />}
+                      {f.t(f.timed ? 'start' : 'seatParty')}
                     </Button>
                   )}
                 </div>
               </div>
-            ) : outOfService ? (
+            ) : f.outOfService ? (
               <div className='flex flex-col items-center gap-3 px-4 py-8'>
                 <div className='bg-muted flex size-16 items-center justify-center rounded-full'>
                   <Wrench className='text-muted-foreground size-7' />
                 </div>
-                <p className='text-muted-foreground font-medium'>{t('outOfService')}</p>
+                <p className='text-muted-foreground font-medium'>{f.t('outOfService')}</p>
               </div>
             ) : (
               <div className='flex flex-col items-center gap-3 px-4 py-8'>
                 <div className='flex size-16 items-center justify-center rounded-full bg-green-500/10'>
                   <CheckCircle2 className='size-7 text-green-500' />
                 </div>
-                <p className='font-medium'>{t('available')}</p>
-                {place.description && localized(place.description) && (
-                  <p className='text-muted-foreground max-w-sm text-center text-sm'>{localized(place.description)}</p>
+                <p className='font-medium'>{f.t('available')}</p>
+                {place.description && f.localized(place.description) && (
+                  <p className='text-muted-foreground max-w-sm text-center text-sm'>{f.localized(place.description)}</p>
                 )}
                 {/* Holding needs bookings, a walk-in the clock: a place that kept a
                     tariff from a bigger plan is a plain table without them */}
                 <div className='mt-2 flex gap-2'>
-                  {features.reservations && (
+                  {f.features.reservations && (
                     <Button variant='outline' onClick={onHold}>
                       <CalendarClock />
-                      {t('hold')}
+                      {f.t('hold')}
                     </Button>
                   )}
-                  {features.timeBilling && (
+                  {f.features.timeBilling && (
                     <Button onClick={onWalkIn}>
                       <Play className='me-1 h-4 w-4 rtl:rotate-180' />
-                      {t('walkIn')}
+                      {f.t('walkIn')}
                     </Button>
                   )}
                 </div>
@@ -440,16 +323,16 @@ export function PlaceDetailPanel({
         )}
 
         {/* Orders waiting on the place, with Confirm in reach */}
-        {(orders.length > 0 || !timed) && (
+        {(orders.length > 0 || !f.timed) && (
           <div className='space-y-3 border-b p-4'>
             <h3 className='text-sm font-medium'>
-              {t('pendingOrders')}
+              {f.t('pendingOrders')}
               {orders.length > 0 && (
                 <span className='text-muted-foreground ms-2 font-normal tabular-nums'>{orders.length}</span>
               )}
             </h3>
             {orders.length === 0 ? (
-              <p className='text-muted-foreground text-sm'>{t('noOrdersForTable')}</p>
+              <p className='text-muted-foreground text-sm'>{f.t('noOrdersForTable')}</p>
             ) : (
               // The board's tickets, as many across as fit at a comfortable
               // width rather than one stretched across the panel; the place
@@ -459,12 +342,12 @@ export function PlaceDetailPanel({
                   <PendingOrderCard
                     key={String(order.orderNumber)}
                     summary={order}
-                    nowMs={now}
+                    nowMs={f.now}
                     hidePlace
-                    onConfirm={() => orderActions.confirm(Number(order.orderNumber))}
-                    onCancel={() => setCancelOrder(Number(order.orderNumber))}
-                    onRejectGuest={() => setRejectOrder(Number(order.orderNumber))}
-                    isActing={Number(orderActions.actingOrderNumber) === Number(order.orderNumber)}
+                    onConfirm={() => f.orderActions.confirm(Number(order.orderNumber))}
+                    onCancel={() => f.setCancelOrder(Number(order.orderNumber))}
+                    onRejectGuest={() => f.setRejectOrder(Number(order.orderNumber))}
+                    isActing={Number(f.orderActions.actingOrderNumber) === Number(order.orderNumber)}
                   />
                 ))}
               </div>
@@ -472,211 +355,9 @@ export function PlaceDetailPanel({
           </div>
         )}
 
-        {/* Past stays */}
-        {timed && (
-          <div className='p-4'>
-            <h3 className='pb-1 text-sm font-medium'>{t('history')}</h3>
-            {historyQuery.isLoading ? (
-              <p className='text-muted-foreground py-4 text-sm'>{t('loading')}</p>
-            ) : history.length === 0 ? (
-              <p className='text-muted-foreground py-4 text-sm'>{t('noTimeYet')}</p>
-            ) : (
-              <>
-                {history.map((item) => {
-                  const start = item.startedAt ?? item.createdAt
-                  const cancelled = Number(item.status) === STAY_CANCELLED
-                  const billed = stayBilledHours(item)
-                  return (
-                    <div
-                      key={String(item.id)}
-                      className='flex items-center gap-3 border-b py-2.5 text-sm last:border-b-0'
-                    >
-                      <div className='w-20 shrink-0'>
-                        <div className='font-medium'>{start && dayHeading(dayKey(start), locale, t)}</div>
-                        {start && <When value={start} mode='time' className='text-muted-foreground block text-xs' />}
-                      </div>
-                      <span className={`min-w-0 flex-1 truncate ${item.customerName ? '' : 'text-muted-foreground'}`}>
-                        {item.customerName || t('walkIn')}
-                      </span>
-                      {cancelled ? (
-                        <span className='text-destructive text-xs'>{t('cancelled')}</span>
-                      ) : (
-                        <div className='text-end'>
-                          <div className='font-mono font-medium tabular-nums'>
-                            {item.startedAt && item.endedAt ? formatDuration(item.startedAt, item.endedAt) : '—'}
-                          </div>
-                          {billed > 0 && (
-                            <div className='text-muted-foreground text-xs tabular-nums'>
-                              {formatBillingHours(billed, t)} · {formatEgp(item.totalCost)}
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  )
-                })}
-                {history.length >= historyLimit && (
-                  <Button
-                    variant='ghost'
-                    size='sm'
-                    className='mt-2 w-full'
-                    disabled={historyQuery.isFetching}
-                    onClick={() => setHistoryLimit((limit) => limit + HISTORY_PAGE)}
-                  >
-                    {t('loadMore')}
-                  </Button>
-                )}
-              </>
-            )}
-          </div>
-        )}
-        {/* Past reservations */}
-        {features.reservations && (place.reservable || pastReservations.length > 0) && (
-          <div className='border-t p-4'>
-            <h3 className='pb-1 text-sm font-medium'>{t('reservationHistory')}</h3>
-            {reservationsQuery.isLoading ? (
-              <p className='text-muted-foreground py-4 text-sm'>{t('loading')}</p>
-            ) : pastReservations.length === 0 ? (
-              <p className='text-muted-foreground py-4 text-sm'>{t('noReservationsYet')}</p>
-            ) : (
-              <>
-                {pastReservations.map((item) => {
-                  const when = item.for ?? item.createdAt
-                  return (
-                    <div
-                      key={String(item.id)}
-                      className='flex items-center gap-3 border-b py-2.5 text-sm last:border-b-0'
-                    >
-                      <div className='w-20 shrink-0'>
-                        <div className='font-medium'>{when && dayHeading(dayKey(when), locale, t)}</div>
-                        {when && <When value={when} mode='time' className='text-muted-foreground block text-xs' />}
-                      </div>
-                      <span className={`min-w-0 flex-1 truncate ${item.customerName ? '' : 'text-muted-foreground'}`}>
-                        {item.customerName || t('walkIn')}
-                        {item.partySize ? (
-                          <span className='text-muted-foreground'> · {t('partyOf', { count: item.partySize })}</span>
-                        ) : null}
-                      </span>
-                      <ReservationOutcome reservation={item} />
-                    </div>
-                  )
-                })}
-                {pastReservations.length >= reservationLimit && (
-                  <Button
-                    variant='ghost'
-                    size='sm'
-                    className='mt-2 w-full'
-                    disabled={reservationsQuery.isFetching}
-                    onClick={() => setReservationLimit((limit) => limit + HISTORY_PAGE)}
-                  >
-                    {t('loadMore')}
-                  </Button>
-                )}
-              </>
-            )}
-          </div>
-        )}
+        <PlaceHistory f={f} />
       </ScrollArea>
-
-      <CustomerSearchDialog
-        open={pickerFor != null}
-        onOpenChange={(open) => {
-          if (!open) setPickerFor(null)
-        }}
-        onSelectCustomer={(picked) => {
-          const name = displayName(picked)
-          if (pickerFor === 'assign') {
-            actions.assignReservationCustomer(reservationId, picked.id, name)
-          } else {
-            actions.addMember(stayId, picked.id, name)
-          }
-          setPickerFor(null)
-        }}
-      />
-
-      <ConfirmDialog
-        open={confirmEnd}
-        onOpenChange={setConfirmEnd}
-        title={t('endTimeQuestion')}
-        desc={estimate ? t('endTimeEstimate', { amount: formatEgp(estimate.amount) }) : undefined}
-        cancelBtnText={t('keepGoing')}
-        confirmText={t('end')}
-        destructive
-        isLoading={actions.isBusy}
-        handleConfirm={() => actions.endStay(stayId, { onSuccess: () => setConfirmEnd(false) })}
-      />
-
-      <ConfirmDialog
-        open={confirmCancel}
-        onOpenChange={setConfirmCancel}
-        title={t(held ? 'cancelHoldQuestion' : 'cancelTimeQuestion')}
-        cancelBtnText={t('keepIt')}
-        confirmText={t(held ? 'cancelHold' : 'cancelTime')}
-        destructive
-        isLoading={actions.isBusy}
-        handleConfirm={() =>
-          held
-            ? actions.cancelReservation(reservationId, {
-                onSuccess: () => setConfirmCancel(false),
-              })
-            : actions.cancelStay(stayId, {
-                onSuccess: () => setConfirmCancel(false),
-              })
-        }
-      />
-
-      <ConfirmDialog
-        open={pendingOption != null}
-        onOpenChange={(open) => {
-          if (!open) setPendingOption(null)
-        }}
-        title={t('switchToRateQuestion', {
-          option: localized(findOption(stay?.tariff, pendingOption)?.name),
-        })}
-        cancelBtnText={t('keepRate', {
-          option: localized(findOption(stay?.tariff, currentOption)?.name),
-        })}
-        confirmText={t('switchRate')}
-        isLoading={actions.isBusy}
-        handleConfirm={() => {
-          if (pendingOption) {
-            actions.changeOption(stayId, pendingOption, {
-              onSuccess: () => setPendingOption(null),
-            })
-          }
-        }}
-      />
-
-      <ConfirmDialog
-        open={cancelOrder != null}
-        onOpenChange={(open) => {
-          if (!open) setCancelOrder(null)
-        }}
-        title={t('cancelOrderQuestion')}
-        cancelBtnText={t('keepOrder')}
-        confirmText={t('cancelOrderButton')}
-        destructive
-        handleConfirm={() => {
-          if (cancelOrder != null) orderActions.cancel(cancelOrder)
-          setCancelOrder(null)
-        }}
-      />
-
-      <ConfirmDialog
-        open={rejectOrder != null}
-        onOpenChange={(open) => {
-          if (!open) setRejectOrder(null)
-        }}
-        title={t('nobodyAtTheTableQuestion')}
-        desc={t('nobodyAtTheTableDesc')}
-        cancelBtnText={t('keepOrder')}
-        confirmText={t('nobodyAtTheTable')}
-        destructive
-        handleConfirm={() => {
-          if (rejectOrder != null) orderActions.rejectGuest(rejectOrder)
-          setRejectOrder(null)
-        }}
-      />
+      <PlaceDialogs f={f} />
     </div>
   )
 }
