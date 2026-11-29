@@ -14,9 +14,11 @@
   "scripts": {
     "lint": "npm run lint --workspaces --if-present",
     "format:check": "npm run format:check --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present"
+    "test": "npm run test --workspaces --if-present",
+    "smoke": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "knip": "^6.45.1"
   }
 }

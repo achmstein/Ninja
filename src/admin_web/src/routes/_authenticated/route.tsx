@@ -1,4 +1,5 @@
-import { createFileRoute, Navigate, useLocation } from '@tanstack/react-router'
+import { useEffect, useRef } from 'react'
+import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
 import { AuthenticatedLayout } from '@/app/layout/authenticated-layout'
 import { getRealmRoles } from '@/config/oidc-config'
 import { useAuth } from 'react-oidc-context'
@@ -16,14 +17,23 @@ export const Route = createFileRoute('/_authenticated')({
 function AuthenticatedRoute() {
   const t = useT()
   const auth = useAuth()
-  const location = useLocation()
+  const navigate = useNavigate()
+  const router = useRouter()
+  const sentToSignIn = useRef(false)
+  const needsSignIn = !auth.isLoading && !auth.isAuthenticated
 
-  if (auth.isLoading) {
+  // Hand off to the sign-in exactly once, as the till and the console do. A <Navigate> here re-fired on
+  // every render (it compares its props by identity) while this gate stayed mounted through the
+  // /sign-in transition, folding the half-applied URL back into `redirect` each round until the tab
+  // locked up: admin opened by anyone not signed in froze. The location is read inside the effect
+  useEffect(() => {
+    if (!needsSignIn || sentToSignIn.current) return
+    sentToSignIn.current = true
+    navigate({ to: '/sign-in', search: { redirect: router.state.location.href }, replace: true })
+  }, [needsSignIn, navigate, router])
+
+  if (auth.isLoading || needsSignIn) {
     return <BootSplash />
-  }
-
-  if (!auth.isAuthenticated) {
-    return <Navigate to='/sign-in' search={{ redirect: location.href }} replace />
   }
 
   const roles = getRealmRoles(auth.user)

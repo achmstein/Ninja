@@ -532,3 +532,7 @@ deploy/platform/local/caddy-root.crt
 
 # A business's app record, fetched by tenants/fetch-record.sh at build time; never committed
 tenants/*.json
+
+# Smoke runs (src/playwright.config.ts)
+src/test-results/
+src/playwright-report/

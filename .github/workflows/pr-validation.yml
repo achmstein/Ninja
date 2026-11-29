@@ -102,6 +102,29 @@ jobs:
           node-version: '22'
       - run: node src/scripts/frontend-measures.mjs --check
 
+  # One smoke run per web app (src/playwright.config.ts): each built app opens in a browser with no
+  # server behind it, and must not throw, lock up, or show nothing (handing over to the sign-in counts)
+  web-smoke:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: src/package-lock.json
+      - run: npm ci
+      - name: Build the apps
+        run: |
+          for app in admin_web pos_web client_web control_web kds_web site_web; do
+            npm run build -w "$app"
+          done
+      - run: npx playwright install --with-deps chromium
+      - run: npm run smoke
+
   # Dead code in the web workspace: files nothing imports, exports nobody uses, dependencies
   # nothing needs (src/knip.json). Knip passes clean today, so anything it finds is new
   web-dead-code:
