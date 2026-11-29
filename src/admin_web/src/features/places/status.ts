@@ -2,12 +2,25 @@ import { Armchair, Gamepad2, Trophy } from 'lucide-react'
 import {
   type LocalizedText,
   type PlaceViewModel,
-  type RateOptionViewModel,
   type ReservationViewModel,
   type StayViewModel,
-  type TariffViewModel,
 } from '@ninja/api/spaces'
+import { isRunning, isOpenReservation, tariffOptions } from '@ninja/web-core/places'
 import { type TranslationKey } from '@/lib/i18n'
+
+// The rules both the till and the back office read live in web-core
+export {
+  isRunning,
+  isOpenReservation,
+  isHolding,
+  tariffOptions,
+  hasOptions,
+  findOption,
+  formatClock,
+  elapsedSeconds,
+  stayBilledHours,
+  estimateStayCost,
+} from '@ninja/web-core/places'
 
 // PlaceKind, as Spaces.API serialises it
 export const PLACE_ROOM = 1
@@ -55,49 +68,14 @@ export const placeStatusConfig: Record<number, { key: TranslationKey; dotClass: 
   [PLACE_OUT_OF_SERVICE]: { key: 'outOfService', dotClass: 'bg-gray-400' },
 }
 
-// StayStatus (1 was Held, before the reservation became its own thing)
-const STAY_RUNNING = 2
+// StayStatus (1 was Held; 2, running, is web-core's to read)
 export const STAY_CANCELLED = 4
 
-// ReservationStatus
-const RESERVATION_REQUESTED = 1
-const RESERVATION_CONFIRMED = 2
+// ReservationStatus (1 and 2, requested and confirmed, are web-core's to read)
 export const RESERVATION_SEATED = 3
 export const RESERVATION_CANCELLED = 4
 export const RESERVATION_EXPIRED = 5
 export const RESERVATION_COMPLETED = 6
-
-export function isRunning(stay: StayViewModel | null | undefined): boolean {
-  return stay != null && Number(stay.status) === STAY_RUNNING
-}
-
-/** Requested or confirmed: somebody is on their way, or due later. */
-export function isOpenReservation(reservation: ReservationViewModel | null | undefined): boolean {
-  if (reservation == null) return false
-  const status = Number(reservation.status)
-  return status === RESERVATION_REQUESTED || status === RESERVATION_CONFIRMED
-}
-
-/** Open and keeping the place right now: made for now, or its time has come. */
-export function isHolding(reservation: ReservationViewModel | null | undefined): boolean {
-  return isOpenReservation(reservation) && Boolean(reservation?.isHolding)
-}
-
-export function tariffOptions(tariff: TariffViewModel | null | undefined): RateOptionViewModel[] {
-  return tariff?.options ?? []
-}
-
-/** A tariff with a choice of rates to make. */
-export function hasOptions(tariff: TariffViewModel | null | undefined): boolean {
-  return tariffOptions(tariff).length > 1
-}
-
-export function findOption(
-  tariff: TariffViewModel | null | undefined,
-  code: string | null | undefined
-): RateOptionViewModel | undefined {
-  return code ? tariffOptions(tariff).find((o) => o.code === code) : undefined
-}
 
 /** The running stay on a place, if any. */
 export function stayForPlace(stays: StayViewModel[], placeId: number | string | undefined): StayViewModel | undefined {
@@ -155,78 +133,6 @@ export function comparePlaces() {
     Number(a.kind ?? PLACE_ROOM) - Number(b.kind ?? PLACE_ROOM) || naturalCompare(orderName(a.name), orderName(b.name))
 }
 
-export function formatClock(totalSeconds: number): string {
-  const s = Math.max(0, Math.floor(totalSeconds))
-  const hh = String(Math.floor(s / 3600)).padStart(2, '0')
-  const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0')
-  const ss = String(s % 60).padStart(2, '0')
-  return `${hh}:${mm}:${ss}`
-}
-
-/** Seconds since the stay's clock started. */
-export function elapsedSeconds(stay: StayViewModel, nowMs: number): number {
-  return stay.startedAt ? (nowMs - new Date(stay.startedAt).getTime()) / 1000 : 0
-}
-
-/** Seconds spent on one rate option across the stay's segments. */
-function optionSeconds(stay: StayViewModel, code: string | undefined, nowMs: number): number {
-  return (stay.segments ?? [])
-    .filter((segment) => segment.optionCode === code && segment.startTime)
-    .reduce((sum, segment) => {
-      const end = segment.endTime ? new Date(segment.endTime).getTime() : nowMs
-      return sum + (end - new Date(segment.startTime!).getTime()) / 1000
-    }, 0)
-}
-
-/**
- * The server's rounding, in the open: minutes to the nearest step of the
- * tariff (a quarter hour by default), halves away from zero.
- */
-function roundedHours(seconds: number, roundingMinutes = 15): number {
-  const minutes = seconds / 60
-  if (minutes <= 0) return 0
-  return (Math.round(minutes / roundingMinutes) * roundingMinutes) / 60
-}
-
-/**
- * What the stay would cost if it ended this second: every segment, the
- * running one included, rounded the way the server rounds when a segment
- * closes, at the tariff snapshot's rate for its option. The bill only gets
- * the real figure when the stay ends; this is the preview.
- */
-export function estimateStayCost(
-  stay: StayViewModel,
-  nowMs: number
-): {
-  lines: {
-    code: string
-    name: LocalizedText | undefined
-    seconds: number
-    hours: number
-    amount: number
-  }[]
-  hours: number
-  amount: number
-} {
-  const rounding = Number(stay.tariff?.roundingMinutes ?? 15) || 15
-  const lines = tariffOptions(stay.tariff).map((option) => {
-    const seconds = optionSeconds(stay, option.code, nowMs)
-    const hours = roundedHours(seconds, rounding)
-    return {
-      code: option.code ?? '',
-      name: option.name,
-      seconds,
-      hours,
-      amount: hours * Number(option.hourlyRate ?? 0),
-    }
-  })
-  return {
-    lines,
-    hours: lines.reduce((sum, l) => sum + l.hours, 0),
-    amount: lines.reduce((sum, l) => sum + l.amount, 0),
-  }
-}
-
 export function formatDuration(startTime: string, endTime?: string): string {
   const start = new Date(startTime)
   const end = endTime ? new Date(endTime) : new Date()
@@ -243,10 +149,6 @@ export function formatBillingHours(
   t: (key: TranslationKey, params?: Record<string, string | number>) => string
 ): string {
   return t('billedHoursFormat', { hours: Number(hours ?? 0) })
-}
-
-export function stayBilledHours(stay: StayViewModel): number {
-  return (stay.costs ?? []).reduce((sum, c) => sum + Number(c.hours ?? 0), 0)
 }
 
 /** "Single 1.25h · Multi 0.5h": the ended stay's hours per rate option. */

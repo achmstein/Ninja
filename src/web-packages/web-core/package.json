@@ -21,6 +21,7 @@
     "./platform": "./src/platform.ts",
     "./problem": "./src/problem.ts",
     "./push": "./src/push.ts",
+    "./places": "./src/places.ts",
     "./query-keys": "./src/query-keys.ts",
     "./session": "./src/session.tsx",
     "./sound": "./src/sound.ts",
