@@ -91,6 +91,17 @@ jobs:
       - name: Test
         run: dotnet test tests/${{ matrix.service }}.FunctionalTests/${{ matrix.service }}.FunctionalTests.csproj --no-build --no-progress --output detailed
 
+  # The front-end plan's measures (docs/frontend-architecture-plan.md): each count may only
+  # move toward its target; a change that is right is recorded with --write
+  frontend-measures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node src/scripts/frontend-measures.mjs --check
+
   web:
     runs-on: ubuntu-latest
     strategy:

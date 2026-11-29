@@ -1,0 +1,12 @@
+{
+  "copiedFiles": 19,
+  "coreImports": 62,
+  "directServer": 23,
+  "handKeys": 239,
+  "uiRepositories": 70,
+  "longFiles": 6,
+  "sharedIntoFeature": 205,
+  "webLint": 6,
+  "webTests": 6,
+  "strictLints": 7
+}
