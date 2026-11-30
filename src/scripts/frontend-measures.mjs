@@ -115,12 +115,12 @@ function copiedFiles() {
     .map((g) => g.map((x) => rel(x.f)).join(" = "));
 }
 
-/** The shared core's imports in the customer app */
+/** The shared packages' imports in the customer app (the core and ninja_models) */
 const coreImports = () =>
   dart.client_app.flatMap((f) =>
-    (read(f).match(/^import 'package:ninja_app_core\//gm) ?? []).map(() =>
-      rel(f),
-    ),
+    (
+      read(f).match(/^import 'package:(ninja_app_core|ninja_models)\//gm) ?? []
+    ).map(() => rel(f)),
   );
 
 /** Web files outside an area's api/ folder that call the generated client (types alone do not count) */
@@ -209,7 +209,7 @@ const MEASURES = [
   ["copiedFiles", "Files copied between web apps", 0, false, copiedFiles],
   [
     "coreImports",
-    "ninja_app_core imports in client_app",
+    "Shared package imports in client_app",
     null,
     true,
     coreImports,
