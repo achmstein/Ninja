@@ -100,7 +100,11 @@ function Receipt({ ticket, title }: { ticket: TicketDetail; title: React.ReactNo
   const hasBreakdown = discount > 0 || service > 0 || vat > 0
   const refunds = ticket.refunds ?? []
   const refunded = toNumber(ticket.refundedTotal)
-  const takenBy = takenByText(ticket.takenBy, ticket.takenAtBranchId)
+  // Who rang it up, said only when it adds something: someone other than who took the money, or another branch
+  const takenBy =
+    ticket.takenBy === ticket.settledBy && ticket.takenAtBranchId == null
+      ? null
+      : takenByText(ticket.takenBy, ticket.takenAtBranchId)
   const isVoided = ticket.status === 'Voided'
   const number = toNumber(ticket.receiptNumber ?? 0)
   const tenderLabel = (tender: string | undefined) => {
