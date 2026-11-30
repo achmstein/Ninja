@@ -1,10 +1,11 @@
-// Theme ideas for the customer website, as Cove: three layouts drawn with the app's own sheet,
-// stylesheet and brand colour over Cove's real menu. Each is a whole little flow (menu, an item, the
-// basket) so a layout can be judged as it would be used. Not part of the app; built to one HTML file
-// by build.mjs. The theme comes in the frame's hash: #theme=delivery|grid|showcase
+// Theme ideas for the customer website, as Cove: five themes that differ in how the customer orders,
+// not only in how the menu is laid out. Drawn with the app's own sheet, stylesheet, brand colour and
+// motion over Cove's real menu; each is a whole flow up to the order being sent. Not part of the app;
+// built to one HTML file by build.mjs. The theme comes in the frame's hash: #theme=reels|swipe|chat|dial|ticket
 import { useEffect, useMemo, useRef, useState } from 'react'
 import ReactDOM from 'react-dom/client'
-import { Bike, Check, ChevronLeft, Clock, Minus, Plus, Search, ShoppingBag, Store, X } from 'lucide-react'
+import { AnimatePresence, animate, motion, useMotionValue, useTransform, type PanInfo } from 'motion/react'
+import { Check, Minus, Plus, RotateCcw, Send, ShoppingBag, X } from 'lucide-react'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { pillAction } from '@/components/ui/ninja-sheet'
 import { applyBrandTheme } from '@/lib/brand-theme'
@@ -15,8 +16,8 @@ import './mock.css'
 document.documentElement.dir = 'rtl'
 document.documentElement.lang = 'ar'
 
-type Theme = 'delivery' | 'grid' | 'showcase'
-const theme = (new URLSearchParams(location.hash.slice(1)).get('theme') ?? 'delivery') as Theme
+type Theme = 'reels' | 'swipe' | 'chat' | 'dial' | 'ticket'
+const theme = (new URLSearchParams(location.hash.slice(1)).get('theme') ?? 'reels') as Theme
 
 applyBrandTheme({
   primaryColor: '#50000d',
@@ -24,6 +25,7 @@ applyBrandTheme({
 } as never)
 const LOGO = 'https://cove.ninjapp.net/api/tenant/images/logo?v=639265794642166399'
 const WORDMARK = 'https://cove.ninjapp.net/api/tenant/images/wordmark-en?v=639265985370458857'
+const WORDMARK_DARK = 'https://cove.ninjapp.net/api/tenant/images/wordmark-en-dark?v=639265794645478808'
 
 type Option = { name: string; add: number; default: boolean }
 type Group = { name: string; required: boolean; multi: boolean; options: Option[] }
@@ -34,19 +36,21 @@ const items = (menu as Item[]).filter((i) => i.photo)
 const sections = [...new Set(items.map((i) => i.type))]
   .sort((a, b) => a - b)
   .map((type) => ({ type, name: items.find((i) => i.type === type)!.typeName, items: items.filter((i) => i.type === type).sort((a, b) => a.order - b.order) }))
-// Stands in for the customer's own most ordered (the menu's "top" list): a few from different sections
-const top = [7, 24, 3, 1, 30, 50].map((id) => items.find((i) => i.id === id)).filter(Boolean) as Item[]
 const egp = (n: number) => `${n} ج.م`
 const FEE = 30
+/** What an item costs with these choices */
+const priceWith = (item: Item, picks: string[]) =>
+  item.price + item.groups.flatMap((g) => g.options).filter((o) => picks.includes(o.name)).reduce((s, o) => s + o.add, 0)
+const defaults = (item: Item) => item.groups.flatMap((g) => g.options.filter((o) => o.default).map((o) => o.name))
 
-/** The basket, shared by every theme: what is in it, adding, changing the count */
+/** The basket, shared by every theme */
 function useBasket() {
   const [lines, setLines] = useState<Line[]>([])
-  const add = (item: Item, picks: string[], unit: number, qty: number) =>
+  const add = (item: Item, picks: string[] = defaults(item), qty = 1) =>
     setLines((ls) => {
       const key = `${item.id}:${picks.join('|')}`
       const found = ls.find((l) => l.key === key)
-      return found ? ls.map((l) => (l.key === key ? { ...l, qty: l.qty + qty } : l)) : [...ls, { key, item, picks, unit, qty }]
+      return found ? ls.map((l) => (l.key === key ? { ...l, qty: l.qty + qty } : l)) : [...ls, { key, item, picks, unit: priceWith(item, picks), qty }]
     })
   const change = (key: string, by: number) => setLines((ls) => ls.flatMap((l) => (l.key !== key ? [l] : l.qty + by > 0 ? [{ ...l, qty: l.qty + by }] : [])))
   const count = lines.reduce((s, l) => s + l.qty, 0)
@@ -55,377 +59,585 @@ function useBasket() {
   return { lines, add, change, count, total, countOf, clear: () => setLines([]) }
 }
 type Basket = ReturnType<typeof useBasket>
-
-/** What a theme's menu is given: the basket, and the way to open an item or the basket */
-type MenuProps = { basket: Basket; open: (item: Item) => void; quickAdd: (item: Item) => void; showBasket: () => void }
+type ThemeProps = { basket: Basket; showBasket: () => void; done: () => void }
 
 function App() {
   const basket = useBasket()
-  const [item, setItem] = useState<Item | null>(null)
   const [basketOpen, setBasketOpen] = useState(false)
   const [sent, setSent] = useState(false)
-  // An item with nothing to choose goes straight in from its + ; one with choices opens
-  const quickAdd = (i: Item) => (i.groups.length ? setItem(i) : basket.add(i, [], i.price, 1))
-  const props: MenuProps = { basket, open: setItem, quickAdd, showBasket: () => setBasketOpen(true) }
-
+  const done = () => (setBasketOpen(false), basket.clear(), setSent(true), setTimeout(() => setSent(false), 2600))
+  const props: ThemeProps = { basket, showBasket: () => setBasketOpen(true), done }
+  const Screen = { reels: Reels, swipe: Swipe, chat: Chat, dial: Dial, ticket: Ticket }[theme] ?? Reels
   return (
     <>
-      {theme === 'grid' ? <GridMenu {...props} /> : theme === 'showcase' ? <ShowcaseMenu {...props} /> : <DeliveryMenu {...props} />}
-      <ItemSheet item={item} onClose={() => setItem(null)} onAdd={(i, picks, unit, qty) => (basket.add(i, picks, unit, qty), setItem(null))} />
-      <BasketSheet
-        open={basketOpen}
-        basket={basket}
-        onClose={() => setBasketOpen(false)}
-        onOrder={() => (setBasketOpen(false), basket.clear(), setSent(true), setTimeout(() => setSent(false), 2600))}
-      />
-      {sent && (
-        <div className='bg-foreground text-background fixed inset-x-4 top-4 z-[60] flex items-center gap-3 rounded-2xl p-4 shadow-xl'>
-          <Check className='size-5' /> <span className='text-body font-semibold'>طلبك اتبعت</span>
-        </div>
-      )}
+      <Screen {...props} />
+      <BasketSheet open={basketOpen} basket={basket} onClose={() => setBasketOpen(false)} onOrder={done} />
+      <AnimatePresence>
+        {sent && (
+          <motion.div
+            initial={{ y: -80, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: -80, opacity: 0 }}
+            className='bg-foreground text-background fixed inset-x-4 top-4 z-[60] flex items-center gap-3 rounded-2xl p-4 shadow-xl'
+          >
+            <Check className='size-5' /> <span className='text-body font-semibold'>طلبك اتبعت</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   )
 }
 
-/* ───────────────────────── Theme 1: Delivery (the ordering apps' layout) ───────────────────────── */
+/* ═════════════ 1. Reels: the menu as a full-screen feed, swiped up, double-tap to add ═════════════ */
 
-function DeliveryMenu({ basket, open, quickAdd, showBasket }: MenuProps) {
-  const [mode, setMode] = useState<'delivery' | 'pickup'>('delivery')
-  const [active, setActive] = useState(sections[0].type)
-  const tabs = useRef<HTMLDivElement>(null)
+function Reels({ basket, showBasket }: ThemeProps) {
+  const feed = sections.flatMap((s) => s.items)
+  const [at, setAt] = useState(0)
+  const [burst, setBurst] = useState<number | null>(null)
+  const [picks, setPicks] = useState<Record<number, string[]>>({})
+  const scroller = useRef<HTMLDivElement>(null)
+  const current = feed[at]
 
-  // The tab of the section being read lights up as the page scrolls
   useEffect(() => {
-    const seen = new IntersectionObserver(
-      (entries) => {
-        const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
-        if (hit) setActive(Number((hit.target as HTMLElement).dataset.type))
-      },
-      { rootMargin: '-120px 0px -65% 0px' }
-    )
-    document.querySelectorAll('[data-type]').forEach((s) => seen.observe(s))
+    const seen = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setAt(Number((e.target as HTMLElement).dataset.i))), { threshold: 0.6 })
+    scroller.current?.querySelectorAll('[data-i]').forEach((el) => seen.observe(el))
     return () => seen.disconnect()
   }, [])
-  useEffect(() => {
-    tabs.current?.querySelector<HTMLElement>(`[data-tab="${active}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
-  }, [active])
-  const jump = (type: number) => {
-    const el = document.querySelector<HTMLElement>(`[data-type="${type}"]`)
-    if (el) window.scrollTo({ top: el.offsetTop - 56, behavior: 'smooth' })
+  const go = (type: number) => {
+    const i = feed.findIndex((f) => f.type === type)
+    scroller.current?.querySelector(`[data-i="${i}"]`)?.scrollIntoView({ behavior: 'smooth' })
+  }
+  const add = (item: Item) => {
+    basket.add(item, picks[item.id] ?? defaults(item))
+    setBurst(item.id)
+    setTimeout(() => setBurst(null), 700)
+  }
+  const lastTap = useRef(0)
+
+  return (
+    <div className='relative h-svh bg-black text-white'>
+      <div ref={scroller} className='no-bar h-svh snap-y snap-mandatory overflow-y-scroll'>
+        {feed.map((item, i) => {
+          const chosen = picks[item.id] ?? defaults(item)
+          return (
+            <section
+              key={item.id}
+              data-i={i}
+              className='relative h-svh snap-start overflow-hidden'
+              onClick={() => {
+                const now = Date.now()
+                if (now - lastTap.current < 300) add(item)
+                lastTap.current = now
+              }}
+            >
+              <motion.img
+                src={item.photo!}
+                className='absolute inset-0 size-full object-cover'
+                initial={{ scale: 1.15 }}
+                whileInView={{ scale: 1 }}
+                transition={{ duration: 1.2, ease: 'easeOut' }}
+              />
+              <div className='absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/40' />
+              <AnimatePresence>
+                {burst === item.id && (
+                  <motion.div
+                    initial={{ scale: 0.3, opacity: 0 }}
+                    animate={{ scale: 1.2, opacity: 1 }}
+                    exit={{ scale: 1.8, opacity: 0 }}
+                    className='bg-primary absolute inset-0 m-auto grid size-28 place-items-center rounded-full shadow-2xl'
+                  >
+                    <Plus className='size-14' strokeWidth={3} />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              <div className='absolute inset-x-5 bottom-10 flex items-end gap-4'>
+                <div className='min-w-0 flex-1'>
+                  <p className='text-note font-semibold opacity-80'>{item.typeName}</p>
+                  <h2 className='heading text-display leading-tight font-bold'>{item.name}</h2>
+                  <p className='text-headline mt-1 font-bold'>{egp(priceWith(item, chosen))}</p>
+                  {item.groups.slice(0, 1).map((g) => (
+                    <div key={g.name} className='mt-3 flex flex-wrap gap-2'>
+                      {g.options.map((o) => (
+                        <button
+                          key={o.name}
+                          onClick={(e) => (e.stopPropagation(), setPicks((p) => ({ ...p, [item.id]: [o.name] })))}
+                          className={cn('rounded-full border px-3.5 py-1.5 text-note font-semibold backdrop-blur', chosen.includes(o.name) ? 'border-white bg-white text-black' : 'border-white/40 bg-white/10')}
+                        >
+                          {o.name}
+                        </button>
+                      ))}
+                    </div>
+                  ))}
+                  <p className='text-caption mt-3 opacity-60'>اضغط مرتين على الصورة للإضافة</p>
+                </div>
+                <div className='flex flex-col items-center gap-1'>
+                  <button onClick={(e) => (e.stopPropagation(), add(item))} className='bg-primary grid size-16 place-items-center rounded-full shadow-xl active:scale-90'>
+                    <Plus className='size-7' strokeWidth={3} />
+                  </button>
+                  <span className='text-caption font-semibold'>{basket.countOf(item.id) || 'أضف'}</span>
+                </div>
+              </div>
+            </section>
+          )
+        })}
+      </div>
+      {/* The sections as rings over the feed, the one being watched lit */}
+      <div className='pointer-events-none absolute inset-x-0 top-0 pt-4'>
+        <div className='flex items-center justify-between px-4'>
+          <img src={WORDMARK_DARK} className='h-5' />
+          <button onClick={showBasket} className='pointer-events-auto flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 backdrop-blur'>
+            <ShoppingBag className='size-4' />
+            <span className='text-note font-bold'>{basket.count ? `${basket.count} · ${egp(basket.total)}` : 'السلة'}</span>
+          </button>
+        </div>
+        <div className='no-bar pointer-events-auto mt-3 flex gap-3 overflow-x-auto px-4'>
+          {sections.map((s) => (
+            <button key={s.type} onClick={() => go(s.type)} className='flex w-16 shrink-0 flex-col items-center gap-1'>
+              <span className={cn('rounded-full p-[2px]', current?.type === s.type ? 'bg-gradient-to-tr from-amber-400 to-rose-500' : 'bg-white/30')}>
+                <img src={s.items[0].photo!} className='size-14 rounded-full border-2 border-black object-cover' />
+              </span>
+              <span className='w-full truncate text-center text-caption font-semibold'>{s.name}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* ═════════════ 2. Swipe: one item at a time, right to add, left to pass ═════════════ */
+
+function Swipe({ basket, showBasket }: ThemeProps) {
+  const [type, setType] = useState(sections[0].type)
+  const [pos, setPos] = useState<Record<number, number>>({})
+  const [gone, setGone] = useState<{ item: Item; dir: number }[]>([])
+  const deck = sections.find((s) => s.type === type)!.items
+  const i = pos[type] ?? 0
+  const left = deck.slice(i, i + 3)
+  const next = sections[(sections.findIndex((s) => s.type === type) + 1) % sections.length]
+
+  const decide = (dir: number) => {
+    const item = deck[i]
+    if (!item) return
+    if (dir > 0) basket.add(item)
+    setGone((g) => [...g, { item, dir }])
+    setPos((p) => ({ ...p, [type]: i + 1 }))
+  }
+  const undo = () => {
+    const last = gone.at(-1)
+    if (!last || last.item.type !== type) return
+    if (last.dir > 0) basket.change(`${last.item.id}:${defaults(last.item).join('|')}`, -1)
+    setGone((g) => g.slice(0, -1))
+    setPos((p) => ({ ...p, [type]: i - 1 }))
   }
 
   return (
-    <div className='bg-background min-h-svh pb-28'>
-      {/* Cover: the business's own photo, buttons over it */}
-      <div className='relative h-48'>
-        <img src={items.find((i) => i.id === 24)?.photo ?? ''} className='size-full object-cover' />
-        <div className='absolute inset-0 bg-gradient-to-b from-black/30 to-transparent' />
-        <div className='absolute inset-x-4 top-4 flex justify-between'>
-          <span className='grid size-10 place-items-center rounded-full bg-white/90 shadow'>
-            <Search className='size-5' />
-          </span>
-          <span className='grid size-10 place-items-center rounded-full bg-white/90 shadow'>
-            <ChevronLeft className='size-5 rotate-180' />
-          </span>
-        </div>
-      </div>
-      {/* The business card over the cover's edge */}
-      <div className='bg-card relative mx-4 -mt-10 rounded-3xl p-4 shadow-[0_8px_30px_-12px_rgb(0_0_0/0.25)]'>
-        <div className='flex items-center gap-3'>
-          <img src={LOGO} className='bg-background size-14 rounded-2xl border object-contain p-1' />
-          <div className='min-w-0 flex-1'>
-            <h1 className='heading text-headline font-bold'>كوف</h1>
-            <p className='text-muted-foreground text-note truncate'>قهوة · فرابيه · ساندوتشات · كيك</p>
-          </div>
-          <span className='rounded-full bg-emerald-50 px-2.5 py-1 text-caption font-semibold text-emerald-700'>مفتوح</span>
-        </div>
-        <div className='text-muted-foreground mt-3 flex items-center gap-4 border-t pt-3 text-note'>
-          <span className='flex items-center gap-1'>
-            <Clock className='size-4' /> ٢٥–٣٥ دقيقة
-          </span>
-          <span className='flex items-center gap-1'>
-            <Bike className='size-4' /> توصيل {egp(FEE)}
-          </span>
-        </div>
-        <div className='bg-muted mt-3 grid grid-cols-2 rounded-full p-1'>
-          {(['delivery', 'pickup'] as const).map((m) => (
-            <button
-              key={m}
-              onClick={() => setMode(m)}
-              className={cn('flex items-center justify-center gap-1.5 rounded-full py-2 text-note font-semibold', mode === m ? 'bg-background shadow-sm' : 'text-muted-foreground')}
-            >
-              {m === 'delivery' ? <Bike className='size-4' /> : <Store className='size-4' />}
-              {m === 'delivery' ? 'توصيل' : 'استلام من الفرع'}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* The customer's most ordered, one tap from adding again */}
-      <h2 className='heading text-name mx-4 mt-6 mb-3 font-bold'>الأكثر طلباً</h2>
-      <div className='no-bar flex gap-3 overflow-x-auto px-4'>
-        {top.map((i) => (
-          <button key={i.id} onClick={() => open(i)} className='w-32 shrink-0 text-start'>
-            <div className='relative'>
-              <img src={i.photo!} className='aspect-square w-full rounded-2xl object-cover' />
-              <AddButton item={i} basket={basket} onAdd={quickAdd} className='absolute bottom-2 start-2' />
-            </div>
-            <p className='mt-1.5 truncate text-note font-semibold'>{i.name}</p>
-            <p className='text-muted-foreground text-caption'>{egp(i.price)}</p>
-          </button>
-        ))}
-      </div>
-
-      {/* The sections' tabs, held at the top while the menu scrolls under them */}
-      <div ref={tabs} className='bg-background/95 no-bar sticky top-0 z-20 mt-6 flex gap-1 overflow-x-auto border-b px-3 backdrop-blur'>
-        {sections.map((s) => (
-          <button
-            key={s.type}
-            data-tab={s.type}
-            onClick={() => jump(s.type)}
-            className={cn(
-              'shrink-0 border-b-2 px-3 py-3.5 text-note font-semibold whitespace-nowrap transition-colors',
-              active === s.type ? 'border-primary text-primary' : 'text-muted-foreground border-transparent'
-            )}
-          >
-            {s.name}
-          </button>
-        ))}
-      </div>
-
-      {sections.map((s) => (
-        <section key={s.type} data-type={s.type} className='px-4 pt-5'>
-          <h2 className='heading text-name mb-1 font-bold'>{s.name}</h2>
-          {s.items.map((i) => (
-            <button key={i.id} onClick={() => open(i)} className='flex w-full items-center gap-3 border-b py-4 text-start last:border-0'>
-              <div className='min-w-0 flex-1'>
-                <p className='text-body font-semibold'>{i.name}</p>
-                {i.groups.length > 0 && <p className='text-muted-foreground text-caption mt-0.5'>{i.groups.map((g) => g.options.map((o) => o.name).join(' / ')).join(' · ')}</p>}
-                <p className='mt-2 text-note font-bold'>{egp(i.price)}</p>
-              </div>
-              <div className='relative shrink-0'>
-                <img src={i.photo!} className='size-24 rounded-2xl object-cover' />
-                <AddButton item={i} basket={basket} onAdd={quickAdd} className='absolute -bottom-2 start-1/2 -translate-x-1/2 rtl:translate-x-1/2' />
-              </div>
-            </button>
-          ))}
-        </section>
-      ))}
-
-      {basket.count > 0 && (
-        <div className='fixed inset-x-0 bottom-0 z-30 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]'>
-          <button onClick={showBasket} className='bg-primary text-primary-foreground flex h-14 w-full items-center gap-3 rounded-2xl px-4 shadow-lg'>
-            <span className='grid size-7 place-items-center rounded-lg bg-white/20 text-note font-bold'>{basket.count}</span>
-            <span className='flex-1 text-start text-body font-bold'>عرض السلة</span>
-            <span className='text-body font-bold'>{egp(basket.total)}</span>
-          </button>
-        </div>
-      )}
-    </div>
-  )
-}
-
-/** The + on an item's photo; once some are in the basket it shows how many */
-function AddButton({ item, basket, onAdd, className }: { item: Item; basket: Basket; onAdd: (i: Item) => void; className?: string }) {
-  const n = basket.countOf(item.id)
-  return (
-    <span
-      role='button'
-      onClick={(e) => (e.stopPropagation(), onAdd(item))}
-      className={cn(
-        'grid h-8 min-w-8 place-items-center rounded-full px-2 text-note font-bold shadow-md transition-transform active:scale-90',
-        n ? 'bg-primary text-primary-foreground' : 'bg-background text-primary',
-        className
-      )}
-    >
-      {n ? n : <Plus className='size-4' strokeWidth={3} />}
-    </span>
-  )
-}
-
-/* ───────────────────────── Theme 2: Grid (big photos, one section at a time) ───────────────────────── */
-
-function GridMenu({ basket, open, quickAdd, showBasket }: MenuProps) {
-  const [type, setType] = useState(sections[0].type)
-  const shown = sections.find((s) => s.type === type)!
-  return (
-    <div className='bg-muted/40 min-h-svh pb-28'>
-      <header className='bg-background px-4 pt-5 pb-4'>
-        <img src={WORDMARK} className='mx-auto h-6' />
-        <h1 className='heading text-title mt-5 font-bold'>صباح الخير</h1>
-        <p className='text-muted-foreground text-body'>تحب تشرب إيه النهارده؟</p>
-        <div className='bg-muted text-muted-foreground mt-4 flex h-12 items-center gap-2 rounded-2xl px-4 text-body'>
-          <Search className='size-5' /> ابحث في المنيو
-        </div>
-      </header>
-      <div className='bg-background no-bar sticky top-0 z-20 flex gap-2 overflow-x-auto px-4 pb-3 shadow-[0_6px_12px_-10px_rgb(0_0_0/0.3)]'>
-        {sections.map((s) => (
-          <button
-            key={s.type}
-            onClick={() => (setType(s.type), window.scrollTo({ top: 0 }))}
-            className={cn('shrink-0 rounded-full px-4 py-2 text-note font-semibold whitespace-nowrap', type === s.type ? 'bg-primary text-primary-foreground' : 'bg-muted')}
-          >
-            {s.name}
-          </button>
-        ))}
-      </div>
-      <div className='grid grid-cols-2 gap-3 p-4'>
-        {shown.items.map((i) => (
-          <button key={i.id} onClick={() => open(i)} className='bg-card overflow-hidden rounded-3xl text-start shadow-sm'>
-            <img src={i.photo!} className='aspect-[4/5] w-full object-cover' />
-            <div className='flex items-end gap-2 p-3'>
-              <div className='min-w-0 flex-1'>
-                <p className='truncate text-note font-semibold'>{i.name}</p>
-                <p className='text-primary text-note font-bold'>{egp(i.price)}</p>
-              </div>
-              <AddButton item={i} basket={basket} onAdd={quickAdd} className='bg-primary text-primary-foreground shadow-none' />
-            </div>
-          </button>
-        ))}
-      </div>
-      {basket.count > 0 && (
-        <button onClick={showBasket} className='bg-primary text-primary-foreground fixed end-4 bottom-6 z-30 grid size-16 place-items-center rounded-full shadow-xl'>
-          <ShoppingBag className='size-6' />
-          <span className='bg-background text-primary absolute -top-1 -start-1 grid size-6 place-items-center rounded-full text-caption font-bold shadow'>{basket.count}</span>
-        </button>
-      )}
-    </div>
-  )
-}
-
-/* ───────────────────────── Theme 3: Showcase (featured first, rows to swipe) ───────────────────────── */
-
-function ShowcaseMenu({ basket, open, quickAdd, showBasket }: MenuProps) {
-  const featured = [24, 7, 50, 30].map((id) => items.find((i) => i.id === id)).filter(Boolean) as Item[]
-  return (
-    <div className='bg-background min-h-svh pb-28'>
-      <header className='flex items-center justify-between px-4 py-4'>
+    <div className='bg-muted/50 flex h-svh flex-col'>
+      <header className='flex items-center justify-between px-5 pt-5'>
         <img src={WORDMARK} className='h-6' />
-        <span className='bg-muted grid size-10 place-items-center rounded-full'>
-          <Search className='size-5' />
-        </span>
+        <button onClick={showBasket} className='bg-primary text-primary-foreground relative grid size-11 place-items-center rounded-full'>
+          <ShoppingBag className='size-5' />
+          {basket.count > 0 && <span className='bg-background text-primary absolute -top-1 -start-1 grid size-5 place-items-center rounded-full text-caption font-bold shadow'>{basket.count}</span>}
+        </button>
       </header>
-      <div className='no-bar flex snap-x snap-mandatory gap-3 overflow-x-auto px-4'>
-        {featured.map((i, n) => (
-          <button key={i.id} onClick={() => open(i)} className='relative h-80 w-[85%] shrink-0 snap-center overflow-hidden rounded-[2rem] text-start'>
-            <img src={i.photo!} className='absolute inset-0 size-full object-cover' />
-            <div className='absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent' />
-            <div className='absolute inset-x-5 bottom-5 text-white'>
-              <span className='rounded-full bg-white/20 px-2.5 py-1 text-caption font-semibold backdrop-blur'>{n === 0 ? 'جديد' : 'مختار لك'}</span>
-              <p className='heading text-title mt-2 font-bold'>{i.name}</p>
-              <p className='text-body opacity-90'>{egp(i.price)}</p>
-            </div>
+      <div className='no-bar mt-4 flex gap-2 overflow-x-auto px-5'>
+        {sections.map((s) => (
+          <button key={s.type} onClick={() => setType(s.type)} className={cn('shrink-0 rounded-full px-4 py-2 text-note font-semibold whitespace-nowrap', type === s.type ? 'bg-foreground text-background' : 'bg-background')}>
+            {s.name}
           </button>
         ))}
       </div>
-      {sections.map((s) => (
-        <section key={s.type} className='mt-7'>
-          <div className='mb-3 flex items-baseline justify-between px-4'>
-            <h2 className='heading text-headline font-bold'>{s.name}</h2>
-            <span className='text-primary text-note font-semibold'>الكل ({s.items.length})</span>
-          </div>
-          <div className='no-bar flex gap-3 overflow-x-auto px-4'>
-            {s.items.map((i) => (
-              <button key={i.id} onClick={() => open(i)} className='w-36 shrink-0 text-start'>
-                <div className='relative'>
-                  <img src={i.photo!} className='aspect-[3/4] w-full rounded-3xl object-cover' />
-                  <AddButton item={i} basket={basket} onAdd={quickAdd} className='absolute end-2 bottom-2' />
+      <div className='relative mx-5 mt-5 flex-1'>
+        <AnimatePresence>
+          {left.length === 0 && (
+            <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className='absolute inset-0 grid place-items-center text-center'>
+              <div>
+                <p className='heading text-title font-bold'>خلصت {sections.find((s) => s.type === type)!.name}</p>
+                <button onClick={() => setType(next.type)} className={cn(pillAction, 'mt-4 px-6')}>
+                  جرّب {next.name}
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <AnimatePresence custom={gone.at(-1)?.dir ?? 0}>
+          {left
+            .map((item, n) => <Card key={`${type}-${item.id}`} item={item} depth={n} onDecide={decide} />)
+            .reverse()}
+        </AnimatePresence>
+      </div>
+      <div className='flex items-center justify-center gap-5 py-6'>
+        <button onClick={() => decide(-1)} className='bg-background grid size-16 place-items-center rounded-full text-rose-600 shadow-lg active:scale-90'>
+          <X className='size-7' strokeWidth={3} />
+        </button>
+        <button onClick={undo} className='bg-background text-muted-foreground grid size-12 place-items-center rounded-full shadow active:scale-90'>
+          <RotateCcw className='size-5' />
+        </button>
+        <button onClick={() => decide(1)} className='bg-primary text-primary-foreground grid size-16 place-items-center rounded-full shadow-lg active:scale-90'>
+          <Plus className='size-7' strokeWidth={3} />
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/** One card of the deck; the top one is dragged, and leaves the way it was thrown */
+function Card({ item, depth, onDecide }: { item: Item; depth: number; onDecide: (dir: number) => void }) {
+  const x = useMotionValue(0)
+  const rotate = useTransform(x, [-200, 200], [-14, 14])
+  const yes = useTransform(x, [20, 120], [0, 1])
+  const no = useTransform(x, [-120, -20], [1, 0])
+  const top = depth === 0
+  const end = (_: unknown, info: PanInfo) => {
+    if (Math.abs(info.offset.x) > 110 || Math.abs(info.velocity.x) > 600) onDecide(info.offset.x > 0 ? 1 : -1)
+  }
+  return (
+    <motion.div
+      className='absolute inset-0 overflow-hidden rounded-[2rem] bg-black shadow-2xl'
+      style={{ x: top ? x : 0, rotate: top ? rotate : 0, zIndex: 10 - depth }}
+      initial={{ scale: 0.9, y: 30, opacity: 0 }}
+      animate={{ scale: 1 - depth * 0.05, y: depth * 16, opacity: 1 }}
+      exit={{ x: x.get() >= 0 ? 500 : -500, rotate: x.get() >= 0 ? 25 : -25, opacity: 0, transition: { duration: 0.35 } }}
+      drag={top ? 'x' : false}
+      dragSnapToOrigin
+      onDragEnd={end}
+    >
+      <img src={item.photo!} draggable={false} className='size-full object-cover' />
+      <div className='absolute inset-0 bg-gradient-to-t from-black/80 to-transparent' />
+      <motion.span style={{ opacity: yes }} className='absolute top-8 start-6 -rotate-12 rounded-xl border-4 border-emerald-400 px-3 py-1 text-title font-black text-emerald-400'>
+        أضف
+      </motion.span>
+      <motion.span style={{ opacity: no }} className='absolute top-8 end-6 rotate-12 rounded-xl border-4 border-rose-400 px-3 py-1 text-title font-black text-rose-400'>
+        بعدين
+      </motion.span>
+      <div className='absolute inset-x-6 bottom-6 text-white'>
+        <h2 className='heading text-display font-bold'>{item.name}</h2>
+        <p className='text-headline font-bold opacity-90'>{egp(item.price)}</p>
+        {item.groups.length > 0 && <p className='text-note mt-1 opacity-70'>{item.groups[0].options.map((o) => o.name).join(' · ')}</p>}
+      </div>
+    </motion.div>
+  )
+}
+
+/* ═════════════ 3. Chat: ordering as a conversation with the café ═════════════ */
+
+type Msg =
+  | { id: number; from: 'bot' | 'me'; text: string }
+  | { id: number; from: 'bot'; items: Item[] }
+  | { id: number; from: 'bot'; summary: true }
+type Choice = { label: string; run: () => void }
+
+function Chat({ basket, done }: ThemeProps) {
+  const [msgs, setMsgs] = useState<Msg[]>([])
+  const [choices, setChoices] = useState<Choice[]>([])
+  const [typing, setTyping] = useState(false)
+  const [text, setText] = useState('')
+  const end = useRef<HTMLDivElement>(null)
+  const n = useRef(0)
+  const basketRef = useRef(basket)
+  basketRef.current = basket
+
+  useEffect(() => end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }), [msgs, typing, choices])
+  const me = (t: string) => setMsgs((m) => [...m, { id: n.current++, from: 'me', text: t }])
+  /** The café answers after a beat, as someone typing would */
+  const bot = (parts: Omit<Msg, 'id' | 'from'>[], then: Choice[] = []) => {
+    setChoices([])
+    setTyping(true)
+    setTimeout(() => {
+      setTyping(false)
+      setMsgs((m) => [...m, ...parts.map((p) => ({ ...p, id: n.current++, from: 'bot' }) as Msg)])
+      setChoices(then)
+    }, 750)
+  }
+  const sectionsChoices = (): Choice[] => sections.map((s) => ({ label: s.name, run: () => (me(s.name), bot([{ text: `ده ${s.name} عندنا، اختار:` }, { items: s.items }])) }))
+  const more = () => [...sectionsChoices().slice(0, 4), { label: 'كده تمام', run: finish }]
+  const finish = () => {
+    me('كده تمام')
+    if (!basketRef.current.count) return bot([{ text: 'لسه ما اخترتش حاجة. تحب تبدأ بإيه؟' }], sectionsChoices())
+    bot([{ text: 'ده طلبك:' }, { summary: true }])
+  }
+  const pick = (item: Item) => {
+    me(item.name)
+    const g = item.groups[0]
+    if (g)
+      return bot(
+        [{ text: `${g.name} إيه؟` }],
+        g.options.map((o) => ({
+          label: o.add ? `${o.name} (+${o.add})` : o.name,
+          run: () => (me(o.name), basket.add(item, [o.name]), bot([{ text: `تمام، ضفت ${item.name} ${o.name}. حاجة تانية؟` }], more())),
+        }))
+      )
+    basket.add(item)
+    bot([{ text: `تمام، ضفت ${item.name}. حاجة تانية؟` }], more())
+  }
+  const say = () => {
+    const t = text.trim()
+    if (!t) return
+    setText('')
+    me(t)
+    const found = items.filter((i) => i.name.includes(t) || i.typeName.includes(t)).slice(0, 8)
+    bot(found.length ? [{ text: 'لقيت دول:' }, { items: found }] : [{ text: 'مش لاقي ده في المنيو. اختار من هنا:' }], found.length ? [] : sectionsChoices())
+  }
+  useEffect(() => bot([{ text: 'أهلاً بيك في كوف! تحب تشرب ولا تاكل إيه النهارده؟' }], sectionsChoices()), []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <div className='bg-muted/40 flex h-svh flex-col'>
+      <header className='bg-background flex items-center gap-3 border-b px-4 py-3'>
+        <img src={LOGO} className='size-11 rounded-full border object-contain p-1' />
+        <div className='flex-1'>
+          <p className='text-body font-bold'>كوف</p>
+          <p className='text-caption text-emerald-600'>{typing ? 'بيكتب…' : 'متاح الآن'}</p>
+        </div>
+        {basket.count > 0 && <span className='bg-primary text-primary-foreground rounded-full px-3 py-1 text-note font-bold'>{egp(basket.total)}</span>}
+      </header>
+      <div className='no-bar flex-1 space-y-2 overflow-y-auto px-3 py-4'>
+        {msgs.map((m) => (
+          <motion.div key={m.id} initial={{ opacity: 0, y: 12, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} className={cn('flex', m.from === 'me' ? 'justify-start' : 'justify-end')}>
+            {'items' in m ? (
+              <div className='no-bar -mx-3 flex w-[calc(100%+1.5rem)] gap-2 overflow-x-auto px-3'>
+                {m.items.map((i) => (
+                  <button key={i.id} onClick={() => pick(i)} className='bg-background w-36 shrink-0 overflow-hidden rounded-2xl text-start shadow-sm'>
+                    <img src={i.photo!} className='aspect-square w-full object-cover' />
+                    <div className='p-2.5'>
+                      <p className='truncate text-note font-semibold'>{i.name}</p>
+                      <p className='text-primary text-caption font-bold'>{egp(i.price)}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            ) : 'summary' in m ? (
+              <div className='bg-background w-[85%] rounded-3xl rounded-se-md p-4 shadow-sm'>
+                {basket.lines.map((l) => (
+                  <div key={l.key} className='flex justify-between py-1 text-note'>
+                    <span>
+                      {l.qty}× {l.item.name} {l.picks.join(' ')}
+                    </span>
+                    <span className='font-semibold'>{egp(l.unit * l.qty)}</span>
+                  </div>
+                ))}
+                <div className='text-muted-foreground mt-2 flex justify-between border-t pt-2 text-note'>
+                  <span>التوصيل</span>
+                  <span>{egp(FEE)}</span>
                 </div>
-                <p className='mt-2 line-clamp-2 text-note font-semibold'>{i.name}</p>
-                <p className='text-muted-foreground text-caption'>{egp(i.price)}</p>
+                <div className='flex justify-between text-body font-bold'>
+                  <span>الإجمالي</span>
+                  <span>{egp(basket.total + FEE)}</span>
+                </div>
+                <button onClick={() => (me('أكّد الطلب'), done(), bot([{ text: 'وصلنا طلبك! هيكون جاهز خلال ربع ساعة. شكراً ليك.' }], [{ label: 'طلب جديد', run: () => (me('طلب جديد'), bot([{ text: 'أكيد! تحب إيه؟' }], sectionsChoices())) }]))} className={cn(pillAction, 'mt-3')}>
+                  أكّد الطلب
+                </button>
+              </div>
+            ) : (
+              <p className={cn('max-w-[80%] rounded-3xl px-4 py-2.5 text-body', m.from === 'me' ? 'bg-primary text-primary-foreground rounded-ss-md' : 'bg-background rounded-se-md shadow-sm')}>{m.text}</p>
+            )}
+          </motion.div>
+        ))}
+        {typing && (
+          <div className='flex justify-end'>
+            <span className='bg-background flex gap-1 rounded-3xl px-4 py-3.5 shadow-sm'>
+              {[0, 1, 2].map((d) => (
+                <motion.span key={d} className='bg-muted-foreground size-2 rounded-full' animate={{ y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: 0.8, delay: d * 0.15 }} />
+              ))}
+            </span>
+          </div>
+        )}
+        <AnimatePresence>
+          {choices.length > 0 && (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className='flex flex-wrap gap-2 pt-2'>
+              {choices.map((c) => (
+                <button key={c.label} onClick={c.run} className='border-primary text-primary bg-background rounded-full border px-3.5 py-1.5 text-note font-semibold'>
+                  {c.label}
+                </button>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <div ref={end} />
+      </div>
+      <form onSubmit={(e) => (e.preventDefault(), say())} className='bg-background flex items-center gap-2 border-t p-3'>
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder='اكتب اللي نفسك فيه… مثلاً لاتيه' className='bg-muted h-12 flex-1 rounded-full px-4 text-body outline-none' />
+        <button className='bg-primary text-primary-foreground grid size-12 place-items-center rounded-full'>
+          <Send className='size-5 rotate-180' />
+        </button>
+      </form>
+    </div>
+  )
+}
+
+/* ═════════════ 4. Dial: turn a wheel of photos, the one at the top is chosen ═════════════ */
+
+function Dial({ basket, showBasket }: ThemeProps) {
+  const [type, setType] = useState(sections[0].type)
+  const ring = sections.find((s) => s.type === type)!.items
+  const step = 360 / Math.max(ring.length, 8)
+  const [rot, setRot] = useState(0)
+  const start = useRef(0)
+  const chosen = ring[((Math.round(-rot / step) % ring.length) + ring.length) % ring.length]
+  const [size, setSize] = useState<string[]>([])
+  useEffect(() => setSize(defaults(chosen)), [chosen])
+  useEffect(() => setRot(0), [type])
+  const settle = (to: number) => animate(rot, to, { type: 'spring', stiffness: 220, damping: 26, onUpdate: setRot })
+  const R = 230
+
+  return (
+    <div className='relative flex h-svh flex-col overflow-hidden bg-[radial-gradient(circle_at_50%_30%,var(--muted),var(--background))]'>
+      <header className='flex items-center justify-between px-5 pt-5'>
+        <img src={WORDMARK} className='h-6' />
+        <button onClick={showBasket} className='bg-background flex items-center gap-2 rounded-full px-3 py-2 shadow'>
+          <ShoppingBag className='size-4' />
+          <span className='text-note font-bold'>{basket.count}</span>
+        </button>
+      </header>
+      <div className='no-bar mt-3 flex gap-4 overflow-x-auto px-5'>
+        {sections.map((s) => (
+          <button key={s.type} onClick={() => setType(s.type)} className={cn('shrink-0 pb-1 text-body font-semibold whitespace-nowrap', type === s.type ? 'border-primary border-b-2' : 'text-muted-foreground')}>
+            {s.name}
+          </button>
+        ))}
+      </div>
+      {/* The chosen one, big */}
+      <div className='flex flex-col items-center px-6 pt-6 text-center'>
+        <AnimatePresence mode='popLayout'>
+          <motion.img
+            key={chosen.id}
+            src={chosen.photo!}
+            initial={{ scale: 0.6, opacity: 0, rotate: -30 }}
+            animate={{ scale: 1, opacity: 1, rotate: 0 }}
+            exit={{ scale: 0.6, opacity: 0, rotate: 30 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+            className='size-56 rounded-full object-cover shadow-[0_30px_60px_-20px_rgb(0_0_0/0.5)]'
+          />
+        </AnimatePresence>
+        <h2 className='heading text-title mt-5 font-bold'>{chosen.name}</h2>
+        <p className='text-primary text-headline font-bold'>{egp(priceWith(chosen, size))}</p>
+        {chosen.groups.slice(0, 1).map((g) => (
+          <div key={g.name} className='bg-muted mt-3 flex rounded-full p-1'>
+            {g.options.map((o) => (
+              <button key={o.name} onClick={() => setSize([o.name])} className={cn('rounded-full px-4 py-1.5 text-note font-semibold', size.includes(o.name) ? 'bg-background shadow' : 'text-muted-foreground')}>
+                {o.name}
               </button>
             ))}
           </div>
-        </section>
-      ))}
-      {basket.count > 0 && (
-        <div className='fixed inset-x-0 bottom-6 z-30 flex justify-center'>
-          <button onClick={showBasket} className='bg-foreground text-background flex h-14 items-center gap-3 rounded-full ps-3 pe-6 shadow-xl'>
-            <span className='bg-primary text-primary-foreground grid size-9 place-items-center rounded-full text-note font-bold'>{basket.count}</span>
-            <span className='text-body font-bold'>السلة · {egp(basket.total)}</span>
-          </button>
-        </div>
-      )}
+        ))}
+        <button onClick={() => basket.add(chosen, size)} className={cn(pillAction, 'mt-4 w-auto px-8')}>
+          <Plus className='size-5' /> أضف {basket.countOf(chosen.id) ? `(${basket.countOf(chosen.id)})` : ''}
+        </button>
+      </div>
+      {/* The wheel: drag sideways to turn it */}
+      <motion.div
+        className='absolute start-1/2 -bottom-[300px] size-[600px] -translate-x-1/2 touch-none rtl:translate-x-1/2'
+        onPanStart={() => (start.current = rot)}
+        onPan={(_, info) => setRot(start.current + info.offset.x * 0.35)}
+        onPanEnd={() => settle(Math.round(rot / step) * step)}
+      >
+        <div className='border-border/60 absolute inset-[70px] rounded-full border-2 border-dashed' />
+        {ring.map((item, i) => {
+          const a = ((i * step + rot) * Math.PI) / 180
+          const on = item.id === chosen.id
+          return (
+            <button
+              key={item.id}
+              onClick={() => settle(-i * step + Math.round((rot + i * step) / 360) * 360)}
+              className='absolute top-1/2 left-1/2'
+              style={{ transform: `translate(-50%, -50%) translate(${R * Math.sin(a)}px, ${-R * Math.cos(a)}px)` }}
+            >
+              <img src={item.photo!} draggable={false} className={cn('rounded-full object-cover shadow-lg transition-all', on ? 'ring-primary size-20 ring-4' : 'size-14 opacity-70')} />
+            </button>
+          )
+        })}
+      </motion.div>
+      <p className='text-muted-foreground pointer-events-none absolute inset-x-0 bottom-3 text-center text-caption'>لف العجلة يمين وشمال</p>
     </div>
   )
 }
 
-/* ───────────────────────── Shared: an item, and the basket ───────────────────────── */
+/* ═════════════ 5. Ticket: the menu as a paper bill, the order printed as you go ═════════════ */
 
-function ItemSheet({ item, onClose, onAdd }: { item: Item | null; onClose: () => void; onAdd: (i: Item, picks: string[], unit: number, qty: number) => void }) {
-  const [picks, setPicks] = useState<Record<string, string[]>>({})
-  const [qty, setQty] = useState(1)
-  // Each time an item opens: its defaults chosen, one of it
-  useEffect(() => {
-    if (!item) return
-    setQty(1)
-    setPicks(Object.fromEntries(item.groups.map((g) => [g.name, g.options.filter((o) => o.default).map((o) => o.name)])))
-  }, [item])
-  const unit = useMemo(
-    () => (item ? item.price + item.groups.reduce((s, g) => s + g.options.filter((o) => picks[g.name]?.includes(o.name)).reduce((a, o) => a + o.add, 0), 0) : 0),
-    [item, picks]
-  )
-  const missing = item?.groups.some((g) => g.required && !picks[g.name]?.length)
-  const toggle = (g: Group, o: Option) =>
-    setPicks((p) => {
-      const now = p[g.name] ?? []
-      return { ...p, [g.name]: g.multi ? (now.includes(o.name) ? now.filter((x) => x !== o.name) : [...now, o.name]) : [o.name] }
-    })
-
+function Ticket({ basket, done }: ThemeProps) {
+  const [tearing, setTearing] = useState(false)
+  const order = () => {
+    setTearing(true)
+    setTimeout(() => (setTearing(false), done()), 700)
+  }
+  const now = useMemo(() => new Date().toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }), [])
   return (
-    <Sheet open={!!item} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent className='p-0'>
-        {item && (
-          <div className='flex max-h-[85svh] flex-col'>
-            <div className='overflow-y-auto'>
-              <img src={item.photo!} className='aspect-[4/3] w-full object-cover' />
-              <div className='p-5'>
-                <SheetTitle className='heading text-title font-bold'>{item.name}</SheetTitle>
-                <p className='text-primary text-headline mt-1 font-bold'>{egp(item.price)}</p>
-                {item.groups.map((g) => (
-                  <div key={g.name} className='mt-5'>
-                    <div className='mb-2 flex items-center justify-between'>
-                      <p className='text-name font-bold'>{g.name}</p>
-                      {g.required && <span className='bg-muted rounded-full px-2 py-0.5 text-caption font-semibold'>مطلوب</span>}
-                    </div>
-                    {g.options.map((o) => {
-                      const on = picks[g.name]?.includes(o.name)
-                      return (
-                        <button key={o.name} onClick={() => toggle(g, o)} className='flex w-full items-center gap-3 border-b py-3 text-start last:border-0'>
-                          <span className={cn('grid size-5 place-items-center border-2', g.multi ? 'rounded-md' : 'rounded-full', on ? 'border-primary bg-primary' : 'border-border')}>
-                            {on && <Check className='text-primary-foreground size-3' strokeWidth={4} />}
-                          </span>
-                          <span className='flex-1 text-body'>{o.name}</span>
-                          {o.add > 0 && <span className='text-muted-foreground text-note'>+{egp(o.add)}</span>}
-                        </button>
-                      )
-                    })}
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className='flex items-center gap-3 border-t p-4'>
-              <Stepper qty={qty} onChange={(by) => setQty((q) => Math.max(1, q + by))} />
-              <button disabled={missing} onClick={() => onAdd(item, Object.values(picks).flat(), unit, qty)} className={cn(pillAction, 'flex-1 justify-between px-5')}>
-                <span>أضف للسلة</span>
-                <span>{egp(unit * qty)}</span>
-              </button>
-            </div>
+    <div className='min-h-svh bg-[#2b2522] pb-64 font-mono'>
+      <div className='relative mx-3 bg-[#fbf8f1] px-5 pt-6 pb-8 text-[#2b2522] shadow-2xl [mask:radial-gradient(circle_6px_at_50%_100%,#0000_98%,#000)_50%_100%/16px_100%_repeat-x]'>
+        <img src={LOGO} className='mx-auto size-16 object-contain' />
+        <p className='mt-2 text-center text-headline font-bold tracking-widest'>كوف</p>
+        <p className='text-center text-caption opacity-60'>{now}</p>
+        <p className='my-3 overflow-hidden text-caption whitespace-nowrap opacity-40'>{'- '.repeat(80)}</p>
+        {sections.map((s) => (
+          <div key={s.type} className='mb-5'>
+            <p className='mb-1 text-center text-note font-bold tracking-widest'>** {s.name} **</p>
+            {s.items.map((i) => {
+              const n = basket.countOf(i.id)
+              return (
+                <button key={i.id} onClick={() => basket.add(i)} className='flex w-full items-baseline gap-2 py-1.5 text-start text-note active:bg-black/5'>
+                  <span className={cn('w-6 shrink-0 font-bold', n ? 'text-primary' : 'opacity-0')}>{n || 0}×</span>
+                  <span className='shrink-0'>{i.name}</span>
+                  <span className='min-w-4 flex-1 overflow-hidden whitespace-nowrap opacity-30'>{'.'.repeat(80)}</span>
+                  <span className='shrink-0 tabular-nums'>{i.price}</span>
+                </button>
+              )
+            })}
           </div>
-        )}
-      </SheetContent>
-    </Sheet>
+        ))}
+        <p className='text-center text-caption opacity-50'>اضغط على أي سطر عشان تضيفه</p>
+      </div>
+      {/* The printer: what is ordered comes out of it, line by line */}
+      <div className='fixed inset-x-0 bottom-0 z-30'>
+        <AnimatePresence>
+          {basket.count > 0 && (
+            <motion.div
+              initial={{ y: '100%' }}
+              animate={tearing ? { y: -900, rotate: -8, opacity: 0 } : { y: 0, rotate: 0, opacity: 1 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', stiffness: 200, damping: 24 }}
+              className='mx-8 max-h-56 overflow-y-auto bg-[#fbf8f1] px-4 pt-3 pb-4 text-[#2b2522] shadow-[0_-10px_30px_rgb(0_0_0/0.3)] [mask:radial-gradient(circle_5px_at_50%_0,#0000_98%,#000)_50%_0/14px_100%_repeat-x]'
+            >
+              <p className='mb-1 text-center text-caption font-bold tracking-widest'>طلبك</p>
+              <AnimatePresence initial={false}>
+                {basket.lines.map((l) => (
+                  <motion.div key={l.key} layout initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className='flex items-center gap-2 py-0.5 text-note'>
+                    <button onClick={() => basket.change(l.key, -1)} className='grid size-5 place-items-center rounded border border-current opacity-50'>
+                      <Minus className='size-3' />
+                    </button>
+                    <span className='flex-1'>
+                      {l.qty}× {l.item.name}
+                    </span>
+                    <span className='tabular-nums'>{l.unit * l.qty}</span>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+              <div className='mt-2 flex justify-between border-t border-dashed border-current pt-2 text-body font-bold'>
+                <span>الإجمالي + توصيل</span>
+                <span className='tabular-nums'>{egp(basket.total + FEE)}</span>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <div className='flex items-center gap-3 bg-[#1a1614] px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]'>
+          <div className='h-2 flex-1 rounded-full bg-black shadow-[inset_0_2px_4px_rgb(0_0_0/0.8)]' />
+          <button disabled={!basket.count} onClick={order} className={cn(pillAction, 'w-auto px-6')}>
+            اطبع الطلب
+          </button>
+        </div>
+      </div>
+    </div>
   )
 }
 
-function Stepper({ qty, onChange, small }: { qty: number; onChange: (by: number) => void; small?: boolean }) {
+/* ═════════════ Shared: the basket ═════════════ */
+
+function Stepper({ qty, onChange }: { qty: number; onChange: (by: number) => void }) {
   return (
-    <div className={cn('bg-muted flex items-center rounded-full', small ? 'h-9' : 'h-12')}>
-      <button onClick={() => onChange(-1)} className={cn('grid place-items-center', small ? 'size-9' : 'size-12')}>
+    <div className='bg-muted flex h-9 items-center rounded-full'>
+      <button onClick={() => onChange(-1)} className='grid size-9 place-items-center'>
         <Minus className='size-4' />
       </button>
       <span className='w-6 text-center text-body font-bold'>{qty}</span>
-      <button onClick={() => onChange(1)} className={cn('grid place-items-center', small ? 'size-9' : 'size-12')}>
+      <button onClick={() => onChange(1)} className='grid size-9 place-items-center'>
         <Plus className='size-4' />
       </button>
     </div>
@@ -433,46 +645,36 @@ function Stepper({ qty, onChange, small }: { qty: number; onChange: (by: number)
 }
 
 function BasketSheet({ open, basket, onClose, onOrder }: { open: boolean; basket: Basket; onClose: () => void; onOrder: () => void }) {
-  useEffect(() => {
-    if (open && basket.count === 0) onClose()
-  }, [open, basket.count, onClose])
   return (
     <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
       <SheetContent>
         <SheetTitle className='heading text-headline mb-2 font-bold'>سلتك</SheetTitle>
-        <div className='max-h-[50svh] overflow-y-auto'>
-          {basket.lines.map((l) => (
-            <div key={l.key} className='flex items-center gap-3 border-b py-3 last:border-0'>
-              <img src={l.item.photo!} className='size-14 rounded-xl object-cover' />
-              <div className='min-w-0 flex-1'>
-                <p className='truncate text-body font-semibold'>{l.item.name}</p>
-                {l.picks.length > 0 && <p className='text-muted-foreground text-caption'>{l.picks.join('، ')}</p>}
-                <p className='text-note font-bold'>{egp(l.unit * l.qty)}</p>
-              </div>
-              <Stepper small qty={l.qty} onChange={(by) => basket.change(l.key, by)} />
+        {basket.count === 0 ? (
+          <p className='text-muted-foreground py-6 text-center text-body'>السلة فاضية</p>
+        ) : (
+          <>
+            <div className='max-h-[50svh] overflow-y-auto'>
+              {basket.lines.map((l) => (
+                <div key={l.key} className='flex items-center gap-3 border-b py-3 last:border-0'>
+                  <img src={l.item.photo!} className='size-14 rounded-xl object-cover' />
+                  <div className='min-w-0 flex-1'>
+                    <p className='truncate text-body font-semibold'>{l.item.name}</p>
+                    {l.picks.length > 0 && <p className='text-muted-foreground text-caption'>{l.picks.join('، ')}</p>}
+                    <p className='text-note font-bold'>{egp(l.unit * l.qty)}</p>
+                  </div>
+                  <Stepper qty={l.qty} onChange={(by) => basket.change(l.key, by)} />
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-        <div className='text-muted-foreground mt-3 space-y-1.5 border-t pt-3 text-note'>
-          <div className='flex justify-between'>
-            <span>المجموع</span>
-            <span>{egp(basket.total)}</span>
-          </div>
-          <div className='flex justify-between'>
-            <span>التوصيل</span>
-            <span>{egp(FEE)}</span>
-          </div>
-          <div className='text-foreground flex justify-between text-body font-bold'>
-            <span>الإجمالي</span>
-            <span>{egp(basket.total + FEE)}</span>
-          </div>
-        </div>
-        <button onClick={onOrder} className={cn(pillAction, 'mt-4')}>
-          اطلب الآن
-        </button>
-        <button onClick={onClose} className='text-muted-foreground mt-2 flex w-full items-center justify-center gap-1 py-2 text-note'>
-          <X className='size-4' /> كمّل الطلب
-        </button>
+            <div className='mt-3 flex justify-between border-t pt-3 text-body font-bold'>
+              <span>الإجمالي مع التوصيل</span>
+              <span>{egp(basket.total + FEE)}</span>
+            </div>
+            <button onClick={onOrder} className={cn(pillAction, 'mt-4')}>
+              اطلب الآن
+            </button>
+          </>
+        )}
       </SheetContent>
     </Sheet>
   )

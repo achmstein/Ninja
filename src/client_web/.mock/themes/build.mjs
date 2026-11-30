@@ -13,9 +13,11 @@ const app = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="UTF-8
 const packed = Buffer.from(app, 'utf8').toString('base64')
 
 const themes = [
-  ['delivery', 'Delivery', 'Like the ordering apps: cover photo, business card, most ordered, tabs that follow the scroll, photo on the side, basket bar.'],
-  ['grid', 'Grid', 'Big photos two by two, one section at a time, a round basket button.'],
-  ['showcase', 'Showcase', 'Featured items first as big cards, then each section as a row to swipe.'],
+  ['reels', 'Reels', 'The menu as a full-screen feed: swipe up through items, double-tap a photo to add it, sections as rings at the top.'],
+  ['swipe', 'Swipe', 'One item at a time: drag right to add, left to pass, undo the last one. A deck per section.'],
+  ['chat', 'Chat', 'Order by talking to the café: tap the answers or type what you want; it asks the size and sums the order up.'],
+  ['dial', 'Dial', 'Turn a wheel of photos with your thumb; the one at the top is shown big, pick its size and add.'],
+  ['ticket', 'Ticket', 'The menu is a paper bill: tap a line to add it, your order prints out of the slot below, tear it off to send.'],
 ]
 
 const page = `<!doctype html>
@@ -53,7 +55,7 @@ const page = `<!doctype html>
     for (const x of document.getElementById('theme').children) x.setAttribute('aria-pressed', x === b);
     show(b.dataset.v);
   };
-  show('delivery');
+  show('reels');
 </script>
 </body>
 </html>
