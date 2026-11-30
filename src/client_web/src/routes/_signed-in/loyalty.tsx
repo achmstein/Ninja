@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useThemedScreen } from '@/themes'
-import { useLoyaltyPage } from '@/features/loyalty/public'
+import { useLoyaltyPage } from '@/features/loyalty/screens'
 
 export const Route = createFileRoute('/_signed-in/loyalty')({
   staticData: { feature: 'loyalty' },

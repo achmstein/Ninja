@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useThemedScreen } from '@/themes'
-import { useAccountPage } from '@/features/account/public'
+import { useAccountPage } from '@/features/account/screens'
 
 export const Route = createFileRoute('/_signed-in/account')({
   staticData: { feature: 'tabs' },

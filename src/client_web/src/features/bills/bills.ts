@@ -37,19 +37,20 @@ export function useMyBills() {
   // Today = the branch's current business day
   const dayStart = businessDayStart(branch)
   const since = new Date(dayStart.getTime() - HISTORY_DAYS * DAY_MS)
+  // Only someone the till could know: signed in, or a guest who has ordered (the id is
+  // made at the first guest checkout). Someone only browsing has no bills, and asking
+  // anyway was a 401, retried, in their console
+  const known = auth.isAuthenticated || guestId != null
   const query = useQuery({
     ...getMyBillsOptions({
       query: { since: since.toISOString() },
     }),
-    // Only someone the till could know: signed in, or a guest who has ordered (the id is
-    // made at the first guest checkout). Someone only browsing has no bills, and asking
-    // anyway was a 401, retried, in their console
-    enabled: auth.isAuthenticated || guestId != null,
+    enabled: known,
     // A friend's round landing on the same bill sends this browser no
     // event, so an open bill is re-read now and then as well
     refetchInterval: (query) => (query.state.data?.some(isOpen) ? 30_000 : false),
   })
-  return { ...query, dayStart }
+  return { ...query, dayStart, known }
 }
 
 /** A minute clock, by the server's: the running time line only needs the minute. */

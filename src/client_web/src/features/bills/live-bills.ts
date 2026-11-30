@@ -44,11 +44,13 @@ export function useLiveBills() {
   })
 
   // The orders are read for what is not on a bill yet (sent and waiting, or turned down) and for the stars on each
-  const ordersQuery = useQuery(
-    getOrdersByUserOptions({
+  const ordersQuery = useQuery({
+    ...getOrdersByUserOptions({
       query: { pageIndex: 0, pageSize: 50, fromDate: dayStart.toISOString() },
-    })
-  )
+    }),
+    // As the bills: only someone the till could know
+    enabled: billsQuery.known,
+  })
   const orders = ordersQuery.data?.items ?? []
   const status = (order: OrderSummary) => order.status?.toLowerCase()
   const waiting = orders.filter((order) => status(order) !== 'confirmed' && status(order) !== 'cancelled')

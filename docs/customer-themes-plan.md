@@ -31,6 +31,10 @@ the reference theme, and other themes come back on top of it.
   | account, loyalty, stays, profile, settings | signed-in pages | their hooks |
   | receipt | `/receipts/$ticketId` | `useReceipt` |
 
+- **Where screens are offered:** each feature's `screens.ts` exports its pages' screens and data
+  hooks. Only themes and routes import it; features use each other through `public.ts`, which
+  carries no screens (a screen pulls in half the site, and offering it to every feature made
+  import loops). Ninja's screens stay in their features, as the reference.
 - **A theme may leave a slot out.** A missing slot falls back to Ninja's, so a new theme can start
   with the menu alone and grow.
 - **The rules stay where they are:** features' hooks and pure modules, web-core. A screen gets
@@ -45,9 +49,9 @@ the reference theme, and other themes come back on top of it.
 
 ## Stages
 
-1. **Foundation, no visible change.** The `Theme` type, the registry, `useTheme()` reading the
-   brand, the fallback to Ninja. Ninja's screens move under `themes/ninja`. Every route becomes
-   data hook + slot.
+1. **Foundation, no visible change.** The `Theme` type, the registry, the brand's key, the
+   fallback to Ninja (done). Every route becomes data hook + slot (done: menu, item, receipt,
+   stays, points, house tab, bills).
 2. **Split what still mixes logic and layout.** Routes that still hold rules in the page
    (places, settings, profile, claim, account, loyalty, bills, pay) get their logic moved into
    the feature's hook or module, with tests, before they become slots.

@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useThemedScreen } from '@/themes'
-import { useItemPage } from '@/features/menu/public'
+import { useItemPage } from '@/features/menu/screens'
 
 export const Route = createFileRoute('/item/$itemId')({
   component: ItemPage,

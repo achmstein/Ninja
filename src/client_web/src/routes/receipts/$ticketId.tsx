@@ -3,7 +3,7 @@ import { useThemedScreen } from '@/themes'
 import { useAuth } from 'react-oidc-context'
 import { useGuestStore } from '@/stores/guest-store'
 import { RequireAuth } from '@/features/auth/components/require-auth'
-import { useReceiptPage } from '@/features/bills/public'
+import { useReceiptPage } from '@/features/bills/screens'
 
 export const Route = createFileRoute('/receipts/$ticketId')({
   component: ReceiptRoute,

@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useThemedScreen } from '@/themes'
-import { useStaysPage } from '@/features/places/public'
+import { useStaysPage } from '@/features/places/screens'
 
 export const Route = createFileRoute('/_signed-in/stays')({
   staticData: { feature: 'timeBilling' },

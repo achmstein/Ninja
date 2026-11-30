@@ -1,9 +1,9 @@
 import type { ComponentType } from 'react'
-import type { AccountPage } from '@/features/account/public'
-import type { ReceiptPage } from '@/features/bills/public'
-import type { LoyaltyPage } from '@/features/loyalty/public'
-import type { HomeProps, ItemPage } from '@/features/menu/public'
-import type { StaysPage } from '@/features/places/public'
+import type { AccountPage } from '@/features/account/screens'
+import type { BillsPage, ReceiptPage } from '@/features/bills/screens'
+import type { LoyaltyPage } from '@/features/loyalty/screens'
+import type { HomeProps, ItemPage } from '@/features/menu/screens'
+import type { StaysPage } from '@/features/places/screens'
 
 /**
  * What a theme draws: one screen per page of the customer website. Each takes the page's data and
@@ -17,6 +17,7 @@ export type Screens = {
   stays: ComponentType<StaysPage>
   loyalty: ComponentType<LoyaltyPage>
   account: ComponentType<AccountPage>
+  bills: ComponentType<BillsPage>
 }
 
 export type ThemeKey = 'ninja'
