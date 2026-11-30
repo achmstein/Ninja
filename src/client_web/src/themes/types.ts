@@ -6,7 +6,7 @@ import type { ShareLocationPage } from '@/features/delivery/screens'
 import type { LoyaltyPage } from '@/features/loyalty/screens'
 import type { HomeProps, ItemPage } from '@/features/menu/screens'
 import type { PayOrderPage, PayReturnPage } from '@/features/pay/screens'
-import type { PlaceLinkPage, StaysPage } from '@/features/places/screens'
+import type { PlaceLinkPage, PlacesPage, StaysPage } from '@/features/places/screens'
 import type { SettingsPage } from '@/features/settings/screens'
 
 /**
@@ -29,6 +29,7 @@ export type Screens = {
   profile: ComponentType<ProfilePage>
   settings: ComponentType<SettingsPage>
   claim: ComponentType<ClaimPage>
+  places: ComponentType<PlacesPage>
 }
 
 export type ThemeKey = 'ninja'
