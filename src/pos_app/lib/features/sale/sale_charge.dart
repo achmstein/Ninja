@@ -22,6 +22,7 @@ import '../tickets/models/pricing.dart';
 import '../tickets/providers/pricing_provider.dart';
 import '../tickets/providers/tickets_provider.dart';
 import '../deliveries/models/delivery_order.dart';
+import 'application/charge_step.dart';
 import 'application/sale_charge_service.dart';
 import 'bill_people.dart';
 import 'bill_people_state.dart';
@@ -96,40 +97,37 @@ mixin SaleCharge<W extends ConsumerStatefulWidget> on ConsumerState<W>, BillPeop
   String _signatureOf(SaleState sale) => saleSignature(sale, delivering: _delivering(sale));
 
   Future<void> charge() async {
-    // A bill's rounds are sent for whoever Send is told (_sendRound), never charged
-    if (onBill) return;
     final sale = ref.read(saleProvider);
     final l10n = AppLocalizations.of(context)!;
     final requestId = _request.idFor(_signatureOf(sale));
-
-    // A delivery on the sale the branch's terms do not confirm yet is not
-    // charged at all (never as a counter sale in its place)
-    if (deliveryBlocksCharge(deliveryChargeOf(sale))) {
-      showPosToast(context, PosToastType.warning, l10n.deliveryTermsUnknown);
-      return;
-    }
-
-    // A delivery taken over the phone: a rider needs a name at the door
-    // (taken off the sale, it is asked again), and it needs the server
-    final delivery = _delivering(sale) ? sale.delivery : null;
-    if (delivery != null && (sale.customer?.name.trim() ?? '').isEmpty) {
-      await openDeliveryForm();
-      return;
-    }
-    if (delivery != null && !ref.read(onlineProvider)) {
-      showPosToast(context, PosToastType.warning, l10n.offlineNotAvailable);
-      return;
-    }
-
-    // The call centre takes nothing offline: the order is for a branch elsewhere
     final callCentre = ref.read(callCentreModeProvider);
-    if (callCentre && !ref.read(onlineProvider)) {
-      showPosToast(context, PosToastType.warning, l10n.offlineNotAvailable);
-      return;
-    }
+    // A delivery taken over the phone goes out with a rider; its name and the server are asked for first
+    final delivery = _delivering(sale) ? sale.delivery : null;
 
-    // No network: a counter sale is kept on the till and paid right here
-    if (!ref.read(onlineProvider)) return _chargeOffline(sale, l10n, requestId);
+    switch (chargeStep(
+      onBill: onBill,
+      delivery: deliveryChargeOf(sale),
+      customerNamed: (sale.customer?.name.trim() ?? '').isNotEmpty,
+      online: ref.read(onlineProvider),
+      callCentre: callCentre,
+    )) {
+      case ChargeStep.ignore:
+        return;
+      case ChargeStep.deliveryTermsUnknown:
+        showPosToast(context, PosToastType.warning, l10n.deliveryTermsUnknown);
+        return;
+      case ChargeStep.askName:
+        await openDeliveryForm();
+        return;
+      case ChargeStep.needsServer:
+        showPosToast(context, PosToastType.warning, l10n.offlineNotAvailable);
+        return;
+      case ChargeStep.offlineCounter:
+        return _chargeOffline(sale, l10n, requestId);
+      case ChargeStep.send:
+        break;
+    }
+    if (!mounted) return;
 
     // From here it is on its way: the bill or the floor comes next, and the
     // blocking "sending" wait would paint under an open sheet
