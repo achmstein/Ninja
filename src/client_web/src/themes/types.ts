@@ -1,0 +1,24 @@
+import type { ComponentType } from 'react'
+import type { ReceiptPage } from '@/features/bills/public'
+import type { HomeProps, ItemPage } from '@/features/menu/public'
+
+/**
+ * What a theme draws: one screen per page of the customer website. Each takes the page's data and
+ * callbacks from the feature's hook (the rules stay there), so a theme is only how a page looks and
+ * moves. See docs/customer-themes-plan.md.
+ */
+export type Screens = {
+  menu: ComponentType<HomeProps>
+  item: ComponentType<ItemPage>
+  receipt: ComponentType<ReceiptPage>
+}
+
+export type ThemeKey = 'ninja'
+
+export type Theme = {
+  key: ThemeKey
+  /** As the owner's picker names it */
+  name: { en: string; ar: string }
+  /** The screens it draws; a page it leaves out is drawn by Ninja */
+  screens: Partial<Screens>
+}
