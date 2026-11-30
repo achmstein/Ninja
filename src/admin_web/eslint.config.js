@@ -1,6 +1,8 @@
 import { ninjaEslint } from '@ninja/config/eslint'
 
 export default ninjaEslint(import.meta.url, {
+  // The mock-ups (.mock) are not part of the app
+  ignores: ['.mock/**'],
   // Already clean in this app before the shared config
   errors: ['no-console', 'no-duplicate-imports', '@typescript-eslint/consistent-type-imports'],
   rules: {
