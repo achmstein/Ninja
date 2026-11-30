@@ -1,5 +1,6 @@
 import { AccountScreen } from '@/features/account/screens'
 import { BillsScreen, ReceiptScreen } from '@/features/bills/screens'
+import { ShareLocationScreen } from '@/features/delivery/screens'
 import { LoyaltyScreen } from '@/features/loyalty/screens'
 import { ItemScreen, MenuScreen } from '@/features/menu/screens'
 import { ReadingScreen, StaysScreen } from '@/features/places/screens'
@@ -18,5 +19,6 @@ export const ninja = {
     account: AccountScreen,
     bills: BillsScreen,
     placeLink: ReadingScreen,
+    shareLocation: ShareLocationScreen,
   },
 } satisfies Theme & { screens: Screens }
