@@ -3,7 +3,7 @@ import type { AccountPage } from '@/features/account/screens'
 import type { BillsPage, ReceiptPage } from '@/features/bills/screens'
 import type { LoyaltyPage } from '@/features/loyalty/screens'
 import type { HomeProps, ItemPage } from '@/features/menu/screens'
-import type { StaysPage } from '@/features/places/screens'
+import type { PlaceLinkPage, StaysPage } from '@/features/places/screens'
 
 /**
  * What a theme draws: one screen per page of the customer website. Each takes the page's data and
@@ -18,6 +18,7 @@ export type Screens = {
   loyalty: ComponentType<LoyaltyPage>
   account: ComponentType<AccountPage>
   bills: ComponentType<BillsPage>
+  placeLink: ComponentType<PlaceLinkPage>
 }
 
 export type ThemeKey = 'ninja'

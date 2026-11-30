@@ -2,7 +2,7 @@ import { AccountScreen } from '@/features/account/screens'
 import { BillsScreen, ReceiptScreen } from '@/features/bills/screens'
 import { LoyaltyScreen } from '@/features/loyalty/screens'
 import { ItemScreen, MenuScreen } from '@/features/menu/screens'
-import { StaysScreen } from '@/features/places/screens'
+import { ReadingScreen, StaysScreen } from '@/features/places/screens'
 import type { Screens, Theme } from '../types'
 
 /** Ninja: the default theme, and the one every other falls back to for a page it does not draw */
@@ -17,5 +17,6 @@ export const ninja = {
     loyalty: LoyaltyScreen,
     account: AccountScreen,
     bills: BillsScreen,
+    placeLink: ReadingScreen,
   },
 } satisfies Theme & { screens: Screens }
