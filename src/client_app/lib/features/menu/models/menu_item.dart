@@ -1,4 +1,6 @@
 import 'package:ninja_app_core/models/localized_text.dart';
+import 'package:ninja_models/customizations.dart';
+export 'package:ninja_models/customizations.dart';
 
 /// Menu item model
 class MenuItem {
@@ -75,66 +77,6 @@ class MenuItem {
   /// Parse LocalizedText from JSON - handles both object and separate fields
   static LocalizedText _parseLocalizedText(dynamic value, [String? arValue]) =>
       LocalizedText.parse(value, arValue);
-}
-
-/// Customization group (e.g., "Roasting", "Sugar Level")
-class ItemCustomization {
-  final int id;
-  final LocalizedText name;
-  final bool isRequired;
-  final bool allowMultiple;
-  final List<CustomizationOption> options;
-
-  ItemCustomization({
-    required this.id,
-    required this.name,
-    this.isRequired = false,
-    this.allowMultiple = false,
-    this.options = const [],
-  });
-
-  factory ItemCustomization.fromJson(Map<String, dynamic> json) {
-    return ItemCustomization(
-      id: json['id'] as int,
-      name: MenuItem._parseLocalizedText(json['name'], json['nameAr'] as String?),
-      isRequired: json['isRequired'] as bool? ?? false,
-      allowMultiple: json['allowMultiple'] as bool? ?? false,
-      options: (json['options'] as List<dynamic>?)
-              ?.map((e) => CustomizationOption.fromJson(e as Map<String, dynamic>))
-              .toList() ??
-          [],
-    );
-  }
-}
-
-/// Customization option (e.g., "Light Roast", "No Sugar")
-class CustomizationOption {
-  final int id;
-  final LocalizedText name;
-  final double priceAdjustment;
-  final bool isDefault;
-
-  /// Inventory marked this option sold out at the branch the menu was
-  /// fetched for; it is shown but cannot be picked.
-  final bool isOutOfStock;
-
-  CustomizationOption({
-    required this.id,
-    required this.name,
-    this.priceAdjustment = 0,
-    this.isDefault = false,
-    this.isOutOfStock = false,
-  });
-
-  factory CustomizationOption.fromJson(Map<String, dynamic> json) {
-    return CustomizationOption(
-      id: json['id'] as int,
-      name: MenuItem._parseLocalizedText(json['name'], json['nameAr'] as String?),
-      priceAdjustment: (json['priceAdjustment'] as num?)?.toDouble() ?? 0,
-      isDefault: json['isDefault'] as bool? ?? false,
-      isOutOfStock: json['isOutOfStock'] as bool? ?? false,
-    );
-  }
 }
 
 /// Category model

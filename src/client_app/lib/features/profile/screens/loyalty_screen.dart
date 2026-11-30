@@ -219,13 +219,13 @@ class _Activity extends StatelessWidget {
     return DateFormat('MMM d', Localizations.localeOf(context).languageCode).format(date);
   }
 
-  static String _type(AppLocalizations l10n, TransactionType type) => switch (type) {
-        TransactionType.purchase => l10n.transactionTypePurchase,
-        TransactionType.bonus => l10n.transactionTypeBonus,
-        TransactionType.referral => l10n.transactionTypeReferral,
-        TransactionType.promotion => l10n.transactionTypePromotion,
-        TransactionType.redemption => l10n.transactionTypeRedemption,
-        TransactionType.adjustment => l10n.transactionTypeAdjustment,
+  static String _type(AppLocalizations l10n, PointsTransactionType type) => switch (type) {
+        PointsTransactionType.purchase => l10n.transactionTypePurchase,
+        PointsTransactionType.bonus => l10n.transactionTypeBonus,
+        PointsTransactionType.referral => l10n.transactionTypeReferral,
+        PointsTransactionType.promotion => l10n.transactionTypePromotion,
+        PointsTransactionType.redemption => l10n.transactionTypeRedemption,
+        PointsTransactionType.adjustment => l10n.transactionTypeAdjustment,
       };
 
   /// What the business wrote, or the order it came from
@@ -234,8 +234,8 @@ class _Activity extends StatelessWidget {
     final ref = tx.referenceId;
     if (ref == null) return '';
     return switch (tx.type) {
-      TransactionType.purchase => l10n.pointsEarnedFromOrder(ref),
-      TransactionType.redemption => l10n.pointsRedeemedForOrder(ref),
+      PointsTransactionType.purchase => l10n.pointsEarnedFromOrder(ref),
+      PointsTransactionType.redemption => l10n.pointsRedeemedForOrder(ref),
       _ => '',
     };
   }

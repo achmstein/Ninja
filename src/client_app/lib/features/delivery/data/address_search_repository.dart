@@ -46,7 +46,7 @@ class AddressSearchRepository {
       final lat = _number(data['lat']);
       final lng = _number(data['lng']);
       if (lat == null || lng == null) return null;
-      return PickedPlace((lat: lat, lng: lng), data['address'] as String?);
+      return PickedPlace(lat, lng, data['address'] as String?);
     } on DioException catch (e) {
       debugPrint('Place details failed: ${e.response?.statusCode ?? e.message}');
       return null;

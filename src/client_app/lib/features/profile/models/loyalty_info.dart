@@ -125,7 +125,7 @@ class LoyaltyInfo {
 }
 
 /// Transaction type enumeration
-enum TransactionType {
+enum PointsTransactionType {
   purchase,
   redemption,
   bonus,
@@ -133,10 +133,10 @@ enum TransactionType {
   promotion,
   adjustment;
 
-  static TransactionType fromString(String value) {
-    return TransactionType.values.firstWhere(
+  static PointsTransactionType fromString(String value) {
+    return PointsTransactionType.values.firstWhere(
       (e) => e.name.toLowerCase() == value.toLowerCase(),
-      orElse: () => TransactionType.purchase,
+      orElse: () => PointsTransactionType.purchase,
     );
   }
 }
@@ -145,7 +145,7 @@ enum TransactionType {
 class PointsTransaction {
   final int id;
   final int points;
-  final TransactionType type;
+  final PointsTransactionType type;
   final String? referenceId;
   final String? description; // Only used for Adjustment type
   final DateTime createdAt;
@@ -163,7 +163,7 @@ class PointsTransaction {
     return PointsTransaction(
       id: json['id'] as int,
       points: json['points'] as int,
-      type: TransactionType.fromString(json['type'] as String),
+      type: PointsTransactionType.fromString(json['type'] as String),
       referenceId: json['referenceId'] as String?,
       description: json['description'] as String?,
       createdAt: DateTime.parse(json['createdAt'] as String),

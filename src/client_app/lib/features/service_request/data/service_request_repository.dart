@@ -7,10 +7,10 @@ export '../providers/service_request_providers.dart';
 
 /// Abstract interface for service request operations
 abstract class ServiceRequestRepository {
-  Future<ServiceRequestResponse> createRequest(CreateServiceRequest request);
+  Future<ServiceRequest> createRequest(CreateServiceRequest request);
 
   /// The customer's own requests, with where the staff have put them
-  Future<List<ServiceRequestResponse>> getMine();
+  Future<List<ServiceRequest>> getMine();
 
   /// Takes a request back while it is only sent; a 409 means someone already picked it up
   Future<void> cancel(int id);
@@ -24,19 +24,19 @@ class ApiServiceRequestRepository implements ServiceRequestRepository {
 
   /// Create a new service request
   @override
-  Future<ServiceRequestResponse> createRequest(CreateServiceRequest request) async {
+  Future<ServiceRequest> createRequest(CreateServiceRequest request) async {
     final response = await _apiClient.post<Map<String, dynamic>>(
       'service-requests',
       data: request.toJson(),
     );
 
-    return ServiceRequestResponse.fromJson(response.data!);
+    return ServiceRequest.fromJson(response.data!);
   }
 
   @override
-  Future<List<ServiceRequestResponse>> getMine() async {
+  Future<List<ServiceRequest>> getMine() async {
     final response = await _apiClient.get<List<dynamic>>('service-requests/mine');
-    return [for (final json in response.data ?? const []) ServiceRequestResponse.fromJson(json as Map<String, dynamic>)];
+    return [for (final json in response.data ?? const []) ServiceRequest.fromJson(json as Map<String, dynamic>)];
   }
 
   @override

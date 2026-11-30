@@ -6,7 +6,7 @@ import 'package:ninja_client/features/service_request/data/service_request_repos
 /// The customer's requests as the staff have them: read from the server,
 /// a sent one shown at once, a taken-back one gone at once.
 
-ServiceRequestResponse _request(int id, ServiceRequestStatus status, {String? by}) => ServiceRequestResponse(
+ServiceRequest _request(int id, ServiceRequestStatus status, {String? by}) => ServiceRequest(
       id: id,
       userName: 'Salma',
       placeId: 4,
@@ -17,18 +17,18 @@ ServiceRequestResponse _request(int id, ServiceRequestStatus status, {String? by
     );
 
 class _Requests implements ServiceRequestRepository {
-  List<ServiceRequestResponse> mine;
+  List<ServiceRequest> mine;
 
   _Requests(this.mine);
 
   @override
-  Future<List<ServiceRequestResponse>> getMine() async => mine;
+  Future<List<ServiceRequest>> getMine() async => mine;
 
   @override
   Future<void> cancel(int id) async => mine = mine.where((r) => r.id != id).toList();
 
   @override
-  Future<ServiceRequestResponse> createRequest(CreateServiceRequest request) => throw UnimplementedError();
+  Future<ServiceRequest> createRequest(CreateServiceRequest request) => throw UnimplementedError();
 }
 
 void main() {
@@ -57,7 +57,7 @@ void main() {
   });
 
   test('acknowledgedBy is read from the server', () {
-    final request = ServiceRequestResponse.fromJson({
+    final request = ServiceRequest.fromJson({
       'id': 7,
       'userName': 'Salma',
       'placeId': 4,

@@ -11,6 +11,7 @@ import '../../../core/ui/ui.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../l10n/app_localizations.dart';
 import 'address_search_field.dart';
+import '../models/address_search.dart' show PickedPoint;
 import 'map_picker.dart';
 
 /// Where the map opens when neither the customer nor the branch is placed: the middle of the business's country

@@ -1,12 +1,12 @@
 /// Transaction type
-enum TransactionType {
+enum AccountTransactionType {
   charge,
   payment;
 
-  static TransactionType fromString(String value) {
-    return TransactionType.values.firstWhere(
+  static AccountTransactionType fromString(String value) {
+    return AccountTransactionType.values.firstWhere(
       (e) => e.name.toLowerCase() == value.toLowerCase(),
-      orElse: () => TransactionType.charge,
+      orElse: () => AccountTransactionType.charge,
     );
   }
 }
@@ -14,7 +14,7 @@ enum TransactionType {
 /// Account transaction
 class AccountTransaction {
   final int id;
-  final TransactionType type;
+  final AccountTransactionType type;
   final double amount;
   final String? description;
 
@@ -43,7 +43,7 @@ class AccountTransaction {
   factory AccountTransaction.fromJson(Map<String, dynamic> json) {
     return AccountTransaction(
       id: json['id'] as int,
-      type: TransactionType.fromString(json['type'] as String),
+      type: AccountTransactionType.fromString(json['type'] as String),
       amount: (json['amount'] as num).toDouble(),
       description: json['description'] as String?,
       source: json['source'] as String? ?? 'manual',
@@ -54,8 +54,8 @@ class AccountTransaction {
     );
   }
 
-  bool get isCharge => type == TransactionType.charge;
-  bool get isPayment => type == TransactionType.payment;
+  bool get isCharge => type == AccountTransactionType.charge;
+  bool get isPayment => type == AccountTransactionType.payment;
 
   String get typeDisplay => isCharge ? 'Charge' : 'Payment';
 }

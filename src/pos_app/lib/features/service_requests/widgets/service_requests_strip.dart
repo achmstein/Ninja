@@ -122,7 +122,7 @@ class _RequestCard extends StatelessWidget {
     final acked = request.status == ServiceRequestStatus.acknowledged;
     // The place is what the request names; a table asks for a waiter or
     // the bill the same way a room does
-    final atTable = request.placeKind != 'Room';
+    final atTable = request.placeKind != PlaceKind.room;
     final placeName = request.placeName?.localized(context) ?? '';
     final room = placeName.isNotEmpty
         ? placeName

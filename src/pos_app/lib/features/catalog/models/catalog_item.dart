@@ -1,6 +1,8 @@
 import '../../../core/config/app_config.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import '../../../core/models/money.dart';
+import 'package:ninja_models/customizations.dart';
+export 'package:ninja_models/customizations.dart';
 
 /// A sellable item as the catalog lists it (`CatalogItemDto`). The pad shows
 /// the effective price; the server re-prices every line when the order is
@@ -71,84 +73,6 @@ class CatalogItem {
         'displayOrder': displayOrder,
         'customizations': [for (final c in customizations) c.toJson()],
         'pairedItemIds': pairedItemIds,
-      };
-}
-
-/// A customization group on an item ("Size", "Milk")
-class ItemCustomization {
-  final int id;
-  final LocalizedText name;
-  final bool isRequired;
-  final bool allowMultiple;
-  final int displayOrder;
-  final List<CustomizationOption> options;
-
-  const ItemCustomization({
-    required this.id,
-    required this.name,
-    this.isRequired = false,
-    this.allowMultiple = false,
-    this.displayOrder = 0,
-    this.options = const [],
-  });
-
-  factory ItemCustomization.fromJson(Map<String, dynamic> json) => ItemCustomization(
-        id: toInt(json['id']),
-        name: LocalizedText.parse(json['name']),
-        isRequired: json['isRequired'] as bool? ?? false,
-        allowMultiple: json['allowMultiple'] as bool? ?? false,
-        displayOrder: toInt(json['displayOrder']),
-        options: ((json['options'] as List<dynamic>?) ?? [])
-            .map((e) => CustomizationOption.fromJson(e as Map<String, dynamic>))
-            .toList(),
-      );
-
-  Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name.toJson(),
-        'isRequired': isRequired,
-        'allowMultiple': allowMultiple,
-        'displayOrder': displayOrder,
-        'options': [for (final o in options) o.toJson()],
-      };
-}
-
-class CustomizationOption {
-  final int id;
-  final LocalizedText name;
-  final double priceAdjustment;
-  final bool isDefault;
-  final int displayOrder;
-
-  /// Inventory marked this option sold out at the till's branch; it is shown
-  /// but cannot be picked.
-  final bool isOutOfStock;
-
-  const CustomizationOption({
-    required this.id,
-    required this.name,
-    this.priceAdjustment = 0,
-    this.isDefault = false,
-    this.displayOrder = 0,
-    this.isOutOfStock = false,
-  });
-
-  factory CustomizationOption.fromJson(Map<String, dynamic> json) => CustomizationOption(
-        id: toInt(json['id']),
-        name: LocalizedText.parse(json['name']),
-        priceAdjustment: toNumber(json['priceAdjustment']),
-        isDefault: json['isDefault'] as bool? ?? false,
-        displayOrder: toInt(json['displayOrder']),
-        isOutOfStock: json['isOutOfStock'] as bool? ?? false,
-      );
-
-  Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name.toJson(),
-        'priceAdjustment': priceAdjustment,
-        'isDefault': isDefault,
-        'displayOrder': displayOrder,
-        'isOutOfStock': isOutOfStock,
       };
 }
 

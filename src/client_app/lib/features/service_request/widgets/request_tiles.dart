@@ -133,10 +133,6 @@ mixin PlaceRequests<T extends ConsumerStatefulWidget> on ConsumerState<T> {
         return l10n.controllerRequestSent;
       case ServiceRequestType.receiptToPay:
         return l10n.billRequestSent;
-      case ServiceRequestType.switchToMulti:
-        return l10n.switchToMultiRequestSent;
-      case ServiceRequestType.switchToSingle:
-        return l10n.switchToSingleRequestSent;
       case ServiceRequestType.changeOption:
         return l10n.switchRequestSent;
     }

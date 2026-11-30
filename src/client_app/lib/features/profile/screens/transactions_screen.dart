@@ -161,7 +161,7 @@ class _LedgerRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = context.theme;
     final c = theme.colors;
-    final charge = transaction.type == TransactionType.charge;
+    final charge = transaction.type == AccountTransactionType.charge;
     final tone = charge ? c.destructive : NinjaColors.success;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final detail = [_when(context, transaction.createdAt), _detail(l10n, transaction)].where((s) => s.isNotEmpty).join(' · ');

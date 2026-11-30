@@ -4,7 +4,7 @@ import 'service_request.dart';
 class ServiceRequestState {
   final bool isLoading;
   final String? error;
-  final ServiceRequestResponse? lastRequest;
+  final ServiceRequest? lastRequest;
 
   const ServiceRequestState({
     this.isLoading = false,
@@ -15,7 +15,7 @@ class ServiceRequestState {
   ServiceRequestState copyWith({
     bool? isLoading,
     String? error,
-    ServiceRequestResponse? lastRequest,
+    ServiceRequest? lastRequest,
   }) {
     return ServiceRequestState(
       isLoading: isLoading ?? this.isLoading,

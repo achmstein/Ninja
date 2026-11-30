@@ -51,11 +51,11 @@ final serviceRequestProvider =
 /// service-requests.ts): read while something shows them, and again every
 /// 15 seconds, so a tile goes from sent to on the way without a tap. A
 /// request sent or taken back shows at once, then the server's list confirms it.
-class MyRequestsNotifier extends Notifier<List<ServiceRequestResponse>> {
+class MyRequestsNotifier extends Notifier<List<ServiceRequest>> {
   Timer? _poll;
 
   @override
-  List<ServiceRequestResponse> build() {
+  List<ServiceRequest> build() {
     ref.onDispose(() => _poll?.cancel());
     _poll = Timer.periodic(const Duration(seconds: 15), (_) => refresh());
     refresh();
@@ -71,11 +71,11 @@ class MyRequestsNotifier extends Notifier<List<ServiceRequestResponse>> {
   }
 
   /// Sent: shown at once
-  void add(ServiceRequestResponse request) => state = [request, ...state.where((r) => r.id != request.id)];
+  void add(ServiceRequest request) => state = [request, ...state.where((r) => r.id != request.id)];
 
   /// Taken back: gone at once
   void remove(int id) => state = state.where((r) => r.id != id).toList();
 }
 
 /// While nothing shows them, the requests are not read
-final myRequestsProvider = NotifierProvider.autoDispose<MyRequestsNotifier, List<ServiceRequestResponse>>(MyRequestsNotifier.new);
+final myRequestsProvider = NotifierProvider.autoDispose<MyRequestsNotifier, List<ServiceRequest>>(MyRequestsNotifier.new);
