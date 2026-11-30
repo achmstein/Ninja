@@ -7,17 +7,17 @@ import { fileURLToPath } from 'node:url'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const css = readFileSync(path.join(here, 'dist/app.css'), 'utf8')
 const js = readFileSync(path.join(here, 'dist/app.js'), 'utf8')
-const fonts = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cairo:wght@400;500;600;700&display=swap'
+const fonts = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cairo:wght@400;500;600;700;900&family=Tajawal:wght@400;500;700;800&family=Amiri:ital,wght@0,400;0,700;1,400&family=Lalezar&family=Playfair+Display:wght@900&display=swap'
 
 const app = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="${fonts}"><style>${css}</style></head><body><div id="root"></div><script>${js.replaceAll('</script', '<\\/script')}</script></body></html>`
 const packed = Buffer.from(app, 'utf8').toString('base64')
 
 const themes = [
-  ['reels', 'Reels', 'The menu as a full-screen feed: swipe up through items, double-tap a photo to add it, sections as rings at the top.'],
-  ['swipe', 'Swipe', 'One item at a time: drag right to add, left to pass, undo the last one. A deck per section.'],
-  ['chat', 'Chat', 'Order by talking to the café: tap the answers or type what you want; it asks the size and sums the order up.'],
-  ['dial', 'Dial', 'Turn a wheel of photos with your thumb; the one at the top is shown big, pick its size and add.'],
-  ['ticket', 'Ticket', 'The menu is a paper bill: tap a line to add it, your order prints out of the slot below, tear it off to send.'],
+  ['classic', 'Classic', 'Clean and familiar, like the ordering apps: list rows, photo on the side, underlined tabs.'],
+  ['noir', 'Noir', 'Dark and gold: serif names, photos in arches, thin gold rules. For a premium or evening place.'],
+  ['pop', 'Pop', 'Bold and fun: thick black lines, hard shadows, loud colours, a big display font.'],
+  ['soft', 'Soft', 'Warm pastels and round shapes: a tinted panel per section, round photos, a floating tab bar.'],
+  ['editorial', 'Editorial', 'A printed menu: masthead, numbered sections, big serif type, dotted price leaders.'],
 ]
 
 const page = `<!doctype html>
@@ -55,7 +55,7 @@ const page = `<!doctype html>
     for (const x of document.getElementById('theme').children) x.setAttribute('aria-pressed', x === b);
     show(b.dataset.v);
   };
-  show('reels');
+  show('classic');
 </script>
 </body>
 </html>
