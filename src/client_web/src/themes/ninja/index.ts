@@ -1,4 +1,5 @@
 import { ReceiptScreen } from '@/features/bills/public'
+import { LoyaltyScreen } from '@/features/loyalty/public'
 import { ItemScreen, MenuScreen } from '@/features/menu/public'
 import { StaysScreen } from '@/features/places/public'
 import type { Screens, Theme } from '../types'
@@ -12,5 +13,6 @@ export const ninja = {
     item: ItemScreen,
     receipt: ReceiptScreen,
     stays: StaysScreen,
+    loyalty: LoyaltyScreen,
   },
 } satisfies Theme & { screens: Screens }
