@@ -49,12 +49,15 @@ the reference theme, and other themes come back on top of it.
 
 ## Stages
 
-1. **Foundation, no visible change.** The `Theme` type, the registry, the brand's key, the
-   fallback to Ninja (done). Every route becomes data hook + slot (done: menu, item, receipt,
-   stays, points, house tab, bills).
-2. **Split what still mixes logic and layout.** Routes that still hold rules in the page
-   (places, settings, profile, claim, account, loyalty, bills, pay) get their logic moved into
-   the feature's hook or module, with tests, before they become slots.
+1. **Foundation, no visible change. Done (2026-11-30).** The registry (`src/themes`), the brand's
+   key, the fallback to Ninja. Every page is a slot: menu, item, receipt, stays, points, house tab,
+   bills, a place's link, location share, paying ahead, the return from a checkout, You, settings,
+   claiming an account, places; and the frame round them (the column, the tabs, the order pill).
+   The sheets a link opens over a page (the retry pay sheet, a scan's sheet) stay the route's, the
+   same over every theme. The sign-in callback draws nothing and is not a slot.
+2. **Split what still mixes logic and layout. Done with stage 1:** each page's rules went into its
+   hook or a tested module as it became a slot (stays by business day, the profile and password
+   rules, locating the phone, the bills' orders asked only for someone the till could know).
 3. **Choosing a theme.** Tenant.API accepts the theme keys (a release); admin's picker with
    preview; the contract test.
 4. **The first new theme.** Mock-ups first, built from the real components with the real menu

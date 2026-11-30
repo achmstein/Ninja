@@ -2,6 +2,7 @@ import { DirectionProvider } from '@radix-ui/react-direction'
 import { type QueryClient } from '@tanstack/react-query'
 import { createRootRouteWithContext, Outlet } from '@tanstack/react-router'
 import { useHub } from '@/app/hub'
+import { useThemedScreen } from '@/themes'
 import { Toaster } from 'sileo'
 import { useBrand, useBrandEffects } from '@/lib/brand'
 import { useLanguage } from '@/lib/i18n'
@@ -9,12 +10,8 @@ import { usePushRegistration } from '@/lib/use-push'
 import { ThemeProvider, useTheme } from '@/context/theme-provider'
 import { TopBarChips } from '@/components/ninja/shell/top-bar'
 import { useClaimGuestOrders } from '@/features/auth/use-claim-guest'
-import { InstallNudge } from '@/features/install/components/install-nudge'
-import { OrderPill } from '@/features/order/components/order-pill'
 import { ScanCodeButton } from '@/features/places/components/table-scanner'
 import { useBranchFallback } from '@/features/places/use-branch-switch'
-import { BottomNav } from '@/features/shell/bottom-nav'
-import { DockPreviewPanel } from '@/features/shell/dock-preview'
 
 type RouterContext = {
   queryClient: QueryClient
@@ -40,28 +37,17 @@ function RootLayout() {
     <DirectionProvider dir={language === 'ar' ? 'rtl' : 'ltr'}>
       <ThemeProvider>
         <TopBarChips value={<ScanCodeButton />}>
-          {/* One layout at every width: the phone's column, and on a wide screen that same column
-            centred on a tinted page (styles/index.css), its bars and dock kept to it */}
-          <div className='bg-background mx-auto flex min-h-svh w-full max-w-lg flex-col pt-[env(safe-area-inset-top)] md:shadow-[0_0_60px_-20px_rgb(0_0_0/0.25)]'>
-            {/* Installed (standalone) PWA: opaque strip under the notch/status
-              bar so scrolled content doesn't show through behind it */}
-            <div className='bg-background fixed inset-x-0 top-0 z-50 mx-auto h-[env(safe-area-inset-top)] max-w-lg' />
-            <main className='w-full flex-1 pb-[calc(5rem+env(safe-area-inset-bottom))]'>
-              <Outlet />
-            </main>
-            <BottomNav />
-            {/* The preview's own panel: nothing in a production build (lib/dock-preview) */}
-            <DockPreviewPanel />
-            {/* The order just placed, live at the top of every page */}
-            <OrderPill />
-            {/* The offer to install the app, said once or twice by the island */}
-            <InstallNudge />
-            <AppToaster />
-          </div>
+          <Frame />
+          <AppToaster />
         </TopBarChips>
       </ThemeProvider>
     </DirectionProvider>
   )
+}
+
+/** The business's theme's frame round the page the route shows */
+function Frame() {
+  return useThemedScreen('frame', { children: <Outlet /> })
 }
 
 /**

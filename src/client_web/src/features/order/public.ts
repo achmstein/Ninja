@@ -8,3 +8,4 @@ export { PILL_WORDS, STAGE_LABEL, useOrderPill, words, type PillStage } from './
 export { statusDotClass } from './order-status'
 export { useCheckoutExtras } from './use-checkout-extras'
 export { usePlaceOrder } from './use-place-order'
+export { OrderPill } from './components/order-pill'

@@ -8,6 +8,7 @@ import type { HomeProps, ItemPage } from '@/features/menu/screens'
 import type { PayOrderPage, PayReturnPage } from '@/features/pay/screens'
 import type { PlaceLinkPage, PlacesPage, StaysPage } from '@/features/places/screens'
 import type { SettingsPage } from '@/features/settings/screens'
+import type { FrameProps } from '@/features/shell/screens'
 
 /**
  * What a theme draws: one screen per page of the customer website. Each takes the page's data and
@@ -15,6 +16,8 @@ import type { SettingsPage } from '@/features/settings/screens'
  * moves. See docs/customer-themes-plan.md.
  */
 export type Screens = {
+  /** Round every page: the column, the tabs, what floats over the pages */
+  frame: ComponentType<FrameProps>
   menu: ComponentType<HomeProps>
   item: ComponentType<ItemPage>
   receipt: ComponentType<ReceiptPage>
