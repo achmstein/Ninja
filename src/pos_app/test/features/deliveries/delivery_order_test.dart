@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ninja_app_core/brand/tenant_brand.dart';
 import 'package:pos_app/features/deliveries/models/delivery_order.dart';
-import 'package:pos_app/features/orders/models/order.dart';
 
 Map<String, dynamic> _order(int number, {String stage = 'Waiting', String? rider, String? cashIn, double? lat, String? date = '2026-10-04T10:00:00Z'}) => {
       'orderNumber': number,

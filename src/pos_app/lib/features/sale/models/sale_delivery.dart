@@ -1,6 +1,5 @@
 import 'package:ninja_app_core/models/localized_text.dart';
 import '../../deliveries/models/delivery_order.dart';
-import '../../orders/models/order.dart';
 
 /// The branch's named area a delivery on the sale goes to, as it stood when
 /// the cashier picked it: the sale pad asks the branch again for what it

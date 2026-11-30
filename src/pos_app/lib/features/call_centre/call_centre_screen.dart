@@ -20,7 +20,6 @@ import '../deliveries/widgets/address_search_field.dart';
 import '../deliveries/widgets/area_picker_field.dart';
 import '../deliveries/widgets/delivery_details.dart';
 import '../deliveries/widgets/pin_quality.dart';
-import '../orders/models/order.dart' show PinSource;
 import '../sale/models/sale_delivery.dart';
 import '../sale/models/sale_line.dart';
 import 'call_centre_controller.dart';

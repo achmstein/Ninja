@@ -195,14 +195,14 @@ class DeliveryCardService {
     // The newest confirmed delivery still on its way to the customer
     Order? live;
     for (final order in orders) {
-      final stage = order.delivery?.stage;
+      final stage = order.delivery?.stage.wire;
       if (stage == null || order.status != OrderStatus.confirmed) continue;
       if (stage != 'Waiting' && stage != 'Assigned' && stage != 'OnTheWay') continue;
       if (live == null || order.id > live.id) live = order;
     }
 
     if (live != null) {
-      final stage = live.delivery!.stage;
+      final stage = live.delivery!.stage.wire;
       if (live.id != _orderId || stage != _listStage) {
         _orderId = live.id;
         _listStage = stage;
@@ -214,7 +214,7 @@ class DeliveryCardService {
     // The one followed is no longer on its way: its last word (delivered, or not), then let go
     final followed = _orderId;
     if (followed == null) return;
-    final stage = orders.where((o) => o.id == followed).firstOrNull?.delivery?.stage;
+    final stage = orders.where((o) => o.id == followed).firstOrNull?.delivery?.stage.wire;
     if (stage != null && stage != _listStage) {
       _listStage = stage;
       refresh();

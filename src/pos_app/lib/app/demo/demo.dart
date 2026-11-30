@@ -687,7 +687,7 @@ class _DemoOrderRepository implements OrderRepository {
       total: 110,
       sessionId: 7,
       placeId: 3,
-      placeKind: 'Room',
+      placeKind: PlaceKind.room,
       placeName: _lt('Room 3', 'غرفة 3'),
       guestPhone: '0100 123 4567',
       items: [OrderItem(productId: 1, productName: _lt('Latte', 'لاتيه'), unitPrice: 55, units: 2, customizationsDescription: _lt('Large', 'كبير'))],

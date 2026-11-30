@@ -4,7 +4,6 @@ import 'package:pos_app/features/deliveries/delivery_errors.dart';
 import 'package:pos_app/features/deliveries/models/delivery_order.dart';
 import 'package:pos_app/features/deliveries/providers/deliveries_provider.dart';
 import 'package:pos_app/features/deliveries/widgets/area_picker_field.dart';
-import 'package:pos_app/features/orders/models/order.dart';
 import 'package:pos_app/features/sale/models/pos_order_request.dart';
 import 'package:pos_app/features/sale/models/sale_delivery.dart';
 import 'package:pos_app/features/sale/models/sale_line.dart';

@@ -7,7 +7,6 @@ import 'package:ninja_app_core/theme/app_theme.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
 import '../../../core/widgets/pos_dialog.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../orders/models/order.dart';
 import '../delivery_errors.dart';
 import '../models/delivery_order.dart';
 import '../providers/deliveries_provider.dart';

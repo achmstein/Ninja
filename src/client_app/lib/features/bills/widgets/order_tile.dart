@@ -52,7 +52,7 @@ class OrderTile extends ConsumerWidget {
                     padding: const EdgeInsets.only(top: 2),
                     child: Row(
                       children: [
-                        Icon(order.placeKind.icon, size: 14, color: colors.mutedForeground),
+                        Icon((order.placeKind ?? PlaceKind.room).icon, size: 14, color: colors.mutedForeground),
                         const SizedBox(width: 4),
                         Expanded(
                           child: AppText(place,

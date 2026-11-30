@@ -165,7 +165,7 @@ class DoneRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.theme;
     final l10n = AppLocalizations.of(context)!;
-    final at = order.deliveredAt ?? order.outAt;
+    final at = order.delivery.deliveredAt ?? order.delivery.outAt;
     final time = at == null ? '' : MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(at.toLocal()));
     final muted = theme.colors.mutedForeground;
     final green = AppColors.emerald(theme.colors.brightness);

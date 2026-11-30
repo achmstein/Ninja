@@ -2,7 +2,8 @@ import '../../../core/models/money.dart';
 import '../../orders/models/order.dart';
 export 'delivery_quote.dart';
 export 'known_address.dart';
-import 'package:ninja_models/delivery_line.dart';
+import 'package:ninja_models/deliveries.dart';
+export 'package:ninja_models/deliveries.dart';
 export 'package:ninja_models/delivery_line.dart';
 
 /// Where a delivery stands for the till, from the server's stage: nobody has
@@ -10,76 +11,8 @@ export 'package:ninja_models/delivery_line.dart';
 /// to cancel), its cash is still out, or settled
 enum DeliveryLane { waiting, withRider, failed, returned, cashDue, done }
 
-/// A delivery on the till's board (`GET /api/orders/deliveries`): the
-/// order, what to collect at the door, and where it goes
-class DeliveryOrder {
-  /// The order's id, which is also the number the till and the customer see
-  final int orderNumber;
-  final DateTime? date;
-  final DateTime? confirmedAt;
-  final DateTime? readyAt;
-  final DateTime? paidAt;
-  final String? customerName;
-  final String? customerNote;
-
-  /// The cashier who took the phone order, by name
-  final String? takenByName;
-
-  /// The branch whose till took it and sent it here; null when it was taken here
-  final int? takenAtBranchId;
-
-  /// Cash to collect at the door, the delivery fee in
-  final double total;
-
-  /// What is collected at the door: the total, or nothing when paid online ahead
-  final double toCollect;
-  final List<DeliveryLine> items;
-  final OrderDelivery delivery;
-
-  const DeliveryOrder({
-    required this.orderNumber,
-    this.date,
-    this.confirmedAt,
-    this.readyAt,
-    this.paidAt,
-    this.customerName,
-    this.customerNote,
-    this.takenByName,
-    this.takenAtBranchId,
-    required this.total,
-    double? toCollect,
-    this.items = const [],
-    required this.delivery,
-  }) : toCollect = toCollect ?? total;
-
-  /// Kept in UTC, the server's own; drawn in the till's local time
-  static DateTime? _time(Object? value) => value is String ? DateTime.tryParse(value)?.toUtc() : null;
-
-  static String? _text(Object? value) {
-    final text = value is String ? value.trim() : null;
-    return text == null || text.isEmpty ? null : text;
-  }
-
-  factory DeliveryOrder.fromJson(Map<String, dynamic> json) => DeliveryOrder(
-        orderNumber: toInt(json['orderNumber']),
-        date: _time(json['date']),
-        confirmedAt: _time(json['confirmedAt']),
-        readyAt: _time(json['readyAt']),
-        paidAt: _time(json['paidAt']),
-        customerName: _text(json['customerName']),
-        customerNote: _text(json['customerNote']),
-        takenByName: _text(json['takenByName']),
-        takenAtBranchId: json['takenAtBranchId'] == null ? null : toInt(json['takenAtBranchId']),
-        total: toNumber(json['total']),
-        toCollect: json['toCollect'] == null ? null : toNumber(json['toCollect']),
-        items: [
-          for (final line in (json['items'] as List<dynamic>? ?? const <dynamic>[]))
-            DeliveryLine.fromJson((line as Map).cast<String, dynamic>()),
-        ],
-        delivery: OrderDelivery.parse((json['delivery'] as Map?)?.cast<String, dynamic>()) ??
-            const OrderDelivery(address: '', phone: ''),
-      );
-
+/// The till's lane for a delivery (the data is ninja_models')
+extension DeliveryLaneOf on DeliveryOrder {
   /// The server's stage is the one authority; the till only adds "settled"
   DeliveryLane get lane {
     // A courier's collection is never taken in at the till: said, it is the courier company's to pay
@@ -92,14 +25,6 @@ class DeliveryOrder {
       DeliveryStage.delivered => DeliveryLane.cashDue,
     };
   }
-
-  bool get isOut => delivery.stage == DeliveryStage.onTheWay;
-
-  /// Taken at another branch's till and sent here
-  bool get sentFromAnotherBranch => takenAtBranchId != null;
-
-  /// When the board started counting: confirmed, else placed; null when the server said neither
-  DateTime? get since => confirmedAt ?? date;
 }
 
 /// The board's order: waiting first, then with a rider, then coming back and

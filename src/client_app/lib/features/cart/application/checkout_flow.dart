@@ -68,9 +68,9 @@ OrderStage orderStageOf(Order order) {
   if (order.status != OrderStatus.confirmed) return OrderStage.sent;
   if (delivery == null) return OrderStage.confirmed;
   return switch (delivery.stage) {
-    'Delivered' => OrderStage.delivered,
-    'OnTheWay' => OrderStage.onTheWay,
-    'Failed' || 'Returned' => OrderStage.notDelivered,
+    DeliveryStage.delivered => OrderStage.delivered,
+    DeliveryStage.onTheWay => OrderStage.onTheWay,
+    DeliveryStage.failed || DeliveryStage.returned => OrderStage.notDelivered,
     _ => OrderStage.preparing,
   };
 }

@@ -160,7 +160,7 @@ class _PendingOrderCard extends StatelessWidget {
         ? FIcons.bike
         : place.isEmpty
         ? FIcons.user
-        : order.placeKind == 'Room'
+        : order.placeKind == PlaceKind.room
             ? FIcons.doorOpen
             : FIcons.armchair;
     final ageColor = switch (urgency) {

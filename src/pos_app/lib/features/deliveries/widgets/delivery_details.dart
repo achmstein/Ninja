@@ -6,7 +6,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/models/money.dart';
 import '../../../core/widgets/pos_toast.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../orders/models/order.dart';
 import '../models/delivery_order.dart';
 import 'pin_quality.dart';
 

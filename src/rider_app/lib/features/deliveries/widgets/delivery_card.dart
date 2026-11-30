@@ -103,7 +103,7 @@ class _DeliveryCardState extends ConsumerState<DeliveryCard> {
     final bool kitchenSays = order.kitchenMarksReady ?? hasScreens;
     final (statusText, statusColor) = switch (order.stage) {
       // The customer said so from their phone: no stairs to climb
-      DeliveryStage.onTheWay when order.customerComing => (l10n.customerComingDown, green),
+      DeliveryStage.onTheWay when order.delivery.customerComing => (l10n.customerComingDown, green),
       DeliveryStage.onTheWay => (l10n.onTheWay, sky),
       DeliveryStage.failed => (l10n.bringItBack, amber),
       _ => ready
@@ -112,13 +112,13 @@ class _DeliveryCardState extends ConsumerState<DeliveryCard> {
               ? (l10n.stillCooking, amber)
               : (l10n.collectAtBranch, muted),
     };
-    final area = order.zoneName?.getText(locale);
+    final area = order.delivery.zoneName?.getText(locale);
     // A rider given one branch knows where the bag is; one shared by branches is told
     final branches = ref.watch(branchProvider.select((s) => s.branches));
     final pickup = branches.length > 1 ? branches.where((b) => b.id == order.branchId).firstOrNull?.name.localized(context) : null;
     // Nothing on the map to go by: calling the customer comes first, as the button that stands out
-    final callFirst = order.pinQuality == PinSource.none && order.phone.isNotEmpty;
-    final details = order.addressDetails(
+    final callFirst = order.delivery.pinQuality == PinSource.none && order.delivery.phone.isNotEmpty;
+    final details = order.delivery.addressDetails(
       building: l10n.building,
       floor: l10n.floor,
       apartment: l10n.apartment,
@@ -129,7 +129,7 @@ class _DeliveryCardState extends ConsumerState<DeliveryCard> {
       height: Sizes.control,
       child: FButton(
         variant: FButtonVariant.outline,
-        onPress: () => _open(order.directionsUri, (l10n) => l10n.couldNotOpenMaps),
+        onPress: () => _open(order.delivery.directionsUri, (l10n) => l10n.couldNotOpenMaps),
         prefix: const Icon(FIcons.navigation, size: Sizes.icon),
         child: Text(l10n.navigate, style: theme.typography.base.copyWith(fontWeight: FontWeight.w600).forButton),
       ),
@@ -139,7 +139,7 @@ class _DeliveryCardState extends ConsumerState<DeliveryCard> {
       child: FButton(
         // With no pin the call is the way to the door: it stands out, and comes first
         variant: callFirst ? null : FButtonVariant.outline,
-        onPress: order.phone.isEmpty ? null : () => _open(order.phoneUri, (l10n) => l10n.couldNotOpenDialer),
+        onPress: order.delivery.phone.isEmpty ? null : () => _open(order.delivery.phoneUri, (l10n) => l10n.couldNotOpenDialer),
         prefix: const Icon(FIcons.phone, size: Sizes.icon),
         child: Text(l10n.call, style: theme.typography.base.copyWith(fontWeight: FontWeight.w600).forButton),
       ),
@@ -206,15 +206,15 @@ class _DeliveryCardState extends ConsumerState<DeliveryCard> {
                   icon: FIcons.mapPin,
                   children: [
                     if (area != null && area.isNotEmpty) Text(area, style: theme.typography.sm.copyWith(color: muted)),
-                    Text(typed(order.address), style: theme.typography.base.copyWith(fontWeight: FontWeight.w600)),
+                    Text(typed(order.delivery.address), style: theme.typography.base.copyWith(fontWeight: FontWeight.w600)),
                     if (details != null) Text(details, style: theme.typography.sm.copyWith(color: theme.colors.foreground)),
-                    if (order.directions != null) ...[
+                    if (order.delivery.directions != null) ...[
                       const SizedBox(height: 4),
-                      Text(typed('"${order.directions}"'), style: theme.typography.sm.copyWith(color: muted, fontStyle: FontStyle.italic)),
+                      Text(typed('"${order.delivery.directions}"'), style: theme.typography.sm.copyWith(color: muted, fontStyle: FontStyle.italic)),
                     ],
                     // How good the pin is: the door itself, near it (Maps searched at the till), or none
                     const SizedBox(height: 6),
-                    PinQualityLabel(quality: order.pinQuality),
+                    PinQualityLabel(quality: order.delivery.pinQuality),
                   ],
                 ),
                 if (order.customerNote != null) ...[
@@ -229,7 +229,7 @@ class _DeliveryCardState extends ConsumerState<DeliveryCard> {
                 // from the item's name, so a Latin name in Arabic still reads count first
                 Text(l10n.inTheBag, style: theme.typography.xs.copyWith(color: muted, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 6),
-                for (final line in order.lines)
+                for (final line in order.items)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Row(
