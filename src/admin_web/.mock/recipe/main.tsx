@@ -2,15 +2,19 @@
 // the amount by size; an example, Chillax has no recipe saved), and Cove's Milkshake (a flavour and
 // extras), Espresso (a size that swaps the coffee and the cup) and Latte (extras only).
 // Not part of the app; built to one HTML file by build.mjs.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import ReactDOM from 'react-dom/client'
+import { CookingPot, MoreHorizontal } from 'lucide-react'
 import { type RecipeView } from '@ninja/api/inventory'
-import { useLanguage } from '@/lib/i18n'
+import { useLanguage, useT } from '@/lib/i18n'
+import { DirectionProvider, useDirection } from '@/context/direction-provider'
+import { Button } from '@/components/ui/button'
 import { draftLines, fromApi, type RecipeDraft } from '@/features/inventory/public'
+import { DeductionPreview } from '@/features/menu/components/deduction-preview'
 import { RecipeBuilder } from '@/features/menu/components/recipe-builder'
 import { RecipeSummary } from '@/features/menu/components/recipe-summary'
 import { type MenuGroup, type MenuOptions } from '@/features/menu/menu-options'
-import '@/styles/index.css'
+import './mock.css'
 
 type Two = [en: string, ar: string]
 
@@ -258,10 +262,9 @@ const ITEMS: Item[] = [
   },
 ]
 
-/** One item's recipe: the editor, and beside it the summary of what the editor holds */
-function Recipe({ item, language }: { item: Item; language: 'ar' | 'en' }) {
+/** The menu's choices and the shelf, in the page's language */
+function useItem(item: Item, language: 'ar' | 'en') {
   const pick = (two: Two) => (language === 'ar' ? two[1] : two[0])
-
   const byId: MenuOptions['byId'] = new Map()
   const groups: MenuGroup[] = item.groups.map((g, groupIndex) => ({
     id: String(groupIndex + 1),
@@ -282,49 +285,119 @@ function Recipe({ item, language }: { item: Item; language: 'ar' | 'en' }) {
     unit: s.unit,
     names: [...s.name],
   }))
+  return { menu, stock, ingredients }
+}
 
-  const [draft, setDraft] = useState<RecipeDraft>(() =>
-    fromApi(
-      {
-        lines: item.lines.map(([slot, stockItemId, quantity, optionIds = [], isNone = false]) => ({
-          slot,
-          stockItemId,
-          quantity,
-          optionIds,
-          isNone,
-        })),
-      } as unknown as RecipeView,
-      (optionId) => {
-        const option = byId.get(optionId)
-        return option ? groups[option.groupIndex]?.id : undefined
-      },
-      groups.map((g) => g.id)
-    )
+const read = (item: Item, menu: MenuOptions): RecipeDraft =>
+  fromApi(
+    {
+      lines: item.lines.map(([slot, stockItemId, quantity, optionIds = [], isNone = false]) => ({
+        slot,
+        stockItemId,
+        quantity,
+        optionIds,
+        isNone,
+      })),
+    } as unknown as RecipeView,
+    (optionId) => {
+      const option = menu.byId.get(optionId)
+      return option ? menu.groups[option.groupIndex]?.id : undefined
+    },
+    menu.groups.map((g) => g.id)
   )
-  const saved = { lines: draftLines(draft) } as unknown as RecipeView
+
+/**
+ * The item's panel as the admin opens it: the same width, header, tabs, padding and footer
+ * (entity-sheet.tsx at sm:max-w-2xl, as item-sheet.tsx asks), with the Stock tab's own layout
+ * inside (stock-rule-section.tsx): the summary with its Edit button, or the editor with Save
+ * and Cancel in the footer.
+ */
+function ItemPanel({ item, language }: { item: Item; language: 'ar' | 'en' }) {
+  const t = useT()
+  const ar = language === 'ar'
+  const { menu, stock, ingredients } = useItem(item, language)
+  const [saved, setSaved] = useState<RecipeDraft>(() => read(item, menu))
+  const [draft, setDraft] = useState<RecipeDraft>(saved)
+  const [editing, setEditing] = useState(false)
+  const lines = draftLines(editing ? draft : saved)
+  const recipe = { lines: draftLines(saved) } as unknown as RecipeView
+  const tabs = ar
+    ? ['التفاصيل', 'الاختيارات', 'يُقترح معه', 'المخزون', 'الفرع']
+    : ['Details', 'Choices', 'Goes with', 'Stock', 'Branch']
 
   return (
-    <div className='grid items-start gap-4 lg:grid-cols-2'>
-      <div className='space-y-2'>
-        <div className='text-muted-foreground text-xs font-medium'>
-          {language === 'ar' ? 'تعديل الوصفة' : 'Editing the recipe'}
-        </div>
-        <div className='bg-background rounded-xl border p-4 shadow-sm'>
-          <RecipeBuilder draft={draft} onChange={setDraft} menu={menu} ingredients={ingredients} />
-        </div>
-      </div>
-      <div className='space-y-2'>
-        <div className='text-muted-foreground text-xs font-medium'>
-          {language === 'ar' ? 'كما تُعرض بعد الحفظ' : 'As it reads once saved'}
-        </div>
-        <div className='bg-background rounded-xl border p-4 shadow-sm'>
-          {saved.lines.length > 0 ? (
-            <RecipeSummary recipe={saved} menu={menu} stock={stock} />
-          ) : (
-            <div className='text-muted-foreground text-sm'>{language === 'ar' ? 'لا شيء بعد' : 'Nothing yet'}</div>
-          )}
+    <div className='bg-background flex h-svh w-full flex-col border-s shadow-lg sm:max-w-2xl'>
+      <div className='flex flex-col gap-3 p-4'>
+        <div className='text-foreground font-semibold'>{ar ? item.name[1] : item.name[0]}</div>
+        <div className='bg-muted text-muted-foreground inline-flex h-9 w-full items-center justify-start gap-1 rounded-lg p-[3px]'>
+          {tabs.map((label, i) => (
+            <span
+              key={label}
+              className={
+                i === 3
+                  ? 'bg-background text-foreground rounded-md px-2 py-1 text-sm font-medium shadow-sm'
+                  : 'px-2 py-1 text-sm font-medium'
+              }
+            >
+              {label}
+            </span>
+          ))}
         </div>
       </div>
+
+      <div className='flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-5'>
+        {editing ? (
+          <div className='space-y-4'>
+            <RecipeBuilder draft={draft} onChange={setDraft} menu={menu} ingredients={ingredients} />
+            <DeductionPreview lines={lines} menu={menu} stock={stock} />
+          </div>
+        ) : (
+          <div className='flex flex-col gap-4'>
+            <div className='flex flex-wrap items-center justify-between gap-2'>
+              <h3 className='flex items-center gap-2 text-sm font-medium'>
+                <CookingPot className='text-muted-foreground h-4 w-4' />
+                {t('usesIngredients')}
+              </h3>
+              <div className='flex items-center gap-2'>
+                <Button
+                  type='button'
+                  size='sm'
+                  onClick={() => {
+                    setDraft(saved)
+                    setEditing(true)
+                  }}
+                >
+                  <CookingPot />
+                  {t('editRecipe')}
+                </Button>
+                <Button type='button' variant='ghost' size='icon' className='size-9' aria-label={t('moreActions')}>
+                  <MoreHorizontal className='h-4 w-4' />
+                </Button>
+              </div>
+            </div>
+            {recipe.lines.length > 0 && <RecipeSummary recipe={recipe} menu={menu} stock={stock} />}
+            <DeductionPreview lines={lines} menu={menu} stock={stock} />
+          </div>
+        )}
+      </div>
+
+      {editing && (
+        <div className='border-border/60 bg-background flex items-center justify-end gap-2 border-t p-4'>
+          <Button type='button' variant='outline' size='sm' onClick={() => setEditing(false)}>
+            {t('cancel')}
+          </Button>
+          <Button
+            type='button'
+            size='sm'
+            onClick={() => {
+              setSaved(draft)
+              setEditing(false)
+            }}
+          >
+            {t('save')}
+          </Button>
+        </div>
+      )}
     </div>
   )
 }
@@ -332,32 +405,41 @@ function Recipe({ item, language }: { item: Item; language: 'ar' | 'en' }) {
 function Page() {
   const language = useLanguage((s) => s.language)
   const setLanguage = useLanguage((s) => s.setLanguage)
+  const { setDir } = useDirection()
   const [at, setAt] = useState(0)
-  const pick = (two: Two) => (language === 'ar' ? two[1] : two[0])
+  const ar = language === 'ar'
+  // The admin's fonts and mirroring hang on the page's direction
+  useEffect(() => setDir(ar ? 'rtl' : 'ltr'), [ar, setDir])
 
   const tab = (on: boolean) =>
-    `rounded-md px-3 py-1.5 text-sm ${on ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground'}`
+    `rounded-md px-3 py-1.5 text-sm ${on ? 'bg-primary text-primary-foreground' : 'bg-background text-foreground border'}`
 
   return (
-    <div dir={language === 'ar' ? 'rtl' : 'ltr'} className='bg-muted/40 min-h-svh p-4'>
-      <div className='mx-auto max-w-6xl space-y-3'>
-        <div className='flex flex-wrap items-center justify-between gap-2'>
-          <div className='flex flex-wrap gap-1.5'>
-            {ITEMS.map((it, i) => (
-              <button key={it.name[0]} type='button' className={tab(i === at)} onClick={() => setAt(i)}>
-                {pick(it.name)}
-              </button>
-            ))}
-          </div>
-          <button type='button' className={tab(false)} onClick={() => setLanguage(language === 'ar' ? 'en' : 'ar')}>
-            {language === 'ar' ? 'English' : 'عربي'}
-          </button>
+    <div className='flex h-svh'>
+      {/* What sits behind the panel in the admin is the menu page, dimmed; here, the switches */}
+      <div className='bg-muted flex min-w-0 flex-1 flex-col gap-3 p-4'>
+        <div className='text-muted-foreground text-xs'>
+          {ar ? 'اختر صنفًا لعرض لوحته كما تظهر في الإدارة' : 'Pick an item to see its panel as the admin shows it'}
         </div>
-        <Recipe key={`${at}-${language}`} item={ITEMS[at]} language={language === 'ar' ? 'ar' : 'en'} />
+        <div className='flex flex-col items-start gap-1.5'>
+          {ITEMS.map((it, i) => (
+            <button key={it.name[0]} type='button' className={tab(i === at)} onClick={() => setAt(i)}>
+              {ar ? it.name[1] : it.name[0]}
+            </button>
+          ))}
+        </div>
+        <button type='button' className={`${tab(false)} self-start`} onClick={() => setLanguage(ar ? 'en' : 'ar')}>
+          {ar ? 'English' : 'عربي'}
+        </button>
       </div>
+      <ItemPanel key={`${at}-${language}`} item={ITEMS[at]} language={ar ? 'ar' : 'en'} />
     </div>
   )
 }
 
 useLanguage.getState().setLanguage('ar')
-ReactDOM.createRoot(document.getElementById('root')!).render(<Page />)
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <DirectionProvider>
+    <Page />
+  </DirectionProvider>
+)
