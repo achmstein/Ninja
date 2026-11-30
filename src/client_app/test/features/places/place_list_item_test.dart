@@ -20,7 +20,7 @@ final _room = Place(
   kind: PlaceKind.room,
   name: const LocalizedText(en: 'Room 1', ar: 'اوضة ١'),
   status: PlaceStatus.available,
-  isTimed: true,
+  timed: true,
   reservable: true,
   options: const [RateOption(code: 'single', name: LocalizedText(en: 'Single'), hourlyRate: 40)],
 );
@@ -70,7 +70,7 @@ void main() {
       kind: PlaceKind.room,
       name: const LocalizedText(en: 'Room 2'),
       status: PlaceStatus.occupied,
-      isTimed: true,
+      timed: true,
       reservable: true,
       options: _room.options,
     );
@@ -101,7 +101,7 @@ void main() {
       kind: PlaceKind.table,
       name: const LocalizedText(en: 'Table 1'),
       status: PlaceStatus.available,
-      isTimed: false,
+      timed: false,
       reservable: true,
     );
     final room2 = Place(
@@ -109,7 +109,7 @@ void main() {
       kind: PlaceKind.room,
       name: const LocalizedText(en: 'Room 2'),
       status: PlaceStatus.occupied,
-      isTimed: true,
+      timed: true,
       reservable: true,
       options: _room.options,
     );
@@ -147,7 +147,7 @@ void main() {
         kind: PlaceKind.room,
         name: const LocalizedText(en: 'Room 3'),
         status: PlaceStatus.available,
-        isTimed: true,
+        timed: true,
         reservable: true,
         options: _room.options,
       );

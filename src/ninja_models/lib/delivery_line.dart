@@ -1,14 +1,20 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'localized_text.dart';
+
+part 'delivery_line.freezed.dart';
 
 /// One line of a delivery as the rider and the till read it: the item, how many, its options and
 /// the customer's instructions for it
-class DeliveryLine {
-  final LocalizedText name;
-  final int units;
-  final LocalizedText? options;
-  final String? instructions;
+@Freezed(fromJson: false, toJson: false)
+abstract class DeliveryLine with _$DeliveryLine {
+  const DeliveryLine._();
 
-  const DeliveryLine({required this.name, required this.units, this.options, this.instructions});
+  const factory DeliveryLine({
+    required LocalizedText name,
+    required int units,
+    LocalizedText? options,
+    String? instructions,
+  }) = _DeliveryLine;
 
   factory DeliveryLine.fromJson(Map<String, dynamic> json) => DeliveryLine(
         name: LocalizedText.parse(json['productName']),

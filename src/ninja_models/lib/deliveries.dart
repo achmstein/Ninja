@@ -1,5 +1,8 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'delivery_line.dart';
 import 'localized_text.dart';
+
+part 'deliveries.freezed.dart';
 
 /// Where a delivery has got to, as the server says it
 enum DeliveryStage {
@@ -74,101 +77,58 @@ LocalizedText? _name(Object? value) {
 
 /// The business's own delivery of an order: where it goes, the number to call at the door, the fee,
 /// who has it and where it has got to. The customer's answers carry only some of it.
-class OrderDelivery {
-  /// The pin; null for an address the till took over the phone without one, which the rider finds
-  /// by its words
-  final double? latitude;
-  final double? longitude;
-  final String address;
-  final String? building;
-  final String? floor;
-  final String? apartment;
-  final String? directions;
-  final String phone;
-  final double fee;
+@Freezed(fromJson: false, toJson: false)
+abstract class OrderDelivery with _$OrderDelivery {
+  const OrderDelivery._();
 
-  /// Straight-line from the branch; null without a pin
-  final int? distanceMeters;
-
-  final DeliveryStage stage;
-  final String? riderUserId;
-  final String? riderName;
-  final DateTime? outAt;
-  final DateTime? deliveredAt;
-
-  /// Why the rider could not hand it over (a code: NoAnswer, Refused, WrongAddress, Other)
-  final String? failureReason;
-
-  /// The till took the rider's cash, which settled the bill
-  final DateTime? cashHandedInAt;
-
-  /// What the till counted in from the rider for it
-  final double? cashCollected;
-
-  /// The courier company that has it instead of a rider; null while a rider has it, or nobody
-  final int? courierProviderId;
-  final String? courierProvider;
-
-  /// Who the company sent, when it said
-  final String? courierName;
-  final String? courierPhone;
-
-  /// What the company charges the business for it
-  final double? courierFee;
-
-  /// What the courier collected, once said: the company owes it, nothing is taken in at the till
-  final double? courierCollected;
-
-  /// A connected company's id for the job: set, its own system has it and says who it sends
-  final String? courierJobId;
-
-  /// Where the company lets the courier be followed, when it gave one
-  final String? courierTrackingUrl;
-
-  /// The branch's named area it was priced by ("Maadi Degla"), as it was called when the order was placed
-  final LocalizedText? zoneName;
-
-  /// About how many minutes that area takes, when the owner said
-  final int? etaMinutes;
-
-  /// Where the pin came from
-  final PinSource pinSource;
-
-  /// The customer said they are coming down to meet the rider
-  final bool customerComing;
-
-  const OrderDelivery({
-    this.latitude,
-    this.longitude,
-    this.address = '',
-    this.building,
-    this.floor,
-    this.apartment,
-    this.directions,
-    this.phone = '',
-    this.fee = 0,
-    this.distanceMeters,
-    this.stage = DeliveryStage.waiting,
-    this.riderUserId,
-    this.riderName,
-    this.outAt,
-    this.deliveredAt,
-    this.failureReason,
-    this.cashHandedInAt,
-    this.cashCollected,
-    this.courierProviderId,
-    this.courierProvider,
-    this.courierName,
-    this.courierPhone,
-    this.courierFee,
-    this.courierCollected,
-    this.courierJobId,
-    this.courierTrackingUrl,
-    this.zoneName,
-    this.etaMinutes,
-    this.pinSource = PinSource.none,
-    this.customerComing = false,
-  });
+  const factory OrderDelivery({
+    /// The pin; null for an address the till took over the phone without one, which the rider finds
+    /// by its words
+    double? latitude,
+    double? longitude,
+    @Default('') String address,
+    String? building,
+    String? floor,
+    String? apartment,
+    String? directions,
+    @Default('') String phone,
+    @Default(0) double fee,
+    /// Straight-line from the branch; null without a pin
+    int? distanceMeters,
+    @Default(DeliveryStage.waiting) DeliveryStage stage,
+    String? riderUserId,
+    String? riderName,
+    DateTime? outAt,
+    DateTime? deliveredAt,
+    /// Why the rider could not hand it over (a code: NoAnswer, Refused, WrongAddress, Other)
+    String? failureReason,
+    /// The till took the rider's cash, which settled the bill
+    DateTime? cashHandedInAt,
+    /// What the till counted in from the rider for it
+    double? cashCollected,
+    /// The courier company that has it instead of a rider; null while a rider has it, or nobody
+    int? courierProviderId,
+    String? courierProvider,
+    /// Who the company sent, when it said
+    String? courierName,
+    String? courierPhone,
+    /// What the company charges the business for it
+    double? courierFee,
+    /// What the courier collected, once said: the company owes it, nothing is taken in at the till
+    double? courierCollected,
+    /// A connected company's id for the job: set, its own system has it and says who it sends
+    String? courierJobId,
+    /// Where the company lets the courier be followed, when it gave one
+    String? courierTrackingUrl,
+    /// The branch's named area it was priced by ("Maadi Degla"), as it was called when the order was placed
+    LocalizedText? zoneName,
+    /// About how many minutes that area takes, when the owner said
+    int? etaMinutes,
+    /// Where the pin came from
+    @Default(PinSource.none) PinSource pinSource,
+    /// The customer said they are coming down to meet the rider
+    @Default(false) bool customerComing,
+  }) = _OrderDelivery;
 
   static OrderDelivery? parse(Object? json) {
     if (json is! Map) return null;
@@ -247,57 +207,37 @@ class OrderDelivery {
 
 /// A delivery as the till's board and the rider's list read it (`GET /api/orders/deliveries`, the
 /// rider's own): the order, what to collect at the door, what is in the bag, and the delivery itself
-class DeliveryOrder {
-  /// The order's id, which is also the number the till and the customer see
-  final int orderNumber;
+@Freezed(fromJson: false, toJson: false)
+abstract class DeliveryOrder with _$DeliveryOrder {
+  const DeliveryOrder._();
 
-  /// The branch it leaves from: where the bag is collected (null from a server that does not say)
-  final int? branchId;
-
-  /// Whether a kitchen screen will say when it is ready: false when all of it went to kitchen
-  /// printers (nobody marks those ready), null when the server cannot tell and the business's
-  /// having screens at all decides
-  final bool? kitchenMarksReady;
-  final DateTime? date;
-  final DateTime? confirmedAt;
-
-  /// The kitchen finished it: it can leave
-  final DateTime? readyAt;
-  final DateTime? paidAt;
-  final String? customerName;
-  final String? customerNote;
-
-  /// The cashier who took the phone order, by name
-  final String? takenByName;
-
-  /// The branch whose till took it and sent it here; null when it was taken here
-  final int? takenAtBranchId;
-
-  /// Cash to collect at the door, the delivery fee in
-  final double total;
-
-  /// What is collected at the door: the total, or nothing when paid online ahead
-  final double toCollect;
-  final List<DeliveryLine> items;
-  final OrderDelivery delivery;
-
-  const DeliveryOrder({
-    required this.orderNumber,
-    this.branchId,
-    this.kitchenMarksReady,
-    this.date,
-    this.confirmedAt,
-    this.readyAt,
-    this.paidAt,
-    this.customerName,
-    this.customerNote,
-    this.takenByName,
-    this.takenAtBranchId,
-    required this.total,
-    double? toCollect,
-    this.items = const [],
-    this.delivery = const OrderDelivery(),
-  }) : toCollect = toCollect ?? total;
+  const factory DeliveryOrder({
+    /// The order's id, which is also the number the till and the customer see
+    required int orderNumber,
+    /// The branch it leaves from: where the bag is collected (null from a server that does not say)
+    int? branchId,
+    /// Whether a kitchen screen will say when it is ready: false when all of it went to kitchen
+    /// printers (nobody marks those ready), null when the server cannot tell and the business's
+    /// having screens at all decides
+    bool? kitchenMarksReady,
+    DateTime? date,
+    DateTime? confirmedAt,
+    /// The kitchen finished it: it can leave
+    DateTime? readyAt,
+    DateTime? paidAt,
+    String? customerName,
+    String? customerNote,
+    /// The cashier who took the phone order, by name
+    String? takenByName,
+    /// The branch whose till took it and sent it here; null when it was taken here
+    int? takenAtBranchId,
+    /// Cash to collect at the door, the delivery fee in
+    required double total,
+    /// What the server says is collected at the door; the total when it does not say
+    double? toCollectSaid,
+    @Default([]) List<DeliveryLine> items,
+    @Default(OrderDelivery()) OrderDelivery delivery,
+  }) = _DeliveryOrder;
 
   factory DeliveryOrder.fromJson(Map<String, dynamic> json) => DeliveryOrder(
         orderNumber: _num(json['orderNumber']).round(),
@@ -312,13 +252,16 @@ class DeliveryOrder {
         takenByName: _text(json['takenByName']),
         takenAtBranchId: _maybe(json['takenAtBranchId'])?.round(),
         total: _num(json['total']),
-        toCollect: _maybe(json['toCollect']),
+        toCollectSaid: _maybe(json['toCollect']),
         items: [
           for (final line in (json['items'] as List<dynamic>? ?? const <dynamic>[]))
             DeliveryLine.fromJson((line as Map).cast<String, dynamic>()),
         ],
         delivery: OrderDelivery.parse(json['delivery']) ?? const OrderDelivery(),
       );
+
+  /// What is collected at the door: the total, or nothing when paid online ahead
+  double get toCollect => toCollectSaid ?? total;
 
   DeliveryStage get stage => delivery.stage;
   bool get isOut => stage == DeliveryStage.onTheWay;

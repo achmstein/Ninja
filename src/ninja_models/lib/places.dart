@@ -1,5 +1,8 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'localized_text.dart';
 import 'rate_option.dart';
+
+part 'places.freezed.dart';
 
 /// What a place is. What it *does* comes from its tariff (a timed place has one), not from its kind.
 /// Each app draws its own icon for a kind (an extension in the app's place model).
@@ -71,58 +74,36 @@ enum ReservationStatus {
 
 /// A reservation: a party's claim on a place, for now (they have ten minutes to arrive) or for
 /// later, with or without a clock. Seated at a timed place, a Stay takes over.
-class Reservation {
-  final int id;
-  final int placeId;
-  final PlaceKind placeKind;
-  final LocalizedText placeName;
-  final bool placeIsTimed;
-  final String? customerId;
-  final String? customerName;
-  final int? partySize;
+@Freezed(fromJson: false, toJson: false)
+abstract class Reservation with _$Reservation {
+  const Reservation._();
 
-  /// When the party is expected; null means it was made for now
-  final DateTime? forTime;
-  final DateTime createdAt;
-
-  /// When it lapses unseated; null while it never will (staff-made) or once closed
-  final DateTime? expiresAt;
-
-  /// On a timed place: the customer asked that the till's Confirm also start the clock
-  final bool startOnConfirm;
-
-  /// The rate the customer asked to start at; Confirm starts at it
-  final String? requestedOptionCode;
-  final LocalizedText? requestedOptionName;
-  final ReservationStatus status;
-
-  /// Open, and keeping the place right now: made for now, or its time has come
-  final bool isHolding;
-  final int? stayId;
-  final int branchId;
-  final DateTime? seatedAt;
-
-  Reservation({
-    required this.id,
-    required this.placeId,
-    this.placeKind = PlaceKind.room,
-    required this.placeName,
-    this.placeIsTimed = false,
-    this.customerId,
-    this.customerName,
-    this.partySize,
-    this.forTime,
-    required this.createdAt,
-    this.expiresAt,
-    this.startOnConfirm = false,
-    this.requestedOptionCode,
-    this.requestedOptionName,
-    required this.status,
-    this.isHolding = false,
-    this.stayId,
-    this.branchId = 1,
-    this.seatedAt,
-  });
+  const factory Reservation({
+    required int id,
+    required int placeId,
+    @Default(PlaceKind.room) PlaceKind placeKind,
+    required LocalizedText placeName,
+    @Default(false) bool placeIsTimed,
+    String? customerId,
+    String? customerName,
+    int? partySize,
+    /// When the party is expected; null means it was made for now
+    DateTime? forTime,
+    required DateTime createdAt,
+    /// When it lapses unseated; null while it never will (staff-made) or once closed
+    DateTime? expiresAt,
+    /// On a timed place: the customer asked that the till's Confirm also start the clock
+    @Default(false) bool startOnConfirm,
+    /// The rate the customer asked to start at; Confirm starts at it
+    String? requestedOptionCode,
+    LocalizedText? requestedOptionName,
+    required ReservationStatus status,
+    /// Open, and keeping the place right now: made for now, or its time has come
+    @Default(false) bool isHolding,
+    int? stayId,
+    @Default(1) int branchId,
+    DateTime? seatedAt,
+  }) = _Reservation;
 
   bool get isOpen => status.isOpen;
 
@@ -157,13 +138,16 @@ class Reservation {
 
 /// The party seated at a plain table on their reservation: theirs until the till clears it (a
 /// timed place has a stay instead).
-class SeatedParty {
-  final int reservationId;
-  final String? customerName;
-  final int? partySize;
-  final DateTime? seatedAt;
+@Freezed(fromJson: false, toJson: false)
+abstract class SeatedParty with _$SeatedParty {
+  const SeatedParty._();
 
-  const SeatedParty({required this.reservationId, this.customerName, this.partySize, this.seatedAt});
+  const factory SeatedParty({
+    required int reservationId,
+    String? customerName,
+    int? partySize,
+    DateTime? seatedAt,
+  }) = _SeatedParty;
 
   static SeatedParty? parse(Object? json) {
     if (json is! Map<String, dynamic>) return null;
@@ -189,45 +173,31 @@ int parseRounding(dynamic tariff) =>
     tariff is Map ? (tariff['roundingMinutes'] as num?)?.toInt() ?? 15 : 15;
 
 /// A place: a room, a table, a station. Timed when it has a tariff.
-class Place {
-  final int id;
-  final PlaceKind kind;
-  final LocalizedText name;
-  final LocalizedText? description;
-  final PlaceStatus status;
-  final bool isActive;
-  final List<RateOption> options;
-  final int roundingMinutes;
+@Freezed(fromJson: false, toJson: false)
+abstract class Place with _$Place {
+  const Place._();
 
-  /// The server's word on whether the place has a clock; read from the rates when it is not given
-  final bool? _timed;
-
-  /// A customer may book it (the owner opened it to reservations)
-  final bool reservable;
-  final bool canReserve;
-  final bool takesControllerRequests;
-
-  /// The party seated here on their reservation, at a plain table
-  final SeatedParty? seatedReservation;
-
-  Place({
-    required this.id,
-    this.kind = PlaceKind.room,
-    required this.name,
-    this.description,
-    required this.status,
-    this.isActive = true,
-    this.options = const [],
-    this.roundingMinutes = 15,
-    bool? isTimed,
-    this.reservable = false,
-    this.canReserve = true,
-    this.takesControllerRequests = true,
-    this.seatedReservation,
-  }) : _timed = isTimed;
+  const factory Place({
+    required int id,
+    @Default(PlaceKind.room) PlaceKind kind,
+    required LocalizedText name,
+    LocalizedText? description,
+    required PlaceStatus status,
+    @Default(true) bool isActive,
+    @Default([]) List<RateOption> options,
+    @Default(15) int roundingMinutes,
+    /// The server's word on whether the place has a clock; read from the rates when it is not given
+    bool? timed,
+    /// A customer may book it (the owner opened it to reservations)
+    @Default(false) bool reservable,
+    @Default(true) bool canReserve,
+    @Default(true) bool takesControllerRequests,
+    /// The party seated here on their reservation, at a plain table
+    SeatedParty? seatedReservation,
+  }) = _Place;
 
   /// A place with a clock
-  bool get isTimed => _timed ?? options.isNotEmpty;
+  bool get isTimed => timed ?? options.isNotEmpty;
 
   /// A choice of rates to make (single / multi)
   bool get hasOptions => options.length > 1;
@@ -251,7 +221,7 @@ class Place {
       isActive: json['isActive'] as bool? ?? true,
       options: parseRateOptions(json['tariff']),
       roundingMinutes: parseRounding(json['tariff']),
-      isTimed: json['isTimed'] as bool? ?? (json.containsKey('tariff') ? json['tariff'] != null : null),
+      timed: json['isTimed'] as bool? ?? (json.containsKey('tariff') ? json['tariff'] != null : null),
       reservable: json['reservable'] as bool? ?? false,
       canReserve: json['canReserve'] as bool? ?? true,
       takesControllerRequests: json['takesControllerRequests'] as bool? ?? true,

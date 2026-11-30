@@ -1,5 +1,8 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'localized_text.dart';
 import 'places.dart';
+
+part 'service_requests.freezed.dart';
 
 /// What a customer asks the staff for, as Notification's ServiceRequestType (4 and 5 were the
 /// two-option room switches, now a change of rate option)
@@ -43,36 +46,25 @@ enum ServiceRequestStatus {
 }
 
 /// A service request, as the till's strip and the customer's tiles read it
-class ServiceRequest {
-  final int id;
-  final String userName;
+@Freezed(fromJson: false, toJson: false)
+abstract class ServiceRequest with _$ServiceRequest {
+  const ServiceRequest._();
 
-  /// The place the request came from, as the server resolved it
-  final int? placeId;
-  final LocalizedText? placeName;
-  final PlaceKind? placeKind;
-
-  /// The rate option a changeOption request asks for
-  final String? optionCode;
-  final ServiceRequestType requestType;
-  final ServiceRequestStatus status;
-  final DateTime createdAt;
-
-  /// Who picked it up, once someone has
-  final String? acknowledgedBy;
-
-  ServiceRequest({
-    required this.id,
-    required this.userName,
-    this.placeId,
-    this.placeName,
-    this.placeKind,
-    this.optionCode,
-    required this.requestType,
-    required this.status,
-    required this.createdAt,
-    this.acknowledgedBy,
-  });
+  const factory ServiceRequest({
+    required int id,
+    required String userName,
+    /// The place the request came from, as the server resolved it
+    int? placeId,
+    LocalizedText? placeName,
+    PlaceKind? placeKind,
+    /// The rate option a changeOption request asks for
+    String? optionCode,
+    required ServiceRequestType requestType,
+    required ServiceRequestStatus status,
+    required DateTime createdAt,
+    /// Who picked it up, once someone has
+    String? acknowledgedBy,
+  }) = _ServiceRequest;
 
   /// Still with the staff: sent, or picked up and on the way
   bool get isOpen => status == ServiceRequestStatus.pending || status == ServiceRequestStatus.acknowledged;

@@ -1,25 +1,24 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'localized_text.dart';
+
+part 'customizations.freezed.dart';
 
 double _number(Object? v) => v is num ? v.toDouble() : double.tryParse('${v ?? ''}') ?? 0;
 int _int(Object? v) => _number(v).round();
 
 /// A customization group on an item ("Size", "Milk"), as the till's catalog and the customer's menu read it
-class ItemCustomization {
-  final int id;
-  final LocalizedText name;
-  final bool isRequired;
-  final bool allowMultiple;
-  final int displayOrder;
-  final List<CustomizationOption> options;
+@Freezed(fromJson: false, toJson: false)
+abstract class ItemCustomization with _$ItemCustomization {
+  const ItemCustomization._();
 
-  const ItemCustomization({
-    required this.id,
-    required this.name,
-    this.isRequired = false,
-    this.allowMultiple = false,
-    this.displayOrder = 0,
-    this.options = const [],
-  });
+  const factory ItemCustomization({
+    required int id,
+    required LocalizedText name,
+    @Default(false) bool isRequired,
+    @Default(false) bool allowMultiple,
+    @Default(0) int displayOrder,
+    @Default([]) List<CustomizationOption> options,
+  }) = _ItemCustomization;
 
   factory ItemCustomization.fromJson(Map<String, dynamic> json) => ItemCustomization(
         id: _int(json['id']),
@@ -43,24 +42,19 @@ class ItemCustomization {
 }
 
 /// One choice in a customization group ("Light Roast", "Oat milk")
-class CustomizationOption {
-  final int id;
-  final LocalizedText name;
-  final double priceAdjustment;
-  final bool isDefault;
-  final int displayOrder;
+@Freezed(fromJson: false, toJson: false)
+abstract class CustomizationOption with _$CustomizationOption {
+  const CustomizationOption._();
 
-  /// Inventory marked this option sold out at the branch; it is shown but cannot be picked
-  final bool isOutOfStock;
-
-  const CustomizationOption({
-    required this.id,
-    required this.name,
-    this.priceAdjustment = 0,
-    this.isDefault = false,
-    this.displayOrder = 0,
-    this.isOutOfStock = false,
-  });
+  const factory CustomizationOption({
+    required int id,
+    required LocalizedText name,
+    @Default(0) double priceAdjustment,
+    @Default(false) bool isDefault,
+    @Default(0) int displayOrder,
+    /// Inventory marked this option sold out at the branch; it is shown but cannot be picked
+    @Default(false) bool isOutOfStock,
+  }) = _CustomizationOption;
 
   factory CustomizationOption.fromJson(Map<String, dynamic> json) => CustomizationOption(
         id: _int(json['id']),

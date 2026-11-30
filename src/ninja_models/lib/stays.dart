@@ -1,17 +1,22 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'localized_text.dart';
 import 'places.dart';
 import 'rate_option.dart';
 
+part 'stays.freezed.dart';
+
 /// Someone on a stay (a room's running clock): its owner, who started it, or a member who joined
-class StayMember {
-  final String customerId;
-  final String? customerName;
-  final DateTime joinedAt;
+@Freezed(fromJson: false, toJson: false)
+abstract class StayMember with _$StayMember {
+  const StayMember._();
 
-  /// "Owner" or "Member"
-  final String role;
-
-  StayMember({required this.customerId, this.customerName, required this.joinedAt, required this.role});
+  const factory StayMember({
+    required String customerId,
+    String? customerName,
+    required DateTime joinedAt,
+    /// "Owner" or "Member"
+    required String role,
+  }) = _StayMember;
 
   bool get isOwner => role == 'Owner';
 
@@ -26,20 +31,17 @@ class StayMember {
 }
 
 /// A stretch of a stay at one rate: the rate's code and name, its price an hour, and when it ran
-class StaySegment {
-  final String optionCode;
-  final LocalizedText optionName;
-  final double hourlyRate;
-  final DateTime startTime;
-  final DateTime? endTime;
+@Freezed(fromJson: false, toJson: false)
+abstract class StaySegment with _$StaySegment {
+  const StaySegment._();
 
-  StaySegment({
-    required this.optionCode,
-    required this.optionName,
-    required this.hourlyRate,
-    required this.startTime,
-    this.endTime,
-  });
+  const factory StaySegment({
+    required String optionCode,
+    required LocalizedText optionName,
+    required double hourlyRate,
+    required DateTime startTime,
+    DateTime? endTime,
+  }) = _StaySegment;
 
   factory StaySegment.fromJson(Map<String, dynamic> json) {
     return StaySegment(
@@ -80,20 +82,17 @@ enum StayStatus {
 }
 
 /// What one rate option of a stay cost, as the server settled it
-class StayCost {
-  final String optionCode;
-  final LocalizedText optionName;
-  final double hourlyRate;
-  final double hours;
-  final double cost;
+@Freezed(fromJson: false, toJson: false)
+abstract class StayCost with _$StayCost {
+  const StayCost._();
 
-  const StayCost({
-    required this.optionCode,
-    required this.optionName,
-    required this.hourlyRate,
-    required this.hours,
-    required this.cost,
-  });
+  const factory StayCost({
+    required String optionCode,
+    required LocalizedText optionName,
+    required double hourlyRate,
+    required double hours,
+    required double cost,
+  }) = _StayCost;
 
   factory StayCost.fromJson(Map<String, dynamic> json) => StayCost(
         optionCode: json['optionCode'] as String? ?? '',
@@ -106,64 +105,39 @@ class StayCost {
 
 /// A stay: one party's timed use of a place: the running clock, the ended one on the bill. The
 /// reservation before it is its own thing.
-class Stay {
-  final int id;
-  final int placeId;
-  final PlaceKind placeKind;
-  final LocalizedText placeName;
-  final String? customerId;
-  final String? customerName;
-  final DateTime createdAt;
-  final DateTime? startedAt;
-  final DateTime? endedAt;
-  final double? totalCost;
-  final StayStatus status;
-  final String? notes;
-  final List<RateOption> options;
+@Freezed(fromJson: false, toJson: false)
+abstract class Stay with _$Stay {
+  const Stay._();
 
-  /// The tariff's step: the clock is billed in these minutes (15 = quarter hours)
-  final int roundingMinutes;
-  final String? currentOptionCode;
-  final LocalizedText? currentOptionName;
-  final List<StayCost> costs;
-  final List<StayMember> members;
-  final List<StaySegment> segments;
-
-  /// The till's receipt, projected by Spaces: null while the bill is open
-  final int? receiptNumber;
-  final DateTime? paidAt;
-
-  /// "Cash", "Card", "InstaPay", "Account" (the customer's tab) or "Mixed"
-  final String? paidWith;
-
-  /// The Sales ticket the time was billed on: what the receipt opens
-  final int? ticketId;
-
-  Stay({
-    required this.id,
-    required this.placeId,
-    this.placeKind = PlaceKind.room,
-    required this.placeName,
-    this.customerId,
-    this.customerName,
-    required this.createdAt,
-    this.startedAt,
-    this.endedAt,
-    this.totalCost,
-    required this.status,
-    this.notes,
-    this.options = const [],
-    this.roundingMinutes = 15,
-    this.currentOptionCode,
-    this.currentOptionName,
-    this.costs = const [],
-    this.members = const [],
-    this.segments = const [],
-    this.receiptNumber,
-    this.paidAt,
-    this.paidWith,
-    this.ticketId,
-  });
+  const factory Stay({
+    required int id,
+    required int placeId,
+    @Default(PlaceKind.room) PlaceKind placeKind,
+    required LocalizedText placeName,
+    String? customerId,
+    String? customerName,
+    required DateTime createdAt,
+    DateTime? startedAt,
+    DateTime? endedAt,
+    double? totalCost,
+    required StayStatus status,
+    String? notes,
+    @Default([]) List<RateOption> options,
+    /// The tariff's step: the clock is billed in these minutes (15 = quarter hours)
+    @Default(15) int roundingMinutes,
+    String? currentOptionCode,
+    LocalizedText? currentOptionName,
+    @Default([]) List<StayCost> costs,
+    @Default([]) List<StayMember> members,
+    @Default([]) List<StaySegment> segments,
+    /// The till's receipt, projected by Spaces: null while the bill is open
+    int? receiptNumber,
+    DateTime? paidAt,
+    /// "Cash", "Card", "InstaPay", "Account" (the customer's tab) or "Mixed"
+    String? paidWith,
+    /// The Sales ticket the time was billed on: what the receipt opens
+    int? ticketId,
+  }) = _Stay;
 
   /// A choice of rates on this place (the option pill and switch buttons)
   bool get hasOptions => options.length > 1;

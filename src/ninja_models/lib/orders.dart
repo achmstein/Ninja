@@ -1,6 +1,9 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'deliveries.dart';
 import 'localized_text.dart';
 import 'places.dart';
+
+part 'orders.freezed.dart';
 
 /// An order's status, as Ordering's OrderStatus (the server sends its name, "Submitted")
 enum OrderStatus {
@@ -33,12 +36,15 @@ enum OrderStatus {
 }
 
 /// The customer's rating of an order
-class OrderRating {
-  final int ratingValue;
-  final String? comment;
-  final DateTime createdAt;
+@Freezed(fromJson: false, toJson: false)
+abstract class OrderRating with _$OrderRating {
+  const OrderRating._();
 
-  OrderRating({required this.ratingValue, this.comment, required this.createdAt});
+  const factory OrderRating({
+    required int ratingValue,
+    String? comment,
+    required DateTime createdAt,
+  }) = _OrderRating;
 
   factory OrderRating.fromJson(Map<String, dynamic> json) => OrderRating(
         ratingValue: (json['ratingValue'] ?? json['RatingValue']) as int,
@@ -54,24 +60,19 @@ class OrderRating {
 }
 
 /// One line of an order
-class OrderItem {
-  final int? productId;
-  final LocalizedText productName;
-  final double unitPrice;
-  final int units;
-  final String? pictureUrl;
-  final LocalizedText? customizationsDescription;
-  final String? specialInstructions;
+@Freezed(fromJson: false, toJson: false)
+abstract class OrderItem with _$OrderItem {
+  const OrderItem._();
 
-  OrderItem({
-    this.productId,
-    required this.productName,
-    required this.unitPrice,
-    required this.units,
-    this.pictureUrl,
-    this.customizationsDescription,
-    this.specialInstructions,
-  });
+  const factory OrderItem({
+    int? productId,
+    required LocalizedText productName,
+    required double unitPrice,
+    required int units,
+    String? pictureUrl,
+    LocalizedText? customizationsDescription,
+    String? specialInstructions,
+  }) = _OrderItem;
 
   double get totalPrice => unitPrice * units;
 
@@ -107,33 +108,24 @@ enum PlatformExpedition {
 
 /// What a delivery platform (Talabat) said about its order, as the counter reads it: the code the
 /// rider asks for, how it leaves, and (only when the business's own rider takes it) where to
-class PlatformOrder {
-  /// "Talabat"
-  final String name;
-  final String code;
-  final String? shortCode;
-  final PlatformExpedition expedition;
-  final DateTime? riderPickupAt;
-  final DateTime? dueAt;
-  final String? deliveryAddress;
-  final bool paidOnline;
-  final double? collectFromCustomer;
+@Freezed(fromJson: false, toJson: false)
+abstract class PlatformOrder with _$PlatformOrder {
+  const PlatformOrder._();
 
-  /// The platform cancelled it
-  final DateTime? cancelledAt;
-
-  const PlatformOrder({
-    required this.name,
-    required this.code,
-    this.shortCode,
-    required this.expedition,
-    this.riderPickupAt,
-    this.dueAt,
-    this.deliveryAddress,
-    this.paidOnline = false,
-    this.collectFromCustomer,
-    this.cancelledAt,
-  });
+  const factory PlatformOrder({
+    /// "Talabat"
+    required String name,
+    required String code,
+    String? shortCode,
+    required PlatformExpedition expedition,
+    DateTime? riderPickupAt,
+    DateTime? dueAt,
+    String? deliveryAddress,
+    @Default(false) bool paidOnline,
+    double? collectFromCustomer,
+    /// The platform cancelled it
+    DateTime? cancelledAt,
+  }) = _PlatformOrder;
 
   /// The code the rider asks for at the counter
   String get displayCode => shortCode ?? code;
@@ -162,113 +154,65 @@ DateTime? _date(Object? value) => value is String ? DateTime.parse(value) : null
 
 /// An order, as the till's queue and the customer's list read it. Each carries only some of it:
 /// the till the customer and the guest's history, the customer the receipt and the payment ahead.
-class Order {
-  final int id;
-  final String? userId;
-  final String? userName;
-  final DateTime date;
-  final OrderStatus status;
-  final String? description;
-  final String? customerNote;
-  final double total;
-  final int pointsToRedeem;
-  final double loyaltyDiscount;
+@Freezed(fromJson: false, toJson: false)
+abstract class Order with _$Order {
+  const Order._();
 
-  /// The promo code redeemed on this order, and what it took off (already inside [total]); null
-  /// and zero when none applied
-  final String? promoCode;
-  final double promoDiscount;
-  final List<OrderItem> items;
-
-  /// The rating given, when the summary carries one
-  final int? ratingValue;
-  final OrderRating? rating;
-
-  /// The stay whose bill the order joins, when a clock is running for the customer
-  final int? sessionId;
-
-  /// The Spaces place the order is for; a counter order has none
-  final int? placeId;
-  final PlaceKind? placeKind;
-  final LocalizedText? placeName;
-  final String? guestName;
-  final String? guestPhone;
-  final String? source;
-
-  /// On the pending queue, for a guest order: how many of this device's orders the till has
-  /// confirmed at this branch before. Zero is a first-timer; null is an account holder.
-  final int? guestOrdersBefore;
-
-  /// A delivery platform's details; null on every other order
-  final PlatformOrder? platform;
-
-  /// The business's own delivery; null on every order eaten in or collected
-  final OrderDelivery? delivery;
-
-  /// Whether the food was made, as far as Ordering can tell (the kitchen marked it ready, or it
-  /// left with a rider): what the till's "waste it or back to stock?" starts from
-  final bool wasPrepared;
-
-  /// The till's receipt, projected by Ordering: null while the bill is open
-  final DateTime? paidAt;
-  final int? receiptNumber;
-
-  /// "Cash", "Card", "InstaPay", "Account" (the customer's tab) or "Mixed"
-  final String? paidWith;
-  final double refundedAmount;
-
-  /// The open bill was voided; it will never be paid
-  final DateTime? voidedAt;
-
-  /// The Sales ticket the order landed on: what the receipt opens
-  final int? ticketId;
-
-  /// Paid ahead online, rather than at the door or the counter
-  final bool paysOnline;
-
-  /// When its payment ahead came in; null while it waits for it
-  final DateTime? paidOnlineAt;
-
-  /// By when it must be paid ahead, while it waits
-  final DateTime? paymentDueBy;
-
-  Order({
-    required this.id,
-    this.userId,
-    this.userName,
-    required this.date,
-    required this.status,
-    this.description,
-    this.customerNote,
-    required this.total,
-    this.pointsToRedeem = 0,
-    this.loyaltyDiscount = 0,
-    this.promoCode,
-    this.promoDiscount = 0,
-    this.items = const [],
-    this.ratingValue,
-    this.rating,
-    this.sessionId,
-    this.placeId,
-    this.placeKind,
-    this.placeName,
-    this.guestName,
-    this.guestPhone,
-    this.source,
-    this.guestOrdersBefore,
-    this.platform,
-    this.delivery,
-    this.wasPrepared = false,
-    this.paidAt,
-    this.receiptNumber,
-    this.paidWith,
-    this.refundedAmount = 0,
-    this.voidedAt,
-    this.ticketId,
-    this.paysOnline = false,
-    this.paidOnlineAt,
-    this.paymentDueBy,
-  });
+  const factory Order({
+    required int id,
+    String? userId,
+    String? userName,
+    required DateTime date,
+    required OrderStatus status,
+    String? description,
+    String? customerNote,
+    required double total,
+    @Default(0) int pointsToRedeem,
+    @Default(0) double loyaltyDiscount,
+    /// The promo code redeemed on this order, and what it took off (already inside [total]); null
+    /// and zero when none applied
+    String? promoCode,
+    @Default(0) double promoDiscount,
+    @Default([]) List<OrderItem> items,
+    /// The rating given, when the summary carries one
+    int? ratingValue,
+    OrderRating? rating,
+    /// The stay whose bill the order joins, when a clock is running for the customer
+    int? sessionId,
+    /// The Spaces place the order is for; a counter order has none
+    int? placeId,
+    PlaceKind? placeKind,
+    LocalizedText? placeName,
+    String? guestName,
+    String? guestPhone,
+    String? source,
+    /// On the pending queue, for a guest order: how many of this device's orders the till has
+    /// confirmed at this branch before. Zero is a first-timer; null is an account holder.
+    int? guestOrdersBefore,
+    /// A delivery platform's details; null on every other order
+    PlatformOrder? platform,
+    /// The business's own delivery; null on every order eaten in or collected
+    OrderDelivery? delivery,
+    /// Whether the food was made, as far as Ordering can tell (the kitchen marked it ready, or it
+    /// left with a rider): what the till's "waste it or back to stock?" starts from
+    @Default(false) bool wasPrepared,
+    /// The till's receipt, projected by Ordering: null while the bill is open
+    DateTime? paidAt,
+    int? receiptNumber,
+    /// "Cash", "Card", "InstaPay", "Account" (the customer's tab) or "Mixed"
+    String? paidWith,
+    @Default(0) double refundedAmount,
+    /// The open bill was voided; it will never be paid
+    DateTime? voidedAt,
+    /// The Sales ticket the order landed on: what the receipt opens
+    int? ticketId,
+    /// Paid ahead online, rather than at the door or the counter
+    @Default(false) bool paysOnline,
+    /// When its payment ahead came in; null while it waits for it
+    DateTime? paidOnlineAt,
+    /// By when it must be paid ahead, while it waits
+    DateTime? paymentDueBy,
+  }) = _Order;
 
   bool get isPaid => paidAt != null;
 

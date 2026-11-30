@@ -1,4 +1,7 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'dart:math';
+
+part 'address_search.freezed.dart';
 
 /// The fewest letters searched for, as the server has it
 const minSearchLength = 3;
@@ -23,12 +26,15 @@ String newSearchSession([Random? random]) {
 }
 
 /// One of Google's suggestions: the street or place, and the area under it
-class PlaceSuggestion {
-  final String placeId;
-  final String primaryText;
-  final String? secondaryText;
+@Freezed(fromJson: false, toJson: false)
+abstract class PlaceSuggestion with _$PlaceSuggestion {
+  const PlaceSuggestion._();
 
-  const PlaceSuggestion({required this.placeId, required this.primaryText, this.secondaryText});
+  const factory PlaceSuggestion({
+    required String placeId,
+    required String primaryText,
+    String? secondaryText,
+  }) = _PlaceSuggestion;
 
   factory PlaceSuggestion.fromJson(Map<String, dynamic> json) => PlaceSuggestion(
         placeId: json['placeId'] as String,
@@ -38,12 +44,15 @@ class PlaceSuggestion {
 }
 
 /// Where a picked suggestion is, and the address Google writes for it
-class PickedPlace {
-  final double lat;
-  final double lng;
-  final String? address;
+@Freezed(fromJson: false, toJson: false)
+abstract class PickedPlace with _$PickedPlace {
+  const PickedPlace._();
 
-  const PickedPlace(this.lat, this.lng, this.address);
+  const factory PickedPlace(
+    double lat,
+    double lng,
+    String? address,
+  ) = _PickedPlace;
 
   /// As the location field takes coordinates, which read back as the same pin
   String get locationText => '${lat.toStringAsFixed(6)}, ${lng.toStringAsFixed(6)}';
