@@ -466,7 +466,14 @@ jobs:
               echo "Keycloak recreated for the new login theme or extension"
             fi
 
-            docker image prune -f >/dev/null
+            # Old releases' images: every release and every tenant upgrade pulls a new tag of each
+            # service and nothing removed the old ones (1,260 images, 91 GB, a full disk on
+            # 2026-11-30). Remove every image no container runs that is older than three days, now
+            # and each night at 03:30 UTC (which also catches tenant upgrades the console pulls
+            # between deploys). A rollback pulls its tag from the registry again.
+            ( crontab -l 2>/dev/null | grep -v 'ninja-image-prune' ;
+              echo "30 3 * * * docker image prune -a -f --filter until=72h >/dev/null 2>&1 # ninja-image-prune" ) | crontab -
+            docker image prune -a -f --filter until=72h | tail -1
             docker compose ps
 
             # The realm import only runs on first boot, so the platform realm's

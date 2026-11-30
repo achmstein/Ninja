@@ -211,6 +211,9 @@ jobs:
           echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin >/dev/null
           docker compose pull -q
           docker compose up -d --remove-orphans
+          # Old releases' images, removed each night as on the platform box (deploy-platform.yml)
+          ( crontab -l 2>/dev/null | grep -v 'ninja-image-prune' ;
+            echo "30 3 * * * docker image prune -a -f --filter until=72h >/dev/null 2>&1 # ninja-image-prune" ) | crontab -
           echo "PIN=$(openssl x509 -in certs/agent.crt -noout -fingerprint -sha256 | sed 's/.*=//; s/://g')"
           EOS
           grep -E '^PIN=' cell.out >> "$GITHUB_ENV"
