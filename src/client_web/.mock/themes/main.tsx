@@ -94,8 +94,8 @@ type Style = {
   Section: FC<{ section: Section; index: number; children: ReactNode }>
   list: string
   Tile: FC<TileProps>
-  CartBar: FC<{ count: number; total: number; open: () => void }>
-  Nav: FC
+  /** The bottom of every page: the tabs, and the basket a tap away */
+  Dock: FC<{ count: number; total: number; open: () => void }>
   sheet: {
     content: string
     photo: string
@@ -177,17 +177,30 @@ const classic: Style = {
       </div>
     </button>
   ),
-  CartBar: ({ count, total, open }) => (
-    <button onClick={open} className='bg-primary text-primary-foreground mx-4 mb-2 flex h-13 w-[calc(100%-2rem)] items-center gap-3 rounded-xl px-4 shadow-lg'>
-      <span className='grid size-7 place-items-center rounded-md bg-white/20 text-note font-bold'>{count}</span>
-      <span className='flex-1 text-start text-body font-bold'>عرض السلة</span>
-      <span className='text-body font-bold'>{egp(total)}</span>
-    </button>
-  ),
-  Nav: () => (
-    <nav className='bg-background grid grid-cols-4 border-t pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]'>
-      {NAV.map(({ label, icon: I }, i) => (
+  // The tab bar with the basket raised in its middle; the total under it
+  Dock: ({ count, total, open }) => (
+    <nav className='bg-background grid grid-cols-5 items-end border-t pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]'>
+      {NAV.slice(0, 2).map(({ label, icon: I }, i) => (
         <span key={label} className={cn('flex flex-col items-center gap-0.5 text-caption font-semibold', i === 0 ? 'text-primary' : 'text-muted-foreground')}>
+          <I className='size-5' /> {label}
+        </span>
+      ))}
+      <div className='flex flex-col items-center'>
+        <motion.button
+          key={count}
+          initial={{ scale: count ? 1.25 : 1 }}
+          animate={{ scale: 1 }}
+          transition={{ type: 'spring', stiffness: 400, damping: 12 }}
+          onClick={open}
+          className='bg-primary text-primary-foreground border-background relative -mt-9 grid size-16 place-items-center rounded-full border-4 shadow-lg'
+        >
+          <ShoppingBag className='size-6' />
+          {count > 0 && <span className='bg-background text-primary absolute -top-1 -end-1 grid size-6 place-items-center rounded-full text-caption font-bold shadow'>{count}</span>}
+        </motion.button>
+        <span className='text-primary text-caption font-bold'>{count ? egp(total) : 'السلة'}</span>
+      </div>
+      {NAV.slice(2).map(({ label, icon: I }) => (
+        <span key={label} className='text-muted-foreground flex flex-col items-center gap-0.5 text-caption font-semibold'>
           <I className='size-5' /> {label}
         </span>
       ))}
@@ -262,20 +275,29 @@ const noir: Style = {
       <p className='mt-1 text-note tracking-wider text-[#c9a96e]'>{egp(item.price)}</p>
     </button>
   ),
-  CartBar: ({ count, total, open }) => (
-    <button onClick={open} className='mx-5 mb-3 flex h-12 w-[calc(100%-2.5rem)] items-center justify-between bg-[#c9a96e] px-5 text-note font-bold tracking-wider text-black'>
-      <span>السلة · {count}</span>
-      <span>{egp(total)}</span>
-    </button>
-  ),
-  Nav: () => (
-    <nav className='grid grid-cols-4 border-t border-[#c9a96e]/20 bg-[#0d0c0b] pt-3 pb-[calc(0.6rem+env(safe-area-inset-bottom))]'>
-      {NAV.map(({ label, icon: I }, i) => (
-        <span key={label} className={cn('flex flex-col items-center gap-1 text-caption tracking-wider', i === 0 ? 'text-[#c9a96e]' : 'text-[#eee5d6]/40')}>
-          <I className='size-[18px]' strokeWidth={1.5} /> {label}
-        </span>
-      ))}
-    </nav>
+  // A slim black capsule with a gold edge, icons only; the basket a gold diamond that opens into the total
+  Dock: ({ count, total, open }) => (
+    <div className='flex justify-center pb-[calc(1.25rem+env(safe-area-inset-bottom))]'>
+      <motion.div layout className='flex h-14 items-center gap-1 rounded-full border border-[#c9a96e]/40 bg-black/85 px-2 shadow-[0_20px_40px_-10px_rgb(0_0_0/0.8)] backdrop-blur'>
+        {NAV.map(({ label, icon: I }, i) => (
+          <span key={label} className={cn('relative grid size-11 place-items-center', i === 0 ? 'text-[#c9a96e]' : 'text-[#eee5d6]/40')}>
+            <I className='size-[18px]' strokeWidth={1.5} />
+            {i === 0 && <span className='absolute bottom-1 size-1 rotate-45 bg-[#c9a96e]' />}
+          </span>
+        ))}
+        <span className='mx-1 h-6 w-px bg-[#c9a96e]/30' />
+        <motion.button layout onClick={open} className='flex h-10 items-center gap-2 rounded-full px-3 text-[#c9a96e]'>
+          <motion.span key={count} initial={{ rotate: 45, scale: count ? 1.6 : 1 }} animate={{ rotate: 45, scale: 1 }} className='grid size-6 place-items-center border border-[#c9a96e] bg-[#c9a96e]/10'>
+            <span className='-rotate-45 text-caption font-bold'>{count}</span>
+          </motion.span>
+          {count > 0 && (
+            <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} className='text-note tracking-wider whitespace-nowrap'>
+              {egp(total)}
+            </motion.span>
+          )}
+        </motion.button>
+      </motion.div>
+    </div>
   ),
   sheet: {
     content: "bg-[#141210] text-[#eee5d6] font-['Tajawal']",
@@ -352,21 +374,28 @@ const pop: Style = {
       </div>
     </button>
   ),
-  CartBar: ({ count, total, open }) => (
-    <button onClick={open} className={cn('mx-4 mb-3 flex h-14 w-[calc(100%-2rem)] items-center gap-3 rounded-2xl bg-[#ff5fa2] px-4', ink, hard)}>
-      <ShoppingBag className='size-6' strokeWidth={2.5} />
-      <span className="flex-1 text-start font-['Lalezar'] text-[22px]">السلة ({count})</span>
-      <span className='text-body font-black'>{egp(total)}</span>
-    </button>
-  ),
-  Nav: () => (
-    <nav className='grid grid-cols-4 border-t-[2.5px] border-black bg-white px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]'>
-      {NAV.map(({ label, icon: I }, i) => (
-        <span key={label} className={cn('mx-1 flex flex-col items-center rounded-xl py-1 text-caption font-bold', i === 0 && 'border-2 border-black bg-[#ffd23f]')}>
-          <I className='size-5' strokeWidth={2.5} /> {label}
-        </span>
-      ))}
-    </nav>
+  // A chunky sticker of a toolbar, and the basket a tilted pink block that wiggles when something lands in it
+  Dock: ({ count, total, open }) => (
+    <div className='flex items-stretch gap-3 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]'>
+      <nav className={cn('grid flex-1 grid-cols-4 rounded-2xl bg-white p-1.5', ink, hard)}>
+        {NAV.map(({ label, icon: I }, i) => (
+          <span key={label} className={cn('flex flex-col items-center rounded-xl py-1.5 text-caption font-bold', i === 0 && 'bg-[#ffd23f]')}>
+            <I className='size-5' strokeWidth={2.5} /> {label}
+          </span>
+        ))}
+      </nav>
+      <motion.button
+        key={count}
+        onClick={open}
+        initial={{ rotate: -4 }}
+        animate={{ rotate: count ? [-4, 8, -10, 6, -4] : -4 }}
+        transition={{ duration: 0.5 }}
+        className={cn('flex w-20 flex-col items-center justify-center rounded-2xl bg-[#ff5fa2]', ink, hard)}
+      >
+        <span className="font-['Lalezar'] text-[30px] leading-none">{count}</span>
+        <span className='text-micro font-black'>{count ? total : 'سلة'}</span>
+      </motion.button>
+    </div>
   ),
   sheet: {
     content: "bg-[#fff3dc] text-black font-['Cairo'] border-t-[2.5px] border-black",
@@ -437,23 +466,31 @@ const soft: Style = {
       </div>
     </button>
   ),
-  CartBar: ({ count, total, open }) => (
-    <div className='flex justify-center pb-2'>
-      <button onClick={open} className='flex h-14 items-center gap-3 rounded-full bg-white ps-2 pe-6 shadow-[0_15px_40px_-12px_rgb(0_0_0/0.35)]'>
-        <span className='grid size-10 place-items-center rounded-full bg-[#3a302a] text-note font-bold text-white'>{count}</span>
-        <span className='text-body font-bold'>سلتك · {egp(total)}</span>
-      </button>
-    </div>
-  ),
-  Nav: () => (
-    <div className='px-6 pb-[calc(0.75rem+env(safe-area-inset-bottom))]'>
-      <nav className='grid grid-cols-4 rounded-full bg-[#3a302a] p-1.5'>
+  // A floating dark pill of tabs, and beside it a round bubble that grows into the basket's total
+  Dock: ({ count, total, open }) => (
+    <div className='flex items-center gap-2 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]'>
+      <motion.nav layout className='grid flex-1 grid-cols-4 rounded-full bg-[#3a302a] p-1.5 shadow-[0_15px_40px_-12px_rgb(0_0_0/0.5)]'>
         {NAV.map(({ label, icon: I }, i) => (
-          <span key={label} className={cn('flex items-center justify-center gap-1.5 rounded-full py-2.5 text-caption font-bold', i === 0 ? 'bg-white text-[#3a302a]' : 'text-white/60')}>
-            <I className='size-[18px]' /> {i === 0 && label}
+          <span key={label} className={cn('flex items-center justify-center rounded-full py-2.5', i === 0 ? 'bg-white text-[#3a302a]' : 'text-white/60')}>
+            <I className='size-[18px]' />
           </span>
         ))}
-      </nav>
+      </motion.nav>
+      <motion.button
+        layout
+        onClick={open}
+        transition={{ type: 'spring', stiffness: 300, damping: 24 }}
+        className='flex h-[52px] items-center gap-2 rounded-full bg-white p-1.5 shadow-[0_15px_40px_-12px_rgb(0_0_0/0.4)]'
+      >
+        <motion.span layout key={count} initial={{ scale: count ? 0.6 : 1 }} animate={{ scale: 1 }} className='grid size-10 place-items-center rounded-full bg-[#fde4de] text-note font-bold'>
+          {count || <ShoppingBag className='size-[18px]' />}
+        </motion.span>
+        {count > 0 && (
+          <motion.span layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} className='pe-3 text-note font-bold whitespace-nowrap'>
+            {egp(total)}
+          </motion.span>
+        )}
+      </motion.button>
     </div>
   ),
   sheet: {
@@ -536,20 +573,34 @@ const editorial: Style = {
         </span>
       </button>
     ),
-  CartBar: ({ count, total, open }) => (
-    <button onClick={open} className='flex h-13 w-full items-center justify-between bg-[#161412] px-5 text-[#f3efe6]'>
-      <span className="font-['Amiri'] text-[20px]">طلبك ({count})</span>
-      <span className='text-note font-bold tracking-wider'>{egp(total)} ←</span>
-    </button>
-  ),
-  Nav: () => (
-    <nav className='grid grid-cols-4 border-t border-[#161412] bg-[#f3efe6] pt-3 pb-[calc(0.6rem+env(safe-area-inset-bottom))]'>
-      {NAV.map(({ label }, i) => (
-        <span key={label} className={cn('text-center text-note', i === 0 ? 'font-bold underline decoration-2 underline-offset-4' : 'opacity-40')}>
-          {label}
-        </span>
-      ))}
-    </nav>
+  // The page's foot: words for tabs over a rule, and the basket a black order slip standing on it
+  Dock: ({ count, total, open }) => (
+    <div className='relative bg-[#f3efe6]'>
+      <AnimatePresence>
+        {count > 0 && (
+          <motion.button
+            onClick={open}
+            initial={{ y: 60 }}
+            animate={{ y: 0 }}
+            exit={{ y: 60 }}
+            className='absolute end-5 bottom-full flex flex-col items-center bg-[#161412] px-4 pt-2 pb-3 text-[#f3efe6] [clip-path:polygon(0_0,100%_0,100%_100%,50%_86%,0_100%)]'
+          >
+            <span className='text-micro tracking-[0.3em]'>طلبك</span>
+            <motion.span key={count} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="font-['Amiri'] text-[26px] leading-none font-bold">
+              {count}
+            </motion.span>
+            <span className='text-micro tabular-nums'>{total}</span>
+          </motion.button>
+        )}
+      </AnimatePresence>
+      <nav className='flex gap-6 border-t-[3px] border-double border-[#161412] px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]'>
+        {NAV.map(({ label }, i) => (
+          <span key={label} className={cn("font-['Amiri'] text-[17px]", i === 0 ? 'font-bold underline decoration-2 underline-offset-4' : 'opacity-40')}>
+            {label}
+          </span>
+        ))}
+      </nav>
+    </div>
   ),
   sheet: {
     content: "bg-[#f3efe6] text-[#161412] font-['Cairo'] rounded-none",
@@ -601,14 +652,7 @@ function App() {
         ))}
       </main>
       <div className='fixed inset-x-0 bottom-0 z-30'>
-        <AnimatePresence>
-          {basket.count > 0 && (
-            <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }}>
-              <S.CartBar count={basket.count} total={basket.total} open={() => setCart(true)} />
-            </motion.div>
-          )}
-        </AnimatePresence>
-        <S.Nav />
+        <S.Dock count={basket.count} total={basket.total} open={() => setCart(true)} />
       </div>
       <ItemSheet S={S} item={item} onClose={() => setItem(null)} onAdd={(i, picks, qty) => (basket.add(i, picks, qty), setItem(null))} />
       <CartSheet S={S} open={cart} basket={basket} mode={mode} onClose={() => setCart(false)} onOrder={order} />

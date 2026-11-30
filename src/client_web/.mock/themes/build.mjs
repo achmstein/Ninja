@@ -13,11 +13,11 @@ const app = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="UTF-8
 const packed = Buffer.from(app, 'utf8').toString('base64')
 
 const themes = [
-  ['classic', 'Classic', 'Clean and familiar, like the ordering apps: list rows, photo on the side, underlined tabs.'],
-  ['noir', 'Noir', 'Dark and gold: serif names, photos in arches, thin gold rules. For a premium or evening place.'],
-  ['pop', 'Pop', 'Bold and fun: thick black lines, hard shadows, loud colours, a big display font.'],
-  ['soft', 'Soft', 'Warm pastels and round shapes: a tinted panel per section, round photos, a floating tab bar.'],
-  ['editorial', 'Editorial', 'A printed menu: masthead, numbered sections, big serif type, dotted price leaders.'],
+  ['classic', 'Classic', 'Clean and familiar, like the ordering apps: list rows, photo on the side, underlined tabs. Dock: a tab bar with the basket raised in its middle.'],
+  ['noir', 'Noir', 'Dark and gold: serif names, photos in arches, thin gold rules. Dock: a slim floating capsule, the basket a gold diamond that opens into the total.'],
+  ['pop', 'Pop', 'Bold and fun: thick black lines, hard shadows, loud colours, a big display font. Dock: a sticker toolbar and a tilted pink basket block that wiggles when you add.'],
+  ['soft', 'Soft', 'Warm pastels and round shapes: a tinted panel per section, round photos. Dock: a dark pill of tabs and a round bubble that grows into the basket total.'],
+  ['editorial', 'Editorial', 'A printed menu: masthead, numbered sections, big serif type, dotted price leaders. Dock: words over a double rule, the basket a black order slip standing on it.'],
 ]
 
 const page = `<!doctype html>
