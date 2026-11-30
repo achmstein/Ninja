@@ -10,6 +10,7 @@ import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/brand/brand_fonts.dart';
 import 'l10n/app_localizations.dart';
+import 'app/realtime.dart';
 import 'app/router/app_router.dart';
 import 'core/auth/auth_service.dart';
 import 'core/brand/brand_provider.dart';
@@ -30,7 +31,6 @@ import 'core/ui/island.dart';
 import 'features/cart/application/cart_service.dart';
 import 'features/cart/widgets/tray_flights.dart';
 import 'features/menu/providers/favorites_provider.dart';
-import 'features/menu/data/menu_repository.dart';
 import 'features/notifications/data/notification_repository.dart';
 import 'features/bills/data/bills_repository.dart';
 import 'features/orders/data/order_repository.dart';
@@ -85,7 +85,7 @@ class NinjaApp extends ConsumerStatefulWidget {
 
 class _NinjaAppState extends ConsumerState<NinjaApp>
     with WidgetsBindingObserver {
-  final List<StreamSubscription<dynamic>> _signalRSubscriptions = [];
+  late final _realtime = CustomerRealtime(ref);
   bool _wasAuthenticated = false;
 
   @override
@@ -146,7 +146,7 @@ class _NinjaAppState extends ConsumerState<NinjaApp>
 
       final authState = ref.read(authServiceProvider);
       if (authState.isAuthenticated) {
-        _connectSignalR();
+        _realtime.connect();
         _wasAuthenticated = true;
         // Start session notification listener — it will eagerly fetch
         // sessions and show the notification if one is already active.
@@ -187,12 +187,7 @@ class _NinjaAppState extends ConsumerState<NinjaApp>
     }
   }
 
-  void _cancelSignalRSubscriptions() {
-    for (final sub in _signalRSubscriptions) {
-      sub.cancel();
-    }
-    _signalRSubscriptions.clear();
-  }
+  void _cancelSignalRSubscriptions() => _realtime.cancel();
 
   void _registerForNotifications() {
     final lang = ref.read(localeProvider).languageCode;
@@ -210,47 +205,6 @@ class _NinjaAppState extends ConsumerState<NinjaApp>
         preferredLanguage: lang,
       );
     });
-  }
-
-  void _connectSignalR() {
-    final signalR = ref.read(signalRServiceProvider);
-    signalR.connect();
-
-    _signalRSubscriptions.add(
-      signalR.onRoomStatusChanged.listen((_) {
-        final branchId = ref.read(selectedBranchIdProvider);
-        if (branchId != null) ref.invalidate(placesProvider(branchId));
-        ref.read(myStaysProvider.notifier).refresh();
-        ref.read(myReservationsProvider.notifier).refresh();
-        ref.read(myBillsProvider.notifier).refresh();
-        ref.invalidate(roomAvailabilitySubscriptionProvider);
-        WidgetsBinding.instance.ensureVisualUpdate();
-      }),
-    );
-    _signalRSubscriptions.add(
-      signalR.onOrderStatusChanged.listen((_) {
-        ref.read(ordersProvider.notifier).refresh();
-        ref.read(myBillsProvider.notifier).refresh();
-        WidgetsBinding.instance.ensureVisualUpdate();
-      }),
-    );
-    _signalRSubscriptions.add(
-      signalR.onBranchSettingsChanged.listen((_) async {
-        // The brand is edited on the same admin page as the branch settings
-        unawaited(ref.read(brandProvider.notifier).refresh());
-        await ref.read(branchProvider.notifier).refreshSilently();
-        WidgetsBinding.instance.ensureVisualUpdate();
-      }),
-    );
-    _signalRSubscriptions.add(
-      signalR.onCatalogChanged.listen((_) {
-        // An item went sold out (or came back) at the till: drop every
-        // cached menu (all locales and branches) so the open screen refetches
-        ref.invalidate(groupedMenuItemsProvider);
-        ref.invalidate(topMenuItemsProvider);
-        WidgetsBinding.instance.ensureVisualUpdate();
-      }),
-    );
   }
 
   @override
@@ -272,7 +226,7 @@ class _NinjaAppState extends ConsumerState<NinjaApp>
           FirebaseCrashlytics.instance.setUserIdentifier(authState.userId!);
         }
       } catch (_) {}
-      _connectSignalR();
+      _realtime.connect();
       _registerForNotifications();
       ref.read(sessionNotificationServiceProvider).startListening();
       ref.read(deliveryCardServiceProvider).startListening();

@@ -8,13 +8,12 @@ import 'package:ninja_app_core/brand/brand_provider.dart';
 import 'app/router/navigator_key.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'package:ninja_app_core/providers/locale_provider.dart';
+import 'app/realtime.dart';
 import 'app/router/app_router.dart';
 import 'package:ninja_app_core/network/network_status.dart';
-import 'package:ninja_app_core/services/chime_service.dart';
 import 'core/services/push_service.dart';
 import 'core/services/signalr_service.dart';
 import 'package:ninja_app_core/services/update_service.dart';
-import 'core/widgets/rider_toast.dart';
 import 'l10n/app_localizations.dart';
 import 'package:ninja_app_core/theme/app_theme.dart';
 import 'core/auth/auth_service.dart';
@@ -29,7 +28,7 @@ class NinjaRiderApp extends ConsumerStatefulWidget {
 }
 
 class _NinjaRiderAppState extends ConsumerState<NinjaRiderApp> with WidgetsBindingObserver {
-  final List<StreamSubscription<Object?>> _subscriptions = [];
+  late final _realtime = RiderRealtime(ref, rootNavigatorKey);
 
   @override
   void initState() {
@@ -47,7 +46,7 @@ class _NinjaRiderAppState extends ConsumerState<NinjaRiderApp> with WidgetsBindi
     // registration, and where they stand on duty
     ref.listenManual(authServiceProvider, (previous, next) {
       if (previous != null && !previous.isAuthenticated && next.isAuthenticated) {
-        _connect();
+        _realtime.connect();
         ref.read(branchProvider.notifier).loadBranches();
       }
     });
@@ -78,9 +77,7 @@ class _NinjaRiderAppState extends ConsumerState<NinjaRiderApp> with WidgetsBindi
 
   @override
   void dispose() {
-    for (final sub in _subscriptions) {
-      sub.cancel();
-    }
+    _realtime.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -112,75 +109,9 @@ class _NinjaRiderAppState extends ConsumerState<NinjaRiderApp> with WidgetsBindi
     unawaited(updates.start());
 
     if (ref.read(authServiceProvider).isAuthenticated) {
-      _connect();
+      _realtime.connect();
       unawaited(ref.read(branchProvider.notifier).loadBranches());
     }
-  }
-
-  void _refresh() => ref.read(deliveriesProvider.notifier).refresh();
-
-  void _toast(RiderToastType type, String Function(AppLocalizations l10n) message) {
-    final context = rootNavigatorKey.currentContext;
-    if (context == null || !context.mounted) return;
-    showRiderToast(context, type, message(AppLocalizations.of(context)!));
-  }
-
-  /// The hub, the pushes and the duty switch, wired to the list
-  void _connect() {
-    final signalR = ref.read(signalRServiceProvider);
-    signalR.connect();
-    ref.read(dutyProvider.notifier).resume();
-
-    for (final sub in _subscriptions) {
-      sub.cancel();
-    }
-    _subscriptions.clear();
-
-    // A delivery given, taken back or moved on: the list refetches. The push
-    // says it out loud when the app is open; the hub only refreshes, so a
-    // delivery is never rung twice.
-    _subscriptions.add(signalR.onDeliveryChanged.listen((_) => _refresh()));
-    _subscriptions.add(
-      signalR.onBranchSettingsChanged.listen((_) {
-        ref.read(branchProvider.notifier).refresh();
-        ref.read(brandProvider.notifier).refresh();
-      }),
-    );
-    _subscriptions.add(
-      signalR.onReconnected.listen((_) {
-        networkStatus.reportSuccess();
-        _refresh();
-        ref.read(branchProvider.notifier).refresh();
-      }),
-    );
-
-    final push = ref.read(pushServiceProvider);
-    _subscriptions.add(
-      push.events.listen((event) {
-        _refresh();
-        if (event.opened) {
-          // Tapped in the shade: the list, with that delivery brought into view.
-          // Through the router, which exists even before any screen is mounted
-          // (a tap that opened the app from cold)
-          if (event.orderId > 0) ref.read(focusedDeliveryProvider.notifier).focus(event.orderId);
-          ref.read(routerProvider).go('/');
-          return;
-        }
-        if (event.type == 'delivery_assigned') {
-          ref.read(chimeServiceProvider).play(times: 2);
-          _toast(RiderToastType.info, (l10n) => l10n.newDelivery(event.orderId));
-        } else if (event.type == 'delivery_ready') {
-          ref.read(chimeServiceProvider).play();
-          _toast(RiderToastType.success, (l10n) => l10n.deliveryReady(event.orderId));
-        } else if (event.type == 'customer_coming') {
-          ref.read(chimeServiceProvider).play();
-          _toast(RiderToastType.success, (l10n) => l10n.customerComingFor(event.orderId));
-        } else if (event.type == 'delivery_unassigned') {
-          _toast(RiderToastType.warning, (l10n) => l10n.deliveryTakenBack(event.orderId));
-        }
-      }),
-    );
-    push.register();
   }
 
   @override
