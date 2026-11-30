@@ -43,11 +43,19 @@ public static class CatalogMappers
     /// </summary>
     public static CatalogItemDto ToDto(this CatalogItem item, BranchItemOverride? branchOverride, IReadOnlySet<int> outOfStockOptionIds, string? baseUrl = null)
     {
+        // A required group with nothing left to pick: the item cannot be sold, whatever its own switch says
+        var nothingLeft = NothingLeftToChoose(item, outOfStockOptionIds);
+
         if (branchOverride == null)
-            return item.ToDto(baseUrl) with
+        {
+            var plain = item.ToDto(baseUrl);
+            return plain with
             {
+                IsAvailable = plain.IsAvailable && !nothingLeft,
+                IsOutOfStock = plain.IsOutOfStock || nothingLeft,
                 Customizations = item.Customizations.OrderBy(c => c.DisplayOrder).Select(c => c.ToDto(outOfStockOptionIds)).ToList()
             };
+        }
 
         // A branch overrides the switch and the price; the window is the item's
         var (price, offerPrice, isOnOffer, effectivePrice) = item.PriceAt(branchOverride, TenantClock.Now);
@@ -65,8 +73,8 @@ public static class CatalogMappers
             CatalogTypeName = item.CatalogType?.Name ?? new LocalizedText(),
             // A branch can only restrict: a global sold-out always wins, and a
             // stock-out is a restriction Inventory applies on top of the manual switch
-            IsAvailable = item.IsAvailable && branchOverride.IsAvailable && !branchOverride.IsOutOfStock,
-            IsOutOfStock = branchOverride.IsOutOfStock,
+            IsAvailable = item.IsAvailable && branchOverride.IsAvailable && !branchOverride.IsOutOfStock && !nothingLeft,
+            IsOutOfStock = branchOverride.IsOutOfStock || nothingLeft,
             IsOnOffer = isOnOffer,
             OfferPrice = offerPrice,
             EffectivePrice = effectivePrice,
@@ -81,6 +89,15 @@ public static class CatalogMappers
             Base = new CatalogItemBaseDto(item.Price, item.OfferPrice, item.IsOnOffer, item.IsAvailable, item.OfferWeekdays, Clock(item.OfferFrom), Clock(item.OfferTo))
         };
     }
+
+    /// <summary>
+    /// Whether a group the customer must pick from has every option out of
+    /// stock at the branch (every milkshake flavour gone): there is no way
+    /// left to order the item, so the menu shows it as out.
+    /// </summary>
+    public static bool NothingLeftToChoose(CatalogItem item, IReadOnlySet<int> outOfStockOptionIds)
+        => outOfStockOptionIds.Count > 0
+            && item.Customizations.Any(c => c.IsRequired && c.Options.Count > 0 && c.Options.All(o => outOfStockOptionIds.Contains(o.Id)));
 
     private static List<int> PairedIds(CatalogItem item)
         => item.Pairings.OrderBy(p => p.DisplayOrder).Select(p => p.PairedItemId).ToList();

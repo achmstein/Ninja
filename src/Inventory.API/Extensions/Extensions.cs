@@ -76,6 +76,7 @@ public static class Extensions
         services.AddScoped<IStockCountRepository, StockCountRepository>();
         services.AddScoped<Ninja.Inventory.Domain.AggregatesModel.TransferAggregate.ITransferRepository, TransferRepository>();
         services.AddScoped<IStockLedger, StockLedger>();
+        services.AddScoped<IMenuStockStatusService, MenuStockStatusService>();
         services.AddScoped<IStockPostingService, StockPostingService>();
         services.AddScoped<IRequestManager, RequestManager>();
         services.AddScoped<IInventoryQueries, InventoryQueries>();

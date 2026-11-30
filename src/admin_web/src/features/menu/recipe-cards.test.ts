@@ -165,6 +165,24 @@ describe('compile', () => {
     })
   })
 
+  it('deducts every add-on a sale carries when one card serves several of them', () => {
+    const draft = compile(
+      state([
+        ingredient({
+          item: by(['extras'], { '21': WHIPPED, '22': CARAMEL }),
+          amount: by(['extras'], { '21': '10', '22': '15' }),
+        }),
+      ]),
+      menu
+    )
+
+    expect(deducts(draft, ['11', '31', '21'])).toEqual({ [WHIPPED]: 10 })
+    expect(deducts(draft, ['11', '31', '21', '22'])).toEqual({
+      [WHIPPED]: 10,
+      [CARAMEL]: 15,
+    })
+  })
+
   it('sizes an add-on without deducting it for a sale that skipped it', () => {
     const draft = compile(
       state([

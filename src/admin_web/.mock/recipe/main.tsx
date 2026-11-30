@@ -1,5 +1,6 @@
-// The recipe summary as the admin draws it, over Cove's recipes: the Milkshake (a flavour and
-// extras), the Espresso (a size that swaps the coffee and the cup) and the Latte (extras only).
+// The recipe summary as the admin draws it: Chillax's Turkish coffee (the bag by roast and spice,
+// the amount by size; an example, Chillax has no recipe saved), and Cove's Milkshake (a flavour and
+// extras), Espresso (a size that swaps the coffee and the cup) and Latte (extras only).
 // Not part of the app; built to one HTML file by build.mjs.
 import { useState } from 'react'
 import ReactDOM from 'react-dom/client'
@@ -32,13 +33,90 @@ const STOCK: Record<number, { name: Two; unit: string }> = {
   3: { name: ['8 oz Cup', 'كوب 8 أونص'], unit: 'pcs' },
   4: { name: ['12 oz Cup', 'كوب 12 أونص'], unit: 'pcs' },
   5: { name: ['Vanilla Syrup', 'سيرب فانيليا'], unit: 'ml' },
+  151: { name: ['Turkish Coffee Light Plain', 'بن تركي فاتح ساده'], unit: 'g' },
+  152: { name: ['Turkish Coffee Light Spiced', 'بن تركي فاتح محوج'], unit: 'g' },
+  153: { name: ['Turkish Coffee Medium Plain', 'بن تركي وسط ساده'], unit: 'g' },
+  154: { name: ['Turkish Coffee Medium Spiced', 'بن تركي وسط محوج'], unit: 'g' },
+  155: { name: ['Turkish Coffee Dark Plain', 'بن تركي غامق ساده'], unit: 'g' },
+  156: { name: ['Turkish Coffee Dark Spiced', 'بن تركي غامق محوج'], unit: 'g' },
+  160: { name: ['Sugar', 'سكر'], unit: 'g' },
 }
 
-type GroupSpec = { name: Two; multi?: boolean; options: Array<[id: number, name: Two]> }
+type GroupSpec = { name: Two; multi?: boolean; options: Array<[id: number, name: Two, isDefault?: boolean]> }
 type Line = [slot: number, stock: number, quantity: number, options?: number[], none?: boolean]
 type Item = { name: Two; groups: GroupSpec[]; lines: Line[] }
 
 const ITEMS: Item[] = [
+  {
+    name: ['Turkish Coffee (Chillax)', 'قهوة تركي (Chillax)'],
+    groups: [
+      {
+        name: ['Roasting', 'التحميص'],
+        options: [
+          [291, ['Light', 'فاتح']],
+          [292, ['Medium', 'وسط'], true],
+          [293, ['Dark', 'غامق']],
+        ],
+      },
+      {
+        name: ['Tahwiga', 'التحويجة'],
+        options: [
+          [294, ['Plain', 'سادة'], true],
+          [295, ['Spiced', 'محوج']],
+        ],
+      },
+      {
+        name: ['Sugar Level', 'السكر'],
+        options: [
+          [296, ['Plain', 'سادة']],
+          [297, ['Light Sugar', 'على الريحة']],
+          [298, ['Medium Sugar', 'مضبوط'], true],
+          [299, ['Sweet', 'زيادة']],
+          [300, ['Extra Sweet', 'مانو']],
+        ],
+      },
+      {
+        name: ['Cup', 'الكوباية'],
+        options: [
+          [301, ['Cup', 'كوباية'], true],
+          [302, ['Finjan', 'فنجان']],
+        ],
+      },
+      {
+        name: ['Size', 'الحجم'],
+        options: [
+          [303, ['Single', 'سنجل'], true],
+          [304, ['Double', 'دبل']],
+        ],
+      },
+    ],
+    lines: [
+      [1, 153, 7],
+      [1, 151, 7, [291, 294, 303]],
+      [1, 151, 14, [291, 294, 304]],
+      [1, 152, 7, [291, 295, 303]],
+      [1, 152, 14, [291, 295, 304]],
+      [1, 153, 7, [292, 294, 303]],
+      [1, 153, 14, [292, 294, 304]],
+      [1, 154, 7, [292, 295, 303]],
+      [1, 154, 14, [292, 295, 304]],
+      [1, 155, 7, [293, 294, 303]],
+      [1, 155, 14, [293, 294, 304]],
+      [1, 156, 7, [293, 295, 303]],
+      [1, 156, 14, [293, 295, 304]],
+      [2, 160, 7],
+      [2, 160, 0, [296, 303], true],
+      [2, 160, 0, [296, 304], true],
+      [2, 160, 3, [297, 303]],
+      [2, 160, 6, [297, 304]],
+      [2, 160, 7, [298, 303]],
+      [2, 160, 14, [298, 304]],
+      [2, 160, 10, [299, 303]],
+      [2, 160, 20, [299, 304]],
+      [2, 160, 14, [300, 303]],
+      [2, 160, 28, [300, 304]],
+    ],
+  },
   {
     name: ['Milkshake', 'ميلك شيك'],
     groups: [
@@ -157,8 +235,8 @@ function Page() {
     label: pick(g.name),
     allowMultiple: !!g.multi,
     isRequired: !g.multi,
-    options: g.options.map(([id, name], index) => {
-      const option = { id: String(id), label: pick(name), names: name, groupIndex, index, isDefault: false }
+    options: g.options.map(([id, name, isDefault = false], index) => {
+      const option = { id: String(id), label: pick(name), names: name, groupIndex, index, isDefault }
       byId.set(option.id, option)
       return option
     }),

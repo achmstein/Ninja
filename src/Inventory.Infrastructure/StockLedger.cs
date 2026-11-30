@@ -102,6 +102,20 @@ public class StockLedger(InventoryContext context) : IStockLedger
         return known;
     }
 
+    public async Task<HashSet<int>> GetEverMovedAsync(int branchId, IEnumerable<int> stockItemIds)
+    {
+        var ids = stockItemIds.Distinct().ToList();
+
+        var moved = await context.StockMovements
+            .AsNoTracking()
+            .Where(m => m.BranchId == branchId && ids.Contains(m.StockItemId))
+            .Select(m => m.StockItemId)
+            .Distinct()
+            .ToListAsync();
+
+        return moved.ToHashSet();
+    }
+
     public async Task<Dictionary<int, DateTime>> GetLastCountedAtAsync(int branchId, IEnumerable<int> stockItemIds)
     {
         var ids = stockItemIds.Distinct().ToList();

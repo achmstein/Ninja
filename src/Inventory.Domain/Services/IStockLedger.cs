@@ -46,6 +46,9 @@ public interface IStockLedger
     /// <summary>The branch's current on-hand figures for these items (0 when never moved).</summary>
     Task<Dictionary<int, decimal>> GetOnHandAsync(int branchId, IEnumerable<int> stockItemIds);
 
+    /// <summary>Which of these items the branch has ever had a movement of: received, counted, sold.</summary>
+    Task<HashSet<int>> GetEverMovedAsync(int branchId, IEnumerable<int> stockItemIds);
+
     Task SetReorderLevelAsync(int branchId, int stockItemId, decimal? reorderLevel);
 
     /// <summary>When each of these items was last counted at the branch; absent when never.</summary>

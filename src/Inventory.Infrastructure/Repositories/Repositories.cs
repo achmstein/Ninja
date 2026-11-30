@@ -33,18 +33,12 @@ public class RecipeRepository(InventoryContext context) : IRecipeRepository
         return context.Recipes.Where(r => list.Contains(r.CatalogItemId)).ToListAsync();
     }
 
-    public Task<List<Recipe>> GetUsingAsync(IEnumerable<int> stockItemIds)
-        => GetUsingAsync(stockItemIds, optionLines: false);
-
-    public Task<List<Recipe>> GetUsingInOptionsAsync(IEnumerable<int> stockItemIds)
-        => GetUsingAsync(stockItemIds, optionLines: true);
-
-    private async Task<List<Recipe>> GetUsingAsync(IEnumerable<int> stockItemIds, bool optionLines)
+    public async Task<List<Recipe>> GetUsingAsync(IEnumerable<int> stockItemIds)
     {
         var list = stockItemIds.Distinct().ToList();
 
         var catalogItemIds = await context.RecipeLines
-            .Where(l => (optionLines ? l.OptionIds.Count > 0 : l.OptionIds.Count == 0) && list.Contains(l.StockItemId))
+            .Where(l => !l.IsNone && list.Contains(l.StockItemId))
             .Select(l => EF.Property<int>(l, "CatalogItemId"))
             .Distinct()
             .ToListAsync();

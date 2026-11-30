@@ -83,9 +83,9 @@ function cellFor(spec: IngredientSpec, choice: Choice): Cell {
  * The answers compiled into slots. An ingredient split by groups K gets an
  * override for every combination over K and, as the slot's default, the
  * combination the till sends when nothing is touched. An add-on group
- * contributes only the choices the ingredient is deducted for: a sale may
- * carry several of its options at once, and a "nothing" override for a
- * sibling would tie with the add-on's own and win by order.
+ * contributes only the choices the ingredient is deducted for, each in a
+ * slot of its own: a sale may carry several of its options at once, and
+ * within one slot they would tie and only one would be deducted.
  */
 export function compile(state: BuilderState, menu: MenuOptions): RecipeDraft {
   const slots: SlotDraft[] = []
@@ -125,6 +125,32 @@ export function compile(state: BuilderState, menu: MenuOptions): RecipeDraft {
     // A slot without a default is named by the first item its cells mention
     const anchor = Object.values(spec.item.cells).find((v) => v) ?? null
     if (!base.present && !anchor) continue
+
+    // A sale can carry several add-ons at once, and a slot deducts one line:
+    // two add-ons sharing a slot would tie, and only the first would come off
+    // the shelf. So each add-on choice gets a slot of its own.
+    if (addOns) {
+      const addOnIds = new Set(keyGroups.filter((g) => g.allowMultiple).flatMap((g) => g.options.map((o) => o.id)))
+      const perAddOn = new Map<string, OverrideDraft[]>()
+      for (const override of overrides) {
+        const key = optionSetKey(override.optionIds.filter((id) => addOnIds.has(id)))
+        perAddOn.set(key, [...(perAddOn.get(key) ?? []), override])
+      }
+      let first = true
+      for (const rules of perAddOn.values()) {
+        slots.push({
+          key: first ? spec.key : draftKey(),
+          stockItemId: rules[0].stockItemId ?? anchor,
+          quantity: '',
+          hasDefault: false,
+          groupIds: keyGroups.map((g) => g.id),
+          overrides: rules,
+        })
+        first = false
+      }
+      continue
+    }
+
     slots.push({
       key: spec.key,
       stockItemId: base.item ?? anchor,

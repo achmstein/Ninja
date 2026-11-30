@@ -1,4 +1,5 @@
 #nullable enable
+using Ninja.Inventory.API.Application.Services;
 using Ninja.Inventory.Infrastructure.Idempotency;
 
 namespace Ninja.Inventory.API.Application.Commands;
@@ -52,7 +53,8 @@ public record SetRecipeCommand(int CatalogItemId, IReadOnlyList<RecipeLineInput>
 
 public class SetRecipeCommandHandler(
     IStockItemRepository stockItems,
-    IRecipeRepository recipes) : IRequestHandler<SetRecipeCommand, bool>
+    IRecipeRepository recipes,
+    IMenuStockStatusService menuStock) : IRequestHandler<SetRecipeCommand, bool>
 {
     public async Task<bool> Handle(SetRecipeCommand command, CancellationToken cancellationToken)
     {
@@ -68,12 +70,18 @@ public class SetRecipeCommandHandler(
 
         var recipe = await recipes.GetAsync(command.CatalogItemId);
 
+        // The choices the old lines spoke for: one the new recipe no longer names is in stock again
+        List<int> before = recipe is null ? [] : MenuStockRules.OptionIngredients([recipe]).Keys.ToList();
+
         if (recipe is null)
             recipes.Add(new Recipe(command.CatalogItemId, lines));
         else
             recipe.SetLines(lines);
 
         await recipes.UnitOfWork.SaveEntitiesAsync(cancellationToken);
+
+        // The menu's answer follows the recipe: an item that was out for an ingredient it no longer uses is back
+        await menuStock.RefreshAsync([command.CatalogItemId], before);
         return true;
     }
 }
@@ -81,7 +89,7 @@ public class SetRecipeCommandHandler(
 /// <summary>Stop tracking a menu item. Its stock items and their history stay.</summary>
 public record RemoveRecipeCommand(int CatalogItemId) : IRequest<bool>;
 
-public class RemoveRecipeCommandHandler(IRecipeRepository recipes) : IRequestHandler<RemoveRecipeCommand, bool>
+public class RemoveRecipeCommandHandler(IRecipeRepository recipes, IMenuStockStatusService menuStock) : IRequestHandler<RemoveRecipeCommand, bool>
 {
     public async Task<bool> Handle(RemoveRecipeCommand command, CancellationToken cancellationToken)
     {
@@ -90,8 +98,13 @@ public class RemoveRecipeCommandHandler(IRecipeRepository recipes) : IRequestHan
         if (recipe is null)
             return false;
 
+        var options = MenuStockRules.OptionIngredients([recipe]).Keys.ToList();
+
         recipes.Remove(recipe);
         await recipes.UnitOfWork.SaveEntitiesAsync(cancellationToken);
+
+        // Not tracked any more: nothing in the storeroom can keep it, or a choice of it, off the menu
+        await menuStock.RefreshAsync([command.CatalogItemId], options);
         return true;
     }
 }

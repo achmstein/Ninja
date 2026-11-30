@@ -11,9 +11,6 @@ public interface IRecipeRepository : IRepository<Recipe>
 
     Task<List<Recipe>> GetManyAsync(IEnumerable<int> catalogItemIds);
 
-    /// <summary>Every recipe whose base lines use any of these stock items.</summary>
+    /// <summary>Every recipe with a line, default or override, that uses any of these stock items.</summary>
     Task<List<Recipe>> GetUsingAsync(IEnumerable<int> stockItemIds);
-
-    /// <summary>Every recipe whose option lines use any of these stock items.</summary>
-    Task<List<Recipe>> GetUsingInOptionsAsync(IEnumerable<int> stockItemIds);
 }

@@ -1,4 +1,5 @@
 #nullable enable
+using Ninja.Inventory.API.Application.Services;
 using Ninja.Inventory.Infrastructure.Idempotency;
 
 namespace Ninja.Inventory.API.Application.Commands;
@@ -40,17 +41,30 @@ public record UpdateStockItemCommand(
     bool AutoSoldOut,
     bool IsActive) : IRequest<bool>;
 
-public class UpdateStockItemCommandHandler(IStockItemRepository stockItems) : IRequestHandler<UpdateStockItemCommand, bool>
+public class UpdateStockItemCommandHandler(
+    IStockItemRepository stockItems,
+    IRecipeRepository recipes,
+    IMenuStockStatusService menuStock) : IRequestHandler<UpdateStockItemCommand, bool>
 {
     public async Task<bool> Handle(UpdateStockItemCommand command, CancellationToken cancellationToken)
     {
         var item = await stockItems.GetAsync(command.Id)
             ?? throw new InventoryDomainException("Stock item not found.");
 
+        var switched = item.AutoSoldOut != command.AutoSoldOut;
+
         item.Update(command.Name, command.Unit, command.PackSize, command.PackName, command.AutoSoldOut);
         item.SetActive(command.IsActive);
 
         await stockItems.UnitOfWork.SaveEntitiesAsync(cancellationToken);
+
+        // The switch decides now, not the next time the shelf empties or fills
+        if (switched)
+        {
+            var affected = await recipes.GetUsingAsync([item.Id]);
+            await menuStock.RefreshAsync(affected.Select(r => r.CatalogItemId).ToList(), []);
+        }
+
         return true;
     }
 }
