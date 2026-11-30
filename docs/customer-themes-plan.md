@@ -1,0 +1,64 @@
+# Customer website themes
+
+**Goal.** A business picks a theme for its customer website (`client_web`) in admin. A theme can be
+a different *layout*, not only different colours: a grid menu or a story menu, a different cart, a
+different checkout. Every theme runs on the same rules (pricing, ordering, checkout gates, places,
+pay), so a theme is screens only, never a copy of the logic.
+
+**Decided by the owner (2026-11-30):** the customer website only (not the phone app, not the staff
+apps); layouts may differ, not just colours; the business owner picks. This lifts the
+2026-09-26 "Ninja is the only style" rule for the customer website: Ninja stays the default and
+the reference theme, and other themes come back on top of it.
+
+## How it is built
+
+- **A theme is a folder:** `client_web/src/themes/<key>/`. Its `index.ts` exports one `Theme`
+  object: its screens (one per slot below), its chrome (top bar, dock, page frame) and its tokens
+  (palette, type, radius, motion).
+- **Slots** are what a route draws. The route reads the data through the feature's hook and hands
+  it to `theme.screens.<slot>`. The menu already works this way (`useMenuData` +
+  `MenuScreen`); every route becomes like it.
+
+  | Slot | Route | Data hook |
+  |---|---|---|
+  | menu | `/` | `useMenuData` |
+  | item | `/item/$itemId` | item hook |
+  | cart / tray | dock | `useCart`, `usePlaceOrder` |
+  | bills | `/bills` | bills hook |
+  | places | `/places` | places hook |
+  | place link | `/p/$placeId`, `/l/$token` | place scan hook |
+  | pay | `/pay/...` | `usePay`, `useReceipt` |
+  | account, loyalty, stays, profile, settings | signed-in pages | their hooks |
+  | receipt | `/receipts/$ticketId` | `useReceipt` |
+
+- **A theme may leave a slot out.** A missing slot falls back to Ninja's, so a new theme can start
+  with the menu alone and grow.
+- **The rules stay where they are:** features' hooks and pure modules, web-core. A screen gets
+  plain data and callbacks; it does not call the server or decide a rule. The lint rule against
+  reaching into another feature's files keeps a theme on the public faces.
+- **Choosing:** the brand's theme `style` field (Tenant.API already stores it; its old values were
+  classic, minimal, bold, cozy and night) takes the theme keys instead, `ninja` by default. Admin's
+  Brand page gets a picker that previews each theme with the business's own menu. An unknown key
+  is Ninja.
+- **Checks:** a contract test renders every theme's every slot with the same fixture data; each
+  theme gets the smoke run; the rule tests stay as they are, since the rules are shared.
+
+## Stages
+
+1. **Foundation, no visible change.** The `Theme` type, the registry, `useTheme()` reading the
+   brand, the fallback to Ninja. Ninja's screens move under `themes/ninja`. Every route becomes
+   data hook + slot.
+2. **Split what still mixes logic and layout.** Routes that still hold rules in the page
+   (places, settings, profile, claim, account, loyalty, bills, pay) get their logic moved into
+   the feature's hook or module, with tests, before they become slots.
+3. **Choosing a theme.** Tenant.API accepts the theme keys (a release); admin's picker with
+   preview; the contract test.
+4. **The first new theme.** Mock-ups first, built from the real components with the real menu
+   (as the earlier customer mock-ups were), for the owner to pick a direction. Then its menu,
+   item and cart; the other slots fall back to Ninja until built.
+5. **More themes**, each one a folder.
+
+## Not in this plan
+
+- The phone app (client_app) and the staff apps keep their one look.
+- Merging the items in docs/visual-duplicates.md (a separate owner decision).
