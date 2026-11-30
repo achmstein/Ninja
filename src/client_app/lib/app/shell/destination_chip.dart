@@ -13,6 +13,7 @@ import '../../core/brand/brand_provider.dart';
 import '../../core/providers/branch_provider.dart';
 import '../../features/pay/models/pay.dart';
 import '../../features/pay/widgets/pay_sheet.dart';
+import '../../features/places/models/place.dart' show PlaceKindIcon;
 
 /// Standing reminder of where the order is going, mirroring the web client's
 /// top-bar chip.

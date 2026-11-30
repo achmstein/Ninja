@@ -135,7 +135,7 @@ class _PlacesScreenState extends ConsumerState<PlacesScreen> with WidgetsBinding
       return NinjaPage(title: l10n.rooms, children: const [SizedBox.shrink()]);
     }
     final roomsAsync = ref.watch(placesProvider(branchId));
-    final stay = ref.watch(myStaysProvider).value?.where((s) => s.status == StayStatus.active).firstOrNull;
+    final stay = ref.watch(myStaysProvider).value?.where((s) => s.status == StayStatus.running).firstOrNull;
     // The customer's open reservation, once the list has answered; until then none, so the places show rather than wait on it
     final reservedSession = openReservationOf(ref.watch(myReservationsProvider).value ?? const []);
     final reservationsEnabled = ref.watch(featuresProvider).reservations && (ref.watch(branchProvider).selectedBranch?.isReservationsEnabled ?? true);

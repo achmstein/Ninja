@@ -24,6 +24,7 @@ import '../../features/pay/widgets/pay_order_sheet.dart';
 import 'dock_bill_parts.dart';
 import '../../features/bills/providers/forming_orders_provider.dart';
 import '../../features/cart/widgets/order_stage_word.dart';
+import '../../features/places/models/place.dart' show PlaceKindIcon;
 
 /// Whether the dock has a row to show: a bill running or forming, an order
 /// on its way, or the table or room the customer is at

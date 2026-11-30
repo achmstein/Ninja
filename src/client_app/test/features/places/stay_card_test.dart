@@ -18,14 +18,14 @@ const _options = [
   RateOption(code: 'multi', name: LocalizedText(en: 'Multi'), hourlyRate: 80),
 ];
 
-Stay _stay({StayStatus status = StayStatus.completed, bool started = true}) => Stay(
+Stay _stay({StayStatus status = StayStatus.ended, bool started = true}) => Stay(
       id: 1,
       placeId: 4,
       placeName: const LocalizedText(en: 'Room 1'),
       options: _options,
       createdAt: DateTime(2026, 10, 1, 19),
       startedAt: started ? DateTime(2026, 10, 1, 19) : null,
-      endTime: started ? DateTime(2026, 10, 1, 20, 25) : null,
+      endedAt: started ? DateTime(2026, 10, 1, 20, 25) : null,
       totalCost: started ? 95 : null,
       status: status,
       customerId: 'me',

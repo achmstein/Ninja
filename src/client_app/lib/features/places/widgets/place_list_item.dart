@@ -76,7 +76,7 @@ class PlaceListItem extends ConsumerWidget {
                             Container(width: 6, height: 6, decoration: BoxDecoration(color: free ? NinjaColors.success : statusColor, shape: BoxShape.circle)),
                             const SizedBox(width: 6),
                             Text(
-                              placeStatusLabel(context, room.displayStatus),
+                              placeStatusLabel(context, room.status),
                               style: context.localeText(theme.typography.caption.copyWith(fontWeight: FontWeight.w700, color: statusColor)),
                             ),
                           ],
@@ -166,11 +166,11 @@ class PlaceListItem extends ConsumerWidget {
 }
 
 /// The colour a place's status is said in, as its pill has it
-Color placeStatusColor(Place room, bool canReserve, NinjaColors colors) => switch (room.displayStatus) {
+Color placeStatusColor(Place room, bool canReserve, NinjaColors colors) => switch (room.status) {
       PlaceStatus.available => canReserve ? NinjaColors.success : colors.mutedForeground,
       PlaceStatus.occupied => colors.destructive,
-      PlaceStatus.reserved => NinjaColors.warning,
-      PlaceStatus.maintenance => colors.mutedForeground,
+      PlaceStatus.held => NinjaColors.warning,
+      PlaceStatus.outOfService => colors.mutedForeground,
     };
 
 /// A place's status in words
@@ -179,7 +179,7 @@ String placeStatusLabel(BuildContext context, PlaceStatus status) {
   return switch (status) {
     PlaceStatus.available => l10n.available,
     PlaceStatus.occupied => l10n.occupied,
-    PlaceStatus.reserved => l10n.reserved,
-    PlaceStatus.maintenance => l10n.maintenance,
+    PlaceStatus.held => l10n.reserved,
+    PlaceStatus.outOfService => l10n.maintenance,
   };
 }

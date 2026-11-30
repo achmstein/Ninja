@@ -76,7 +76,7 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> with TickerProvider
     // also covers a session a cashier starts for a walk-in.
     ref.listenManual(myStaysProvider, (_, next) {
       final inRoom = next.whenOrNull(
-            data: (sessions) => sessions.any((s) => s.status == StayStatus.active),
+            data: (sessions) => sessions.any((s) => s.status == StayStatus.running),
           ) ??
           false;
       if (inRoom && ref.read(currentPlaceProvider) != null) {

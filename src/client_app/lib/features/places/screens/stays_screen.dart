@@ -133,7 +133,7 @@ class _StayCardState extends ConsumerState<StayCard> {
   void initState() {
     super.initState();
     // Ticks while the stay runs, so its length moves
-    if (widget.stay.status == StayStatus.active) {
+    if (widget.stay.status == StayStatus.running) {
       _tick = Timer.periodic(const Duration(seconds: 1), (_) {
         if (mounted) setState(() {});
       });
@@ -149,7 +149,7 @@ class _StayCardState extends ConsumerState<StayCard> {
   @override
   Widget build(BuildContext context) {
     final stay = widget.stay;
-    final active = stay.status == StayStatus.active;
+    final active = stay.status == StayStatus.running;
     final theme = context.theme;
     final face = Builder(builder: (context) => _face(context, stay, active));
     return active
@@ -175,7 +175,7 @@ class _StayCardState extends ConsumerState<StayCard> {
     Color colorOf(String code) => stay.optionIndex(code) > 0 ? NinjaColors.otherRate : (active ? c.foreground : c.primary);
     final start = stay.startedAt ?? stay.createdAt;
     // A stay cancelled before its clock started has no length to show
-    final duration = stay.startedAt != null ? durationOf(stay.startedAt!, stay.endTime) : null;
+    final duration = stay.startedAt != null ? durationOf(stay.startedAt!, stay.endedAt) : null;
     final segments = stay.segments;
     final caption = context.localeText(theme.typography.caption.copyWith(color: c.mutedForeground));
     // Who played with you: the owner first, then in the order they joined
@@ -237,7 +237,7 @@ class _StayCardState extends ConsumerState<StayCard> {
                           const SizedBox(width: 4),
                           Flexible(
                             child: Text(
-                              '${timeOf(start)}${stay.endTime != null ? ' – ${timeOf(stay.endTime!)}' : ''}',
+                              '${timeOf(start)}${stay.endedAt != null ? ' – ${timeOf(stay.endedAt!)}' : ''}',
                               style: caption.copyWith(fontFeatures: NinjaTypography.tabular),
                             ),
                           ),

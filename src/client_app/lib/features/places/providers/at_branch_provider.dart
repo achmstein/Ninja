@@ -11,7 +11,7 @@ import 'place_providers.dart';
 final atBranchProvider = Provider<bool>((ref) {
   final openBill = ref.watch(myBillsProvider).value?.any((b) => b.isOpen) ?? false;
   final hold = openReservationOf(ref.watch(myReservationsProvider).value ?? const []) != null;
-  final stay = ref.watch(myStaysProvider).value?.any((s) => s.status == StayStatus.active) ?? false;
+  final stay = ref.watch(myStaysProvider).value?.any((s) => s.status == StayStatus.running) ?? false;
   final scanned = ref.watch(activePlaceProvider) != null;
   return openBill || hold || stay || scanned;
 });

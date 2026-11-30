@@ -35,7 +35,7 @@ class PlaceMeta extends ConsumerWidget {
             child: Container(width: 6, height: 6, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
           ),
         ),
-        TextSpan(text: placeStatusLabel(context, room.displayStatus), style: TextStyle(fontWeight: FontWeight.w600, color: color)),
+        TextSpan(text: placeStatusLabel(context, room.status), style: TextStyle(fontWeight: FontWeight.w600, color: color)),
         if (rate.isNotEmpty) TextSpan(text: ' · $rate'),
       ]),
       maxLines: 1,
@@ -107,7 +107,7 @@ class PlaceRow extends ConsumerWidget {
                 BookToggle(open: open, size: 32, fill: c.slab, ink: c.slabInk)
               else
                 Text(
-                  placeStatusLabel(context, room.displayStatus),
+                  placeStatusLabel(context, room.status),
                   style: context.localeText(theme.typography.caption.copyWith(fontWeight: FontWeight.w600, color: statusColor)),
                 ),
             ],

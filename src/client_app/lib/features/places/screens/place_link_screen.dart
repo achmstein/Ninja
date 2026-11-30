@@ -188,7 +188,7 @@ class _PlaceLinkScreenState extends ConsumerState<PlaceLinkScreen> {
     }
 
     // The stack says whether this place may be reserved; the business's bookings switch says whether any may
-    final available = scan.canReserve && ref.watch(featuresProvider).reservations && scan.displayStatus == PlaceStatus.available;
+    final available = scan.canReserve && ref.watch(featuresProvider).reservations && scan.status == PlaceStatus.available;
 
     return Scaffold(
       appBar: AppBar(

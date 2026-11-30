@@ -177,7 +177,7 @@ class OrderDestination {
 final orderDestinationProvider = Provider<OrderDestination?>((ref) {
   final activeSession = ref.watch(myStaysProvider).whenOrNull(
         data: (sessions) => sessions
-            .where((s) => s.status == StayStatus.active)
+            .where((s) => s.status == StayStatus.running)
             .firstOrNull,
       );
 

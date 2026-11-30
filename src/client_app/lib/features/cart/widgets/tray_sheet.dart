@@ -22,6 +22,7 @@ import 'tray_model.dart';
 import 'tray_seats.dart';
 import 'tray_motion.dart';
 import 'tray_parts.dart';
+import '../../places/models/place.dart' show PlaceKindIcon;
 
 /// The order, open: its lines, the one suggestion, the note, the code and
 /// the points, and where it goes. Set in the slab's inks.

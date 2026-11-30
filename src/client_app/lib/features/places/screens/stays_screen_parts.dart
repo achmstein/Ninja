@@ -108,9 +108,9 @@ class StatusChip extends StatelessWidget {
       );
     }
     return switch (stay.status) {
-      StayStatus.active => chip(l10n.statusActive, NinjaColors.successSolid.withValues(alpha: 0.15), NinjaColors.successSolid, dot: true),
+      StayStatus.running => chip(l10n.statusActive, NinjaColors.successSolid.withValues(alpha: 0.15), NinjaColors.successSolid, dot: true),
       StayStatus.cancelled => chip(l10n.statusCancelled, c.destructive.withValues(alpha: 0.1), c.destructive),
-      StayStatus.completed => chip(l10n.statusCompleted, c.muted, c.mutedForeground),
+      StayStatus.ended => chip(l10n.statusCompleted, c.muted, c.mutedForeground),
     };
   }
 }

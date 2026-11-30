@@ -192,7 +192,7 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen> {
   void _showScanResult(PlaceScanResult result) {
     final l10n = AppLocalizations.of(context)!;
 
-    if (!result.canReserve || !ref.read(featuresProvider).reservations || result.displayStatus != PlaceStatus.available) {
+    if (!result.canReserve || !ref.read(featuresProvider).reservations || result.status != PlaceStatus.available) {
       showIsland(
         context: context,
         title: Text(l10n.roomNotAvailable),

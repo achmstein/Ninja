@@ -1,5 +1,5 @@
 name: ninja_models
-description: "The models more than one app parses from the same server answer: two-language text, a branch, a stay's members and segments, a place's rates, a delivery's lines (docs/frontend-architecture-plan.md, ninja_models)"
+description: "The models more than one app parses from the same server answer: two-language text, a branch, a stay's members and segments, a place and its reservations, a stay (with its members, segments and costs), a place's rates, a delivery's lines (docs/frontend-architecture-plan.md, ninja_models)"
 publish_to: 'none'
 version: 1.0.0
 

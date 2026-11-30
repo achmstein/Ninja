@@ -120,13 +120,13 @@ extension _ViewPart on _PlacePanelState {
                     ],
                   ),
                 ),
-              if (session.members.isEmpty && (session.userName ?? '').isNotEmpty)
+              if (session.members.isEmpty && (session.customerName ?? '').isNotEmpty)
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(FIcons.user, size: Sizes.iconSmall, color: theme.colors.mutedForeground),
                     const SizedBox(width: 4),
-                    Text(session.userName!, style: muted),
+                    Text(session.customerName!, style: muted),
                   ],
                 ),
               ConstrainedBox(

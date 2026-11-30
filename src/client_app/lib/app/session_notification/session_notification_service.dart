@@ -99,7 +99,7 @@ class SessionNotificationService {
   void _onSessionsChanged(AsyncValue<List<Stay>> state) {
     state.whenData((sessions) {
       final active = sessions
-          .where((s) => s.status == StayStatus.active)
+          .where((s) => s.status == StayStatus.running)
           .firstOrNull;
 
       if (active != null) {

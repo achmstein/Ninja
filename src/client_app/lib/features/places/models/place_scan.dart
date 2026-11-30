@@ -9,7 +9,7 @@ class PlaceScanResult {
   final PlaceKind kind;
   final LocalizedText placeName;
   final List<RateOption> options;
-  final PlaceStatus displayStatus;
+  final PlaceStatus status;
   final bool isActive;
   final bool isTimed;
   final bool canReserve;
@@ -24,7 +24,7 @@ class PlaceScanResult {
     required this.kind,
     required this.placeName,
     required this.options,
-    required this.displayStatus,
+    required this.status,
     required this.isActive,
     required this.isTimed,
     required this.canReserve,
@@ -41,7 +41,7 @@ class PlaceScanResult {
         id: placeId,
         kind: kind,
         name: placeName,
-        displayStatus: displayStatus,
+        status: status,
         isActive: isActive,
         options: options,
         canReserve: canReserve,
@@ -55,7 +55,7 @@ class PlaceScanResult {
       kind: PlaceKind.fromValue(json['kind'] as int?),
       placeName: LocalizedText.parse(json['placeName']),
       options: parseRateOptions(json['tariff']),
-      displayStatus: PlaceStatus.fromValue(json['status'] as int? ?? 1),
+      status: PlaceStatus.fromValue(json['status'] as int? ?? 1),
       isActive: json['isActive'] as bool? ?? true,
       isTimed: json['isTimed'] as bool? ?? false,
       canReserve: json['canReserve'] as bool? ?? false,
@@ -98,7 +98,7 @@ class JoinStayResult {
 /// What the places tab is called right now: "Book" until a clock runs for
 /// the customer, then the place they are at — their room, their table.
 String placesTabLabel(AppLocalizations l10n, List<Stay> stays) {
-  final running = stays.where((s) => s.status == StayStatus.active).firstOrNull;
+  final running = stays.where((s) => s.status == StayStatus.running).firstOrNull;
   if (running == null) return l10n.rooms;
   return switch (running.placeKind) {
     PlaceKind.table => l10n.yourTable,

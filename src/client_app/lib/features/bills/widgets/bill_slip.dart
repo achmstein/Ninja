@@ -16,7 +16,7 @@ import '../providers/bills_providers.dart';
 
 /// The customer's running stay, if any: a clock is ticking somewhere for them
 Stay? activeStayOf(WidgetRef ref) =>
-    (ref.watch(myStaysProvider).value ?? const []).where((s) => s.status == StayStatus.active).firstOrNull;
+    (ref.watch(myStaysProvider).value ?? const []).where((s) => s.status == StayStatus.running).firstOrNull;
 
 String tenderLabel(String tender, AppLocalizations l10n) => switch (tender) {
       'Cash' => l10n.cash,

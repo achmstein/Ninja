@@ -10,6 +10,7 @@ import '../../../core/utils/money.dart';
 import '../../orders/models/order.dart';
 import '../../orders/providers/order_providers.dart';
 import '../../pay/widgets/pay_order_sheet.dart';
+import '../../places/models/place.dart' show PlaceKindIcon;
 
 /// An order the till has not put on a bill: where it was sent, and what is
 /// in it. The status dot says what the till did.
