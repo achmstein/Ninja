@@ -6,6 +6,8 @@ import { useState } from 'react'
 import ReactDOM from 'react-dom/client'
 import { type RecipeView } from '@ninja/api/inventory'
 import { useLanguage } from '@/lib/i18n'
+import { draftLines, fromApi, type RecipeDraft } from '@/features/inventory/public'
+import { RecipeBuilder } from '@/features/menu/components/recipe-builder'
 import { RecipeSummary } from '@/features/menu/components/recipe-summary'
 import { type MenuGroup, type MenuOptions } from '@/features/menu/menu-options'
 import '@/styles/index.css'
@@ -220,14 +222,45 @@ const ITEMS: Item[] = [
       [7, 81, 30, [304]],
     ],
   },
+  {
+    name: ['New item', 'صنف جديد'],
+    groups: [
+      {
+        name: ['Flavor', 'النكهة'],
+        options: [
+          [20, ['Vanilla', 'فانيليا']],
+          [21, ['Chocolate', 'شيكولاتة']],
+          [22, ['Caramel', 'كراميل']],
+          [23, ['Mango', 'مانجا']],
+          [24, ['Blueberry', 'بلوبيري']],
+          [25, ['Oreo', 'أوريو']],
+          [26, ['Strawberry', 'فراولة']],
+          [27, ['Ube', 'يوبي']],
+          [50, ['Lotus', 'لوتس']],
+          [51, ['Nutella', 'نوتيلا']],
+          [52, ['Pistachio', 'بيستاشيو']],
+        ],
+      },
+      {
+        name: ['Extras', 'إضافات'],
+        multi: true,
+        options: [
+          [371, ['Chocolate Sauce', 'صوص شوكليت']],
+          [372, ['White Chocolate Sauce', 'صوص وايت شوكليت']],
+          [373, ['Caramel Sauce', 'صوص كراميل']],
+          [374, ['Whipped Cream', 'كريمة مخفوقة']],
+          [375, ['Lotus', 'لوتس']],
+          [376, ['Nutella', 'نوتيلا']],
+        ],
+      },
+    ],
+    lines: [],
+  },
 ]
 
-function Page() {
-  const language = useLanguage((s) => s.language)
-  const setLanguage = useLanguage((s) => s.setLanguage)
-  const [at, setAt] = useState(0)
+/** One item's recipe: the editor, and beside it the summary of what the editor holds */
+function Recipe({ item, language }: { item: Item; language: 'ar' | 'en' }) {
   const pick = (two: Two) => (language === 'ar' ? two[1] : two[0])
-  const item = ITEMS[at]
 
   const byId: MenuOptions['byId'] = new Map()
   const groups: MenuGroup[] = item.groups.map((g, groupIndex) => ({
@@ -241,23 +274,73 @@ function Page() {
       return option
     }),
   }))
+  const menu: MenuOptions = { groups, byId }
   const stock = new Map(Object.entries(STOCK).map(([id, s]) => [id, { label: pick(s.name), unit: s.unit }]))
-  const recipe = {
-    lines: item.lines.map(([slot, stockItemId, quantity, optionIds = [], isNone = false]) => ({
-      slot,
-      stockItemId,
-      quantity,
-      optionIds,
-      isNone,
-    })),
-  } as unknown as RecipeView
+  const ingredients = Object.entries(STOCK).map(([id, s]) => ({
+    value: id,
+    label: pick(s.name),
+    unit: s.unit,
+    names: [...s.name],
+  }))
+
+  const [draft, setDraft] = useState<RecipeDraft>(() =>
+    fromApi(
+      {
+        lines: item.lines.map(([slot, stockItemId, quantity, optionIds = [], isNone = false]) => ({
+          slot,
+          stockItemId,
+          quantity,
+          optionIds,
+          isNone,
+        })),
+      } as unknown as RecipeView,
+      (optionId) => {
+        const option = byId.get(optionId)
+        return option ? groups[option.groupIndex]?.id : undefined
+      },
+      groups.map((g) => g.id)
+    )
+  )
+  const saved = { lines: draftLines(draft) } as unknown as RecipeView
+
+  return (
+    <div className='grid items-start gap-4 lg:grid-cols-2'>
+      <div className='space-y-2'>
+        <div className='text-muted-foreground text-xs font-medium'>
+          {language === 'ar' ? 'تعديل الوصفة' : 'Editing the recipe'}
+        </div>
+        <div className='bg-background rounded-xl border p-4 shadow-sm'>
+          <RecipeBuilder draft={draft} onChange={setDraft} menu={menu} ingredients={ingredients} />
+        </div>
+      </div>
+      <div className='space-y-2'>
+        <div className='text-muted-foreground text-xs font-medium'>
+          {language === 'ar' ? 'كما تُعرض بعد الحفظ' : 'As it reads once saved'}
+        </div>
+        <div className='bg-background rounded-xl border p-4 shadow-sm'>
+          {saved.lines.length > 0 ? (
+            <RecipeSummary recipe={saved} menu={menu} stock={stock} />
+          ) : (
+            <div className='text-muted-foreground text-sm'>{language === 'ar' ? 'لا شيء بعد' : 'Nothing yet'}</div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Page() {
+  const language = useLanguage((s) => s.language)
+  const setLanguage = useLanguage((s) => s.setLanguage)
+  const [at, setAt] = useState(0)
+  const pick = (two: Two) => (language === 'ar' ? two[1] : two[0])
 
   const tab = (on: boolean) =>
     `rounded-md px-3 py-1.5 text-sm ${on ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground'}`
 
   return (
     <div dir={language === 'ar' ? 'rtl' : 'ltr'} className='bg-muted/40 min-h-svh p-4'>
-      <div className='mx-auto max-w-xl space-y-3'>
+      <div className='mx-auto max-w-6xl space-y-3'>
         <div className='flex flex-wrap items-center justify-between gap-2'>
           <div className='flex flex-wrap gap-1.5'>
             {ITEMS.map((it, i) => (
@@ -270,9 +353,7 @@ function Page() {
             {language === 'ar' ? 'English' : 'عربي'}
           </button>
         </div>
-        <div className='bg-background rounded-xl border p-4 shadow-sm'>
-          <RecipeSummary key={`${at}-${language}`} recipe={recipe} menu={{ groups, byId }} stock={stock} />
-        </div>
+        <Recipe key={`${at}-${language}`} item={ITEMS[at]} language={language === 'ar' ? 'ar' : 'en'} />
       </div>
     </div>
   )

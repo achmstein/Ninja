@@ -302,4 +302,4 @@ function DependsOnPicker({
   )
 }
 
-export { Arrow, DeductionPreview, type StockInfo } from './deduction-preview'
+export { DeductionPreview, type StockInfo } from './deduction-preview'

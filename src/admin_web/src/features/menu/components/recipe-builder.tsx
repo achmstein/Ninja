@@ -1,38 +1,28 @@
-import { useState } from 'react'
-import { CookingPot, Plus, SlidersHorizontal, Trash2 } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { Plus, SlidersHorizontal, Trash2, Waypoints } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@ninja/ui/alert'
 import { useT } from '@/lib/i18n'
 import { Button } from '@/components/ui/button'
-import { Card, CardAction, CardContent, CardHeader } from '@/components/ui/card'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Combobox, type ComboboxOption } from '@/components/combobox'
-import { unitLabel, optionSetKey, type RecipeDraft } from '@/features/inventory/public'
-import { type MenuGroup, type MenuOptions } from '../menu-options'
-import {
-  combos,
-  guessCell,
-  newIngredient,
-  ONE,
-  resplit,
-  resplitItem,
-  type BuilderState,
-  type IngredientSpec,
-  type Varying,
-} from '../recipe-cards'
+import { unitLabel, type RecipeDraft } from '@/features/inventory/public'
+import { type MenuOptions } from '../menu-options'
+import { addLine, clearLine, keyGroupIds, lineKey, linesFor, setLine } from '../recipe-by-choice'
+import { newIngredient, ONE, single, type BuilderState, type IngredientSpec } from '../recipe-cards'
 import { compile, reconstruct } from '../recipe-cards-compile'
-import { Cells, FieldRow, Quantity } from './recipe-builder-parts'
+import { Quantity } from './recipe-builder-parts'
 import { RecipeSlotsEditor, type IngredientOption } from './recipe-editor'
+import { IngredientCard } from './recipe-ingredient-card'
 
 /**
- * The recipe the way the admin describes it. Each ingredient answers two
- * things — which item, and how much — and each answer is either one value
- * or, once it is *split* by a choice, one value per combination. Splitting
- * is the only verb, and it sits on the field it applies to as a row of
- * chips, so what a recipe depends on is readable without opening anything.
- * There is no third "when" question: an amount of nothing is how a choice
- * drops an ingredient (سادة takes no sugar). The slot draft the till reads
- * is compiled from the answers (recipe-cards.ts); what the cards cannot
- * express is kept as custom rules for the advanced editor.
+ * The recipe written the way it is read back (recipe-summary.tsx): what
+ * every sale takes, then, under each choice of each group, what that choice
+ * takes. A line is an ingredient and an amount, nothing else. Only an
+ * ingredient several groups decide together (the bag by roast and spice,
+ * its amount by size) opens as a card with its own table. Underneath, each
+ * line is a cell of an ingredient card (recipe-by-choice.ts), and the slot
+ * draft the till reads is compiled from the cards (recipe-cards-compile.ts);
+ * what the cards cannot express is kept as custom rules for the advanced
+ * editor.
  */
 type Props = {
   draft: RecipeDraft
@@ -40,10 +30,6 @@ type Props = {
   menu: MenuOptions
   ingredients: IngredientOption[]
 }
-
-/** The groups a value is split by, as the menu has them */
-const groupsOf = (varying: Varying<unknown>, menu: MenuOptions): MenuGroup[] =>
-  varying.groupIds.map((id) => menu.groups.find((g) => g.id === id)).filter((g): g is MenuGroup => !!g)
 
 /** What the menu's choices are, as one string: it changes when a customization is edited */
 const menuSignature = (menu: MenuOptions) =>
@@ -53,6 +39,10 @@ export function RecipeBuilder({ draft, onChange, menu, ingredients }: Props) {
   const t = useT()
   const [advanced, setAdvanced] = useState(false)
   const [state, setState] = useState<BuilderState>(() => reconstruct(draft, menu))
+  // Lines being typed: shown though they deduct nothing yet
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set())
+  // Ingredients opened as a card with its own table, whatever they hang on so far
+  const [tabled, setTabled] = useState<ReadonlySet<number>>(new Set())
 
   // The cards hold option ids, so editing a customization on its own page
   // leaves them stale; re-read from the draft when the choices move
@@ -69,21 +59,16 @@ export function RecipeBuilder({ draft, onChange, menu, ingredients }: Props) {
     label: i.label,
     hint: unitLabel(i.unit, t),
   }))
+  const unitOf = (item: string | null) => (item ? (byValue.get(item)?.unit ?? '') : '')
 
   const commit = (next: BuilderState) => {
     setState(next)
     onChange(compile(next, menu))
   }
-  const update = (key: number, patch: Partial<IngredientSpec>) =>
-    commit({
-      ...state,
-      ingredients: state.ingredients.map((i) => (i.key === key ? { ...i, ...patch } : i)),
-    })
-  const add = () =>
-    commit({
-      ...state,
-      ingredients: [...state.ingredients, newIngredient()],
-    })
+  const setIngredients = (next: IngredientSpec[]) => commit({ ...state, ingredients: next })
+  const replace = (key: number, next: IngredientSpec | null) =>
+    setIngredients(state.ingredients.flatMap((i) => (i.key === key ? (next ? [next] : []) : [i])))
+  const keepOpen = (key: string) => setOpen((prev) => new Set(prev).add(key))
 
   if (advanced) {
     return (
@@ -105,45 +90,126 @@ export function RecipeBuilder({ draft, onChange, menu, ingredients }: Props) {
     )
   }
 
-  if (state.ingredients.length === 0 && state.custom.length === 0) {
-    return (
-      <Empty className='border border-dashed'>
-        <EmptyHeader>
-          <EmptyMedia variant='icon'>
-            <CookingPot />
-          </EmptyMedia>
-          <EmptyTitle>{t('noIngredientsTitle')}</EmptyTitle>
-          <EmptyDescription>{t('noIngredientsHint')}</EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
-          <Button type='button' onClick={add}>
-            <Plus />
-            {t('addIngredient')}
-          </Button>
-        </EmptyContent>
-      </Empty>
-    )
+  const isTable = (spec: IngredientSpec) => tabled.has(spec.key) || keyGroupIds(spec).length > 1
+  const always = state.ingredients.filter((spec) => !isTable(spec) && keyGroupIds(spec).length === 0)
+  const tables = state.ingredients.filter(isTable)
+  // A card one group decides is that group's lines; one opened as a table stays a table
+  const byChoice = state.ingredients.filter((spec) => !isTable(spec))
+
+  const addAlways = () => {
+    const fresh = newIngredient()
+    setIngredients([...state.ingredients, fresh])
   }
 
   return (
-    <div className='flex flex-col gap-4'>
-      {state.ingredients.map((spec) => (
-        <IngredientCard
-          key={spec.key}
-          spec={spec}
-          menu={menu}
-          options={options}
-          byValue={byValue}
-          ingredients={ingredients}
-          onChange={(patch) => update(spec.key, patch)}
-          onRemove={() =>
-            commit({
-              ...state,
-              ingredients: state.ingredients.filter((i) => i.key !== spec.key),
-            })
-          }
-        />
+    <div className='flex flex-col gap-3'>
+      <Section title={t('everySale')}>
+        <div className='flex flex-col gap-2 p-3'>
+          {always.map((spec) => (
+            <Line
+              key={spec.key}
+              item={spec.item.cells[ONE] ?? null}
+              amount={spec.amount.cells[ONE] ?? ''}
+              unit={unitOf(spec.item.cells[ONE] ?? null)}
+              options={options}
+              onItem={(item) => replace(spec.key, { ...spec, item: single(item) })}
+              onAmount={(amount) => replace(spec.key, { ...spec, amount: single(amount) })}
+              onRemove={() => replace(spec.key, null)}
+              extra={
+                menu.groups.length > 0 && (
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    size='icon'
+                    className='text-muted-foreground size-8 shrink-0'
+                    title={t('recipeSeveralChoices')}
+                    aria-label={t('recipeSeveralChoices')}
+                    onClick={() => setTabled((prev) => new Set(prev).add(spec.key))}
+                  >
+                    <Waypoints />
+                  </Button>
+                )
+              }
+            />
+          ))}
+          <AddButton onClick={addAlways} />
+        </div>
+      </Section>
+
+      {menu.groups.map((group) => (
+        <Section
+          key={group.id}
+          title={t('recipeByChoice', { groups: group.label })}
+          hint={group.allowMultiple ? t('recipeOnlyWhenPicked') : undefined}
+        >
+          <ul className='divide-y'>
+            {group.options.map((option) => {
+              const lines = linesFor(byChoice, group, option.id, open)
+              return (
+                <li key={option.id} className='grid gap-x-3 gap-y-1.5 px-3 py-2 sm:grid-cols-[7rem_1fr]'>
+                  <div className='pt-1.5 text-sm leading-normal font-medium'>{option.label}</div>
+                  <div className='flex min-w-0 flex-col gap-2'>
+                    {lines.map((line) => {
+                      const spec = state.ingredients.find((s) => s.key === line.specKey)
+                      if (!spec) return null
+                      const key = lineKey(spec.key, option.id)
+                      return (
+                        <Line
+                          key={key}
+                          item={line.item}
+                          amount={line.amount}
+                          unit={unitOf(line.item)}
+                          options={options}
+                          onItem={(item) => {
+                            keepOpen(key)
+                            replace(spec.key, setLine(spec, group, option.id, { item }))
+                          }}
+                          onAmount={(amount) => {
+                            keepOpen(key)
+                            replace(spec.key, setLine(spec, group, option.id, { amount }))
+                          }}
+                          onRemove={() => {
+                            const rest = new Set(open)
+                            rest.delete(key)
+                            setOpen(rest)
+                            replace(spec.key, clearLine(spec, group, option.id, rest))
+                          }}
+                        />
+                      )
+                    })}
+                    <AddButton
+                      quiet={lines.length > 0}
+                      onClick={() => {
+                        const added = addLine(byChoice, group, option.id, open)
+                        keepOpen(lineKey(added.specKey, option.id))
+                        setIngredients([...added.ingredients, ...tables])
+                      }}
+                    />
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        </Section>
       ))}
+
+      {tables.length > 0 && (
+        <div className='flex flex-col gap-3'>
+          <div className='text-muted-foreground text-xs font-medium'>{t('recipeSeveralChoices')}</div>
+          {tables.map((spec) => (
+            <IngredientCard
+              key={spec.key}
+              spec={spec}
+              menu={menu}
+              options={options}
+              byValue={byValue}
+              ingredients={ingredients}
+              onChange={(patch) => replace(spec.key, { ...spec, ...patch })}
+              onRemove={() => replace(spec.key, null)}
+            />
+          ))}
+        </div>
+      )}
 
       {state.custom.length > 0 && (
         <Alert>
@@ -167,149 +233,83 @@ export function RecipeBuilder({ draft, onChange, menu, ingredients }: Props) {
           </AlertDescription>
         </Alert>
       )}
-
-      {/* No standing way into the slots editor: it is the older model, and
-          the alert above is the only thing that still needs it */}
-      <div>
-        <Button type='button' variant='outline' size='sm' onClick={add}>
-          <Plus />
-          {t('addIngredient')}
-        </Button>
-      </div>
     </div>
   )
 }
 
-function IngredientCard({
-  spec,
-  menu,
+/** A titled block of the recipe, the same shape the summary reads it back in */
+function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+  return (
+    <section className='overflow-hidden rounded-lg border'>
+      <header className='bg-muted/50 flex flex-wrap items-baseline justify-between gap-x-3 border-b px-3 py-1.5'>
+        <h4 className='text-xs font-semibold'>{title}</h4>
+        {hint && <span className='text-muted-foreground text-xs'>{hint}</span>}
+      </header>
+      {children}
+    </section>
+  )
+}
+
+/** One ingredient and how much of it */
+function Line({
+  item,
+  amount,
+  unit,
   options,
-  byValue,
-  ingredients,
-  onChange,
+  onItem,
+  onAmount,
   onRemove,
+  extra,
 }: {
-  spec: IngredientSpec
-  menu: MenuOptions
+  item: string | null
+  amount: string
+  unit: string
   options: ComboboxOption[]
-  byValue: Map<string, IngredientOption>
-  ingredients: IngredientOption[]
-  onChange: (patch: Partial<IngredientSpec>) => void
+  onItem: (item: string | null) => void
+  onAmount: (amount: string) => void
   onRemove: () => void
+  extra?: ReactNode
 }) {
   const t = useT()
-  // An item is decided by exclusive choices only: a sale can carry several
-  // options of an add-on group at once, so it cannot name one bag
-  const exclusive = menu.groups.filter((g) => !g.allowMultiple)
-  // The unit that labels every amount field, blank unless the bags picked
-  // so far agree on one
-  const picked = Object.values(spec.item.cells).filter((v) => v !== null)
-  const units = new Set(picked.map((v) => byValue.get(v)?.unit))
-  const unit = units.size === 1 ? (byValue.get(picked[0])?.unit ?? '') : ''
-  const itemGroups = groupsOf(spec.item, menu)
-  const amountGroups = groupsOf(spec.amount, menu)
-
-  const setItemGroups = (groupIds: string[]) => onChange({ item: resplitItem(spec.item, groupIds, menu, ingredients) })
-
-  // One bag picked in any cell: the empty cells are guessed from its name
-  const setItemCell = (key: string, value: string | null) => {
-    const cells = { ...spec.item.cells, [key]: value }
-    const picked = value ? byValue.get(value) : undefined
-    if (picked) {
-      for (const combo of combos(itemGroups)) {
-        const k = optionSetKey(combo.map((o) => o.id))
-        if (!cells[k]) {
-          cells[k] = guessCell(picked, combo, itemGroups, ingredients)
-        }
-      }
-    }
-    onChange({ item: { ...spec.item, cells } })
-  }
-
-  const setAmountCell = (key: string, value: string) =>
-    onChange({
-      amount: { ...spec.amount, cells: { ...spec.amount.cells, [key]: value } },
-    })
-
   return (
-    <Card className='gap-3 pt-0'>
-      {/* Tucked into the corner rather than given a row: off a field row
-          so it shortens no chips, off the card's padding so it costs no
-          height. A bin, not an X: this deletes the ingredient. */}
-      <CardHeader className='px-2 pt-2 pb-0'>
-        <CardAction>
-          <Button
-            type='button'
-            variant='ghost'
-            size='icon'
-            className='text-muted-foreground hover:text-destructive size-7'
-            aria-label={t('removeLine')}
-            onClick={onRemove}
-          >
-            <Trash2 />
-          </Button>
-        </CardAction>
-      </CardHeader>
+    <div className='flex items-center gap-1.5'>
+      <div className='min-w-0 flex-1'>
+        <Combobox value={item} onChange={onItem} options={options} placeholder={t('pickStockItem')} />
+      </div>
+      <div className='w-28 shrink-0'>
+        <Quantity value={amount} unit={unit} onChange={onAmount} />
+      </div>
+      {extra}
+      <Button
+        type='button'
+        variant='ghost'
+        size='icon'
+        className='text-muted-foreground hover:text-destructive size-8 shrink-0'
+        aria-label={t('removeLine')}
+        onClick={onRemove}
+      >
+        <Trash2 />
+      </Button>
+    </div>
+  )
+}
 
-      <CardContent className='flex flex-col gap-6'>
-        <FieldRow
-          label={t('whichItem')}
-          groups={exclusive}
-          split={spec.item.groupIds}
-          onSplit={setItemGroups}
-          control={
-            <Combobox
-              value={spec.item.cells[ONE] ?? null}
-              onChange={(value) => onChange({ item: { groupIds: [], cells: { [ONE]: value } } })}
-              options={options}
-              placeholder={t('pickStockItem')}
-              wrap
-            />
-          }
-          cells={
-            itemGroups.length > 0 && (
-              <Cells
-                groups={itemGroups}
-                render={(key) => (
-                  <Combobox
-                    value={spec.item.cells[key] ?? null}
-                    onChange={(v) => setItemCell(key, v)}
-                    options={options}
-                    placeholder={t('pickStockItem')}
-                    wrap
-                  />
-                )}
-              />
-            )
-          }
-        />
-
-        <FieldRow
-          label={t('howMuch')}
-          // The amount may hang on an add-on too: nothing for a choice is
-          // how an ingredient is left out of a sale entirely
-          groups={menu.groups}
-          split={spec.amount.groupIds}
-          onSplit={(groupIds) => onChange({ amount: resplit(spec.amount, groupIds, menu) })}
-          control={
-            <Quantity
-              value={spec.amount.cells[ONE] ?? ''}
-              unit={unit}
-              onChange={(value) => onChange({ amount: { groupIds: [], cells: { [ONE]: value } } })}
-            />
-          }
-          cells={
-            amountGroups.length > 0 && (
-              <Cells
-                groups={amountGroups}
-                render={(key) => (
-                  <Quantity value={spec.amount.cells[key] ?? ''} unit={unit} onChange={(v) => setAmountCell(key, v)} />
-                )}
-              />
-            )
-          }
-        />
-      </CardContent>
-    </Card>
+function AddButton({ onClick, quiet }: { onClick: () => void; quiet?: boolean }) {
+  const t = useT()
+  return (
+    <Button
+      type='button'
+      variant='ghost'
+      size='sm'
+      className={
+        quiet
+          ? 'text-muted-foreground h-7 self-start px-2 text-xs'
+          : 'text-muted-foreground h-8 self-start border border-dashed px-2.5'
+      }
+      onClick={onClick}
+    >
+      <Plus />
+      {t('addIngredient')}
+    </Button>
   )
 }

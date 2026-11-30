@@ -34,7 +34,9 @@
     "**/src/components/ui/**",
     "**/routeTree.gen.ts",
     "web-packages/api/src/gen/**",
-    "site_web/demo/**"
+    "site_web/demo/**",
+    "admin_web/.mock/**",
+    "client_web/.mock/themes/**"
   ],
   "ignoreDependencies": [
     "@eslint/js",

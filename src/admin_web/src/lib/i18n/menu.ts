@@ -10,11 +10,6 @@ export const menuMessages = {
   deleteCategoryTitle: { en: 'Delete this category?', ar: 'حذف هذا القسم؟' },
   // The recipe cards: one verb, on the answer it applies to
   splitBy: { en: 'Split by', ar: 'قسّم حسب' },
-  noIngredientsTitle: { en: 'Nothing comes off the shelf yet', ar: 'لا يُخصم شيء من المخزون بعد' },
-  noIngredientsHint: {
-    en: 'Add what one sale takes, then split anything the choices change.',
-    ar: 'أضف ما يستهلكه البيع الواحد، ثم قسّم ما تغيّره الاختيارات.',
-  },
   thisBranch: { en: 'This branch', ar: 'هذا الفرع' },
   notTrackedHint: { en: 'Not tracked', ar: 'غير مُتتبَّع' },
   notTrackedDescription: {
@@ -221,6 +216,7 @@ export const menuMessages = {
   recipeInsteadOf: { en: 'instead of {what}', ar: 'بدلًا من {what}' },
   recipeWithout: { en: 'No {item}', ar: 'بدون {item}' },
   recipeAmount: { en: 'Amount', ar: 'الكمية' },
+  recipeSeveralChoices: { en: 'Decided by several choices', ar: 'تحدده عدة اختيارات' },
   recipeAmountBy: { en: 'Amount by {groups}', ar: 'الكمية حسب {groups}' },
   recipeRemovedChoices: { en: 'Choices no longer on the menu', ar: 'اختيارات لم تعد في القائمة' },
   addOns: { en: 'add-ons', ar: 'إضافات' },
