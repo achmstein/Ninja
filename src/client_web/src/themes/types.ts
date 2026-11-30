@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 import type { ReceiptPage } from '@/features/bills/public'
 import type { HomeProps, ItemPage } from '@/features/menu/public'
+import type { StaysPage } from '@/features/places/public'
 
 /**
  * What a theme draws: one screen per page of the customer website. Each takes the page's data and
@@ -11,6 +12,7 @@ export type Screens = {
   menu: ComponentType<HomeProps>
   item: ComponentType<ItemPage>
   receipt: ComponentType<ReceiptPage>
+  stays: ComponentType<StaysPage>
 }
 
 export type ThemeKey = 'ninja'

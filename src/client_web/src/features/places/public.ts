@@ -11,3 +11,6 @@ export { useServiceRequests } from './service-requests'
 export { useActiveStay, useMyReservations, useMyStays, useSeatedReservation } from './stays'
 export { useBranchSwitch, useBranchesByDistance, useOrderFollowsAddress } from './use-branch-switch'
 export { useVisitTab, type VisitLive } from './visit'
+// The screen a theme draws the stays page with, and the data it takes
+export { StaysScreen } from './components/stays-screen'
+export { useStaysPage, type StaysPage } from './use-stays-page'
