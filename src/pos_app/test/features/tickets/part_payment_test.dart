@@ -6,7 +6,7 @@ import 'package:pos_app/features/tickets/models/ticket_detail.dart';
 import 'package:pos_app/features/tickets/data/tickets_repository.dart';
 
 /// What the repository sent, answered with what the server would say
-class _Api implements ApiClient {
+class _Api extends Fake implements ApiClient {
   final Object? Function(String path) answer;
   _Api(this.answer);
 
@@ -17,13 +17,10 @@ class _Api implements ApiClient {
     posts.add((path, data, requestId));
     return Response<T>(requestOptions: RequestOptions(path: path), statusCode: 200, data: answer(path) as T?);
   }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 /// A refusal in the domain's own words
-class _Refusing implements ApiClient {
+class _Refusing extends Fake implements ApiClient {
   @override
   Future<Response<T>> post<T>(String path, {dynamic data, String? requestId, Map<String, dynamic>? headers}) async {
     final options = RequestOptions(path: path);
@@ -32,9 +29,6 @@ class _Refusing implements ApiClient {
       response: Response<dynamic>(requestOptions: options, statusCode: 400, data: 'That pays the bill in full.'),
     );
   }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 /// Part payments on an open bill: how the bill reads with them, how it

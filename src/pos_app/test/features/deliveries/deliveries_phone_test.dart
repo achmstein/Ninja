@@ -41,7 +41,7 @@ Map<String, dynamic> _delivery(int number, String stage, {String? rider}) => {
     };
 
 /// Every lane with something in it, and three riders to hand an order to
-class _Deliveries implements DeliveryRepository {
+class _Deliveries extends Fake implements DeliveryRepository {
   @override
   Future<List<DeliveryOrder>> getDeliveries() async => [
         DeliveryOrder.fromJson(_delivery(5521, 'Waiting')),
@@ -57,9 +57,6 @@ class _Deliveries implements DeliveryRepository {
         TillRider(userId: 'r2', name: 'كريم مصطفى', onDuty: true),
         TillRider(userId: 'r3', name: 'Omar', signedIn: false),
       ];
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 void main() {

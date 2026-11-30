@@ -9,7 +9,7 @@ import 'package:ninja_client/features/orders/data/order_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Answers each order in turn: a failure (the answer lost on the way) or the order's id
-class _Orders implements OrderRepository {
+class _Orders extends Fake implements OrderRepository {
   final List<bool> answers;
   final requestIds = <String>[];
   final sentItems = <List<CartItem>>[];
@@ -36,15 +36,10 @@ class _Orders implements OrderRepository {
     if (!ok) throw Exception('timed out');
     return 90;
   }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 /// Nothing to save for items without options
-class _Menu implements MenuRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
+class _Menu extends Fake implements MenuRepository {
 }
 
 /// A signed-in customer

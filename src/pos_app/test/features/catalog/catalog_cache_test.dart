@@ -8,7 +8,7 @@ import 'package:pos_app/features/catalog/providers/catalog_provider.dart';
 import 'package:pos_app/features/catalog/data/catalog_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class _FakeCatalog implements CatalogRepository {
+class _FakeCatalog extends Fake implements CatalogRepository {
   bool offline = false;
 
   @override
@@ -37,9 +37,6 @@ class _FakeCatalog implements CatalogRepository {
     if (offline) throw const SocketException('down');
     return const [CatalogCategory(id: 3, name: LocalizedText(en: 'Coffee', ar: 'قهوة'), displayOrder: 1)];
   }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 void main() {

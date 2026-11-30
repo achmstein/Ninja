@@ -44,7 +44,7 @@ Map<String, dynamic> _figures(int id, {bool closed = false}) => {
       if (closed) ...{'closingCount': 71040, 'expectedCash': 71000, 'overShort': -1240.5, 'lateCash': 60, 'adjustedOverShort': -20},
     };
 
-class _Shifts implements ShiftsRepository {
+class _Shifts extends Fake implements ShiftsRepository {
   @override
   Future<ShiftView?> getCurrentShift() async => ShiftView.fromJson(_figures(1041));
 
@@ -54,9 +54,6 @@ class _Shifts implements ShiftsRepository {
   @override
   Future<List<ShiftView>> getClosedShifts({int pageIndex = 0, int pageSize = 20}) async =>
       [for (var i = 0; i < pageSize; i++) ShiftView.fromJson(_figures(1040 - i, closed: true))];
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 class _Picks implements TillPicksRepository {

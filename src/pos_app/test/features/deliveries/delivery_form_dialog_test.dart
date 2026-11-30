@@ -15,7 +15,7 @@ import 'package:pos_app/features/sale/models/sale_line.dart';
 import '../../support/phone.dart';
 
 /// A branch that delivers, and a caller with one earlier address
-class _Repository implements DeliveryRepository {
+class _Repository extends Fake implements DeliveryRepository {
   List<KnownAddress> known = const [KnownAddress(address: 'Tahrir St', building: '12', label: 'Home')];
 
   @override
@@ -23,12 +23,9 @@ class _Repository implements DeliveryRepository {
 
   @override
   Future<List<KnownAddress>> knownAddresses({String? customerUserId, String? phone, bool everyBranch = false}) async => known;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
-class _Customers implements CustomerSearchRepository, CounterCustomerRepository {
+class _Customers extends Fake implements CustomerSearchRepository, CounterCustomerRepository {
   List<IdentityUser> found = const [];
 
   @override
@@ -36,9 +33,6 @@ class _Customers implements CustomerSearchRepository, CounterCustomerRepository 
 
   @override
   Future<CustomerLookup> lookup({String? phone, String? name}) async => CustomerLookup(phone: phone ?? '', phoneValid: true);
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 class _Brand extends BrandNotifier {

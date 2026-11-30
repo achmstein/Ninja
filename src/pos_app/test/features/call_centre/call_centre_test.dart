@@ -24,7 +24,7 @@ const _maadi = 2;
 const _zamalek = 3;
 
 /// Ordering's answers for the call centre
-class _FakeDeliveries implements DeliveryRepository {
+class _FakeDeliveries extends Fake implements DeliveryRepository {
   StaffDeliveryResolution resolution = const StaffDeliveryResolution();
   final List<bool> everyBranchAsked = [];
 
@@ -36,21 +36,15 @@ class _FakeDeliveries implements DeliveryRepository {
     everyBranchAsked.add(everyBranch);
     return const [KnownAddress(address: 'Road 9', building: '4', latitude: 29.96, longitude: 31.25)];
   }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
-class _FakeCustomers implements CounterCustomerRepository {
+class _FakeCustomers extends Fake implements CounterCustomerRepository {
   @override
   Future<CustomerLookup> lookup({String? phone, String? name}) async => CustomerLookup(
         phone: phone ?? '',
         phoneValid: true,
         match: const IdentityUser(id: 'c1', firstName: 'Mona', lastName: 'Adel', phoneNumber: '01001234567'),
       );
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 class _FakeAuth extends AuthService {
@@ -64,15 +58,12 @@ class _FakeAuth extends AuthService {
   Future<void> initialize() async {}
 }
 
-class _FakeBranches implements BranchRepository {
+class _FakeBranches extends Fake implements BranchRepository {
   @override
   Future<List<Branch>> getBranches() async => [
         for (final id in [_downtown, _maadi, _zamalek])
           Branch(id: id, name: LocalizedText(en: 'Branch $id'), isActive: true, displayOrder: id),
       ];
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 const _hotline = AuthState(

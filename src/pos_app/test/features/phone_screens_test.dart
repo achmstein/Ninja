@@ -29,7 +29,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../support/phone.dart';
 
 /// Receipts with six-figure totals, long names and money given back
-class _Tickets implements TicketsRepository {
+class _Tickets extends Fake implements TicketsRepository {
   @override
   Future<List<SettledTicketSummary>> getSettledTickets({int pageIndex = 0, int pageSize = 50, int? receiptNumber}) async => [
         for (var i = 0; i < 12; i++)
@@ -52,9 +52,6 @@ class _Tickets implements TicketsRepository {
     refunded.add((ticketId: id, request: request));
     return const RefundResult(number: 7, amount: 60);
   }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 /// A closed bill of two lattes, as the receipts list's rows number them
@@ -85,7 +82,7 @@ class _Owner extends AuthService {
       );
 }
 
-class _Catalog implements CatalogRepository {
+class _Catalog extends Fake implements CatalogRepository {
   @override
   Future<List<CatalogCategory>> getCategories() async => const [
         CatalogCategory(id: 1, name: LocalizedText(en: 'Burgers and sandwiches', ar: 'برجر وساندوتشات')),
@@ -109,9 +106,6 @@ class _Catalog implements CatalogRepository {
             displayOrder: i,
           ),
       ];
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 class _UpdateWaiting extends UpdateNotifier {

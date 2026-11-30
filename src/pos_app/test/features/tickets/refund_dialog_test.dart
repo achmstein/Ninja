@@ -14,7 +14,7 @@ import 'package:pos_app/features/tickets/models/ticket_detail.dart';
 import 'package:pos_app/l10n/app_localizations.dart';
 
 /// Records each refund sent, and answers as Sales.API does (or refuses)
-class _Tickets implements TicketsRepository {
+class _Tickets extends Fake implements TicketsRepository {
   final bool refuse;
   final sent = <(int, RefundRequest, String?)>[];
   _Tickets({this.refuse = false});
@@ -25,9 +25,6 @@ class _Tickets implements TicketsRepository {
     if (refuse) throw Exception('refused');
     return const RefundResult(number: 3, amount: 112);
   }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 /// A settled bill: two coffees at 50, a cake at 80 and a tea at 60, 12% service on top (268.80 of 240).

@@ -21,7 +21,7 @@ import '../../support/phone.dart';
 
 const _roomName = LocalizedText(en: 'PlayStation room 12', ar: 'غرفة بلايستيشن ١٢');
 
-class _Tickets implements TicketsRepository {
+class _Tickets extends Fake implements TicketsRepository {
   @override
   Future<List<TicketSummary>> getOpenTickets() async => const [
         // The bill the lines are on: never a place to move them to
@@ -30,9 +30,6 @@ class _Tickets implements TicketsRepository {
         TicketSummary(id: 1044, type: TicketType.counter, label: 'Mohamed Abdelrahman', total: 250),
         TicketSummary(id: 1045, type: TicketType.table, placeId: 2, locationName: LocalizedText(en: 'Garden 2', ar: 'الحديقة ٢'), total: 35),
       ];
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 class _Tables implements TablesRepository {

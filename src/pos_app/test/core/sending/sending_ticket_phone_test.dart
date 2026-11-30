@@ -19,9 +19,7 @@ class _Sends extends SendingNotifier {
 }
 
 /// No pricing rules to fetch: the till prices the sale with none
-class _Tickets implements TicketsRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
+class _Tickets extends Fake implements TicketsRepository {
 }
 
 Sending _sale({required SendStatus status, bool offline = false}) => Sending(

@@ -9,7 +9,7 @@ import 'package:pos_app/features/deliveries/providers/delivery_form_controller.d
 import 'package:pos_app/features/deliveries/data/delivery_repository.dart';
 
 /// Ordering's till quote: a pin per pasted text, or a failure
-class _FakeRepository implements DeliveryRepository {
+class _FakeRepository extends Fake implements DeliveryRepository {
   final Map<String, TillDeliveryQuote> answers = {};
   final Set<String> failing = {};
   final List<String> asked = [];
@@ -50,13 +50,10 @@ class _FakeRepository implements DeliveryRepository {
       KnownAddress(address: 'tahrir st', building: '12', label: 'Home'),
     ];
   }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 /// The customers the till's search finds for the digits typed, and the one the server pairs a whole number with
-class _FakeCustomers implements CustomerSearchRepository, CounterCustomerRepository {
+class _FakeCustomers extends Fake implements CustomerSearchRepository, CounterCustomerRepository {
   List<IdentityUser> found = const [];
   IdentityUser? match;
   final List<String> searched = [];
@@ -69,9 +66,6 @@ class _FakeCustomers implements CustomerSearchRepository, CounterCustomerReposit
 
   @override
   Future<CustomerLookup> lookup({String? phone, String? name}) async => CustomerLookup(phone: phone ?? '', phoneValid: true, match: match);
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 (ProviderContainer, _FakeRepository) _container({bool callCentre = false, _FakeCustomers? customers}) {

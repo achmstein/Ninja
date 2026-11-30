@@ -14,7 +14,7 @@ import 'package:pos_app/features/tickets/data/tickets_repository.dart';
 import 'package:pos_app/l10n/app_localizations.dart';
 
 /// Records what the void sends
-class _Tickets implements TicketsRepository {
+class _Tickets extends Fake implements TicketsRepository {
   String? reason;
   String? disposition;
   bool voided = false;
@@ -28,13 +28,10 @@ class _Tickets implements TicketsRepository {
 
   @override
   Future<List<TicketSummary>> getOpenTickets() async => [];
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 /// Ordering's word on whether each order was made
-class _Orders implements OrderRepository {
+class _Orders extends Fake implements OrderRepository {
   final Map<int, bool> prepared;
   _Orders(this.prepared);
 
@@ -46,9 +43,6 @@ class _Orders implements OrderRepository {
         total: 50,
         wasPrepared: prepared[orderId] ?? false,
       );
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 Widget _app(_Tickets tickets, _Orders orders, List<int> orderIds) => ProviderScope(

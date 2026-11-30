@@ -40,7 +40,7 @@ import 'package:pos_app/l10n/app_localizations.dart';
 import '../../support/phone.dart';
 
 /// A busy floor: bills of every kind, with long names and large totals
-class _Tickets implements TicketsRepository {
+class _Tickets extends Fake implements TicketsRepository {
   @override
   Future<List<TicketSummary>> getOpenTickets() async => [
         const TicketSummary(
@@ -59,9 +59,6 @@ class _Tickets implements TicketsRepository {
         const TicketSummary(id: 1044, type: TicketType.counter, label: 'Mohamed Abdelrahman', total: 104250.75),
         const TicketSummary(id: 1045, type: TicketType.counter, total: 35),
       ];
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 class _Tables implements TablesRepository {
@@ -71,7 +68,7 @@ class _Tables implements TablesRepository {
       ];
 }
 
-class _Orders implements OrderRepository {
+class _Orders extends Fake implements OrderRepository {
   @override
   Future<Order> getOrderDetails(int orderId) async => Order.fromJson({
         'id': orderId,
@@ -99,9 +96,6 @@ class _Orders implements OrderRepository {
           },
         ],
       });
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 TicketDetail _bill({TicketStatus status = TicketStatus.open, double refunded = 0}) => TicketDetail(
@@ -417,12 +411,9 @@ class _Owner extends AuthService {
   Future<void> initialize() async {}
 }
 
-class _NoPending implements OrderRepository {
+class _NoPending extends Fake implements OrderRepository {
   @override
   Future<List<Order>> getPendingOrders() async => [];
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 /// A room's stay while its clock runs: two rates, three people
@@ -559,13 +550,10 @@ void _wholeBillTests() {
 }
 
 /// Ordering says each order was made, so a void asks what becomes of the food
-class _Made implements OrderRepository {
+class _Made extends Fake implements OrderRepository {
   @override
   Future<Order> getOrderDetails(int orderId) async =>
       Order(id: orderId, date: DateTime(2026, 11, 20), status: OrderStatus.confirmed, total: 50, wasPrepared: true);
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 void _billDialogTests() {

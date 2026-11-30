@@ -45,7 +45,7 @@ TicketLineView _line(
     );
 
 /// Sales takes the part payment, and remembers what it was asked
-class _Tickets implements TicketsRepository {
+class _Tickets extends Fake implements TicketsRepository {
   final List<({int ticketId, PaymentTender tender, double amount, String? payerName, List<int> lineIds, String? requestId})> taken = [];
 
   @override
@@ -63,17 +63,11 @@ class _Tickets implements TicketsRepository {
 
   @override
   Future<List<TicketSummary>> getOpenTickets() async => const [];
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
-class _Shifts implements ShiftsRepository {
+class _Shifts extends Fake implements ShiftsRepository {
   @override
   Future<ShiftView?> getCurrentShift() async => null;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 void main() {

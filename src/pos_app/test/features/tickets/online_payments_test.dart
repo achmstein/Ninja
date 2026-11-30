@@ -28,7 +28,7 @@ class _Tenant implements TenantRepository {
 }
 
 /// Records the settle; nothing else is called
-class _Tickets implements TicketsRepository {
+class _Tickets extends Fake implements TicketsRepository {
   SettleRequest? settled;
 
   @override
@@ -36,9 +36,6 @@ class _Tickets implements TicketsRepository {
     settled = request;
     return const SettleResult(receiptNumber: 12, change: 0);
   }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 const _bill = TicketDetail(id: 7, total: 100);

@@ -13,7 +13,7 @@ import '../../support/phone.dart';
 /// width, as pos_web's does, and in the middle of a tablet no wider than it
 /// ever was.
 
-class _Orders implements OrderRepository {
+class _Orders extends Fake implements OrderRepository {
   @override
   Future<Order> getOrderDetails(int orderId) async => Order.fromJson({
         'id': orderId,
@@ -40,9 +40,6 @@ class _Orders implements OrderRepository {
           },
         ],
       });
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 const _phone = Size(360, 780);

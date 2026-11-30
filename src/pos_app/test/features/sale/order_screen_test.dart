@@ -88,7 +88,7 @@ class _Pricing extends PricingNotifier {
 }
 
 /// Ordering takes every round, and remembers what it was told
-class _Orders implements OrderRepository {
+class _Orders extends Fake implements OrderRepository {
   final List<PosOrderRequest> placed = [];
 
   @override
@@ -108,13 +108,10 @@ class _Orders implements OrderRepository {
       {String? customerUserId, required String customerName, String? requestId}) async {
     named.add((orderId: orderId, customerId: customerUserId, name: customerName));
   }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 /// Sales, for what is done to a bill from its order screen: it remembers the part payments it took
-class _Tickets implements TicketsRepository {
+class _Tickets extends Fake implements TicketsRepository {
   final List<({int ticketId, double amount, String? payerName, List<int> lineIds})> taken = [];
 
   @override
@@ -157,9 +154,6 @@ class _Tickets implements TicketsRepository {
       {required List<int> lineIds, String? customerId, required String customerName, String? requestId}) async {
     named.add((ticketId: id, lineIds: lineIds, customerId: customerId, name: customerName));
   }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 /// Nobody in the directory: the room's own people are offered first
@@ -173,12 +167,9 @@ class _Tables implements TablesRepository {
   Future<List<DiningTable>> getTables() async => const [];
 }
 
-class _Shifts implements ShiftsRepository {
+class _Shifts extends Fake implements ShiftsRepository {
   @override
   Future<ShiftView?> getCurrentShift() async => null;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 /// A room's stay while its clock runs: three people, one with an Arabic name

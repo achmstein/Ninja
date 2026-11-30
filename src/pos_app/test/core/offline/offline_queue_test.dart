@@ -18,7 +18,7 @@ import 'package:pos_app/features/tickets/data/tickets_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ninja_app_core/storage/key_value_store.dart';
 
-class _FakeOrders implements OrderRepository {
+class _FakeOrders extends Fake implements OrderRepository {
   Object? failWith;
   final List<(PosOrderRequest, String)> created = [];
 
@@ -35,12 +35,9 @@ class _FakeOrders implements OrderRepository {
 
   @override
   Future<List<Order>> getPendingOrders() async => const [];
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
-class _FakeTickets implements TicketsRepository {
+class _FakeTickets extends Fake implements TicketsRepository {
   int lookups = 0;
   Object? settleFailsWith;
   final List<(int, SettleRequest, String?)> settled = [];
@@ -59,9 +56,6 @@ class _FakeTickets implements TicketsRepository {
 
   @override
   Future<List<TicketSummary>> getOpenTickets() async => const [];
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 OfflineSale sale(String id, {int branchId = 1, int? shiftId, List<SaleLine>? lines, String note = ''}) => OfflineSale(

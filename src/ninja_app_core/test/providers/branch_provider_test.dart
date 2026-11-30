@@ -19,15 +19,12 @@ class _FakeAuth extends AuthService {
   Future<void> initialize() async {}
 }
 
-class _FakeBranches implements BranchRepository {
+class _FakeBranches extends Fake implements BranchRepository {
   @override
   Future<List<Branch>> getBranches() async => [
         for (final id in [1, 2, 3])
           Branch(id: id, name: LocalizedText(en: 'Branch $id'), isActive: true, displayOrder: id),
       ];
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 AuthState signedIn({required bool owner, List<int> branches = const [], bool allBranches = false}) => AuthState(

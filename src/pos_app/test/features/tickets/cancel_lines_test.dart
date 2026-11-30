@@ -18,7 +18,7 @@ import 'package:pos_app/features/tickets/data/tickets_repository.dart';
 import 'package:pos_app/l10n/app_localizations.dart';
 
 /// Records what the cancel sends
-class _Tickets implements TicketsRepository {
+class _Tickets extends Fake implements TicketsRepository {
   int? ticketId;
   Map<String, dynamic>? body;
   String? requestId;
@@ -32,9 +32,6 @@ class _Tickets implements TicketsRepository {
 
   @override
   Future<List<TicketSummary>> getOpenTickets() async => [];
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 TicketLineView _line(

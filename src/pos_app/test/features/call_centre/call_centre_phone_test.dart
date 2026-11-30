@@ -32,7 +32,7 @@ class _Branches extends BranchNotifier {
 }
 
 /// Two branches reach the caller, the nearer one paused
-class _Deliveries implements DeliveryRepository {
+class _Deliveries extends Fake implements DeliveryRepository {
   @override
   Future<StaffDeliveryResolution> resolveForStaff(String location) async => StaffDeliveryResolution.fromJson({
         'delivers': true,
@@ -52,21 +52,15 @@ class _Deliveries implements DeliveryRepository {
           longitude: 31.25,
         ),
       ];
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
-class _Customers implements CounterCustomerRepository {
+class _Customers extends Fake implements CounterCustomerRepository {
   @override
   Future<CustomerLookup> lookup({String? phone, String? name}) async => CustomerLookup(
         phone: phone ?? '',
         phoneValid: true,
         match: const IdentityUser(id: 'c1', firstName: 'Mohamed Abdelrahman', lastName: 'Elsayed', phoneNumber: '01001234567'),
       );
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }
 
 void main() {
