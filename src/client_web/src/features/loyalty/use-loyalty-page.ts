@@ -1,9 +1,9 @@
-import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from 'react-oidc-context'
 import { allOf } from '@ninja/web-core/query-keys'
 import { getAccountQueryKey } from '@/api/queries'
-import { useLanguage, useT, type TranslationKey } from '@/lib/i18n'
+import { useT, type TranslationKey } from '@/lib/i18n'
+import { useRelativeDate } from '@/lib/relative-date'
 import { toast } from '@/lib/toast'
 import { createAccountMutation } from './api/mutations'
 import { getAccountOptions, getTransactionsOptions } from './api/queries'
@@ -27,19 +27,9 @@ export function useLoyaltyPage() {
   const t = useT()
   const auth = useAuth()
   const queryClient = useQueryClient()
-  const language = useLanguage((s) => s.language)
   const userId = auth.user?.profile?.sub ?? ''
 
-  // As the app words it: relative for the first week, then "MMM d"
-  const [nowMs] = useState(() => Date.now())
-  const relativeDate = (iso: string) => {
-    const date = new Date(iso)
-    const days = Math.floor((nowMs - date.getTime()) / 86_400_000)
-    if (days <= 0) return t('today')
-    if (days === 1) return t('yesterday')
-    if (days < 7) return t('daysAgo', { days })
-    return date.toLocaleDateString(language === 'ar' ? 'ar-EG' : 'en-US', { month: 'short', day: 'numeric' })
-  }
+  const relativeDate = useRelativeDate()
 
   const accountQuery = useQuery({ ...getAccountOptions({ path: { userId } }), enabled: !!userId, retry: false })
   const account = accountQuery.data

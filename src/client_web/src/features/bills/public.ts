@@ -5,3 +5,4 @@ export { useLiveBills, type LiveBills } from './live-bills'
 // The screen a theme draws a receipt with, and the data it takes
 export { ReceiptScreen } from './components/receipt-screen'
 export { useReceiptPage, type ReceiptPage } from './use-receipt-page'
+export { BillReceipt } from './components/receipt-view'

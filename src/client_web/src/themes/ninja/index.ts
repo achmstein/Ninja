@@ -1,3 +1,4 @@
+import { AccountScreen } from '@/features/account/public'
 import { ReceiptScreen } from '@/features/bills/public'
 import { LoyaltyScreen } from '@/features/loyalty/public'
 import { ItemScreen, MenuScreen } from '@/features/menu/public'
@@ -14,5 +15,6 @@ export const ninja = {
     receipt: ReceiptScreen,
     stays: StaysScreen,
     loyalty: LoyaltyScreen,
+    account: AccountScreen,
   },
 } satisfies Theme & { screens: Screens }

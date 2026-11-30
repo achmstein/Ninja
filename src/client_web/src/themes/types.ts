@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import type { AccountPage } from '@/features/account/public'
 import type { ReceiptPage } from '@/features/bills/public'
 import type { LoyaltyPage } from '@/features/loyalty/public'
 import type { HomeProps, ItemPage } from '@/features/menu/public'
@@ -15,6 +16,7 @@ export type Screens = {
   receipt: ComponentType<ReceiptPage>
   stays: ComponentType<StaysPage>
   loyalty: ComponentType<LoyaltyPage>
+  account: ComponentType<AccountPage>
 }
 
 export type ThemeKey = 'ninja'
