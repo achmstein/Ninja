@@ -4,3 +4,4 @@ export { accountPreview, phoneAccountOn, takeOrderResume, usePhoneGate } from '.
 export { useProfileGate } from './components/profile-gate'
 export { GuestSignInChoices, SignInOptions, SignInSheet } from './components/sign-in-options'
 export { NameFields } from './components/name-fields'
+export { readClaimToken } from './claim'

@@ -1,4 +1,5 @@
 import { AccountScreen, ProfileScreen } from '@/features/account/screens'
+import { ClaimScreen } from '@/features/auth/screens'
 import { BillsScreen, ReceiptScreen } from '@/features/bills/screens'
 import { ShareLocationScreen } from '@/features/delivery/screens'
 import { LoyaltyScreen } from '@/features/loyalty/screens'
@@ -26,5 +27,6 @@ export const ninja = {
     payReturn: PayReturnScreen,
     profile: ProfileScreen,
     settings: SettingsScreen,
+    claim: ClaimScreen,
   },
 } satisfies Theme & { screens: Screens }
