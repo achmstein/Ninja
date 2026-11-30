@@ -3,7 +3,7 @@ import { BillsScreen, ReceiptScreen } from '@/features/bills/screens'
 import { ShareLocationScreen } from '@/features/delivery/screens'
 import { LoyaltyScreen } from '@/features/loyalty/screens'
 import { ItemScreen, MenuScreen } from '@/features/menu/screens'
-import { PayOrderScreen } from '@/features/pay/screens'
+import { PayOrderScreen, PayReturnScreen } from '@/features/pay/screens'
 import { ReadingScreen, StaysScreen } from '@/features/places/screens'
 import type { Screens, Theme } from '../types'
 
@@ -22,5 +22,6 @@ export const ninja = {
     placeLink: ReadingScreen,
     shareLocation: ShareLocationScreen,
     payOrder: PayOrderScreen,
+    payReturn: PayReturnScreen,
   },
 } satisfies Theme & { screens: Screens }
