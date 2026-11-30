@@ -4,6 +4,7 @@ import type { BillsPage, ReceiptPage } from '@/features/bills/screens'
 import type { ShareLocationPage } from '@/features/delivery/screens'
 import type { LoyaltyPage } from '@/features/loyalty/screens'
 import type { HomeProps, ItemPage } from '@/features/menu/screens'
+import type { PayOrderPage } from '@/features/pay/screens'
 import type { PlaceLinkPage, StaysPage } from '@/features/places/screens'
 
 /**
@@ -21,6 +22,7 @@ export type Screens = {
   bills: ComponentType<BillsPage>
   placeLink: ComponentType<PlaceLinkPage>
   shareLocation: ComponentType<ShareLocationPage>
+  payOrder: ComponentType<PayOrderPage>
 }
 
 export type ThemeKey = 'ninja'
