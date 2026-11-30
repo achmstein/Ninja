@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import type { AccountPage } from '@/features/account/screens'
+import type { AccountPage, ProfilePage } from '@/features/account/screens'
 import type { BillsPage, ReceiptPage } from '@/features/bills/screens'
 import type { ShareLocationPage } from '@/features/delivery/screens'
 import type { LoyaltyPage } from '@/features/loyalty/screens'
@@ -24,6 +24,7 @@ export type Screens = {
   shareLocation: ComponentType<ShareLocationPage>
   payOrder: ComponentType<PayOrderPage>
   payReturn: ComponentType<PayReturnPage>
+  profile: ComponentType<ProfilePage>
 }
 
 export type ThemeKey = 'ninja'
