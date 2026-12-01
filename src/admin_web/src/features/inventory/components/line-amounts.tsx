@@ -63,7 +63,9 @@ export function LineAmounts({ line, unit, packSize, onChange, labelsAlways }: Li
         <Input
           type='number'
           min='0'
-          step='0.01'
+          // A gram of something bought by the kilo costs fractions of a piastre, and the
+          // browser refuses a value that is not a multiple of the step
+          step='any'
           placeholder='0.00'
           aria-label={t('unitCost')}
           value={line.unitCost}

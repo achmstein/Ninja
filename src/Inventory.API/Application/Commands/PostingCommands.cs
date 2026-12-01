@@ -65,12 +65,20 @@ public class ReceivePurchaseIdentifiedCommandHandler(
         => Task.FromResult(0);
 }
 
-public record StockCountLineInput(int StockItemId, decimal Counted);
+/// <summary>
+/// A line of a count. <paramref name="UnitCost"/> is what a base unit was
+/// bought for, for stock the branch has no cost for yet: the count a
+/// business opens with says what is on the shelf and what it paid for it.
+/// </summary>
+public record StockCountLineInput(int StockItemId, decimal Counted, decimal? UnitCost = null);
 
 /// <summary>
 /// A physical count at a branch. What the ledger expected is read here, at
 /// posting time, and frozen on each line; the differences become Count
-/// movements that bring the ledger to what was found.
+/// movements that bring the ledger to what was found. A line that says what
+/// its item was bought for gives the item that cost where it has none: stock
+/// found then goes on at its own price, as opening stock does, and is not
+/// reported as stock found over. An item that already has a cost keeps it.
 /// </summary>
 public record PostStockCountCommand(
     int BranchId,
@@ -88,6 +96,9 @@ public class PostStockCountCommandHandler(
     {
         await StockItemsMustExist.CheckAsync(stockItems, command.Lines.Select(l => l.StockItemId));
 
+        if (command.Lines.Any(l => l.UnitCost is < 0))
+            throw new InventoryDomainException("A purchase price cannot be negative.");
+
         var expected = await ledger.GetOnHandAsync(command.BranchId, command.Lines.Select(l => l.StockItemId));
 
         var count = counts.Add(StockCount.Post(
@@ -100,9 +111,18 @@ public class PostStockCountCommandHandler(
 
         var reference = $"count:{count.Id}";
 
+        // Before the movements, so what the count finds is written down at the price it was given
+        var priced = await ledger.SetCostWhereNoneAsync(
+            command.BranchId,
+            command.Lines
+                .Where(l => l.UnitCost is > 0 && l.Counted > 0)
+                .GroupBy(l => l.StockItemId)
+                .ToDictionary(g => g.Key, g => g.Last().UnitCost!.Value));
+
         var drafts = count.Differences
             // No reason text: the type says it, and the reference names the count
-            .Select(l => new MovementDraft(l.StockItemId, MovementType.Count, l.Variance, reference))
+            .Select(l => new MovementDraft(l.StockItemId, MovementType.Count, l.Variance, reference,
+                UnitCost: l.Variance > 0 && priced.TryGetValue(l.StockItemId, out var cost) ? cost : null))
             .ToList();
 
         if (drafts.Count > 0)

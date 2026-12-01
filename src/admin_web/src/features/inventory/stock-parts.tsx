@@ -107,13 +107,19 @@ type CountModeProps = {
 /**
  * The list as a checklist: expected on the start side, a box to type what
  * is actually there on the end side. Blank rows are skipped, so a partial
- * count (just the fridge) posts fine.
+ * count (just the fridge) posts fine. An item the branch has no cost for
+ * yet takes its purchase price beside the count: a business that opens
+ * with what is already on its shelves says what it paid for it, by the
+ * pack where the item has one.
  */
 export function CountMode({ levels, total, query, onQueryChange, onDone }: CountModeProps) {
   const t = useT()
   const localized = useLocalized()
   const { postCount, isPending } = useInventoryActions()
   const [counted, setCounted] = useState<Record<string, string>>({})
+  const [prices, setPrices] = useState<Record<string, string>>({})
+  const byId = new Map(levels.map((l) => [String(l.stockItemId), l]))
+  const uncosted = levels.some((l) => toNumber(l.avgUnitCost) === 0)
   const [note, setNote] = useState('')
 
   const done = Object.values(counted).filter((v) => v.trim() !== '').length
@@ -124,6 +130,7 @@ export function CountMode({ levels, total, query, onQueryChange, onDone }: Count
       .map(([id, raw]) => ({
         stockItemId: Number(id),
         counted: parseFloat(raw),
+        unitCost: openingUnitCost(prices[id], byId.get(id)),
       }))
       .filter((line) => line.counted >= 0)
     if (lines.length === 0) {
@@ -167,6 +174,8 @@ export function CountMode({ levels, total, query, onQueryChange, onDone }: Count
         </Button>
       </div>
 
+      {uncosted && <p className='text-muted-foreground text-xs'>{t('countPriceHint')}</p>}
+
       <ScrollArea className='-mx-3 h-full' viewportClassName='p-3 pb-10'>
         <ul className='divide-y'>
           {levels.map((level) => {
@@ -176,8 +185,8 @@ export function CountMode({ levels, total, query, onQueryChange, onDone }: Count
             const typed = value.trim() === '' ? null : parseFloat(value)
             const off = typed !== null && !isNaN(typed) && typed !== expected
             return (
-              <li key={id} className='flex items-center gap-3 py-2'>
-                <div className='min-w-0 flex-1'>
+              <li key={id} className='flex flex-wrap items-center justify-end gap-x-3 gap-y-1.5 py-2'>
+                <div className='min-w-40 flex-1'>
                   <div className='truncate text-sm font-medium'>{localized(level.name)}</div>
                   <div className='text-muted-foreground text-xs tabular-nums'>
                     {t('expected')}: {formatQuantity(level.onHand, level.unit, t)}
@@ -205,6 +214,21 @@ export function CountMode({ levels, total, query, onQueryChange, onDone }: Count
                   value={value}
                   onChange={(e) => setCounted((prev) => ({ ...prev, [id]: e.target.value }))}
                 />
+                {toNumber(level.avgUnitCost) === 0 && (
+                  <Input
+                    type='number'
+                    min='0'
+                    step='any'
+                    inputMode='decimal'
+                    className='h-9 w-40 text-end tabular-nums'
+                    placeholder={`${t('purchasePrice')} / ${
+                      toNumber(level.packSize) > 0 ? localized(level.packName) || t('pack') : unitLabel(level.unit, t)
+                    }`}
+                    aria-label={`${t('purchasePrice')} ${localized(level.name)}`}
+                    value={prices[id] ?? ''}
+                    onChange={(e) => setPrices((prev) => ({ ...prev, [id]: e.target.value }))}
+                  />
+                )}
               </li>
             )
           })}
@@ -213,6 +237,18 @@ export function CountMode({ levels, total, query, onQueryChange, onDone }: Count
       </ScrollArea>
     </div>
   )
+}
+
+/**
+ * What a base unit cost, from the price typed beside a count: the price of
+ * a pack where the item is bought by the pack, of one unit otherwise. Null
+ * when nothing was typed, or the item already has a cost.
+ */
+function openingUnitCost(raw: string | undefined, level: StockLevelView | undefined): number | null {
+  const price = parseFloat(raw ?? '')
+  if (!level || !(price > 0) || toNumber(level.avgUnitCost) !== 0) return null
+  const packSize = toNumber(level.packSize)
+  return packSize > 0 ? price / packSize : price
 }
 
 function StockGauge({ onHand, reorderAt }: { onHand: number; reorderAt: number }) {

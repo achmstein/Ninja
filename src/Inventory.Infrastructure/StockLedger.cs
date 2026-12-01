@@ -157,6 +157,33 @@ public class StockLedger(InventoryContext context) : IStockLedger
             """);
     }
 
+    public async Task<Dictionary<int, decimal>> SetCostWhereNoneAsync(int branchId, IReadOnlyDictionary<int, decimal> unitCosts)
+    {
+        var set = new Dictionary<int, decimal>();
+
+        // The same order postings lock in, so the two cannot deadlock
+        foreach (var (stockItemId, unitCost) in unitCosts.OrderBy(kv => kv.Key))
+        {
+            if (unitCost <= 0)
+                continue;
+
+            await context.Database.ExecuteSqlInterpolatedAsync($"""
+                INSERT INTO inventory.stock_levels ("BranchId", "StockItemId", "OnHand", "AvgUnitCost")
+                VALUES ({branchId}, {stockItemId}, 0, 0)
+                ON CONFLICT DO NOTHING
+                """);
+
+            var changed = await context.StockLevels
+                .Where(l => l.BranchId == branchId && l.StockItemId == stockItemId && l.AvgUnitCost == 0)
+                .ExecuteUpdateAsync(s => s.SetProperty(l => l.AvgUnitCost, unitCost));
+
+            if (changed > 0)
+                set[stockItemId] = unitCost;
+        }
+
+        return set;
+    }
+
     public async Task SetReorderLevelAsync(int branchId, int stockItemId, decimal? reorderLevel)
     {
         await context.Database.ExecuteSqlInterpolatedAsync($"""

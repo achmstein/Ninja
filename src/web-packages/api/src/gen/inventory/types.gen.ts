@@ -275,6 +275,7 @@ export type ReorderLevelRequest = {
 export type StockCountLineInput = {
     stockItemId: number | string;
     counted: number | string;
+    unitCost?: null | number | string;
 };
 
 export type StockCountLineView = {

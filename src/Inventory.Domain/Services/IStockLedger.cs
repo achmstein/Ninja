@@ -49,6 +49,14 @@ public interface IStockLedger
     /// <summary>Which of these items the branch has ever had a movement of: received, counted, sold.</summary>
     Task<HashSet<int>> GetEverMovedAsync(int branchId, IEnumerable<int> stockItemIds);
 
+    /// <summary>
+    /// Gives each of these items its cost at the branch where it has none
+    /// (never received, or counted before anybody said what it cost), and
+    /// returns the ones it did with the cost they now carry. An item that has
+    /// a cost keeps it: a count is not a delivery.
+    /// </summary>
+    Task<Dictionary<int, decimal>> SetCostWhereNoneAsync(int branchId, IReadOnlyDictionary<int, decimal> unitCosts);
+
     Task SetReorderLevelAsync(int branchId, int stockItemId, decimal? reorderLevel);
 
     /// <summary>When each of these items was last counted at the branch; absent when never.</summary>

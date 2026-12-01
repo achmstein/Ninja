@@ -177,6 +177,61 @@ public sealed class StoreroomScenarios
     }
 
     [TestMethod]
+    public async Task A_business_opens_with_what_is_on_its_shelves_and_what_it_paid_for_it()
+    {
+        var id = await AnItemAsync("Syrup", "ml");
+
+        // Never received: the opening count says how much there is and what a millilitre cost
+        await BackOffice.PostAsync<CreatedView>(Url("/counts"), new
+        {
+            note = "Opening stock",
+            lines = new[] { new { stockItemId = id, counted = 1000m, unitCost = 0.0375m } },
+        });
+
+        var opened = await LevelAsync(id);
+        Assert.AreEqual(1000m, opened.OnHand);
+        Assert.AreEqual(0.0375m, opened.AvgUnitCost, "the shelf is worth what was paid for it, to the fraction of a piastre");
+        Assert.AreEqual(37.5m, opened.Value);
+        var found = (await LedgerAsync(id)).Single(m => m.Type == "Count");
+        Assert.AreEqual(1000m, found.Quantity);
+
+        // It has a cost now: a later count that names another price finds stock, it does not reprice it
+        await BackOffice.PostAsync<CreatedView>(Url("/counts"), new
+        {
+            lines = new[] { new { stockItemId = id, counted = 1200m, unitCost = 9m } },
+        });
+        var recounted = await LevelAsync(id);
+        Assert.AreEqual(1200m, recounted.OnHand);
+        Assert.AreEqual(0.0375m, recounted.AvgUnitCost, "a count is not a delivery: the cost it has stays");
+    }
+
+    [TestMethod]
+    public async Task Stock_counted_before_anybody_said_what_it_cost_takes_its_price_from_the_next_count()
+    {
+        var id = await AnItemAsync("Cups", "pcs");
+
+        await BackOffice.PostAsync<CreatedView>(Url("/counts"), new { lines = new[] { new { stockItemId = id, counted = 50m } } });
+        Assert.AreEqual(0m, (await LevelAsync(id)).AvgUnitCost, "counted with no price, it is worth nothing yet");
+
+        // The same fifty cups, now with what one cost
+        await BackOffice.PostAsync<CreatedView>(Url("/counts"), new
+        {
+            lines = new[] { new { stockItemId = id, counted = 50m, unitCost = 2m } },
+        });
+
+        var priced = await LevelAsync(id);
+        Assert.AreEqual(50m, priced.OnHand);
+        Assert.AreEqual(2m, priced.AvgUnitCost);
+        Assert.AreEqual(100m, priced.Value);
+
+        var (refused, _) = await BackOffice.RefusedAsync(HttpMethod.Post, Url("/counts"), new
+        {
+            lines = new[] { new { stockItemId = id, counted = 50m, unitCost = -1m } },
+        });
+        Assert.AreEqual(HttpStatusCode.BadRequest, refused, "a price below nothing is refused");
+    }
+
+    [TestMethod]
     public async Task An_item_is_low_when_it_falls_to_its_reorder_level()
     {
         var id = await AnItemAsync("Tea bags", "box");

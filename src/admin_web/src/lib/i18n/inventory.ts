@@ -121,6 +121,11 @@ export const inventoryMessages = {
   receivedAt: { en: 'Received', ar: 'تاريخ الاستلام' },
   packs: { en: 'Packs', ar: 'عبوات' },
   unitCost: { en: 'Unit cost', ar: 'سعر الوحدة' },
+  purchasePrice: { en: 'Purchase price', ar: 'سعر الشراء' },
+  countPriceHint: {
+    en: 'An item with no cost yet takes its purchase price beside the count, so what is on the shelf has a value.',
+    ar: 'الصنف الذي لا تكلفة له بعد: اكتب سعر شرائه بجانب الكمية، ليكون لما على الرف قيمة.',
+  },
   grandTotal: { en: 'Grand total', ar: 'الإجمالي الكلي' },
   purchaseReceived: { en: 'Purchase received', ar: 'تم استلام البضاعة' },
   failedToReceivePurchase: { en: 'Failed to receive purchase', ar: 'تعذّر تسجيل الاستلام' },
