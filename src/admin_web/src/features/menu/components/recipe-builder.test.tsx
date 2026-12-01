@@ -165,4 +165,84 @@ describe('RecipeBuilder', () => {
     await user.click(screen.getByRole('button', { name: 'Done' }))
     expect(block('Every sale').getByRole('button', { name: 'Milk110 ml' })).toBeTruthy()
   })
+
+  it('reads an ingredient two choices decide as a table, each cell open to a tap', async () => {
+    const roast = group(0, 'Roast', [
+      ['1', 'Light', true],
+      ['2', 'Dark'],
+    ])
+    const spice = group(1, 'Spice', [
+      ['3', 'Plain', true],
+      ['4', 'Spiced'],
+    ])
+    const size = group(2, 'Size', [
+      ['5', 'Single', true],
+      ['6', 'Double'],
+    ])
+    const coffee: MenuOptions = {
+      groups: [roast, spice, size],
+      byId: new Map([roast, spice, size].flatMap((g) => g.options.map((o) => [o.id, o] as const))),
+    }
+    const bags = [
+      { value: '11', label: 'Light plain', unit: 'g', names: ['Light plain'] },
+      { value: '12', label: 'Light spiced', unit: 'g', names: ['Light spiced'] },
+      { value: '13', label: 'Dark plain', unit: 'g', names: ['Dark plain'] },
+      { value: '14', label: 'Dark spiced', unit: 'g', names: ['Dark spiced'] },
+    ]
+    const lines = [
+      { slot: 1, stockItemId: 11, quantity: 7, optionIds: [] as number[], isNone: false },
+      ...[
+        [1, 3, 11],
+        [1, 4, 12],
+        [2, 3, 13],
+        [2, 4, 14],
+      ].flatMap(([r, s, item]) => [
+        { slot: 1, stockItemId: item, quantity: 7, optionIds: [r, s, 5], isNone: false },
+        { slot: 1, stockItemId: item, quantity: 14, optionIds: [r, s, 6], isNone: false },
+      ]),
+    ]
+    let made: RecipeDraft | undefined
+    function Coffee() {
+      const [draft, setDraft] = useState(() =>
+        fromApi(
+          { lines } as never,
+          (optionId) => coffee.groups[coffee.byId.get(optionId)?.groupIndex ?? -1]?.id,
+          coffee.groups.map((g) => g.id)
+        )
+      )
+      return (
+        <RecipeBuilder
+          draft={draft}
+          onChange={(next) => {
+            made = next
+            setDraft(next)
+          }}
+          menu={coffee}
+          ingredients={bags}
+        />
+      )
+    }
+    const user = userEvent.setup()
+    render(<Coffee />)
+
+    // The bag by roast and spice as text, the amount by size under it, and no chips or fields
+    const table = block('By Roast × Spice')
+    expect(table.getAllByRole('row').map((tr) => tr.textContent)).toEqual([
+      'RoastPlainSpiced',
+      'LightLight plainLight spiced',
+      'DarkDark plainDark spiced',
+    ])
+    expect(table.getByText('Amount by Size')).toBeTruthy()
+    expect(screen.queryByText('Split by')).toBeNull()
+    expect(screen.queryByRole('spinbutton')).toBeNull()
+
+    // An amount tapped takes the figure and closes on Enter
+    await user.click(table.getByRole('button', { name: '14 g' }))
+    const amount = table.getByRole('spinbutton')
+    await user.clear(amount)
+    await user.type(amount, '15{Enter}')
+    expect(table.getByRole('button', { name: '15 g' })).toBeTruthy()
+    expect(Object.fromEntries(resolve(draftLines(made!), new Set(['2', '4', '6'])))).toEqual({ '14': 15 })
+    expect(Object.fromEntries(resolve(draftLines(made!), new Set(['2', '4', '5'])))).toEqual({ '14': 7 })
+  })
 })

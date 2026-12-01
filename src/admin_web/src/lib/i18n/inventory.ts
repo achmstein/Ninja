@@ -122,6 +122,7 @@ export const inventoryMessages = {
   packs: { en: 'Packs', ar: 'عبوات' },
   unitCost: { en: 'Unit cost', ar: 'سعر الوحدة' },
   purchasePrice: { en: 'Purchase price', ar: 'سعر الشراء' },
+  countOnRecord: { en: 'In the system now', ar: 'المسجَّل في النظام الآن' },
   countPriceHint: {
     en: 'An item with no cost yet takes its purchase price beside the count, so what is on the shelf has a value.',
     ar: 'الصنف الذي لا تكلفة له بعد: اكتب سعر شرائه بجانب الكمية، ليكون لما على الرف قيمة.',

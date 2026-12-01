@@ -205,7 +205,7 @@ export function CountMode({ levels, total, query, onQueryChange, onDone }: Count
                 <div className='min-w-40 flex-1'>
                   <div className='truncate text-sm font-medium'>{localized(level.name)}</div>
                   <div className='text-muted-foreground text-xs tabular-nums'>
-                    {t('expected')}: {formatAmount(expected)} {countUnit}
+                    {t('countOnRecord')}: {formatAmount(expected)} {countUnit}
                   </div>
                 </div>
                 {off && (

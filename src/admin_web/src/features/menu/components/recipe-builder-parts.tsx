@@ -141,10 +141,16 @@ export function Quantity({
   value,
   unit,
   onChange,
+  autoFocus,
+  onDone,
 }: {
   value: string
   unit: string
   onChange: (value: string) => void
+  /** Take the cursor as it appears: a figure shown as text until tapped */
+  autoFocus?: boolean
+  /** The field was left, or Enter pressed in it */
+  onDone?: () => void
 }) {
   const t = useT()
   return (
@@ -158,6 +164,14 @@ export function Quantity({
         className='tabular-nums'
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        autoFocus={autoFocus}
+        onBlur={onDone}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter' || !onDone) return
+          // Enter closes the figure; it must not send the form it sits in
+          e.preventDefault()
+          onDone()
+        }}
       />
       {unit && (
         <InputGroupAddon align='inline-end'>

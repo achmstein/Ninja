@@ -1,18 +1,18 @@
-import { useState, type ReactNode } from 'react'
-import { Check, Plus, SlidersHorizontal, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { Check, Plus, SlidersHorizontal } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@ninja/ui/alert'
 import { useT } from '@/lib/i18n'
-import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { Combobox, type ComboboxOption } from '@/components/combobox'
-import { formatQuantity, unitLabel, type RecipeDraft } from '@/features/inventory/public'
+import { type ComboboxOption } from '@/components/combobox'
+import { unitLabel, type RecipeDraft } from '@/features/inventory/public'
 import { type MenuOptions } from '../menu-options'
 import { addLine, clearLine, keyGroupIds, lineKey, linesFor, setLine } from '../recipe-by-choice'
 import { newIngredient, ONE, single, type BuilderState, type IngredientSpec } from '../recipe-cards'
 import { compile, reconstruct } from '../recipe-cards-compile'
-import { Quantity } from './recipe-builder-parts'
 import { RecipeSlotsEditor, type IngredientOption } from './recipe-editor'
 import { IngredientCard } from './recipe-ingredient-card'
+import { AddRow, Block, Line } from './recipe-line'
+import { RecipeTableBlock } from './recipe-table-block'
 
 /**
  * The recipe edited where it is read. The editor is the summary
@@ -160,37 +160,55 @@ export function RecipeBuilder({ draft, onChange, menu, ingredients }: Props) {
         />
       </Block>
 
-      {tables.map((spec) => (
-        <div key={spec.key} className='flex flex-col gap-2'>
-          <IngredientCard
+      {tables.map((spec) => {
+        const prefix = `table:${spec.key}:`
+        // Asked what it changes with: the card with its chips, until that is settled
+        if (tabled.has(spec.key)) {
+          return (
+            <div key={spec.key} className='flex flex-col gap-2'>
+              <IngredientCard
+                spec={spec}
+                menu={menu}
+                options={options}
+                byValue={byValue}
+                ingredients={ingredients}
+                onChange={(patch) => replace(spec.key, { ...spec, ...patch })}
+                onRemove={() => replace(spec.key, null)}
+              />
+              <Button
+                type='button'
+                variant='outline'
+                size='sm'
+                className='self-end'
+                onClick={() =>
+                  setTabled((prev) => {
+                    const next = new Set(prev)
+                    next.delete(spec.key)
+                    return next
+                  })
+                }
+              >
+                <Check />
+                {t('done')}
+              </Button>
+            </div>
+          )
+        }
+        return (
+          <RecipeTableBlock
+            key={spec.key}
             spec={spec}
             menu={menu}
             options={options}
             byValue={byValue}
-            ingredients={ingredients}
+            active={active?.startsWith(prefix) ? active.slice(prefix.length) : null}
+            onActive={(cell) => setActive(cell === null ? null : prefix + cell)}
             onChange={(patch) => replace(spec.key, { ...spec, ...patch })}
             onRemove={() => replace(spec.key, null)}
+            onStructure={() => setTabled((prev) => new Set(prev).add(spec.key))}
           />
-          {tabled.has(spec.key) && (
-            <Button
-              type='button'
-              variant='outline'
-              size='sm'
-              className='self-end'
-              onClick={() =>
-                setTabled((prev) => {
-                  const next = new Set(prev)
-                  next.delete(spec.key)
-                  return next
-                })
-              }
-            >
-              <Check />
-              {t('done')}
-            </Button>
-          )}
-        </div>
-      ))}
+        )
+      })}
 
       {menu.groups.map((group) => (
         <Block
@@ -282,116 +300,5 @@ export function RecipeBuilder({ draft, onChange, menu, ingredients }: Props) {
         </Alert>
       )}
     </div>
-  )
-}
-
-/** A titled block of the recipe, drawn as the summary draws it */
-function Block({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
-  return (
-    <section className='overflow-hidden rounded-lg border'>
-      <header className='bg-muted/50 flex flex-wrap items-baseline justify-between gap-x-3 border-b px-3 py-1.5'>
-        <h4 className='text-xs font-semibold'>{title}</h4>
-        {hint && <span className='text-muted-foreground text-xs'>{hint}</span>}
-      </header>
-      {children}
-    </section>
-  )
-}
-
-/** The foot of a block: one more line */
-function AddRow({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <div className='border-t px-1 py-1'>
-      <Button type='button' variant='ghost' size='sm' className='text-muted-foreground h-8' onClick={onClick}>
-        <Plus />
-        {label}
-      </Button>
-    </div>
-  )
-}
-
-/**
- * One ingredient and how much of it. Read, it is the summary's line: the
- * name, and the amount at the far end. Tapped, it is its two fields, with
- * the bin and a tick to close it.
- */
-function Line({
-  name,
-  item,
-  amount,
-  unit,
-  options,
-  active,
-  onOpen,
-  onClose,
-  onItem,
-  onAmount,
-  onRemove,
-  more,
-}: {
-  name: string | null
-  item: string | null
-  amount: string
-  unit: string
-  options: ComboboxOption[]
-  active: boolean
-  onOpen: () => void
-  onClose: () => void
-  onItem: (item: string | null) => void
-  onAmount: (amount: string) => void
-  onRemove: () => void
-  more?: ReactNode
-}) {
-  const t = useT()
-
-  if (!active) {
-    return (
-      <li>
-        <button
-          type='button'
-          className='hover:bg-muted/60 -mx-1.5 flex w-[calc(100%+0.75rem)] items-baseline justify-between gap-x-3 rounded-md px-1.5 py-1.5 text-start'
-          onClick={onOpen}
-        >
-          <span className={cn('min-w-0', !name && 'text-muted-foreground')}>{name ?? t('pickStockItem')}</span>
-          <span className='shrink-0 tabular-nums'>
-            {parseFloat(amount) > 0 ? formatQuantity(amount, unit, t) : '—'}
-          </span>
-        </button>
-      </li>
-    )
-  }
-
-  return (
-    <li className='flex flex-col gap-1.5 py-1.5'>
-      <div className='flex items-center gap-1.5'>
-        <div className='min-w-0 flex-1'>
-          <Combobox value={item} onChange={onItem} options={options} placeholder={t('pickStockItem')} />
-        </div>
-        <div className='w-28 shrink-0'>
-          <Quantity value={amount} unit={unit} onChange={onAmount} />
-        </div>
-        <Button
-          type='button'
-          variant='ghost'
-          size='icon'
-          className='text-muted-foreground hover:text-destructive size-8 shrink-0'
-          aria-label={t('removeLine')}
-          onClick={onRemove}
-        >
-          <Trash2 />
-        </Button>
-        <Button
-          type='button'
-          variant='ghost'
-          size='icon'
-          className='size-8 shrink-0'
-          aria-label={t('done')}
-          onClick={onClose}
-        >
-          <Check />
-        </Button>
-      </div>
-      {more}
-    </li>
   )
 }

@@ -33,6 +33,10 @@ type ComboboxProps = {
   size?: 'sm' | 'default'
   /** Wrap a long label onto more lines instead of cutting it off */
   wrap?: boolean
+  /** Start with the list open: a value shown as text until tapped, then picked in one go */
+  defaultOpen?: boolean
+  /** The list closed, picked or not */
+  onClose?: () => void
 }
 
 /**
@@ -50,9 +54,15 @@ export function Combobox({
   // h-9 by default, the same height as Input, so it lines up in form rows
   size = 'sm',
   wrap = false,
+  defaultOpen = false,
+  onClose,
 }: ComboboxProps) {
   const t = useT()
-  const [open, setOpen] = useState(false)
+  const [open, setOpenState] = useState(defaultOpen)
+  const setOpen = (next: boolean) => {
+    setOpenState(next)
+    if (!next) onClose?.()
+  }
   const selected = options.find((option) => option.value === value)
 
   return (
