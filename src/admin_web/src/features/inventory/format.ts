@@ -58,6 +58,9 @@ export function unitLabel(unit: string | null | undefined, t: Translate): string
   return key ? t(key) : raw
 }
 
+/** A bare quantity, for where the unit is written beside it by the caller (a pack's name) */
+export const formatAmount = (value: number) => quantityFormat.format(value)
+
 /** "250 g", "1.5 L" — quantities are decimals in the item's base unit */
 export function formatQuantity(value: number | string | null | undefined, unit: string, t: Translate): string {
   return `${quantityFormat.format(toNumber(value))} ${unitLabel(unit, t)}`

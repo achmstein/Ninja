@@ -11,7 +11,8 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { Spinner } from '@/components/ui/spinner'
 import { EmptyState } from '@/components/empty-state'
 import { DaysLeft } from './components/days-left'
-import { formatQuantity, packsOf, unitLabel } from './format'
+import { asCounted, countedQuantity, countsInPacks, openingUnitCost } from './count-entry'
+import { formatAmount, formatQuantity, packsOf, unitLabel } from './format'
 import { COLUMNS } from './stock'
 import { daysLeft } from './stock-sort'
 import { useInventoryActions } from './use-inventory-actions'
@@ -107,10 +108,12 @@ type CountModeProps = {
 /**
  * The list as a checklist: expected on the start side, a box to type what
  * is actually there on the end side. Blank rows are skipped, so a partial
- * count (just the fridge) posts fine. An item the branch has no cost for
- * yet takes its purchase price beside the count: a business that opens
- * with what is already on its shelves says what it paid for it, by the
- * pack where the item has one.
+ * count (just the fridge) posts fine. An item bought by the pack is
+ * counted in packs, as its shelf is looked at (two bottles and a half),
+ * with what that comes to under the box. An item the branch has no cost
+ * for yet takes its purchase price beside the count, a pack's where it
+ * has one: a business that opens with what is already on its shelves says
+ * what it paid for it.
  */
 export function CountMode({ levels, total, query, onQueryChange, onDone }: CountModeProps) {
   const t = useT()
@@ -127,12 +130,19 @@ export function CountMode({ levels, total, query, onQueryChange, onDone }: Count
   const save = async () => {
     const lines = Object.entries(counted)
       .filter(([, raw]) => raw.trim() !== '')
-      .map(([id, raw]) => ({
-        stockItemId: Number(id),
-        counted: parseFloat(raw),
-        unitCost: openingUnitCost(prices[id], byId.get(id)),
-      }))
-      .filter((line) => line.counted >= 0)
+      .flatMap(([id, raw]) => {
+        const level = byId.get(id)
+        const packSize = toNumber(level?.packSize)
+        const quantity = countedQuantity(raw, packSize)
+        if (quantity === null) return []
+        return [
+          {
+            stockItemId: Number(id),
+            counted: quantity,
+            unitCost: level ? openingUnitCost(prices[id], packSize, toNumber(level.avgUnitCost)) : null,
+          },
+        ]
+      })
     if (lines.length === 0) {
       toast.error(t('countNeedsLine'))
       return
@@ -181,39 +191,52 @@ export function CountMode({ levels, total, query, onQueryChange, onDone }: Count
           {levels.map((level) => {
             const id = String(level.stockItemId)
             const value = counted[id] ?? ''
-            const expected = toNumber(level.onHand)
+            const packSize = toNumber(level.packSize)
+            const inPacks = countsInPacks(packSize)
+            // What the line is counted in: the pack for an item bought by the pack, else its own unit
+            const countUnit = inPacks ? localized(level.packName) || t('pack') : unitLabel(level.unit, t)
+            const expected = asCounted(toNumber(level.onHand), packSize)
             const typed = value.trim() === '' ? null : parseFloat(value)
             const off = typed !== null && !isNaN(typed) && typed !== expected
+            const quantity = countedQuantity(value, packSize)
             return (
-              <li key={id} className='flex flex-wrap items-center justify-end gap-x-3 gap-y-1.5 py-2'>
+              <li key={id} className='flex flex-wrap items-start justify-end gap-x-3 gap-y-1.5 py-2'>
                 <div className='min-w-40 flex-1'>
                   <div className='truncate text-sm font-medium'>{localized(level.name)}</div>
                   <div className='text-muted-foreground text-xs tabular-nums'>
-                    {t('expected')}: {formatQuantity(level.onHand, level.unit, t)}
+                    {t('expected')}: {formatAmount(expected)} {countUnit}
                   </div>
                 </div>
                 {off && (
                   <span
                     className={cn(
-                      'text-xs font-medium tabular-nums',
+                      'pt-2 text-xs font-medium tabular-nums',
                       typed! < expected ? 'text-destructive' : 'text-success'
                     )}
                   >
                     {typed! > expected ? '+' : '−'}
-                    {formatQuantity(Math.abs(typed! - expected), level.unit, t)}
+                    {formatAmount(Math.abs(typed! - expected))} {countUnit}
                   </span>
                 )}
-                <Input
-                  type='number'
-                  min='0'
-                  step='any'
-                  inputMode='decimal'
-                  className='h-9 w-32 text-end tabular-nums'
-                  placeholder={unitLabel(level.unit, t)}
-                  aria-label={`${t('counted')} ${localized(level.name)}`}
-                  value={value}
-                  onChange={(e) => setCounted((prev) => ({ ...prev, [id]: e.target.value }))}
-                />
+                <div className='w-32'>
+                  <Input
+                    type='number'
+                    min='0'
+                    step='any'
+                    inputMode='decimal'
+                    className='h-9 text-end tabular-nums'
+                    placeholder={countUnit}
+                    aria-label={`${t('counted')} ${localized(level.name)}`}
+                    value={value}
+                    onChange={(e) => setCounted((prev) => ({ ...prev, [id]: e.target.value }))}
+                  />
+                  {/* Counted in packs: what that comes to, so a figure meant in millilitres is seen at once */}
+                  {inPacks && quantity !== null && (
+                    <div className='text-muted-foreground mt-0.5 text-end text-xs tabular-nums'>
+                      = {formatQuantity(quantity, level.unit, t)}
+                    </div>
+                  )}
+                </div>
                 {toNumber(level.avgUnitCost) === 0 && (
                   <Input
                     type='number'
@@ -221,9 +244,7 @@ export function CountMode({ levels, total, query, onQueryChange, onDone }: Count
                     step='any'
                     inputMode='decimal'
                     className='h-9 w-40 text-end tabular-nums'
-                    placeholder={`${t('purchasePrice')} / ${
-                      toNumber(level.packSize) > 0 ? localized(level.packName) || t('pack') : unitLabel(level.unit, t)
-                    }`}
+                    placeholder={`${t('purchasePrice')} / ${countUnit}`}
                     aria-label={`${t('purchasePrice')} ${localized(level.name)}`}
                     value={prices[id] ?? ''}
                     onChange={(e) => setPrices((prev) => ({ ...prev, [id]: e.target.value }))}
@@ -237,18 +258,6 @@ export function CountMode({ levels, total, query, onQueryChange, onDone }: Count
       </ScrollArea>
     </div>
   )
-}
-
-/**
- * What a base unit cost, from the price typed beside a count: the price of
- * a pack where the item is bought by the pack, of one unit otherwise. Null
- * when nothing was typed, or the item already has a cost.
- */
-function openingUnitCost(raw: string | undefined, level: StockLevelView | undefined): number | null {
-  const price = parseFloat(raw ?? '')
-  if (!level || !(price > 0) || toNumber(level.avgUnitCost) !== 0) return null
-  const packSize = toNumber(level.packSize)
-  return packSize > 0 ? price / packSize : price
 }
 
 function StockGauge({ onHand, reorderAt }: { onHand: number; reorderAt: number }) {
