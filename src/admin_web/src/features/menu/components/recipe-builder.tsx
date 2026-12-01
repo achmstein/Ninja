@@ -4,35 +4,28 @@ import { Alert, AlertDescription, AlertTitle } from '@ninja/ui/alert'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Combobox, type ComboboxOption } from '@/components/combobox'
 import { formatQuantity, unitLabel, type RecipeDraft } from '@/features/inventory/public'
-import { type MenuGroup, type MenuOption, type MenuOptions } from '../menu-options'
-import { newIngredient, type BuilderState, type IngredientSpec } from '../recipe-cards'
+import { type MenuOptions } from '../menu-options'
+import { addLine, clearLine, keyGroupIds, lineKey, linesFor, setLine } from '../recipe-by-choice'
+import { newIngredient, ONE, single, type BuilderState, type IngredientSpec } from '../recipe-cards'
 import { compile, reconstruct } from '../recipe-cards-compile'
-import {
-  madeLines,
-  newLineKey,
-  removeLine,
-  rescope,
-  setAmount,
-  setItem,
-  standardChoice,
-  takeOffer,
-  type MadeLine,
-} from '../recipe-make-one'
 import { Quantity } from './recipe-builder-parts'
 import { RecipeSlotsEditor, type IngredientOption } from './recipe-editor'
+import { IngredientCard } from './recipe-ingredient-card'
 
 /**
- * The recipe written by making one. The owner picks the item the way a
- * customer orders it and sees what goes into that one: a handful of lines,
- * each an ingredient and an amount, each saying which of the picked choices
- * it is for (none: every sale). Picking another flavour shows that one's
- * lines, with what its siblings take offered a tap away. Nothing else is
- * asked: the rules are worked out from the lines (recipe-make-one.ts) and
- * compiled into what the till deducts (recipe-cards-compile.ts). What the
- * cards cannot express is kept as custom rules for the advanced editor.
+ * The recipe edited where it is read. The editor is the summary
+ * (recipe-summary.tsx) with its lines open to a tap: what every sale takes,
+ * then, group by group, what each choice takes, every line an ingredient
+ * and its amount in plain text. A tapped line turns into its two fields and
+ * back; a plus adds a line where it stands. Nothing else is on the page.
+ * Only an ingredient several groups decide together (the bag by roast and
+ * spice) opens as a card with its own table, from the line it started as.
+ * Underneath, a line is a cell of an ingredient card (recipe-by-choice.ts)
+ * and the cards compile to what the till deducts (recipe-cards-compile.ts);
+ * what the cards cannot express is kept as custom rules for the advanced
+ * editor.
  */
 type Props = {
   draft: RecipeDraft
@@ -49,12 +42,12 @@ export function RecipeBuilder({ draft, onChange, menu, ingredients }: Props) {
   const t = useT()
   const [advanced, setAdvanced] = useState(false)
   const [state, setState] = useState<BuilderState>(() => reconstruct(draft, menu))
-  // The item as it is being made: the options picked, as a customer would
-  const [chosen, setChosen] = useState<string[]>(() => standardChoice(menu))
   // Lines being typed: shown though they deduct nothing yet
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set())
   // The one line opened into its fields
   const [active, setActive] = useState<string | null>(null)
+  // Ingredients opened as a card with its own table, whatever they hang on so far
+  const [tabled, setTabled] = useState<ReadonlySet<number>>(new Set())
 
   // The cards hold option ids, so editing a customization on its own page
   // leaves them stale; re-read from the draft when the choices move
@@ -63,7 +56,6 @@ export function RecipeBuilder({ draft, onChange, menu, ingredients }: Props) {
   if (seen !== signature) {
     setSeen(signature)
     setState(reconstruct(draft, menu))
-    setChosen(standardChoice(menu))
   }
 
   const byValue = new Map(ingredients.map((i) => [i.value, i]))
@@ -72,13 +64,16 @@ export function RecipeBuilder({ draft, onChange, menu, ingredients }: Props) {
     label: i.label,
     hint: unitLabel(i.unit, t),
   }))
+  const nameOf = (item: string | null) => (item && byValue.get(item)?.label) || null
+  const unitOf = (item: string | null) => (item && byValue.get(item)?.unit) || ''
 
   const commit = (next: BuilderState) => {
     setState(next)
     onChange(compile(next, menu))
   }
+  const setIngredients = (next: IngredientSpec[]) => commit({ ...state, ingredients: next })
   const replace = (key: number, next: IngredientSpec | null) =>
-    commit({ ...state, ingredients: state.ingredients.flatMap((i) => (i.key === key ? (next ? [next] : []) : [i])) })
+    setIngredients(state.ingredients.flatMap((i) => (i.key === key ? (next ? [next] : []) : [i])))
   const focus = (key: string) => {
     setOpen((prev) => new Set(prev).add(key))
     setActive(key)
@@ -104,179 +99,165 @@ export function RecipeBuilder({ draft, onChange, menu, ingredients }: Props) {
     )
   }
 
-  const chosenSet = new Set(chosen)
-  const picked = chosen.map((id) => menu.byId.get(id)).filter((o): o is MenuOption => !!o)
-  const lines = madeLines(state.ingredients, menu, chosenSet, open)
-
-  const pickGroup = (group: MenuGroup, values: string[]) => {
-    const siblings = new Set(group.options.map((o) => o.id))
-    setChosen((prev) => [...prev.filter((id) => !siblings.has(id)), ...values])
-    setActive(null)
-  }
-
-  const add = () => {
-    const fresh = newIngredient()
-    commit({ ...state, ingredients: [...state.ingredients, fresh] })
-    focus(newLineKey(fresh))
-  }
+  const isTable = (spec: IngredientSpec) => tabled.has(spec.key) || keyGroupIds(spec).length > 1
+  const always = state.ingredients.filter((spec) => !isTable(spec) && keyGroupIds(spec).length === 0)
+  const tables = state.ingredients.filter(isTable)
+  // A card one group decides is that group's lines; one opened as a table stays a table
+  const byChoice = state.ingredients.filter((spec) => !isTable(spec))
 
   return (
-    <div className='flex flex-col gap-3'>
-      {menu.groups.length > 0 && (
-        <Section title={t('recipeMakeOne')}>
-          <div className='flex flex-col gap-2 p-3'>
-            {menu.groups.map((group) => {
-              const inGroup = group.options.map((o) => o.id).filter((id) => chosenSet.has(id))
-              const items = group.options.map((option) => (
-                <ToggleGroupItem
-                  key={option.id}
-                  value={option.id}
-                  className='data-[state=on]:bg-primary data-[state=on]:text-primary-foreground px-2.5 text-xs'
-                >
-                  {option.label}
-                </ToggleGroupItem>
-              ))
-              return (
-                <div key={group.id} className='flex flex-wrap items-center gap-x-3 gap-y-1'>
-                  <span className='text-muted-foreground w-24 shrink-0 text-xs leading-normal'>{group.label}</span>
-                  {group.allowMultiple ? (
-                    <ToggleGroup
-                      type='multiple'
-                      variant='outline'
-                      size='sm'
-                      value={inGroup}
-                      onValueChange={(values) => pickGroup(group, values)}
-                      className='flex-wrap'
-                    >
-                      {items}
-                    </ToggleGroup>
-                  ) : (
-                    <ToggleGroup
-                      type='single'
-                      variant='outline'
-                      size='sm'
-                      value={inGroup[0] ?? ''}
-                      onValueChange={(value) => pickGroup(group, value ? [value] : [])}
-                      className='flex-wrap'
-                    >
-                      {items}
-                    </ToggleGroup>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        </Section>
-      )}
-
-      <Section title={menu.groups.length > 0 ? t('recipeGoesIn') : t('everySale')}>
-        <ul className='divide-y'>
-          {lines.map((line) => {
-            const unit = (line.item && byValue.get(line.item)?.unit) || ''
-            const label = (line.item && byValue.get(line.item)?.label) || t('pickStockItem')
-            const scope =
-              line.combo.length === 0
-                ? t('everySale')
-                : t('recipeOnlyWith', { choices: line.combo.map((o) => o.label).join(' · ') })
-
-            if (line.offered) {
-              return (
-                <li key={line.key}>
-                  <button
-                    type='button'
-                    className='text-muted-foreground hover:bg-muted/50 flex w-full items-center justify-between gap-3 px-3 py-2 text-start text-sm'
-                    onClick={() => {
-                      replace(line.spec.key, takeOffer(line, menu))
-                      focus(line.key)
-                    }}
-                  >
-                    <span className='flex min-w-0 items-center gap-1.5'>
-                      <Plus className='size-3.5 shrink-0' />
-                      <span className='truncate'>{label}</span>
-                      <span className='tabular-nums'>{formatQuantity(line.amount, unit, t)}</span>
-                    </span>
-                    <span className='shrink-0 text-xs'>{t('recipeAddHere')}</span>
-                  </button>
-                </li>
-              )
-            }
-
-            if (active !== line.key) {
-              return (
-                <li key={line.key}>
-                  <button
-                    type='button'
-                    className='hover:bg-muted/50 flex w-full items-center justify-between gap-3 px-3 py-2 text-start text-sm'
-                    onClick={() => focus(line.key)}
-                  >
-                    <span className='min-w-0'>
-                      <span className={cn('block truncate', !line.item && 'text-muted-foreground')}>{label}</span>
-                      <span className='text-muted-foreground block text-xs'>{scope}</span>
-                    </span>
-                    <span className='shrink-0 tabular-nums'>
-                      {parseFloat(line.amount) > 0 ? formatQuantity(line.amount, unit, t) : '—'}
-                    </span>
-                  </button>
-                </li>
-              )
-            }
-
+    <div className='flex flex-col gap-2 text-sm'>
+      <Block title={t('everySale')}>
+        <ul className='px-3 py-1'>
+          {always.map((spec) => {
+            const key = `every:${spec.key}`
+            const item = spec.item.cells[ONE] ?? null
+            const amount = spec.amount.cells[ONE] ?? ''
             return (
-              <li key={line.key} className='bg-muted/40 flex flex-col gap-2.5 px-3 py-3'>
-                <LineFields
-                  line={line}
-                  unit={unit}
-                  options={options}
-                  onItem={(item) => replace(line.spec.key, setItem(line, item, menu))}
-                  onAmount={(amount) => replace(line.spec.key, setAmount(line, amount, menu))}
-                  onRemove={() => {
-                    setActive(null)
-                    replace(line.spec.key, removeLine(line, menu))
-                  }}
-                  onDone={() => setActive(null)}
-                />
-                {picked.length > 0 && (
-                  <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
-                    <span className='text-muted-foreground text-xs'>{t('recipeOnlyFor')}</span>
-                    <ToggleGroup
-                      type='multiple'
-                      variant='outline'
+              <Line
+                key={key}
+                name={nameOf(item)}
+                item={item}
+                amount={amount}
+                unit={unitOf(item)}
+                options={options}
+                active={active === key}
+                onOpen={() => setActive(key)}
+                onClose={() => setActive(null)}
+                onItem={(next) => replace(spec.key, { ...spec, item: single(next) })}
+                onAmount={(next) => replace(spec.key, { ...spec, amount: single(next) })}
+                onRemove={() => {
+                  setActive(null)
+                  replace(spec.key, null)
+                }}
+                more={
+                  menu.groups.length > 0 && (
+                    <Button
+                      type='button'
+                      variant='link'
                       size='sm'
-                      className='flex-wrap'
-                      value={line.combo.map((o) => o.id)}
-                      onValueChange={(ids) => {
-                        // One option per group: the newest tick of a group replaces its sibling
-                        const ticked = ids.map((id) => menu.byId.get(id)).filter((o): o is MenuOption => !!o)
-                        const added = ticked.find((o) => !line.combo.some((c) => c.id === o.id))
-                        const next = ticked.filter((o) => o === added || o.groupIndex !== added?.groupIndex)
-                        const moved = rescope(line, next, menu)
-                        replace(line.spec.key, moved.spec)
-                        focus(moved.key)
+                      className='text-muted-foreground h-auto self-start p-0 text-xs'
+                      onClick={() => {
+                        setActive(null)
+                        setTabled((prev) => new Set(prev).add(spec.key))
                       }}
                     >
-                      {picked.map((option) => (
-                        <ToggleGroupItem
-                          key={option.id}
-                          value={option.id}
-                          className='data-[state=on]:bg-primary data-[state=on]:text-primary-foreground bg-background px-2.5 text-xs'
-                        >
-                          {option.label}
-                        </ToggleGroupItem>
-                      ))}
-                    </ToggleGroup>
-                  </div>
-                )}
-              </li>
+                      {t('recipeVariesBy')}
+                    </Button>
+                  )
+                }
+              />
             )
           })}
         </ul>
-        <div className={cn('p-2', lines.length > 0 && 'border-t')}>
-          <Button type='button' variant='ghost' size='sm' className='text-muted-foreground' onClick={add}>
-            <Plus />
-            {t('addIngredient')}
-          </Button>
+        <AddRow
+          label={t('addIngredient')}
+          onClick={() => {
+            const fresh = newIngredient()
+            setIngredients([...state.ingredients, fresh])
+            setActive(`every:${fresh.key}`)
+          }}
+        />
+      </Block>
+
+      {tables.map((spec) => (
+        <div key={spec.key} className='flex flex-col gap-2'>
+          <IngredientCard
+            spec={spec}
+            menu={menu}
+            options={options}
+            byValue={byValue}
+            ingredients={ingredients}
+            onChange={(patch) => replace(spec.key, { ...spec, ...patch })}
+            onRemove={() => replace(spec.key, null)}
+          />
+          {tabled.has(spec.key) && (
+            <Button
+              type='button'
+              variant='outline'
+              size='sm'
+              className='self-end'
+              onClick={() =>
+                setTabled((prev) => {
+                  const next = new Set(prev)
+                  next.delete(spec.key)
+                  return next
+                })
+              }
+            >
+              <Check />
+              {t('done')}
+            </Button>
+          )}
         </div>
-      </Section>
+      ))}
+
+      {menu.groups.map((group) => (
+        <Block
+          key={group.id}
+          title={t('recipeByChoice', { groups: group.label })}
+          hint={group.allowMultiple ? t('recipeOnlyWhenPicked') : undefined}
+        >
+          <ul className='divide-y'>
+            {group.options.map((option) => {
+              const lines = linesFor(byChoice, group, option.id, open)
+              return (
+                <li
+                  key={option.id}
+                  className='grid grid-cols-[minmax(4.5rem,30%)_1fr_auto] items-start gap-x-3 ps-3 pe-1'
+                >
+                  <div className='min-w-0 py-1.5 font-medium'>{option.label}</div>
+                  <ul className='min-w-0'>
+                    {lines.map((line) => {
+                      const spec = state.ingredients.find((s) => s.key === line.specKey)
+                      if (!spec) return null
+                      const key = lineKey(spec.key, option.id)
+                      return (
+                        <Line
+                          key={key}
+                          name={nameOf(line.item)}
+                          item={line.item}
+                          amount={line.amount}
+                          unit={unitOf(line.item)}
+                          options={options}
+                          active={active === key}
+                          onOpen={() => focus(key)}
+                          onClose={() => setActive(null)}
+                          onItem={(item) => replace(spec.key, setLine(spec, group, option.id, { item }))}
+                          onAmount={(amount) => replace(spec.key, setLine(spec, group, option.id, { amount }))}
+                          onRemove={() => {
+                            const rest = new Set(open)
+                            rest.delete(key)
+                            setOpen(rest)
+                            setActive(null)
+                            replace(spec.key, clearLine(spec, group, option.id, rest))
+                          }}
+                        />
+                      )
+                    })}
+                    {lines.length === 0 && <li className='text-muted-foreground py-1.5'>—</li>}
+                  </ul>
+                  <Button
+                    type='button'
+                    variant='ghost'
+                    size='icon'
+                    className='text-muted-foreground size-8'
+                    aria-label={`${t('addIngredient')}: ${option.label}`}
+                    title={t('addIngredient')}
+                    onClick={() => {
+                      const added = addLine(byChoice, group, option.id, open)
+                      setIngredients([...added.ingredients, ...tables])
+                      focus(lineKey(added.specKey, option.id))
+                    }}
+                  >
+                    <Plus />
+                  </Button>
+                </li>
+              )
+            })}
+          </ul>
+        </Block>
+      ))}
 
       {state.custom.length > 0 && (
         <Alert>
@@ -304,8 +285,8 @@ export function RecipeBuilder({ draft, onChange, menu, ingredients }: Props) {
   )
 }
 
-/** A titled block of the recipe, the same shape the summary reads it back in */
-function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+/** A titled block of the recipe, drawn as the summary draws it */
+function Block({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
     <section className='overflow-hidden rounded-lg border'>
       <header className='bg-muted/50 flex flex-wrap items-baseline justify-between gap-x-3 border-b px-3 py-1.5'>
@@ -317,53 +298,100 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
   )
 }
 
-/** The opened line: which ingredient, how much, and the ways out */
-function LineFields({
-  line,
+/** The foot of a block: one more line */
+function AddRow({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <div className='border-t px-1 py-1'>
+      <Button type='button' variant='ghost' size='sm' className='text-muted-foreground h-8' onClick={onClick}>
+        <Plus />
+        {label}
+      </Button>
+    </div>
+  )
+}
+
+/**
+ * One ingredient and how much of it. Read, it is the summary's line: the
+ * name, and the amount at the far end. Tapped, it is its two fields, with
+ * the bin and a tick to close it.
+ */
+function Line({
+  name,
+  item,
+  amount,
   unit,
   options,
+  active,
+  onOpen,
+  onClose,
   onItem,
   onAmount,
   onRemove,
-  onDone,
+  more,
 }: {
-  line: MadeLine
+  name: string | null
+  item: string | null
+  amount: string
   unit: string
   options: ComboboxOption[]
+  active: boolean
+  onOpen: () => void
+  onClose: () => void
   onItem: (item: string | null) => void
   onAmount: (amount: string) => void
   onRemove: () => void
-  onDone: () => void
+  more?: ReactNode
 }) {
   const t = useT()
+
+  if (!active) {
+    return (
+      <li>
+        <button
+          type='button'
+          className='hover:bg-muted/60 -mx-1.5 flex w-[calc(100%+0.75rem)] items-baseline justify-between gap-x-3 rounded-md px-1.5 py-1.5 text-start'
+          onClick={onOpen}
+        >
+          <span className={cn('min-w-0', !name && 'text-muted-foreground')}>{name ?? t('pickStockItem')}</span>
+          <span className='shrink-0 tabular-nums'>
+            {parseFloat(amount) > 0 ? formatQuantity(amount, unit, t) : '—'}
+          </span>
+        </button>
+      </li>
+    )
+  }
+
   return (
-    <div className='flex items-center gap-1.5'>
-      <div className='min-w-0 flex-1'>
-        <Combobox value={line.item} onChange={onItem} options={options} placeholder={t('pickStockItem')} />
+    <li className='flex flex-col gap-1.5 py-1.5'>
+      <div className='flex items-center gap-1.5'>
+        <div className='min-w-0 flex-1'>
+          <Combobox value={item} onChange={onItem} options={options} placeholder={t('pickStockItem')} />
+        </div>
+        <div className='w-28 shrink-0'>
+          <Quantity value={amount} unit={unit} onChange={onAmount} />
+        </div>
+        <Button
+          type='button'
+          variant='ghost'
+          size='icon'
+          className='text-muted-foreground hover:text-destructive size-8 shrink-0'
+          aria-label={t('removeLine')}
+          onClick={onRemove}
+        >
+          <Trash2 />
+        </Button>
+        <Button
+          type='button'
+          variant='ghost'
+          size='icon'
+          className='size-8 shrink-0'
+          aria-label={t('done')}
+          onClick={onClose}
+        >
+          <Check />
+        </Button>
       </div>
-      <div className='w-28 shrink-0'>
-        <Quantity value={line.amount} unit={unit} onChange={onAmount} />
-      </div>
-      <Button
-        type='button'
-        variant='ghost'
-        size='icon'
-        className='text-muted-foreground hover:text-destructive size-8 shrink-0'
-        aria-label={t('removeLine')}
-        onClick={onRemove}
-      >
-        <Trash2 />
-      </Button>
-      <Button
-        type='button'
-        variant='ghost'
-        size='icon'
-        className='size-8 shrink-0'
-        aria-label={t('done')}
-        onClick={onDone}
-      >
-        <Check />
-      </Button>
-    </div>
+      {more}
+    </li>
   )
 }

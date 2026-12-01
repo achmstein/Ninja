@@ -7,8 +7,9 @@ import { draftLines, fromApi, resolve, type RecipeDraft } from '@/features/inven
 import { type MenuGroup, type MenuOptions } from '../menu-options'
 import { RecipeBuilder } from './recipe-builder'
 
-// The editor on the page: the item picked the way a customer orders it, the few lines that go into
-// that one, a line opened and changed, another flavour picked, and what the till would then deduct.
+// The editor on the page is the summary with its lines open to a tap: what every sale takes, then
+// what each choice takes, a line opened and changed, a line added and removed, and what the till
+// would then deduct.
 
 function group(index: number, id: string, options: Array<[string, string, true?]>, allowMultiple = false): MenuGroup {
   return {
@@ -80,95 +81,88 @@ function Harness() {
 const deducted = (chosen: string[]) => Object.fromEntries(resolve(draftLines(latest), new Set(chosen)))
 
 /** The block under a heading */
-const section = (title: string) => screen.getByRole('heading', { name: title }).closest('section')!
-const picker = () => within(section('Make one, the way a customer orders it'))
-const goesIn = () => within(section('What goes into it'))
+const block = (title: string) => within(screen.getByRole('heading', { name: title }).closest('section')!)
 
-/** What goes into the item as picked, a line each */
-const lines = () =>
-  goesIn()
-    .getAllByRole('listitem')
-    .map((li) => li.textContent)
+/** The row of a block that starts with a choice's name */
+const choice = (title: string, name: string) =>
+  within(
+    block(title)
+      .getAllByRole('listitem')
+      .find((li) => li.firstElementChild?.textContent === name)!
+  )
 
 afterEach(cleanup)
 
 describe('RecipeBuilder', () => {
-  it('opens on the standard item with only what goes into it', () => {
+  it('opens as the summary reads: every sale, then each choice with its lines, and no form', () => {
     render(<Harness />)
 
-    expect(picker().getByRole('radio', { name: 'Vanilla' }).getAttribute('aria-checked')).toBe('true')
-    expect(lines()).toEqual(['MilkEvery sale110 ml', 'Vanilla ice creamWith Vanilla450 ml'])
-    // Nothing is a form until a line is opened
-    expect(goesIn().queryByRole('spinbutton')).toBeNull()
+    expect(block('Every sale').getByRole('button', { name: 'Milk110 ml' })).toBeTruthy()
+    expect(choice('By Flavor', 'Vanilla').getByRole('button', { name: 'Vanilla ice cream450 ml' })).toBeTruthy()
+    expect(choice('By Flavor', 'Chocolate').getByRole('button', { name: 'Chocolate ice cream450 ml' })).toBeTruthy()
+    // A flavour with nothing written yet says so
+    expect(choice('By Flavor', 'Caramel').getByText('—')).toBeTruthy()
+    expect(screen.getByText('Only when picked')).toBeTruthy()
+    expect(choice('By Extras', 'Whipped cream').getByRole('button', { name: 'Cream30 ml' })).toBeTruthy()
+
+    expect(screen.queryByRole('spinbutton')).toBeNull()
+    expect(screen.queryByRole('combobox')).toBeNull()
   })
 
-  it('shows another flavour’s lines when it is picked, and an extra’s when it is ticked', async () => {
+  it('turns a tapped line into its fields and back, changing that choice alone', async () => {
     const user = userEvent.setup()
     render(<Harness />)
 
-    await user.click(picker().getByRole('radio', { name: 'Chocolate' }))
-    await user.click(picker().getByRole('button', { name: 'Whipped cream' }))
-
-    expect(lines()).toEqual([
-      'MilkEvery sale110 ml',
-      'Chocolate ice creamWith Chocolate450 ml',
-      'CreamWith Whipped cream30 ml',
-    ])
-  })
-
-  it('changes one flavour’s amount by opening its line', async () => {
-    const user = userEvent.setup()
-    render(<Harness />)
-
-    await user.click(picker().getByRole('radio', { name: 'Chocolate' }))
-    await user.click(goesIn().getByRole('button', { name: /Chocolate ice cream/ }))
-    const amount = goesIn().getByRole('spinbutton')
+    await user.click(choice('By Flavor', 'Chocolate').getByRole('button', { name: 'Chocolate ice cream450 ml' }))
+    expect(screen.getAllByRole('spinbutton')).toHaveLength(1)
+    const amount = choice('By Flavor', 'Chocolate').getByRole('spinbutton')
     await user.clear(amount)
     await user.type(amount, '400')
-    await user.click(goesIn().getByRole('button', { name: 'Done' }))
+    await user.click(choice('By Flavor', 'Chocolate').getByRole('button', { name: 'Done' }))
 
-    expect(lines()).toContain('Chocolate ice creamWith Chocolate400 ml')
+    expect(choice('By Flavor', 'Chocolate').getByRole('button', { name: 'Chocolate ice cream400 ml' })).toBeTruthy()
+    expect(screen.queryByRole('spinbutton')).toBeNull()
     expect(deducted(['21'])).toEqual({ '1': 110, '3': 400 })
     expect(deducted(['20'])).toEqual({ '1': 110, '2': 450 })
   })
 
-  it('offers a flavour not written yet what its siblings take, a tap away', async () => {
+  it('adds a line under a choice with its plus, open to be typed', async () => {
     const user = userEvent.setup()
     render(<Harness />)
 
-    await user.click(picker().getByRole('radio', { name: 'Caramel' }))
-    expect(lines()).toEqual(['MilkEvery sale110 ml', 'Vanilla ice cream450 mlAdd here too'])
+    await user.click(choice('By Flavor', 'Caramel').getByRole('button', { name: 'Add ingredient: Caramel' }))
+    await user.type(choice('By Flavor', 'Caramel').getByRole('spinbutton'), '50')
 
-    await user.click(goesIn().getByRole('button', { name: /Add here too/ }))
-    expect(deducted(['22'])).toEqual({ '1': 110, '2': 450 })
-    // It opens to be corrected
-    expect(goesIn().getByRole('spinbutton')).toHaveProperty('value', '450')
+    // Only Caramel took a line
+    expect(screen.getAllByRole('spinbutton')).toHaveLength(1)
+    expect(choice('By Flavor', 'Vanilla').getAllByRole('button', { name: /ice cream/ })).toHaveLength(1)
   })
 
-  it('makes an every-sale line one flavour’s alone by ticking the flavour', async () => {
+  it('adds an every-sale line and removes a line', async () => {
     const user = userEvent.setup()
     render(<Harness />)
 
-    await user.click(goesIn().getByRole('button', { name: /Milk/ }))
-    await user.click(goesIn().getByRole('button', { name: 'Vanilla' }))
+    await user.click(block('Every sale').getByRole('button', { name: 'Add ingredient' }))
+    expect(block('Every sale').getByRole('spinbutton')).toHaveProperty('value', '')
+    await user.click(block('Every sale').getByRole('button', { name: 'Remove line' }))
+    expect(screen.queryByRole('spinbutton')).toBeNull()
 
-    expect(deducted(['20'])).toEqual({ '1': 110, '2': 450 })
-    expect(deducted(['21'])).toEqual({ '3': 450 })
+    await user.click(choice('By Extras', 'Whipped cream').getByRole('button', { name: 'Cream30 ml' }))
+    await user.click(choice('By Extras', 'Whipped cream').getByRole('button', { name: 'Remove line' }))
+    expect(choice('By Extras', 'Whipped cream').getByText('—')).toBeTruthy()
+    expect(deducted(['20', '30'])).toEqual({ '1': 110, '2': 450 })
   })
 
-  it('adds a line and removes one', async () => {
+  it('opens an every-sale ingredient as a table when it changes with a choice', async () => {
     const user = userEvent.setup()
     render(<Harness />)
 
-    await user.click(goesIn().getByRole('button', { name: 'Add ingredient' }))
-    expect(goesIn().getAllByRole('listitem')).toHaveLength(3)
-    expect(goesIn().getByRole('spinbutton')).toHaveProperty('value', '')
+    await user.click(block('Every sale').getByRole('button', { name: 'Milk110 ml' }))
+    await user.click(block('Every sale').getByRole('button', { name: 'It changes with a choice…' }))
 
-    await user.click(goesIn().getByRole('button', { name: 'Remove line' }))
-    expect(goesIn().getAllByRole('listitem')).toHaveLength(2)
-
-    await user.click(goesIn().getByRole('button', { name: /Milk/ }))
-    await user.click(goesIn().getByRole('button', { name: 'Remove line' }))
-    expect(deducted(['20'])).toEqual({ '2': 450 })
+    // The card with its split chips, and the way back
+    expect(screen.getAllByText('Split by').length).toBeGreaterThan(0)
+    await user.click(screen.getByRole('button', { name: 'Done' }))
+    expect(block('Every sale').getByRole('button', { name: 'Milk110 ml' })).toBeTruthy()
   })
 })

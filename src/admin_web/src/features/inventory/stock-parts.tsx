@@ -7,6 +7,7 @@ import { formatEgp, toNumber } from '@/lib/money'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '@/components/ui/input-group'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Spinner } from '@/components/ui/spinner'
 import { EmptyState } from '@/components/empty-state'
@@ -218,18 +219,24 @@ export function CountMode({ levels, total, query, onQueryChange, onDone }: Count
                     {formatAmount(Math.abs(typed! - expected))} {countUnit}
                   </span>
                 )}
-                <div className='w-32'>
-                  <Input
-                    type='number'
-                    min='0'
-                    step='any'
-                    inputMode='decimal'
-                    className='h-9 text-end tabular-nums'
-                    placeholder={countUnit}
-                    aria-label={`${t('counted')} ${localized(level.name)}`}
-                    value={value}
-                    onChange={(e) => setCounted((prev) => ({ ...prev, [id]: e.target.value }))}
-                  />
+                <div className='w-36'>
+                  {/* The unit stands in the box: what the figure is in is never in doubt */}
+                  <InputGroup>
+                    <InputGroupInput
+                      type='number'
+                      min='0'
+                      step='any'
+                      inputMode='decimal'
+                      className='text-end tabular-nums'
+                      placeholder='0'
+                      aria-label={`${t('counted')} ${localized(level.name)}`}
+                      value={value}
+                      onChange={(e) => setCounted((prev) => ({ ...prev, [id]: e.target.value }))}
+                    />
+                    <InputGroupAddon align='inline-end'>
+                      <InputGroupText>{countUnit}</InputGroupText>
+                    </InputGroupAddon>
+                  </InputGroup>
                   {/* Counted in packs: what that comes to, so a figure meant in millilitres is seen at once */}
                   {inPacks && quantity !== null && (
                     <div className='text-muted-foreground mt-0.5 text-end text-xs tabular-nums'>
@@ -238,17 +245,27 @@ export function CountMode({ levels, total, query, onQueryChange, onDone }: Count
                   )}
                 </div>
                 {toNumber(level.avgUnitCost) === 0 && (
-                  <Input
-                    type='number'
-                    min='0'
-                    step='any'
-                    inputMode='decimal'
-                    className='h-9 w-40 text-end tabular-nums'
-                    placeholder={`${t('purchasePrice')} / ${countUnit}`}
-                    aria-label={`${t('purchasePrice')} ${localized(level.name)}`}
-                    value={prices[id] ?? ''}
-                    onChange={(e) => setPrices((prev) => ({ ...prev, [id]: e.target.value }))}
-                  />
+                  <div className='w-60'>
+                    <InputGroup>
+                      <InputGroupAddon align='inline-start'>
+                        <InputGroupText>{t('purchasePrice')}</InputGroupText>
+                      </InputGroupAddon>
+                      <InputGroupInput
+                        type='number'
+                        min='0'
+                        step='any'
+                        inputMode='decimal'
+                        className='text-end tabular-nums'
+                        placeholder='0.00'
+                        aria-label={`${t('purchasePrice')} ${localized(level.name)}`}
+                        value={prices[id] ?? ''}
+                        onChange={(e) => setPrices((prev) => ({ ...prev, [id]: e.target.value }))}
+                      />
+                      <InputGroupAddon align='inline-end'>
+                        <InputGroupText>/ {countUnit}</InputGroupText>
+                      </InputGroupAddon>
+                    </InputGroup>
+                  </div>
                 )}
               </li>
             )

@@ -91,7 +91,7 @@ export function merge<T>(varying: Varying<T>, groupId: string, menu: MenuOptions
  * split in. The picker hands the whole set, so this is what a tick or an
  * untick means.
  */
-function resplit<T>(varying: Varying<T>, groupIds: readonly string[], menu: MenuOptions): Varying<T> {
+export function resplit<T>(varying: Varying<T>, groupIds: readonly string[], menu: MenuOptions): Varying<T> {
   const wanted = new Set(groupIds)
   let next = varying
   for (const id of varying.groupIds) {
