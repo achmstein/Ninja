@@ -37,6 +37,8 @@ type ComboboxProps = {
   defaultOpen?: boolean
   /** The list closed, picked or not */
   onClose?: () => void
+  /** Keep the hint to the list: the picked value stands beside a field that already says it (the unit) */
+  hintInListOnly?: boolean
 }
 
 /**
@@ -56,6 +58,7 @@ export function Combobox({
   wrap = false,
   defaultOpen = false,
   onClose,
+  hintInListOnly = false,
 }: ComboboxProps) {
   const t = useT()
   const [open, setOpenState] = useState(defaultOpen)
@@ -84,7 +87,7 @@ export function Combobox({
         >
           <span className={wrap ? 'text-start break-words whitespace-normal' : 'truncate'}>
             {selected ? selected.label : placeholder}
-            {selected?.hint && <span className='text-muted-foreground'> · {selected.hint}</span>}
+            {selected?.hint && !hintInListOnly && <span className='text-muted-foreground'> · {selected.hint}</span>}
           </span>
           <ChevronsUpDown className='ms-2 h-4 w-4 shrink-0 opacity-50' />
         </Button>

@@ -87,7 +87,7 @@ export function Line({
     <li className='flex flex-col gap-1.5 py-1.5'>
       <div className='flex items-center gap-1.5'>
         <div className='min-w-0 flex-1'>
-          <Combobox value={item} onChange={onItem} options={options} placeholder={t('pickStockItem')} />
+          <Combobox value={item} onChange={onItem} options={options} placeholder={t('pickStockItem')} hintInListOnly />
         </div>
         <div className='w-28 shrink-0'>
           <Quantity value={amount} unit={unit} onChange={onAmount} />

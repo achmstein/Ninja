@@ -63,6 +63,7 @@ export function RecipeTableBlock({
         onChange={(next) => onChange({ item: { ...spec.item, cells: { ...spec.item.cells, [key]: next } } })}
         options={options}
         placeholder={t('pickStockItem')}
+        hintInListOnly
         wrap
         defaultOpen
         onClose={() => onActive(null)}
