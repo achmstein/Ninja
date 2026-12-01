@@ -9,12 +9,19 @@ const round = (n: number, places: number) => Math.round(n * 10 ** places) / 10 *
 /** Whether the item is counted in packs */
 export const countsInPacks = (packSize: number) => packSize > 0
 
-/** The base-unit quantity a count line posts; null when nothing usable was typed */
-export function countedQuantity(raw: string | undefined, packSize: number): number | null {
+/**
+ * The base-unit quantity a count line posts; null when nothing usable was
+ * typed. Packs are shown to two decimals, so the figure shown as expected
+ * stands for what the ledger holds exactly: typing it back confirms the
+ * shelf, it does not shave off the rounding.
+ */
+export function countedQuantity(raw: string | undefined, packSize: number, onHand?: number): number | null {
   const typed = parseFloat(raw ?? '')
   if (!(typed >= 0)) return null
+  if (!countsInPacks(packSize)) return typed
+  if (onHand !== undefined && typed === asCounted(onHand, packSize)) return onHand
   // The ledger keeps three decimals
-  return countsInPacks(packSize) ? round(typed * packSize, 3) : typed
+  return round(typed * packSize, 3)
 }
 
 /** A base-unit quantity as the count shows it: in packs for an item bought by the pack */

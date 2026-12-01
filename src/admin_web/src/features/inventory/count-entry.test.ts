@@ -21,6 +21,12 @@ describe('a count line', () => {
     expect(countedQuantity('-1', 0)).toBeNull()
   })
 
+  it('confirms the shelf when the figure shown as expected is typed back', () => {
+    // 116.55 g of a 350 g jar reads as 0.33 of a jar; 0.33 jars is 115.5 g, but nothing went missing
+    expect(countedQuantity('0.33', 350, 116.55)).toBe(116.55)
+    expect(countedQuantity('0.5', 350, 116.55)).toBe(175)
+  })
+
   it('shows what the ledger expects the way it is counted', () => {
     expect(asCounted(2500, 1000)).toBe(2.5)
     expect(asCounted(116.55, 350)).toBe(0.33)

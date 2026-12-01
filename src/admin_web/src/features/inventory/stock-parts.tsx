@@ -133,7 +133,7 @@ export function CountMode({ levels, total, query, onQueryChange, onDone }: Count
       .flatMap(([id, raw]) => {
         const level = byId.get(id)
         const packSize = toNumber(level?.packSize)
-        const quantity = countedQuantity(raw, packSize)
+        const quantity = countedQuantity(raw, packSize, toNumber(level?.onHand))
         if (quantity === null) return []
         return [
           {
@@ -198,7 +198,7 @@ export function CountMode({ levels, total, query, onQueryChange, onDone }: Count
             const expected = asCounted(toNumber(level.onHand), packSize)
             const typed = value.trim() === '' ? null : parseFloat(value)
             const off = typed !== null && !isNaN(typed) && typed !== expected
-            const quantity = countedQuantity(value, packSize)
+            const quantity = countedQuantity(value, packSize, toNumber(level.onHand))
             return (
               <li key={id} className='flex flex-wrap items-start justify-end gap-x-3 gap-y-1.5 py-2'>
                 <div className='min-w-40 flex-1'>
