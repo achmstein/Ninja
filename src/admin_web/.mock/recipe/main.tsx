@@ -226,41 +226,10 @@ const ITEMS: Item[] = [
       [7, 81, 30, [304]],
     ],
   },
-  {
-    name: ['New item', 'صنف جديد'],
-    groups: [
-      {
-        name: ['Flavor', 'النكهة'],
-        options: [
-          [20, ['Vanilla', 'فانيليا']],
-          [21, ['Chocolate', 'شيكولاتة']],
-          [22, ['Caramel', 'كراميل']],
-          [23, ['Mango', 'مانجا']],
-          [24, ['Blueberry', 'بلوبيري']],
-          [25, ['Oreo', 'أوريو']],
-          [26, ['Strawberry', 'فراولة']],
-          [27, ['Ube', 'يوبي']],
-          [50, ['Lotus', 'لوتس']],
-          [51, ['Nutella', 'نوتيلا']],
-          [52, ['Pistachio', 'بيستاشيو']],
-        ],
-      },
-      {
-        name: ['Extras', 'إضافات'],
-        multi: true,
-        options: [
-          [371, ['Chocolate Sauce', 'صوص شوكليت']],
-          [372, ['White Chocolate Sauce', 'صوص وايت شوكليت']],
-          [373, ['Caramel Sauce', 'صوص كراميل']],
-          [374, ['Whipped Cream', 'كريمة مخفوقة']],
-          [375, ['Lotus', 'لوتس']],
-          [376, ['Nutella', 'نوتيلا']],
-        ],
-      },
-    ],
-    lines: [],
-  },
 ]
+
+// A new item with the Turkish coffee's choices and no recipe yet: the editor from nothing
+ITEMS.push({ name: ['New item', 'صنف جديد'], groups: ITEMS[0].groups, lines: [] })
 
 /** The menu's choices and the shelf, in the page's language */
 function useItem(item: Item, language: 'ar' | 'en') {

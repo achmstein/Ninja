@@ -99,7 +99,9 @@ export function RecipeTableBlock({
     <section className='overflow-hidden rounded-lg border'>
       <header className='bg-muted/50 flex items-center justify-between gap-x-3 border-b py-0.5 ps-3 pe-1'>
         <h4 className='text-xs font-semibold'>
-          {t('recipeByChoice', { groups: by(itemGroups.length > 0 ? itemGroups : amountGroups) })}
+          {itemGroups.length + amountGroups.length > 0
+            ? t('recipeByChoice', { groups: by(itemGroups.length > 0 ? itemGroups : amountGroups) })
+            : t('everySale')}
         </h4>
         <div className='flex items-center'>
           <Button

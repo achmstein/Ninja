@@ -153,15 +153,16 @@ describe('RecipeBuilder', () => {
     expect(deducted(['20', '30'])).toEqual({ '1': 110, '2': 450 })
   })
 
-  it('opens an every-sale ingredient as a table when it changes with a choice', async () => {
+  it('asks what an every-sale ingredient depends on in two plain questions', async () => {
     const user = userEvent.setup()
     render(<Harness />)
 
     await user.click(block('Every sale').getByRole('button', { name: 'Milk110 ml' }))
     await user.click(block('Every sale').getByRole('button', { name: 'It changes with a choice…' }))
 
-    // The card with its split chips, and the way back
-    expect(screen.getAllByText('Split by').length).toBeGreaterThan(0)
+    expect(screen.getByText('Which item differs by')).toBeTruthy()
+    expect(screen.getByText('The amount differs by')).toBeTruthy()
+    // Left as it is, it goes back to being an every-sale line
     await user.click(screen.getByRole('button', { name: 'Done' }))
     expect(block('Every sale').getByRole('button', { name: 'Milk110 ml' })).toBeTruthy()
   })
@@ -244,5 +245,13 @@ describe('RecipeBuilder', () => {
     expect(table.getByRole('button', { name: '15 g' })).toBeTruthy()
     expect(Object.fromEntries(resolve(draftLines(made!), new Set(['2', '4', '6'])))).toEqual({ '14': 15 })
     expect(Object.fromEntries(resolve(draftLines(made!), new Set(['2', '4', '5'])))).toEqual({ '14': 7 })
+
+    // A new ingredient two choices decide: the button, two ticks, and the table is there to fill
+    await user.click(screen.getByRole('button', { name: 'Ingredient that depends on choices' }))
+    const asks = within(screen.getByText('Which item differs by').parentElement!)
+    await user.click(asks.getByRole('button', { name: 'Roast' }))
+    await user.click(asks.getByRole('button', { name: 'Spice' }))
+    await user.click(screen.getByRole('button', { name: 'Done' }))
+    expect(screen.getAllByRole('heading', { name: 'By Roast × Spice' })).toHaveLength(2)
   })
 })

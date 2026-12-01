@@ -3,52 +3,9 @@ import { useT } from '@/lib/i18n'
 import { Badge } from '@/components/ui/badge'
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '@/components/ui/input-group'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { unitLabel, optionSetKey } from '@/features/inventory/public'
 import { type MenuGroup } from '../menu-options'
 import { combos } from '../recipe-cards'
-
-/**
- * One answer: its label, the chips that split it, the control when it is
- * one value, and the cells when it is not.
- */
-export function FieldRow({
-  label,
-  groups,
-  split,
-  onSplit,
-  control,
-  cells,
-}: {
-  label: string
-  groups: MenuGroup[]
-  split: string[]
-  onSplit: (groupIds: string[]) => void
-  control: React.ReactNode
-  cells: React.ReactNode
-}) {
-  const t = useT()
-  return (
-    <div className='flex flex-col gap-3'>
-      <div className='flex flex-wrap items-center justify-between gap-x-4 gap-y-2'>
-        <Label className='text-sm'>{label}</Label>
-        {groups.length > 0 && (
-          <div className='flex flex-wrap items-center gap-2'>
-            <span className='text-muted-foreground text-xs'>{t('splitBy')}</span>
-            <ToggleGroup type='multiple' variant='outline' size='sm' value={split} onValueChange={onSplit}>
-              {groups.map((group) => (
-                <ToggleGroupItem key={group.id} value={group.id}>
-                  {group.label}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-          </div>
-        )}
-      </div>
-      {cells || <div className='max-w-sm'>{control}</div>}
-    </div>
-  )
-}
 
 /** A split value's cells: a row per choice, a table for a pair, chips beyond */
 export function Cells({

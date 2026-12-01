@@ -187,7 +187,7 @@ export function CountMode({ levels, total, query, onQueryChange, onDone }: Count
 
       {uncosted && <p className='text-muted-foreground text-xs'>{t('countPriceHint')}</p>}
 
-      <ScrollArea className='-mx-3 h-full' viewportClassName='p-3 pb-10'>
+      <ScrollArea className='-mx-3 min-h-0 flex-1' viewportClassName='p-3 pb-10'>
         <ul className='divide-y'>
           {levels.map((level) => {
             const id = String(level.stockItemId)

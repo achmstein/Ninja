@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Plus, SlidersHorizontal } from 'lucide-react'
+import { Plus, SlidersHorizontal } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@ninja/ui/alert'
 import { useT } from '@/lib/i18n'
 import { Button } from '@/components/ui/button'
@@ -9,8 +9,8 @@ import { type MenuOptions } from '../menu-options'
 import { addLine, clearLine, keyGroupIds, lineKey, linesFor, setLine } from '../recipe-by-choice'
 import { newIngredient, ONE, single, type BuilderState, type IngredientSpec } from '../recipe-cards'
 import { compile, reconstruct } from '../recipe-cards-compile'
+import { RecipeDependsPanel } from './recipe-depends-panel'
 import { RecipeSlotsEditor, type IngredientOption } from './recipe-editor'
-import { IngredientCard } from './recipe-ingredient-card'
 import { AddRow, Block, Line } from './recipe-line'
 import { RecipeTableBlock } from './recipe-table-block'
 
@@ -160,41 +160,28 @@ export function RecipeBuilder({ draft, onChange, menu, ingredients }: Props) {
         />
       </Block>
 
+      {/* The ingredient several choices decide together (the bag by roast and by spice) has its own way in */}
+      {menu.groups.filter((g) => !g.allowMultiple).length > 1 && (
+        <Button
+          type='button'
+          variant='outline'
+          size='sm'
+          className='self-start'
+          onClick={() => {
+            const fresh = newIngredient()
+            setIngredients([...state.ingredients, fresh])
+            setActive(null)
+            setTabled((prev) => new Set(prev).add(fresh.key))
+          }}
+        >
+          <Plus />
+          {t('recipeAddVarying')}
+        </Button>
+      )}
+
       {tables.map((spec) => {
         const prefix = `table:${spec.key}:`
-        // Asked what it changes with: the card with its chips, until that is settled
-        if (tabled.has(spec.key)) {
-          return (
-            <div key={spec.key} className='flex flex-col gap-2'>
-              <IngredientCard
-                spec={spec}
-                menu={menu}
-                options={options}
-                byValue={byValue}
-                ingredients={ingredients}
-                onChange={(patch) => replace(spec.key, { ...spec, ...patch })}
-                onRemove={() => replace(spec.key, null)}
-              />
-              <Button
-                type='button'
-                variant='outline'
-                size='sm'
-                className='self-end'
-                onClick={() =>
-                  setTabled((prev) => {
-                    const next = new Set(prev)
-                    next.delete(spec.key)
-                    return next
-                  })
-                }
-              >
-                <Check />
-                {t('done')}
-              </Button>
-            </div>
-          )
-        }
-        return (
+        const block = (
           <RecipeTableBlock
             key={spec.key}
             spec={spec}
@@ -208,6 +195,29 @@ export function RecipeBuilder({ draft, onChange, menu, ingredients }: Props) {
             onStructure={() => setTabled((prev) => new Set(prev).add(spec.key))}
           />
         )
+        // Asked what it depends on: the two questions, with the table forming under them
+        if (tabled.has(spec.key)) {
+          return (
+            <div key={spec.key} className='flex flex-col gap-2'>
+              <RecipeDependsPanel
+                spec={spec}
+                menu={menu}
+                ingredients={ingredients}
+                onChange={(patch) => replace(spec.key, { ...spec, ...patch })}
+                onRemove={() => replace(spec.key, null)}
+                onDone={() =>
+                  setTabled((prev) => {
+                    const next = new Set(prev)
+                    next.delete(spec.key)
+                    return next
+                  })
+                }
+              />
+              {block}
+            </div>
+          )
+        }
+        return block
       })}
 
       {menu.groups.map((group) => (
