@@ -347,10 +347,7 @@ function ItemPanel({ item, language }: { item: Item; language: 'ar' | 'en' }) {
 
       <div className='flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-5'>
         {editing ? (
-          <div className='space-y-4'>
-            <RecipeBuilder draft={draft} onChange={setDraft} menu={menu} ingredients={ingredients} />
-            <DeductionPreview lines={lines} menu={menu} stock={stock} />
-          </div>
+          <RecipeBuilder draft={draft} onChange={setDraft} menu={menu} ingredients={ingredients} />
         ) : (
           <div className='flex flex-col gap-4'>
             <div className='flex flex-wrap items-center justify-between gap-2'>

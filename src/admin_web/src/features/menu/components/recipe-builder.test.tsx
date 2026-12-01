@@ -7,8 +7,8 @@ import { draftLines, fromApi, resolve, type RecipeDraft } from '@/features/inven
 import { type MenuGroup, type MenuOptions } from '../menu-options'
 import { RecipeBuilder } from './recipe-builder'
 
-// The editor on the page: the recipe laid out by choice, a line added under a choice, an amount
-// typed into it, a line removed, and what the till would then deduct.
+// The editor on the page: the item picked the way a customer orders it, the few lines that go into
+// that one, a line opened and changed, another flavour picked, and what the till would then deduct.
 
 function group(index: number, id: string, options: Array<[string, string, true?]>, allowMultiple = false): MenuGroup {
   return {
@@ -30,6 +30,7 @@ function group(index: number, id: string, options: Array<[string, string, true?]
 const flavor = group(0, 'Flavor', [
   ['20', 'Vanilla', true],
   ['21', 'Chocolate'],
+  ['22', 'Caramel'],
 ])
 const extras = group(1, 'Extras', [['30', 'Whipped cream']], true)
 const menu: MenuOptions = {
@@ -44,12 +45,12 @@ const ingredients = [
   { value: '5', label: 'Cream', unit: 'ml', names: ['Cream'] },
 ]
 
+// Milk for every sale, an ice cream for Vanilla and for Chocolate (none written for Caramel), cream as an extra
 const saved = (): RecipeDraft =>
   fromApi(
     {
       lines: [
         { slot: 1, stockItemId: 1, quantity: 110, optionIds: [], isNone: false },
-        { slot: 2, stockItemId: 2, quantity: 450, optionIds: [], isNone: false },
         { slot: 2, stockItemId: 2, quantity: 450, optionIds: [20], isNone: false },
         { slot: 2, stockItemId: 3, quantity: 450, optionIds: [21], isNone: false },
         { slot: 3, stockItemId: 5, quantity: 30, optionIds: [30], isNone: false },
@@ -63,60 +64,111 @@ let latest: RecipeDraft
 
 function Harness() {
   const [draft, setDraft] = useState(saved)
-  latest = draft
-  return <RecipeBuilder draft={draft} onChange={setDraft} menu={menu} ingredients={ingredients} />
+  return (
+    <RecipeBuilder
+      draft={draft}
+      onChange={(next) => {
+        latest = next
+        setDraft(next)
+      }}
+      menu={menu}
+      ingredients={ingredients}
+    />
+  )
 }
 
 const deducted = (chosen: string[]) => Object.fromEntries(resolve(draftLines(latest), new Set(chosen)))
 
 /** The block under a heading */
 const section = (title: string) => screen.getByRole('heading', { name: title }).closest('section')!
+const picker = () => within(section('Make one, the way a customer orders it'))
+const goesIn = () => within(section('What goes into it'))
 
-/** The row of a block that starts with a choice's name */
-const choice = (title: string, name: string) =>
-  within(section(title))
+/** What goes into the item as picked, a line each */
+const lines = () =>
+  goesIn()
     .getAllByRole('listitem')
-    .find((li) => li.firstElementChild?.textContent === name)!
+    .map((li) => li.textContent)
 
 afterEach(cleanup)
 
 describe('RecipeBuilder', () => {
-  it('opens a saved recipe as one line per choice, each ingredient with its amount', () => {
+  it('opens on the standard item with only what goes into it', () => {
     render(<Harness />)
 
-    expect(within(section('Every sale')).getByRole('combobox').textContent).toContain('Milk')
-    expect(within(section('Every sale')).getByRole('spinbutton')).toHaveProperty('value', '110')
-
-    expect(within(choice('By Flavor', 'Vanilla')).getByRole('combobox').textContent).toContain('Vanilla ice cream')
-    expect(within(choice('By Flavor', 'Chocolate')).getByRole('combobox').textContent).toContain('Chocolate ice cream')
-    expect(within(choice('By Flavor', 'Chocolate')).getByRole('spinbutton')).toHaveProperty('value', '450')
-
-    expect(section('By Extras').textContent).toContain('Only when picked')
-    expect(within(choice('By Extras', 'Whipped cream')).getByRole('combobox').textContent).toContain('Cream')
+    expect(picker().getByRole('radio', { name: 'Vanilla' }).getAttribute('aria-checked')).toBe('true')
+    expect(lines()).toEqual(['MilkEvery sale110 ml', 'Vanilla ice creamWith Vanilla450 ml'])
+    // Nothing is a form until a line is opened
+    expect(goesIn().queryByRole('spinbutton')).toBeNull()
   })
 
-  it('changes one choice’s amount without touching the others', async () => {
+  it('shows another flavour’s lines when it is picked, and an extra’s when it is ticked', async () => {
     const user = userEvent.setup()
     render(<Harness />)
 
-    const amount = within(choice('By Flavor', 'Chocolate')).getByRole('spinbutton')
+    await user.click(picker().getByRole('radio', { name: 'Chocolate' }))
+    await user.click(picker().getByRole('button', { name: 'Whipped cream' }))
+
+    expect(lines()).toEqual([
+      'MilkEvery sale110 ml',
+      'Chocolate ice creamWith Chocolate450 ml',
+      'CreamWith Whipped cream30 ml',
+    ])
+  })
+
+  it('changes one flavour’s amount by opening its line', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+
+    await user.click(picker().getByRole('radio', { name: 'Chocolate' }))
+    await user.click(goesIn().getByRole('button', { name: /Chocolate ice cream/ }))
+    const amount = goesIn().getByRole('spinbutton')
     await user.clear(amount)
     await user.type(amount, '400')
+    await user.click(goesIn().getByRole('button', { name: 'Done' }))
 
+    expect(lines()).toContain('Chocolate ice creamWith Chocolate400 ml')
     expect(deducted(['21'])).toEqual({ '1': 110, '3': 400 })
     expect(deducted(['20'])).toEqual({ '1': 110, '2': 450 })
   })
 
-  it('adds a line under a choice and removes one', async () => {
+  it('offers a flavour not written yet what its siblings take, a tap away', async () => {
     const user = userEvent.setup()
     render(<Harness />)
 
-    await user.click(within(choice('By Flavor', 'Chocolate')).getByRole('button', { name: 'Add ingredient' }))
-    expect(within(choice('By Flavor', 'Chocolate')).getAllByRole('combobox')).toHaveLength(2)
-    expect(within(choice('By Flavor', 'Vanilla')).getAllByRole('combobox')).toHaveLength(1)
+    await user.click(picker().getByRole('radio', { name: 'Caramel' }))
+    expect(lines()).toEqual(['MilkEvery sale110 ml', 'Vanilla ice cream450 mlAdd here too'])
 
-    await user.click(within(choice('By Extras', 'Whipped cream')).getByRole('button', { name: 'Remove line' }))
-    expect(within(choice('By Extras', 'Whipped cream')).queryByRole('combobox')).toBeNull()
-    expect(deducted(['20', '30'])).toEqual({ '1': 110, '2': 450 })
+    await user.click(goesIn().getByRole('button', { name: /Add here too/ }))
+    expect(deducted(['22'])).toEqual({ '1': 110, '2': 450 })
+    // It opens to be corrected
+    expect(goesIn().getByRole('spinbutton')).toHaveProperty('value', '450')
+  })
+
+  it('makes an every-sale line one flavour’s alone by ticking the flavour', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+
+    await user.click(goesIn().getByRole('button', { name: /Milk/ }))
+    await user.click(goesIn().getByRole('button', { name: 'Vanilla' }))
+
+    expect(deducted(['20'])).toEqual({ '1': 110, '2': 450 })
+    expect(deducted(['21'])).toEqual({ '3': 450 })
+  })
+
+  it('adds a line and removes one', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+
+    await user.click(goesIn().getByRole('button', { name: 'Add ingredient' }))
+    expect(goesIn().getAllByRole('listitem')).toHaveLength(3)
+    expect(goesIn().getByRole('spinbutton')).toHaveProperty('value', '')
+
+    await user.click(goesIn().getByRole('button', { name: 'Remove line' }))
+    expect(goesIn().getAllByRole('listitem')).toHaveLength(2)
+
+    await user.click(goesIn().getByRole('button', { name: /Milk/ }))
+    await user.click(goesIn().getByRole('button', { name: 'Remove line' }))
+    expect(deducted(['20'])).toEqual({ '2': 450 })
   })
 })

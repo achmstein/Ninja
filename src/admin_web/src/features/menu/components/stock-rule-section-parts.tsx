@@ -18,7 +18,6 @@ import {
   standardBreakdown,
   standardChoiceNames,
   standardCost,
-  draftLines,
   fromApi,
   toApi,
   validateDraft,
@@ -28,7 +27,7 @@ import {
 import { getRecipeCostsOptions } from '../api/queries'
 import { type MenuOptions } from '../menu-options'
 import { RecipeBuilder } from './recipe-builder'
-import { DeductionPreview, type IngredientOption, type StockInfo } from './recipe-editor'
+import { type IngredientOption } from './recipe-editor'
 
 /** The footer's Save sits outside the recipe form and submits it by this id */
 const RECIPE_FORM_ID = 'recipe-editor-form'
@@ -57,7 +56,6 @@ export function RecipeEditorForm({
     unit: i.unit ?? '',
     names: [i.name?.en, i.name?.ar].filter((n): n is string => !!n && n.trim() !== ''),
   }))
-  const stock = new Map<string, StockInfo>(ingredients.map((i) => [i.value, { label: i.label, unit: i.unit }]))
 
   const [draft, setDraft] = useState<RecipeDraft>(() =>
     fromApi(
@@ -85,13 +83,9 @@ export function RecipeEditorForm({
     }
   }
 
-  const preview = draftLines(draft)
-
   return (
     <form id={RECIPE_FORM_ID} onSubmit={save} className='space-y-4'>
       <RecipeBuilder draft={draft} onChange={setDraft} menu={menu} ingredients={ingredients} />
-
-      <DeductionPreview lines={preview} menu={menu} stock={stock} />
 
       {/* In the sheet's footer; `form` ties Save back to this form */}
       <SheetActions>

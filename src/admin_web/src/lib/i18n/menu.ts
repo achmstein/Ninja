@@ -9,7 +9,6 @@ export const menuMessages = {
   removePhoto: { en: 'Remove photo', ar: 'إزالة الصورة' },
   deleteCategoryTitle: { en: 'Delete this category?', ar: 'حذف هذا القسم؟' },
   // The recipe cards: one verb, on the answer it applies to
-  splitBy: { en: 'Split by', ar: 'قسّم حسب' },
   thisBranch: { en: 'This branch', ar: 'هذا الفرع' },
   notTrackedHint: { en: 'Not tracked', ar: 'غير مُتتبَّع' },
   notTrackedDescription: {
@@ -170,8 +169,6 @@ export const menuMessages = {
     en: 'Suggested category; change it if it is wrong',
     ar: 'قسم مقترح؛ غيّره إن لم يكن صحيحًا',
   },
-  whichItem: { en: 'Item', ar: 'الصنف' },
-  howMuch: { en: 'Amount', ar: 'الكمية' },
   customRulesCount: {
     plural: 'count',
     en: { '=1': '1 custom rule', other: '{count} custom rules' },
@@ -216,7 +213,11 @@ export const menuMessages = {
   recipeInsteadOf: { en: 'instead of {what}', ar: 'بدلًا من {what}' },
   recipeWithout: { en: 'No {item}', ar: 'بدون {item}' },
   recipeAmount: { en: 'Amount', ar: 'الكمية' },
-  recipeSeveralChoices: { en: 'Decided by several choices', ar: 'تحدده عدة اختيارات' },
+  recipeMakeOne: { en: 'Make one, the way a customer orders it', ar: 'اصنع واحدًا كما يطلبه العميل' },
+  recipeGoesIn: { en: 'What goes into it', ar: 'ما يدخل فيه' },
+  recipeOnlyWith: { en: 'With {choices}', ar: 'مع {choices}' },
+  recipeOnlyFor: { en: 'Only with', ar: 'فقط مع' },
+  recipeAddHere: { en: 'Add here too', ar: 'أضفه هنا أيضًا' },
   recipeAmountBy: { en: 'Amount by {groups}', ar: 'الكمية حسب {groups}' },
   recipeRemovedChoices: { en: 'Choices no longer on the menu', ar: 'اختيارات لم تعد في القائمة' },
   addOns: { en: 'add-ons', ar: 'إضافات' },
