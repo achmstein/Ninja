@@ -41,12 +41,15 @@ public sealed class WriteFlow(AuditLog audit, IHttpContextAccessor httpContextAc
 
 /// <summary>
 /// At most <see cref="MaxWrites"/> confirmed writes per person in any
-/// <see cref="Window"/>: a chat app looping on a confirm, or a long list read
-/// as "do all of these", stops and says so rather than writing on.
+/// <see cref="Window"/>: a chat app looping on a confirm stops and says so
+/// rather than writing on. The cap sits well above what a person agreeing to
+/// each change can reach (a confirm nearly every second for the whole window),
+/// so setting a business up from a chat app (its menu, stock and recipes in
+/// one sitting) is never what it stops.
 /// </summary>
 public sealed class WriteLimiter(TimeProvider clock)
 {
-    public const int MaxWrites = 30;
+    public const int MaxWrites = 500;
     public static readonly TimeSpan Window = TimeSpan.FromMinutes(10);
 
     private readonly ConcurrentDictionary<string, Queue<DateTimeOffset>> _recent = new();
