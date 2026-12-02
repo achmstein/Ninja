@@ -167,7 +167,7 @@ describe('RecipeBuilder', () => {
     expect(block('Every sale').getByRole('button', { name: 'Milk110 ml' })).toBeTruthy()
   })
 
-  it('reads an ingredient two choices decide as a table, each cell open to a tap', async () => {
+  describe('an ingredient whose kind follows two choices', () => {
     const roast = group(0, 'Roast', [
       ['1', 'Light', true],
       ['2', 'Dark'],
@@ -184,13 +184,15 @@ describe('RecipeBuilder', () => {
       groups: [roast, spice, size],
       byId: new Map([roast, spice, size].flatMap((g) => g.options.map((o) => [o.id, o] as const))),
     }
-    const bags = [
-      { value: '11', label: 'Light plain', unit: 'g', names: ['Light plain'] },
-      { value: '12', label: 'Light spiced', unit: 'g', names: ['Light spiced'] },
-      { value: '13', label: 'Dark plain', unit: 'g', names: ['Dark plain'] },
-      { value: '14', label: 'Dark spiced', unit: 'g', names: ['Dark spiced'] },
+    const shelf = [
+      { value: '11', label: 'Coffee light plain', unit: 'g', names: ['Coffee light plain'] },
+      { value: '12', label: 'Coffee light spiced', unit: 'g', names: ['Coffee light spiced'] },
+      { value: '13', label: 'Coffee dark plain', unit: 'g', names: ['Coffee dark plain'] },
+      { value: '14', label: 'Coffee dark spiced', unit: 'g', names: ['Coffee dark spiced'] },
+      { value: '20', label: 'Sugar', unit: 'g', names: ['Sugar'] },
     ]
-    const lines = [
+    // The bag by roast and spice, seven grams a single and fourteen a double
+    const written = [
       { slot: 1, stockItemId: 11, quantity: 7, optionIds: [] as number[], isNone: false },
       ...[
         [1, 3, 11],
@@ -203,7 +205,9 @@ describe('RecipeBuilder', () => {
       ]),
     ]
     let made: RecipeDraft | undefined
-    function Coffee() {
+    const taken = (chosen: string[]) => Object.fromEntries(resolve(draftLines(made!), new Set(chosen)))
+
+    function Coffee({ lines }: { lines: typeof written }) {
       const [draft, setDraft] = useState(() =>
         fromApi(
           { lines } as never,
@@ -219,39 +223,75 @@ describe('RecipeBuilder', () => {
             setDraft(next)
           }}
           menu={coffee}
-          ingredients={bags}
+          ingredients={shelf}
         />
       )
     }
-    const user = userEvent.setup()
-    render(<Coffee />)
 
-    // The bag by roast and spice as text, the amount by size under it, and no chips or fields
-    const table = block('By Roast × Spice')
-    expect(table.getAllByRole('row').map((tr) => tr.textContent)).toEqual([
-      'RoastPlainSpiced',
-      'LightLight plainLight spiced',
-      'DarkDark plainDark spiced',
-    ])
-    expect(table.getByText('Amount by Size')).toBeTruthy()
-    expect(screen.queryByText('Split by')).toBeNull()
-    expect(screen.queryByRole('spinbutton')).toBeNull()
+    it('reads as one line, with the size as a multiple, and lists which kind goes with each choice', async () => {
+      const user = userEvent.setup()
+      render(<Coffee lines={written} />)
 
-    // An amount tapped takes the figure and closes on Enter
-    await user.click(table.getByRole('button', { name: '14 g' }))
-    const amount = table.getByRole('spinbutton')
-    await user.clear(amount)
-    await user.type(amount, '15{Enter}')
-    expect(table.getByRole('button', { name: '15 g' })).toBeTruthy()
-    expect(Object.fromEntries(resolve(draftLines(made!), new Set(['2', '4', '6'])))).toEqual({ '14': 15 })
-    expect(Object.fromEntries(resolve(draftLines(made!), new Set(['2', '4', '5'])))).toEqual({ '14': 7 })
+      // One line: the family, what picks the kind, and the single's amount
+      const line = block('Every sale').getByRole('button', { name: /Coffee/ })
+      expect(line.textContent).toBe('CoffeeKind by Roast × Spice7 g')
+      expect(screen.queryByRole('table')).toBeNull()
 
-    // A new ingredient two choices decide: the button, two ticks, and the table is there to fill
-    await user.click(screen.getByRole('button', { name: 'Ingredient that depends on choices' }))
-    const asks = within(screen.getByText('Which item differs by').parentElement!)
-    await user.click(asks.getByRole('button', { name: 'Roast' }))
-    await user.click(asks.getByRole('button', { name: 'Spice' }))
-    await user.click(screen.getByRole('button', { name: 'Done' }))
-    expect(screen.getAllByRole('heading', { name: 'By Roast × Spice' })).toHaveLength(2)
+      // The double is the recipe twice, said once on the size
+      const double = choice('By Size', 'Double')
+      await user.click(double.getByRole('button', { name: '×3' }))
+      expect(taken(['2', '4', '6'])).toEqual({ '14': 21 })
+      expect(taken(['2', '4', '5'])).toEqual({ '14': 7 })
+
+      // Tapped: a row per combination, each with its kind, and a button to say they are right
+      await user.click(block('Every sale').getByRole('button', { name: /Coffee/ }))
+      const rows = block('Every sale')
+        .getAllByRole('listitem')
+        .map((li) => li.textContent)
+      expect(rows).toEqual(
+        expect.arrayContaining([
+          'LightPlainCoffee light plain',
+          'LightSpicedCoffee light spiced',
+          'DarkPlainCoffee dark plain',
+          'DarkSpicedCoffee dark spiced',
+        ])
+      )
+      await user.click(block('Every sale').getByRole('button', { name: 'Correct' }))
+      expect(block('Every sale').getByRole('button', { name: /Coffee/ }).textContent).toContain('7 g')
+    })
+
+    it('offers the matching kind when a picked item has siblings on the shelf', async () => {
+      Element.prototype.scrollIntoView = () => {}
+      globalThis.ResizeObserver = class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      } as never
+      const user = userEvent.setup()
+      render(<Coffee lines={[]} />)
+
+      await user.click(block('Every sale').getByRole('button', { name: 'Add ingredient' }))
+      await user.click(block('Every sale').getByRole('combobox'))
+      await user.click(await screen.findByRole('option', { name: /Coffee dark plain/ }))
+
+      expect(screen.getByText(/You have 4 kinds of Coffee/)).toBeTruthy()
+      await user.click(screen.getByRole('button', { name: 'Yes, the matching one' }))
+
+      // The four kinds are matched and shown to be confirmed; the amount is typed once
+      expect(
+        block('Every sale')
+          .getAllByRole('listitem')
+          .map((li) => li.textContent)
+      ).toEqual(expect.arrayContaining(['LightSpicedCoffee light spiced', 'DarkPlainCoffee dark plain']))
+      await user.type(block('Every sale').getByRole('spinbutton'), '7')
+      await user.click(block('Every sale').getByRole('button', { name: 'Correct' }))
+
+      expect(taken(['1', '4', '5'])).toEqual({ '12': 7 })
+      expect(taken(['2', '3', '5'])).toEqual({ '13': 7 })
+
+      // A sugar added after the double was set doubles with it, unless told not to
+      await user.click(choice('By Size', 'Double').getByRole('button', { name: '×2' }))
+      expect(taken(['2', '3', '6'])).toEqual({ '13': 14 })
+    })
   })
 })

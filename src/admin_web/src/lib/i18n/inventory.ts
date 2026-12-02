@@ -122,6 +122,7 @@ export const inventoryMessages = {
   packs: { en: 'Packs', ar: 'عبوات' },
   unitCost: { en: 'Unit cost', ar: 'سعر الوحدة' },
   purchasePrice: { en: 'Purchase price', ar: 'سعر الشراء' },
+  countSwitchUnit: { en: 'Count by the pack or by the single unit', ar: 'عدّ بالعبوة أو بالوحدة' },
   countOnRecord: { en: 'In the system now', ar: 'المسجَّل في النظام الآن' },
   countPriceHint: {
     en: 'An item with no cost yet takes its purchase price beside the count, so what is on the shelf has a value.',

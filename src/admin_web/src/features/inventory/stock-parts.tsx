@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Boxes, Search } from 'lucide-react'
+import { ArrowLeftRight, Boxes, Search } from 'lucide-react'
 import { type StockLevelView } from '@ninja/api/inventory'
 import { Input } from '@ninja/ui/input'
 import { useLocalized, useT } from '@/lib/i18n'
@@ -122,6 +122,8 @@ export function CountMode({ levels, total, query, onQueryChange, onDone }: Count
   const { postCount, isPending } = useInventoryActions()
   const [counted, setCounted] = useState<Record<string, string>>({})
   const [prices, setPrices] = useState<Record<string, string>>({})
+  // Lines of an item bought by the pack that are counted by the single unit this time (the loose bottles)
+  const [byUnit, setByUnit] = useState<Record<string, boolean>>({})
   const byId = new Map(levels.map((l) => [String(l.stockItemId), l]))
   const uncosted = levels.some((l) => toNumber(l.avgUnitCost) === 0)
   const [note, setNote] = useState('')
@@ -133,7 +135,7 @@ export function CountMode({ levels, total, query, onQueryChange, onDone }: Count
       .filter(([, raw]) => raw.trim() !== '')
       .flatMap(([id, raw]) => {
         const level = byId.get(id)
-        const packSize = toNumber(level?.packSize)
+        const packSize = byUnit[id] ? 0 : toNumber(level?.packSize)
         const quantity = countedQuantity(raw, packSize, toNumber(level?.onHand))
         if (quantity === null) return []
         return [
@@ -192,8 +194,15 @@ export function CountMode({ levels, total, query, onQueryChange, onDone }: Count
           {levels.map((level) => {
             const id = String(level.stockItemId)
             const value = counted[id] ?? ''
-            const packSize = toNumber(level.packSize)
+            const hasPack = countsInPacks(toNumber(level.packSize))
+            const packSize = byUnit[id] ? 0 : toNumber(level.packSize)
             const inPacks = countsInPacks(packSize)
+            // The unit in the box is the switch: a pack item's line can be counted, and priced, by the single unit
+            const switchUnit = () => {
+              setByUnit((prev) => ({ ...prev, [id]: !prev[id] }))
+              setCounted((prev) => ({ ...prev, [id]: '' }))
+              setPrices((prev) => ({ ...prev, [id]: '' }))
+            }
             // What the line is counted in: the pack for an item bought by the pack, else its own unit
             const countUnit = inPacks ? localized(level.packName) || t('pack') : unitLabel(level.unit, t)
             const expected = asCounted(toNumber(level.onHand), packSize)
@@ -234,7 +243,20 @@ export function CountMode({ levels, total, query, onQueryChange, onDone }: Count
                       onChange={(e) => setCounted((prev) => ({ ...prev, [id]: e.target.value }))}
                     />
                     <InputGroupAddon align='inline-end'>
-                      <InputGroupText>{countUnit}</InputGroupText>
+                      {hasPack ? (
+                        <button
+                          type='button'
+                          className='text-muted-foreground hover:text-foreground flex items-center gap-1 text-sm underline decoration-dotted underline-offset-4'
+                          title={t('countSwitchUnit')}
+                          aria-label={`${t('countSwitchUnit')}: ${localized(level.name)}`}
+                          onClick={switchUnit}
+                        >
+                          {countUnit}
+                          <ArrowLeftRight className='size-3' />
+                        </button>
+                      ) : (
+                        <InputGroupText>{countUnit}</InputGroupText>
+                      )}
                     </InputGroupAddon>
                   </InputGroup>
                   {/* Counted in packs: what that comes to, so a figure meant in millilitres is seen at once */}

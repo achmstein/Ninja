@@ -29,6 +29,7 @@ import { paymentsMessages } from './payments'
 import { payrollMessages } from './payroll'
 import { placesMessages } from './places'
 import { promotionsMessages } from './promotions'
+import { recipesMessages } from './recipes'
 import { requestsMessages } from './requests'
 import { ridersMessages } from './riders'
 import { routesMessages } from './routes'
@@ -67,6 +68,7 @@ const webExtras = {
   ...payrollMessages,
   ...placesMessages,
   ...promotionsMessages,
+  ...recipesMessages,
   ...requestsMessages,
   ...ridersMessages,
   ...routesMessages,

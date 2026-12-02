@@ -25,7 +25,7 @@ export type BuilderState = {
 }
 
 /** What a card picks an item from: the shelf, or an ingredient about to be created */
-type ShelfItem = { value: string; names: string[] }
+export type ShelfItem = { value: string; names: string[] }
 
 /** The cell key of an unsplit value, which is optionSetKey([]) */
 export const ONE = ''
@@ -105,7 +105,7 @@ export function resplit<T>(varying: Varying<T>, groupIds: readonly string[], men
 }
 
 /** Arabic and Latin names folded to one spelling for matching */
-function fold(text: string): string {
+export function fold(text: string): string {
   return text
     .toLowerCase()
     .replace(/[ً-ْـ]/g, '')
@@ -184,18 +184,22 @@ export function guessCell(
   const byName = new Map<string, string>()
   for (const i of ingredients) for (const n of i.names) byName.set(fold(n), i.value)
 
-  for (const baseName of base.names) {
+  // Everything is compared folded: the shelf writes "ساده" where the menu writes "سادة"
+  for (const baseName of base.names.map(fold)) {
     let candidates = [baseName]
     for (const [index, group] of groups.entries()) {
       const wanted = combo[index]
-      const present = group.options.find((o) => o.names.some((n) => baseName.includes(n)))
+      const present = group.options.find((o) => o.names.some((n) => fold(n) !== '' && baseName.includes(fold(n))))
       if (!present || present.id === wanted.id) continue
       candidates = candidates.flatMap((c) =>
-        present.names.filter((f) => c.includes(f)).flatMap((f) => wanted.names.map((w) => c.replace(f, w)))
+        present.names
+          .map(fold)
+          .filter((f) => f !== '' && c.includes(f))
+          .flatMap((f) => wanted.names.map((w) => c.replace(f, fold(w))))
       )
     }
     for (const c of candidates) {
-      const hit = byName.get(fold(c))
+      const hit = byName.get(c)
       if (hit) return hit
     }
   }
