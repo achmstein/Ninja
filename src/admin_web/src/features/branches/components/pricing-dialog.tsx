@@ -4,7 +4,6 @@ import { Receipt } from 'lucide-react'
 import { type PricingView } from '@ninja/api/sales'
 import { type BranchResponse } from '@ninja/api/tenant'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@ninja/ui/dialog'
-import { Input } from '@ninja/ui/input'
 import { allOf } from '@ninja/web-core/query-keys'
 import { useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
@@ -12,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { Field, FieldGrid, SwitchRow } from '@/components/field'
+import { UnitInput } from '@/components/unit-input'
 import { setBranchPricingMutation } from '../api/mutations'
 import { getBranchPricingOptions, getBranchPricingQueryKey } from '../api/queries'
 
@@ -103,7 +103,8 @@ function PricingForm({ branchId, pricing, onClose }: { branchId: number; pricing
       <div className='space-y-4 py-2'>
         <FieldGrid>
           <Field label={t('vatRatePercent')} htmlFor='vat-rate'>
-            <Input
+            <UnitInput
+              unit='%'
               id='vat-rate'
               type='number'
               inputMode='decimal'
@@ -115,7 +116,8 @@ function PricingForm({ branchId, pricing, onClose }: { branchId: number; pricing
             />
           </Field>
           <Field label={t('serviceChargePercent')} htmlFor='service-rate'>
-            <Input
+            <UnitInput
+              unit='%'
               id='service-rate'
               type='number'
               inputMode='decimal'
@@ -131,7 +133,8 @@ function PricingForm({ branchId, pricing, onClose }: { branchId: number; pricing
         <SwitchRow title={t('pricesIncludeVat')} checked={includesVat} onCheckedChange={setIncludesVat} />
 
         <Field label={t('cashierDiscountCap')} htmlFor='cashier-discount-cap'>
-          <Input
+          <UnitInput
+            unit='%'
             id='cashier-discount-cap'
             type='number'
             inputMode='decimal'

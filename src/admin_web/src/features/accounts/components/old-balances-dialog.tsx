@@ -9,6 +9,7 @@ import { showPhone } from '@/lib/phone'
 import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
+import { MoneyInput } from '@/components/unit-input'
 import { customersKeys, customersService, getCustomerDisplayName, type Customer } from '@/features/customers/public'
 import { formatEgp } from '@/features/orders/public'
 import { accountsService } from '../services/accounts-service'
@@ -174,17 +175,16 @@ function OldBalancesDialog({ open, onOpenChange }: { open: boolean; onOpenChange
               </div>
             )}
           </div>
-          <Input
+          <MoneyInput
             ref={amountField}
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            type='number'
-            inputMode='decimal'
             step='0.01'
             min='0.01'
             placeholder='0.00'
-            aria-label={t('amountEgpLabel')}
-            className='w-28 tabular-nums'
+            aria-label={t('amount')}
+            className='w-32'
+            inputClassName='tabular-nums'
             dir='ltr'
           />
           <Button type='submit' variant='outline' disabled={!canAdd}>

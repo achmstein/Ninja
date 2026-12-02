@@ -5,6 +5,7 @@ import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Combobox, type ComboboxOption } from '@/components/combobox'
+import { Tip } from '@/components/tip'
 import {
   draftKey,
   optionSetKey,
@@ -218,18 +219,19 @@ function OverrideCell({
           compact
           onChange={(quantity) => onChange({ quantity })}
         />
-        <Button
-          type='button'
-          variant={none ? 'secondary' : 'ghost'}
-          size='icon'
-          className={cn('size-7 shrink-0', none && 'text-destructive')}
-          aria-label={t('deductNothing')}
-          title={none ? t('deductNothingOn') : t('deductNothing')}
-          aria-pressed={none}
-          onClick={() => onChange({ none: !none })}
-        >
-          <Ban className='h-3.5 w-3.5' />
-        </Button>
+        <Tip label={none ? t('deductNothingOn') : t('deductNothing')}>
+          <Button
+            type='button'
+            variant={none ? 'secondary' : 'ghost'}
+            size='icon'
+            className={cn('size-7 shrink-0', none && 'text-destructive')}
+            aria-label={t('deductNothing')}
+            aria-pressed={none}
+            onClick={() => onChange({ none: !none })}
+          >
+            <Ban className='h-3.5 w-3.5' />
+          </Button>
+        </Tip>
       </div>
     </div>
   )

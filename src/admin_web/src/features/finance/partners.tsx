@@ -25,6 +25,7 @@ import { Dot, ListRow } from '@/components/list-row'
 import { Money } from '@/components/money'
 import { PageHeader } from '@/components/page-header'
 import { Section } from '@/components/section'
+import { UnitInput } from '@/components/unit-input'
 import { AccountsTabs } from './accounts-tabs'
 import { remainingShare, shareFits } from './partner-shares'
 import { PartnerLedger } from './partners-parts'
@@ -281,28 +282,30 @@ function PartnerForm({ partner, onSaved }: { partner: PartnerView | null; onSave
               const held = shares.has(id)
               return (
                 <div key={id} className='flex h-9 items-center gap-3'>
-                  <label htmlFor={inputId} className='flex min-w-32 items-center gap-2 text-sm'>
+                  <Label htmlFor={inputId} className='flex min-w-32 items-center gap-2 text-sm font-normal'>
                     <Checkbox
                       id={inputId}
                       checked={held}
                       onCheckedChange={(checked) => toggleBranch(id, checked === true)}
                     />
                     {localized(branch.name)}
-                  </label>
+                  </Label>
                   {held && (
                     <div className='flex items-center gap-1.5 text-sm'>
-                      <Input
+                      <UnitInput
                         type='number'
                         min='0'
                         max={String(left(id))}
                         step='any'
                         inputMode='decimal'
                         aria-label={t('profitShare')}
-                        className='w-20 text-end'
+                        className='w-24'
+                        inputClassName='text-end'
+                        unit='%'
                         value={shares.get(id) ?? ''}
                         onChange={(e) => setShare(id, e.target.value)}
                       />
-                      <span className='text-muted-foreground'>% {t('ofProfit')}</span>
+                      <span className='text-muted-foreground'>{t('ofProfit')}</span>
                       <span
                         className={cn(
                           'text-xs tabular-nums',

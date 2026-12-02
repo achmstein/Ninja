@@ -4,6 +4,7 @@ import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import { useTable } from '@tanstack/react-table'
 import { UserPlus, Users } from 'lucide-react'
 import { type EmployeeView } from '@ninja/api/payroll'
+import { Label } from '@ninja/ui/label'
 import { Switch } from '@ninja/ui/switch'
 import { useLocale, useT } from '@/lib/i18n'
 import { formatEgp, toNumber } from '@/lib/money'
@@ -141,7 +142,7 @@ export function Employees() {
           }
         >
           <PayrollTabs value='employees' />
-          <label className='flex items-center gap-2 text-sm'>
+          <Label className='flex items-center gap-2 text-sm font-normal'>
             <Switch
               checked={showInactive}
               onCheckedChange={(checked) =>
@@ -154,7 +155,7 @@ export function Employees() {
               }
             />
             {t('showFormerEmployees')}
-          </label>
+          </Label>
         </PageHeader>
 
         {employees.isError ? (

@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query'
 import { Plus, X } from 'lucide-react'
 import { type ItemCustomizationDto } from '@ninja/api/catalog'
 import { Checkbox } from '@ninja/ui/checkbox'
-import { Input } from '@ninja/ui/input'
+import { Label } from '@ninja/ui/label'
 import { Switch } from '@ninja/ui/switch'
 import { useCurrencyLabel } from '@/lib/currency'
 import { useT } from '@/lib/i18n'
@@ -18,6 +18,7 @@ import {
   toLocalizedValue,
   type LocalizedValue,
 } from '@/components/localized-input'
+import { UnitInput } from '@/components/unit-input'
 import { createCustomizationMutation, updateCustomizationMutation } from '../api/mutations'
 import { bodyFromDraft, emptyOption, type DraftGroup, type OptionRow } from './customization-draft'
 
@@ -123,11 +124,11 @@ export function GroupEditor({
         <LocalizedInput label={t('name')} value={name} onChange={setName} compact autoFocus />
 
         <div className='flex gap-4'>
-          <label className='flex items-center gap-2 text-sm'>
+          <Label className='flex items-center gap-2 text-sm font-normal'>
             <Switch checked={isRequired} onCheckedChange={setIsRequired} />
             {t('required')}
-          </label>
-          <label className='flex items-center gap-2 text-sm'>
+          </Label>
+          <Label className='flex items-center gap-2 text-sm font-normal'>
             <Switch
               checked={allowMultiple}
               onCheckedChange={(checked) => {
@@ -145,26 +146,28 @@ export function GroupEditor({
               }}
             />
             {t('allowMultiple')}
-          </label>
+          </Label>
         </div>
 
         <div className='space-y-1.5'>
-          <div className='text-muted-foreground grid grid-cols-[1fr_64px_36px_32px] items-center gap-1.5 px-0.5 text-xs'>
+          <div className='text-muted-foreground grid grid-cols-[1fr_104px_36px_32px] items-center gap-1.5 px-0.5 text-xs'>
             <span>{t('name')}</span>
-            <span>± {currency}</span>
+            <span>±</span>
             <span className='text-center'>{t('defaultOption')}</span>
             <span />
           </div>
           {options.map((option, index) => (
-            <div key={index} className='grid grid-cols-[1fr_64px_36px_32px] items-center gap-1.5'>
+            <div key={index} className='grid grid-cols-[1fr_104px_36px_32px] items-center gap-1.5'>
               <LocalizedInput
                 ariaLabel={t('name')}
                 value={option.name}
                 onChange={(name) => updateOption(index, { name })}
                 compact
               />
-              <Input
-                className='h-8 tabular-nums'
+              <UnitInput
+                unit={currency}
+                className='h-8'
+                inputClassName='h-8 tabular-nums'
                 type='number'
                 step='0.5'
                 value={option.priceAdjustment}

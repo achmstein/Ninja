@@ -3,6 +3,7 @@ import { Input } from '@ninja/ui/input'
 import { useLocalized, useT } from '@/lib/i18n'
 import { formatEgp, toNumber } from '@/lib/money'
 import { cn } from '@/lib/utils'
+import { MoneyInput, UnitInput } from '@/components/unit-input'
 import { costChange, unitLabel } from '../format'
 import { type Amounts } from '../lines'
 
@@ -47,8 +48,9 @@ export function LineAmounts({ line, unit, packSize, onChange, labelsAlways }: Li
           />
         </LabeledInput>
       ) : (
-        <LabeledInput label={unit ? `${t('quantity')} (${unitLabel(unit, t)})` : t('quantity')} always={labelsAlways}>
-          <Input
+        <LabeledInput label={t('quantity')} always={labelsAlways}>
+          <UnitInput
+            unit={unit ? unitLabel(unit, t) : undefined}
             type='number'
             min='0'
             step='any'
@@ -60,7 +62,7 @@ export function LineAmounts({ line, unit, packSize, onChange, labelsAlways }: Li
         </LabeledInput>
       )}
       <LabeledInput label={`${t('unitCost')}${unit ? ` / ${unitLabel(unit, t)}` : ''}`} always={labelsAlways}>
-        <Input
+        <MoneyInput
           type='number'
           min='0'
           // A gram of something bought by the kilo costs fractions of a piastre, and the
@@ -73,13 +75,13 @@ export function LineAmounts({ line, unit, packSize, onChange, labelsAlways }: Li
         />
       </LabeledInput>
       <LabeledInput label={t('total')} always={labelsAlways}>
-        <Input
+        <MoneyInput
           type='number'
           min='0'
           step='0.01'
           placeholder='0.00'
           aria-label={t('total')}
-          className='text-end tabular-nums'
+          inputClassName='text-end tabular-nums'
           value={line.total}
           onChange={(e) => onChange({ total: e.target.value })}
         />

@@ -3,7 +3,6 @@ import { isOwner } from '@/config/oidc-config'
 import { Trash2 } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
 import { type EmployeeView } from '@ninja/api/payroll'
-import { Input } from '@ninja/ui/input'
 import { Label } from '@ninja/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ninja/ui/select'
 import { formatDay } from '@/lib/business-day'
@@ -15,6 +14,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { DatePicker } from '@/components/date-picker'
 import { SheetActions } from '@/components/entity-sheet'
+import { MoneyInput } from '@/components/unit-input'
 import { PAY_SCHEME, payLabel, readableDay, schemeLabel } from '../format'
 import { usePayrollActions } from '../use-payroll-actions'
 
@@ -77,17 +77,7 @@ export function PayTermsSection({ employee }: { employee: EmployeeView }) {
             <Label htmlFor='terms-rate'>
               {Number(scheme) === PAY_SCHEME.daily ? t('ratePerDay') : t('salaryPerMonth')}
             </Label>
-            <Input
-              id='terms-rate'
-              type='number'
-              min='0'
-              step='any'
-              inputMode='decimal'
-              value={rate}
-              onChange={(e) => setRate(e.target.value)}
-              autoFocus
-              required
-            />
+            <MoneyInput id='terms-rate' value={rate} onChange={(e) => setRate(e.target.value)} autoFocus required />
           </div>
           <div className='flex flex-col gap-1.5'>
             <Label htmlFor='terms-from'>{t('effectiveFrom')}</Label>

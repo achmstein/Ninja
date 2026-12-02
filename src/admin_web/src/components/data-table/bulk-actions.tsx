@@ -158,7 +158,6 @@ export function DataTableBulkActions<TData extends RowData>({
                 onClick={handleClearSelection}
                 className='size-6 rounded-full'
                 aria-label={t('clearSelection')}
-                title={`${t('clearSelection')} (Escape)`}
               >
                 <X />
                 <span className='sr-only'>{t('clearSelection')}</span>

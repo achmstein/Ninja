@@ -22,6 +22,8 @@ import { DatePicker } from '@/components/date-picker'
 import { EntitySheet, SheetActions } from '@/components/entity-sheet'
 import { InfoTip } from '@/components/info-tip'
 import { Section } from '@/components/section'
+import { Tip } from '@/components/tip'
+import { MoneyInput } from '@/components/unit-input'
 import { customersService, getCustomerDisplayName } from '@/features/customers/public'
 import { AddStaffDialog } from '@/features/staff/public'
 import { getEmployeeOptions } from '../api/queries'
@@ -236,17 +238,18 @@ export function EmployeeForm({
               className='min-w-0 flex-1'
             />
             {owner && !userId && (
-              <Button
-                type='button'
-                variant='outline'
-                size='sm'
-                className='shrink-0'
-                title={t('createLoginHint')}
-                onClick={() => setCreatingLogin(true)}
-              >
-                <KeyRound />
-                {t('createLogin')}
-              </Button>
+              <Tip label={t('createLoginHint')}>
+                <Button
+                  type='button'
+                  variant='outline'
+                  size='sm'
+                  className='shrink-0'
+                  onClick={() => setCreatingLogin(true)}
+                >
+                  <KeyRound />
+                  {t('createLogin')}
+                </Button>
+              </Tip>
             )}
           </div>
         </div>
@@ -287,16 +290,7 @@ export function EmployeeForm({
             <Label htmlFor='emp-rate'>
               {Number(scheme) === PAY_SCHEME.daily ? t('ratePerDay') : t('salaryPerMonth')}
             </Label>
-            <Input
-              id='emp-rate'
-              type='number'
-              min='0'
-              step='any'
-              inputMode='decimal'
-              value={rate}
-              onChange={(e) => setRate(e.target.value)}
-              required
-            />
+            <MoneyInput id='emp-rate' value={rate} onChange={(e) => setRate(e.target.value)} required />
           </div>
         </div>
       )}

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ChevronsUpDown, Plus, X } from 'lucide-react'
 import { Checkbox } from '@ninja/ui/checkbox'
-import { Input } from '@ninja/ui/input'
+import { Label } from '@ninja/ui/label'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Combobox, type ComboboxOption } from '@/components/combobox'
 import { InfoTip } from '@/components/info-tip'
+import { UnitInput } from '@/components/unit-input'
 import { unitLabel, newSlot, type RecipeDraft, type SlotDraft } from '@/features/inventory/public'
 import { type MenuOption, type MenuOptions } from '../menu-options'
 import { OverrideEditor } from './recipe-overrides'
@@ -187,10 +188,10 @@ function SlotEditor({
       {hasChoices && (
         <div className='text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 px-2 pb-2 text-xs'>
           {slot.groupIds.length > 0 && (
-            <label className='flex cursor-pointer items-center gap-1.5'>
+            <Label className='flex cursor-pointer items-center gap-1.5 font-normal'>
               <Checkbox checked={!slot.hasDefault} onCheckedChange={(on) => onChange({ hasDefault: on !== true })} />
               {t('onlyForSomeChoices')}
-            </label>
+            </Label>
           )}
         </div>
       )}
@@ -225,24 +226,19 @@ export function QuantityInput({
 }) {
   const t = useT()
   return (
-    <div className='relative'>
-      <Input
-        type='number'
-        min='0'
-        step='any'
-        placeholder={placeholder ?? t('quantity')}
-        aria-label={t('quantity')}
-        className={cn(compact ? 'h-7 text-xs' : 'h-8', unit && 'pe-9')}
-        value={value}
-        disabled={disabled}
-        onChange={(e) => onChange(e.target.value)}
-      />
-      {unit && (
-        <span className='text-muted-foreground pointer-events-none absolute inset-y-0 end-2 flex items-center text-xs'>
-          {unitLabel(unit, t)}
-        </span>
-      )}
-    </div>
+    <UnitInput
+      unit={unit ? unitLabel(unit, t) : undefined}
+      type='number'
+      min='0'
+      step='any'
+      placeholder={placeholder ?? t('quantity')}
+      aria-label={t('quantity')}
+      className={compact ? 'h-7' : 'h-8'}
+      inputClassName={compact ? 'h-7 text-xs' : 'h-8'}
+      value={value}
+      disabled={disabled}
+      onChange={(e) => onChange(e.target.value)}
+    />
   )
 }
 
@@ -282,7 +278,7 @@ function DependsOnPicker({
       </PopoverTrigger>
       <PopoverContent className='w-60 space-y-2 p-3' align='start'>
         {menu.groups.map((group) => (
-          <label key={group.id} className='flex cursor-pointer items-center gap-2 text-sm'>
+          <Label key={group.id} className='flex cursor-pointer items-center gap-2 text-sm font-normal'>
             <Checkbox
               checked={value.includes(group.id)}
               onCheckedChange={(on) =>
@@ -295,7 +291,7 @@ function DependsOnPicker({
             />
             {group.label}
             {group.allowMultiple && <span className='text-muted-foreground text-xs'>{t('addOns')}</span>}
-          </label>
+          </Label>
         ))}
       </PopoverContent>
     </Popover>

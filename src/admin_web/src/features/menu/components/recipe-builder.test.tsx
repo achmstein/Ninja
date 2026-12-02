@@ -91,6 +91,14 @@ const choice = (title: string, name: string) =>
       .find((li) => li.firstElementChild?.textContent === name)!
   )
 
+// What the popovers and tooltips measure with, which jsdom does not have
+Element.prototype.scrollIntoView = () => {}
+globalThis.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+} as never
+
 afterEach(cleanup)
 
 describe('RecipeBuilder', () => {
@@ -138,7 +146,7 @@ describe('RecipeBuilder', () => {
     expect(choice('By Flavor', 'Vanilla').getAllByRole('button', { name: /ice cream/ })).toHaveLength(1)
   })
 
-  it('adds an every-sale line and removes a line', async () => {
+  it('adds an every-sale line and removes a line; a block with nothing left under it folds away', async () => {
     const user = userEvent.setup()
     render(<Harness />)
 
@@ -149,25 +157,36 @@ describe('RecipeBuilder', () => {
 
     await user.click(choice('By Extras', 'Whipped cream').getByRole('button', { name: 'Cream30 ml' }))
     await user.click(choice('By Extras', 'Whipped cream').getByRole('button', { name: 'Remove line' }))
-    expect(choice('By Extras', 'Whipped cream').getByText('—')).toBeTruthy()
     expect(deducted(['20', '30'])).toEqual({ '1': 110, '2': 450 })
+
+    // Nothing depends on the extras any more: the block is a chip to open again, not an empty box
+    expect(screen.queryByRole('heading', { name: 'By Extras' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Extras' }))
+    expect(choice('By Extras', 'Whipped cream').getByText('—')).toBeTruthy()
+
+    // Opened by mistake: its bin puts it away
+    await user.click(screen.getByRole('button', { name: 'Remove line: By Extras' }))
+    expect(screen.queryByRole('heading', { name: 'By Extras' })).toBeNull()
   })
 
-  it('asks what an every-sale ingredient depends on in two plain questions', async () => {
+  it('opens the wizard on an every-sale ingredient said to change with a choice, and closes back to the line', async () => {
     const user = userEvent.setup()
     render(<Harness />)
 
     await user.click(block('Every sale').getByRole('button', { name: 'Milk110 ml' }))
     await user.click(block('Every sale').getByRole('button', { name: 'It changes with a choice…' }))
 
-    expect(screen.getByText('Which item differs by')).toBeTruthy()
-    expect(screen.getByText('The amount differs by')).toBeTruthy()
-    // Left as it is, it goes back to being an every-sale line
+    expect(screen.getByText('Which choices decide the item used?')).toBeTruthy()
+    expect(screen.getByText('Step 1 of 3')).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    expect(screen.getByText('How much of it?')).toBeTruthy()
+    // Left as it was, it is an every-sale line again
     await user.click(screen.getByRole('button', { name: 'Done' }))
     expect(block('Every sale').getByRole('button', { name: 'Milk110 ml' })).toBeTruthy()
   })
 
-  describe('an ingredient whose kind follows two choices', () => {
+  describe('an ingredient two choices decide together', () => {
     const roast = group(0, 'Roast', [
       ['1', 'Light', true],
       ['2', 'Dark'],
@@ -185,11 +204,10 @@ describe('RecipeBuilder', () => {
       byId: new Map([roast, spice, size].flatMap((g) => g.options.map((o) => [o.id, o] as const))),
     }
     const shelf = [
-      { value: '11', label: 'Coffee light plain', unit: 'g', names: ['Coffee light plain'] },
-      { value: '12', label: 'Coffee light spiced', unit: 'g', names: ['Coffee light spiced'] },
-      { value: '13', label: 'Coffee dark plain', unit: 'g', names: ['Coffee dark plain'] },
-      { value: '14', label: 'Coffee dark spiced', unit: 'g', names: ['Coffee dark spiced'] },
-      { value: '20', label: 'Sugar', unit: 'g', names: ['Sugar'] },
+      { value: '11', label: 'Light plain', unit: 'g', names: ['Light plain'] },
+      { value: '12', label: 'Light spiced', unit: 'g', names: ['Light spiced'] },
+      { value: '13', label: 'Dark plain', unit: 'g', names: ['Dark plain'] },
+      { value: '14', label: 'Dark spiced', unit: 'g', names: ['Dark spiced'] },
     ]
     // The bag by roast and spice, seven grams a single and fourteen a double
     const written = [
@@ -228,70 +246,77 @@ describe('RecipeBuilder', () => {
       )
     }
 
-    it('reads as one line, with the size as a multiple, and lists which kind goes with each choice', async () => {
+    it('reads as its table, with no empty block for a choice nothing depends on by itself', async () => {
       const user = userEvent.setup()
       render(<Coffee lines={written} />)
 
-      // One line: the family, what picks the kind, and the single's amount
-      const line = block('Every sale').getByRole('button', { name: /Coffee/ })
-      expect(line.textContent).toBe('CoffeeKind by Roast × Spice7 g')
-      expect(screen.queryByRole('table')).toBeNull()
+      const table = block('By Roast × Spice')
+      expect(table.getAllByRole('row').map((tr) => tr.textContent)).toEqual([
+        'PlainSpiced',
+        'LightLight plainLight spiced',
+        'DarkDark plainDark spiced',
+      ])
+      expect(table.getByText('Amount by Size')).toBeTruthy()
+      expect(screen.queryByRole('spinbutton')).toBeNull()
 
-      // The double is the recipe twice, said once on the size
-      const double = choice('By Size', 'Double')
-      await user.click(double.getByRole('button', { name: '×3' }))
-      expect(taken(['2', '4', '6'])).toEqual({ '14': 21 })
+      // Roast, spice and size each wait as a chip: nothing hangs on one of them alone
+      for (const name of ['By Roast', 'By Spice', 'By Size']) {
+        expect(screen.queryByRole('heading', { name })).toBeNull()
+      }
+      expect(screen.getByRole('button', { name: 'Size' })).toBeTruthy()
+
+      // A cell tapped takes the figure and closes on Enter
+      await user.click(table.getByRole('button', { name: '14 g' }))
+      const amount = table.getByRole('spinbutton')
+      await user.clear(amount)
+      await user.type(amount, '15{Enter}')
+      expect(taken(['2', '4', '6'])).toEqual({ '14': 15 })
       expect(taken(['2', '4', '5'])).toEqual({ '14': 7 })
-
-      // Tapped: a row per combination, each with its kind, and a button to say they are right
-      await user.click(block('Every sale').getByRole('button', { name: /Coffee/ }))
-      const rows = block('Every sale')
-        .getAllByRole('listitem')
-        .map((li) => li.textContent)
-      expect(rows).toEqual(
-        expect.arrayContaining([
-          'LightPlainCoffee light plain',
-          'LightSpicedCoffee light spiced',
-          'DarkPlainCoffee dark plain',
-          'DarkSpicedCoffee dark spiced',
-        ])
-      )
-      await user.click(block('Every sale').getByRole('button', { name: 'Correct' }))
-      expect(block('Every sale').getByRole('button', { name: /Coffee/ }).textContent).toContain('7 g')
     })
 
-    it('offers the matching kind when a picked item has siblings on the shelf', async () => {
-      Element.prototype.scrollIntoView = () => {}
-      globalThis.ResizeObserver = class {
-        observe() {}
-        unobserve() {}
-        disconnect() {}
-      } as never
+    it('is written by the wizard, a question at a time, and lands as the table', async () => {
       const user = userEvent.setup()
       render(<Coffee lines={[]} />)
+      const pick = async (row: number, name: RegExp) => {
+        await user.click(screen.getAllByRole('combobox')[row])
+        await user.click(await screen.findByRole('option', { name }))
+      }
 
-      await user.click(block('Every sale').getByRole('button', { name: 'Add ingredient' }))
-      await user.click(block('Every sale').getByRole('combobox'))
-      await user.click(await screen.findByRole('option', { name: /Coffee dark plain/ }))
+      await user.click(screen.getByRole('button', { name: 'Ingredient that depends on choices' }))
 
-      expect(screen.getByText(/You have 4 kinds of Coffee/)).toBeTruthy()
-      await user.click(screen.getByRole('button', { name: 'Yes, the matching one' }))
+      // 1: which choices decide the item
+      expect(screen.getByText('Which choices decide the item used?')).toBeTruthy()
+      const wizard = () => within(screen.getByText(/^Step \d of 3$/).closest('section')!)
+      await user.click(wizard().getByRole('button', { name: 'Roast' }))
+      await user.click(wizard().getByRole('button', { name: 'Spice' }))
+      await user.click(screen.getByRole('button', { name: 'Next' }))
 
-      // The four kinds are matched and shown to be confirmed; the amount is typed once
-      expect(
-        block('Every sale')
-          .getAllByRole('listitem')
-          .map((li) => li.textContent)
-      ).toEqual(expect.arrayContaining(['LightSpicedCoffee light spiced', 'DarkPlainCoffee dark plain']))
-      await user.type(block('Every sale').getByRole('spinbutton'), '7')
-      await user.click(block('Every sale').getByRole('button', { name: 'Correct' }))
+      // 2: a row per combination, each picked by hand
+      expect(screen.getByText('Which item goes with each choice?')).toBeTruthy()
+      expect(screen.getAllByRole('combobox')).toHaveLength(4)
+      await pick(0, /Light plain/)
+      await pick(1, /Light spiced/)
+      await pick(2, /Dark plain/)
+      await pick(3, /Dark spiced/)
+      await user.click(screen.getByRole('button', { name: 'Next' }))
 
-      expect(taken(['1', '4', '5'])).toEqual({ '12': 7 })
-      expect(taken(['2', '3', '5'])).toEqual({ '13': 7 })
+      // 3: how much, by size
+      expect(screen.getByText('How much of it?')).toBeTruthy()
+      await user.click(wizard().getByRole('button', { name: 'Size' }))
+      const amounts = screen.getAllByRole('spinbutton')
+      await user.type(amounts[0], '7')
+      await user.type(amounts[1], '14')
+      await user.click(screen.getByRole('button', { name: 'Done' }))
 
-      // A sugar added after the double was set doubles with it, unless told not to
-      await user.click(choice('By Size', 'Double').getByRole('button', { name: '×2' }))
-      expect(taken(['2', '3', '6'])).toEqual({ '13': 14 })
+      // In the wizard's place: the table
+      expect(block('By Roast × Spice').getByText('Dark spiced')).toBeTruthy()
+      expect(screen.queryByText('Which choices decide the item used?')).toBeNull()
+      expect(taken(['2', '4', '6'])).toEqual({ '14': 14 })
+      expect(taken(['1', '3', '5'])).toEqual({ '11': 7 })
+
+      // Its own way back in
+      await user.click(block('By Roast × Spice').getByRole('button', { name: 'Edit step by step' }))
+      expect(screen.getByText('Step 2 of 3')).toBeTruthy()
     })
   })
 })

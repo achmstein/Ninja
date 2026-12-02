@@ -15,6 +15,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { DatePicker } from '@/components/date-picker'
 import { ErrorState } from '@/components/error-state'
 import { Money } from '@/components/money'
+import { MoneyInput } from '@/components/unit-input'
 import { LEDGER_SOURCE, LEDGER_TYPE, ledgerTypeLabel, MANUAL_LEDGER_TYPES, readableDay } from '../format'
 import { ledgerQueryOptions } from '../queries'
 import { usePayrollActions } from '../use-payroll-actions'
@@ -105,12 +106,8 @@ export function LedgerSection({
             </div>
             <div className='flex flex-col gap-1.5'>
               <Label htmlFor='ledger-amount'>{t('amount')}</Label>
-              <Input
+              <MoneyInput
                 id='ledger-amount'
-                type='number'
-                min='0'
-                step='any'
-                inputMode='decimal'
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 autoFocus

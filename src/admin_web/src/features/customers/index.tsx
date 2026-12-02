@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ArrowUpDown, Search, UserRound, Users } from 'lucide-react'
+import { ArrowUpDown, UserRound, Users } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,7 +8,6 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@ninja/ui/dropdown-menu'
-import { Input } from '@ninja/ui/input'
 import { accountsKey } from '@/api/keys'
 import { useFeatures } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
@@ -20,6 +19,7 @@ import { EmptyState } from '@/components/empty-state'
 import { ErrorState } from '@/components/error-state'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/page-header'
+import { SearchInput } from '@/components/unit-input'
 import { OldBalancesButton, accountsService } from '@/features/accounts/public'
 import { useLoyaltyAccounts } from '@/features/loyalty/public'
 import { AddCustomerButton } from './components/counter-customer'
@@ -258,20 +258,17 @@ export function Customers() {
       </PageHeader>
 
       <div className='flex flex-wrap items-center gap-x-3 gap-y-2'>
-        <div className='relative w-full sm:w-72'>
-          <Search className='text-muted-foreground pointer-events-none absolute start-2.5 top-1/2 h-4 w-4 -translate-y-1/2' />
-          <Input
-            value={search.q ?? ''}
-            onChange={(e) =>
-              navigate({
-                search: (prev) => ({ ...prev, q: e.target.value || undefined }),
-                replace: true,
-              })
-            }
-            placeholder={t('searchCustomersPlaceholder')}
-            className='h-9 ps-8'
-          />
-        </div>
+        <SearchInput
+          className='w-full sm:w-72'
+          value={search.q ?? ''}
+          onChange={(e) =>
+            navigate({
+              search: (prev) => ({ ...prev, q: e.target.value || undefined }),
+              replace: true,
+            })
+          }
+          placeholder={t('searchCustomersPlaceholder')}
+        />
         <div className='flex flex-1 flex-wrap gap-1'>
           {filters.map((f) => (
             <Button

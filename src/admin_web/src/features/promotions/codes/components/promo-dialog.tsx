@@ -13,6 +13,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { DatePicker } from '@/components/date-picker'
 import { EntitySheet, SheetActions } from '@/components/entity-sheet'
 import { Field, FieldGrid, SwitchRow } from '@/components/field'
+import { MoneyInput, UnitInput } from '@/components/unit-input'
 import { createPromoMutation, updatePromoMutation } from '../../api/mutations'
 import { listPromosQueryKey } from '../../api/queries'
 import { PROMO_KIND } from '../promo-kind'
@@ -139,7 +140,8 @@ function PromoForm({ promo, onOpenChange }: { promo: PromoCodeDto | null; onOpen
           </Select>
         </Field>
         <Field label={form.kind === PROMO_KIND.percent ? '%' : currency} htmlFor='promo-value'>
-          <Input
+          <UnitInput
+            unit={form.kind === PROMO_KIND.percent ? '%' : currency}
             id='promo-value'
             type='number'
             step={form.kind === PROMO_KIND.percent ? '1' : '0.01'}
@@ -152,8 +154,8 @@ function PromoForm({ promo, onOpenChange }: { promo: PromoCodeDto | null; onOpen
       </FieldGrid>
 
       <FieldGrid>
-        <Field label={`${t('minimumOrder')} (${currency})`} htmlFor='promo-min'>
-          <Input
+        <Field label={t('minimumOrder')} htmlFor='promo-min'>
+          <MoneyInput
             id='promo-min'
             type='number'
             step='0.01'

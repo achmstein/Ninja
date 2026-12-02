@@ -12,6 +12,7 @@ import { ImageField } from '@/components/image-field'
 import { LocalizedFields, LocalizedInput, type Lang, type LocalizedValue } from '@/components/localized-input'
 import { NinjaMark } from '@/components/ninja-mark'
 import { ToggleChip } from '@/components/toggle-chip'
+import { MoneyInput } from '@/components/unit-input'
 import { hasText } from '@/features/assistant/public'
 import { DraftCard } from './customization-draft'
 import { PhotoStudio } from './photo-studio'
@@ -101,7 +102,6 @@ export function ItemDetailsForm(props: ItemDetailsFormProps) {
   const { categories, onCancel } = props
   const {
     t,
-    currency,
     weekdayName,
     localized,
     isEditing,
@@ -204,8 +204,8 @@ export function ItemDetailsForm(props: ItemDetailsFormProps) {
         />
 
         <FieldGrid cols={3}>
-          <Field label={`${t('price')} (${currency})`} htmlFor='item-price' error={errors.price}>
-            <Input
+          <Field label={t('price')} htmlFor='item-price' error={errors.price}>
+            <MoneyInput
               id='item-price'
               type='number'
               step='0.01'
@@ -271,8 +271,8 @@ export function ItemDetailsForm(props: ItemDetailsFormProps) {
             />
             {form.isOnOffer && (
               <div className='space-y-3'>
-                <Field label={`${t('offerPrice')} (${currency})`} htmlFor='item-offerPrice' error={errors.offerPrice}>
-                  <Input
+                <Field label={t('offerPrice')} htmlFor='item-offerPrice' error={errors.offerPrice}>
+                  <MoneyInput
                     id='item-offerPrice'
                     type='number'
                     step='0.01'

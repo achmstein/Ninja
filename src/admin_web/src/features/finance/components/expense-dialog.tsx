@@ -16,6 +16,7 @@ import { DatePicker } from '@/components/date-picker'
 import { EntitySheet, SheetActions } from '@/components/entity-sheet'
 import { Field, FieldGrid } from '@/components/field'
 import { NinjaMark } from '@/components/ninja-mark'
+import { MoneyInput } from '@/components/unit-input'
 import { FormFillButton, type FillField } from '@/features/assistant/public'
 import { PAID_FROM, paidFromLabel } from '../format'
 import { categoriesQueryOptions, partnersQueryOptions } from '../queries'
@@ -220,12 +221,8 @@ function ExpenseForm({
           />
         </Field>
         <Field label={t('amount')} htmlFor='expense-amount'>
-          <Input
+          <MoneyInput
             id='expense-amount'
-            type='number'
-            min='0'
-            step='any'
-            inputMode='decimal'
             value={amount}
             onChange={(e) => {
               setAmount(e.target.value)

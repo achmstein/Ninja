@@ -1,6 +1,5 @@
 import { type StockItemView } from '@ninja/api/inventory'
 import { Checkbox } from '@ninja/ui/checkbox'
-import { Input } from '@ninja/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ninja/ui/select'
 import { bilingual, useLocalized, useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
@@ -15,6 +14,7 @@ import {
   LocalizedInput,
   toLocalizedValue,
 } from '@/components/localized-input'
+import { UnitInput } from '@/components/unit-input'
 import { UNITS, unitLabel } from '../format'
 import { type Amounts, reprice } from '../lines'
 import { toStockItemOptions } from '../queries'
@@ -213,7 +213,8 @@ function NewItemFields({
               ))}
             </SelectContent>
           </Select>
-          <Input
+          <UnitInput
+            unit={unitLabel(draft.unit, t)}
             type='number'
             min='0'
             step='any'

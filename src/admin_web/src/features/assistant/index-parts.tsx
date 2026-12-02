@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { SettingsCard } from '@/components/kit'
+import { Tip } from '@/components/tip'
 import { claudeCodeCommand } from './connect'
 import { PROMPTS, TOPICS, type VENDORS, copy } from './index'
 
@@ -104,19 +105,20 @@ export function TryAsking() {
       <div className='space-y-4 px-5 py-4'>
         <div className='flex flex-wrap gap-2'>
           {PROMPTS.map(({ key, write }) => (
-            <button
-              key={key}
-              type='button'
-              onClick={() => copy(t(key), t('assistantPromptCopied'))}
-              title={write ? t('assistantWriteTag') : undefined}
-              className='group hover:bg-accent focus-visible:ring-ring/50 bg-background inline-flex max-w-full items-center gap-2 rounded-full border px-3.5 py-2 text-start text-sm shadow-xs transition-colors outline-none focus-visible:ring-[3px]'
-            >
-              {write && (
-                <ListChecks className='text-muted-foreground size-3.5 shrink-0' aria-label={t('assistantWriteTag')} />
-              )}
-              <span className='min-w-0'>{t(key)}</span>
-              <Copy className='text-muted-foreground size-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100' />
-            </button>
+            <Tip label={write ? t('assistantWriteTag') : undefined}>
+              <button
+                key={key}
+                type='button'
+                onClick={() => copy(t(key), t('assistantPromptCopied'))}
+                className='group hover:bg-accent focus-visible:ring-ring/50 bg-background inline-flex max-w-full items-center gap-2 rounded-full border px-3.5 py-2 text-start text-sm shadow-xs transition-colors outline-none focus-visible:ring-[3px]'
+              >
+                {write && (
+                  <ListChecks className='text-muted-foreground size-3.5 shrink-0' aria-label={t('assistantWriteTag')} />
+                )}
+                <span className='min-w-0'>{t(key)}</span>
+                <Copy className='text-muted-foreground size-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100' />
+              </button>
+            </Tip>
           ))}
         </div>
         <p className='text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-xs'>

@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 import { useTable } from '@tanstack/react-table'
 import { type CatalogItemDto } from '@ninja/api/catalog'
-import { Input } from '@ninja/ui/input'
 import { Label } from '@ninja/ui/label'
 import { useLanguage, useLocalized, useT } from '@/lib/i18n'
 import { formatEgp } from '@/lib/money'
@@ -17,6 +16,7 @@ import { Dot, ListRow } from '@/components/list-row'
 import { PageHeader } from '@/components/page-header'
 import { Stat, StatStrip } from '@/components/stat-strip'
 import { StatusChip } from '@/components/status-chip'
+import { UnitInput } from '@/components/unit-input'
 import { ItemSheet, type ItemSheetState } from '@/features/menu/public'
 import { deleteItemMutation } from './api/mutations'
 import {
@@ -114,30 +114,27 @@ export function MenuCost() {
             <Label htmlFor='food-cost-target' className='whitespace-nowrap'>
               {t('foodCostTarget')}
             </Label>
-            <div className='relative'>
-              <Input
-                id='food-cost-target'
-                type='number'
-                min='1'
-                max='99'
-                inputMode='numeric'
-                className='w-20 pe-6 text-end tabular-nums'
-                value={target}
-                onChange={(e) => {
-                  const next = Math.round(Number(e.target.value))
-                  navigate({
-                    search: (prev) => ({
-                      ...prev,
-                      page: undefined,
-                      target: next > 0 && next < 100 && next !== DEFAULT_FOOD_COST_TARGET ? next : undefined,
-                    }),
-                  })
-                }}
-              />
-              <span className='text-muted-foreground pointer-events-none absolute inset-y-0 end-2 flex items-center text-sm'>
-                %
-              </span>
-            </div>
+            <UnitInput
+              unit='%'
+              id='food-cost-target'
+              type='number'
+              min='1'
+              max='99'
+              inputMode='numeric'
+              className='w-20'
+              inputClassName='text-end tabular-nums'
+              value={target}
+              onChange={(e) => {
+                const next = Math.round(Number(e.target.value))
+                navigate({
+                  search: (prev) => ({
+                    ...prev,
+                    page: undefined,
+                    target: next > 0 && next < 100 && next !== DEFAULT_FOOD_COST_TARGET ? next : undefined,
+                  }),
+                })
+              }}
+            />
           </div>
         }
       >

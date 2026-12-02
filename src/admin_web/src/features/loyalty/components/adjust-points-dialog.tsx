@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@ninja/ui/dialog'
-import { Input } from '@ninja/ui/input'
 import { Label } from '@ninja/ui/label'
 import { useLocale, useT } from '@/lib/i18n'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { InfoTip } from '@/components/info-tip'
+import { UnitInput } from '@/components/unit-input'
 import { useAdjustPoints } from '../hooks/use-loyalty'
 
 interface AdjustPointsDialogProps {
@@ -111,7 +111,8 @@ export function AdjustPointsDialog({ open, onOpenChange, userId, currentBalance 
                 <Label htmlFor='points'>{t('pointsAmount')}</Label>
                 <InfoTip>{t('usePositiveToAdd')}</InfoTip>
               </div>
-              <Input
+              <UnitInput
+                unit={t('pointsUnit', { count: Math.abs(pointsValue) })}
                 id='points'
                 type='number'
                 placeholder={t('pointsValueHint')}

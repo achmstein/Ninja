@@ -105,7 +105,7 @@ export function resplit<T>(varying: Varying<T>, groupIds: readonly string[], men
 }
 
 /** Arabic and Latin names folded to one spelling for matching */
-export function fold(text: string): string {
+function fold(text: string): string {
   return text
     .toLowerCase()
     .replace(/[ً-ْـ]/g, '')

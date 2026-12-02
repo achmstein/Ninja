@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Check, Minus, Umbrella, X } from 'lucide-react'
-import { Input } from '@ninja/ui/input'
 import { Label } from '@ninja/ui/label'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { UnitInput } from '@/components/unit-input'
 import { ATTENDANCE } from './format'
 
 /**
@@ -46,21 +46,19 @@ export function OvertimePopover({
       <PopoverContent className='w-48 p-3' align='center'>
         <form onSubmit={save} className='flex flex-col gap-2'>
           <Label htmlFor='overtime-hours'>{t('overtimeHours')}</Label>
-          <div className='flex items-center gap-2'>
-            <Input
-              id='overtime-hours'
-              type='number'
-              min='0'
-              max='16'
-              step='0.5'
-              inputMode='decimal'
-              className='h-8'
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
-              autoFocus
-            />
-            <span className='text-muted-foreground text-sm'>{t('hoursAbbr')}</span>
-          </div>
+          <UnitInput
+            id='overtime-hours'
+            type='number'
+            min='0'
+            max='16'
+            step='0.5'
+            inputMode='decimal'
+            className='h-8'
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            autoFocus
+            unit={t('hoursAbbr')}
+          />
           <div className='flex justify-end gap-1'>
             {hours > 0 && (
               <Button
@@ -113,11 +111,11 @@ export function DayCell({
             : t('unmarked')
   return (
     <button
+      title={hours > 0 ? `${label} +${hours}${t('hoursAbbr')}` : label}
       type='button'
       {...rest}
       disabled={disabled}
       aria-label={hours > 0 ? `${label} +${hours}${t('hoursAbbr')}` : label}
-      title={hours > 0 ? `${label} +${hours}${t('hoursAbbr')}` : label}
       onClick={onClick}
       className={cn(
         'relative mx-auto flex size-8 items-center justify-center rounded-md border transition-colors',

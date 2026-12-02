@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils'
+import { Progress } from '@/components/ui/progress'
 
 type RankedItem = {
   key: string
@@ -35,12 +36,11 @@ export function RankedList({ items, className }: RankedListProps) {
                 {item.hint && <span className='text-muted-foreground ms-1.5 text-xs'>{item.hint}</span>}
               </span>
             </div>
-            <div className='bg-muted mt-1 h-1 w-full overflow-hidden rounded-full'>
-              <div
-                className='bg-primary/70 h-full rounded-full'
-                style={{ width: `${max > 0 ? (item.value / max) * 100 : 0}%` }}
-              />
-            </div>
+            <Progress
+              value={max > 0 ? (item.value / max) * 100 : 0}
+              className='bg-muted mt-1 h-1'
+              indicatorClassName='bg-primary/70'
+            />
           </div>
         </li>
       ))}

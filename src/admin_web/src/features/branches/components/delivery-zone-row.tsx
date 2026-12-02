@@ -2,7 +2,6 @@ import { Suspense } from 'react'
 import { ArrowDown, ArrowUp, ChevronDown, PenLine, Trash2 } from 'lucide-react'
 import { Input } from '@ninja/ui/input'
 import { Switch } from '@ninja/ui/switch'
-import { useCurrencyLabel } from '@/lib/currency'
 import { useLocalized, useT } from '@/lib/i18n'
 import { type DeliveryArea, type LatLng } from '@/lib/maps'
 import { formatEgp } from '@/lib/money'
@@ -10,6 +9,7 @@ import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Field, FieldGrid } from '@/components/field'
 import { LocalizedInput } from '@/components/localized-input'
+import { MoneyInput } from '@/components/unit-input'
 import { type ZoneErrors, type ZoneInput, type ZoneShapeProblem } from '../delivery-zones'
 import { Waiting } from './branch-map'
 import { DeliveryAreaMap, NAME_PROBLEM_TEXT, type Row, SHAPE_PROBLEM_TEXT } from './delivery-zones-dialog'
@@ -52,7 +52,6 @@ export function ZoneRow({
 }) {
   const t = useT()
   const localized = useLocalized()
-  const currency = useCurrencyLabel()
   const id = `zone-${row.key}`
   const name = localized(row.name).trim()
   const wrong = Object.keys(errors).length > 0
@@ -117,11 +116,11 @@ export function ZoneRow({
           />
           <FieldGrid>
             <Field
-              label={`${t('deliveryFee')} (${currency})`}
+              label={t('deliveryFee')}
               htmlFor={`${id}-fee`}
               error={errors.fee ? t('deliveryAmountInvalid') : undefined}
             >
-              <Input
+              <MoneyInput
                 id={`${id}-fee`}
                 type='number'
                 inputMode='decimal'
@@ -134,11 +133,11 @@ export function ZoneRow({
               />
             </Field>
             <Field
-              label={`${t('deliveryMinimumOrder')} (${currency})`}
+              label={t('deliveryMinimumOrder')}
               htmlFor={`${id}-minimum`}
               error={errors.minimum ? t('deliveryAmountInvalid') : undefined}
             >
-              <Input
+              <MoneyInput
                 id={`${id}-minimum`}
                 type='number'
                 inputMode='decimal'

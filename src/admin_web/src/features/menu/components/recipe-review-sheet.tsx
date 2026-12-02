@@ -6,7 +6,7 @@ import { type CatalogItemDto } from '@ninja/api/catalog'
 import { type RecipesProposal, type StockItemView } from '@ninja/api/inventory'
 import { Alert, AlertDescription, AlertTitle } from '@ninja/ui/alert'
 import { Checkbox } from '@ninja/ui/checkbox'
-import { Input } from '@ninja/ui/input'
+import { Label } from '@ninja/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ninja/ui/select'
 import { bilingual, useLocalized, useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
@@ -19,6 +19,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { EntitySheet } from '@/components/entity-sheet'
 import { InfoTip } from '@/components/info-tip'
 import { fromLocalizedValue, isBlank, LocalizedFields, LocalizedInput } from '@/components/localized-input'
+import { UnitInput } from '@/components/unit-input'
 import { unitLabel, toApi } from '@/features/inventory/public'
 import { createStockItemMutation, setRecipeMutation, trackByUnitMutation } from '../api/mutations'
 import { getRecipesQueryKey, getStockItemsQueryKey } from '../api/queries'
@@ -230,7 +231,7 @@ export function RecipeReviewSheet({ proposals, items, shelf, onOpenChange, onBac
                   <div
                     key={ingredient.key}
                     className={cn(
-                      'grid gap-2 p-3 sm:grid-cols-[minmax(0,2fr)_5rem_5rem_minmax(0,1fr)_auto] sm:items-end',
+                      'grid gap-2 p-3 sm:grid-cols-[minmax(0,2fr)_5rem_7rem_minmax(0,1fr)_auto] sm:items-end',
                       !used && 'opacity-60'
                     )}
                   >
@@ -255,11 +256,13 @@ export function RecipeReviewSheet({ proposals, items, shelf, onOpenChange, onBac
                         ))}
                       </SelectContent>
                     </Select>
-                    <Input
+                    <UnitInput
+                      unit={unitLabel(ingredient.unit, t)}
                       type='number'
                       min='0'
                       step='any'
                       className='h-8'
+                      inputClassName='h-8'
                       placeholder={t('packSize')}
                       aria-label={t('packSize')}
                       value={ingredient.packSize}
@@ -282,7 +285,7 @@ export function RecipeReviewSheet({ proposals, items, shelf, onOpenChange, onBac
                           <Check className='size-3' /> {t('created')}
                         </Badge>
                       ) : (
-                        <label className='flex items-center gap-1.5 text-xs'>
+                        <Label className='flex items-center gap-1.5 text-xs font-normal'>
                           <Checkbox
                             checked={ingredient.autoSoldOut}
                             onCheckedChange={(on) =>
@@ -292,7 +295,7 @@ export function RecipeReviewSheet({ proposals, items, shelf, onOpenChange, onBac
                             }
                           />
                           {t('autoSoldOutShort')}
-                        </label>
+                        </Label>
                       )}
                     </div>
                   </div>

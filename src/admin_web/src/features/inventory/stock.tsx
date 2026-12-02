@@ -11,7 +11,6 @@ import {
   PackagePlus,
   Plus,
   RefreshCw,
-  Search,
   TriangleAlert,
 } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
@@ -26,7 +25,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@ninja/ui/dropdown-menu'
-import { Input } from '@ninja/ui/input'
 import { useAllowedBranches } from '@ninja/web-core/branches'
 import { useLocalized, useT, type TranslationKey } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
@@ -39,6 +37,7 @@ import { EmptyState } from '@/components/empty-state'
 import { ErrorState } from '@/components/error-state'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/page-header'
+import { SearchInput } from '@/components/unit-input'
 import { ReceiveDialog } from './components/receive-dialog'
 import { StockItemDialog } from './components/stock-item-dialog'
 import { StockItemPanel } from './components/stock-item-panel'
@@ -213,15 +212,12 @@ export function Stock() {
             ) : (
               <>
                 <div className='flex flex-wrap items-center gap-x-3 gap-y-2'>
-                  <div className='relative w-full sm:w-72'>
-                    <Search className='text-muted-foreground pointer-events-none absolute start-2.5 top-1/2 h-4 w-4 -translate-y-1/2' />
-                    <Input
-                      value={search.q ?? ''}
-                      onChange={(e) => setQuery(e.target.value)}
-                      placeholder={t('searchStockPlaceholder')}
-                      className='h-9 ps-8'
-                    />
-                  </div>
+                  <SearchInput
+                    className='w-full sm:w-72'
+                    value={search.q ?? ''}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder={t('searchStockPlaceholder')}
+                  />
                   <div className='flex flex-1'>
                     <Button
                       variant={search.low ? 'secondary' : 'ghost'}

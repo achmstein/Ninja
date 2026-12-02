@@ -1,18 +1,6 @@
 import { closestCenter, DndContext } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import {
-  Coffee,
-  CookingPot,
-  MoreHorizontal,
-  Pencil,
-  Plus,
-  ScanLine,
-  Search,
-  Tag,
-  Trash2,
-  LayoutGrid,
-  List,
-} from 'lucide-react'
+import { Coffee, CookingPot, MoreHorizontal, Pencil, Plus, ScanLine, Tag, Trash2, LayoutGrid, List } from 'lucide-react'
 import { type CatalogItemDto, type CatalogTypeDto } from '@ninja/api/catalog'
 import {
   DropdownMenu,
@@ -21,7 +9,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@ninja/ui/dropdown-menu'
-import { Input } from '@ninja/ui/input'
 import { MENU_SCAN_ACCEPT } from '@/lib/image'
 import { toNumber } from '@/lib/money'
 import { Badge } from '@/components/ui/badge'
@@ -32,6 +19,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { EmptyState } from '@/components/empty-state'
 import { ErrorState } from '@/components/error-state'
 import { Grip, Sortable } from '@/components/sortable'
+import { SearchInput } from '@/components/unit-input'
 import { MenuPage } from './menu-page'
 import { MenuCard, MenuRow } from './menu-rows'
 import { MenuSheets } from './menu-sheets'
@@ -125,22 +113,19 @@ export function MenuManagement() {
         )}
         {/* Finding and viewing: the search, and list or photos beside it */}
         <div className='flex items-center gap-2'>
-          <div className='relative min-w-0 flex-1 sm:w-80 sm:flex-none'>
-            <Search className='text-muted-foreground pointer-events-none absolute start-2.5 top-1/2 h-4 w-4 -translate-y-1/2' />
-            <Input
-              value={f.search.q ?? ''}
-              onChange={(e) =>
-                f.navigate({
-                  search: (prev) => ({
-                    ...prev,
-                    q: e.target.value || undefined,
-                  }),
-                })
-              }
-              placeholder={f.t('searchItemsPlaceholder')}
-              className='h-9 ps-8'
-            />
-          </div>
+          <SearchInput
+            className='min-w-0 flex-1 sm:w-80 sm:flex-none'
+            value={f.search.q ?? ''}
+            onChange={(e) =>
+              f.navigate({
+                search: (prev) => ({
+                  ...prev,
+                  q: e.target.value || undefined,
+                }),
+              })
+            }
+            placeholder={f.t('searchItemsPlaceholder')}
+          />
           <ToggleGroup
             type='single'
             variant='outline'

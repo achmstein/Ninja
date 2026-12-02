@@ -4,7 +4,6 @@ import { AlertTriangle, X } from 'lucide-react'
 import { type CatalogTypeDto, type MenuProposal } from '@ninja/api/catalog'
 import { Alert, AlertDescription, AlertTitle } from '@ninja/ui/alert'
 import { Checkbox } from '@ninja/ui/checkbox'
-import { Input } from '@ninja/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ninja/ui/select'
 import { useLocalized, useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
@@ -13,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { EntitySheet } from '@/components/entity-sheet'
 import { LocalizedFields, LocalizedInput } from '@/components/localized-input'
+import { MoneyInput } from '@/components/unit-input'
 import { hasText } from '@/features/assistant/public'
 import { importMenuMutation } from '../api/mutations'
 import { listCategoriesQueryKey, listItemsQueryKey } from '../api/queries'
@@ -198,7 +198,7 @@ export function MenuReviewSheet({ proposal, categories, onOpenChange }: MenuRevi
 
               <div className='divide-y'>
                 {section.items.map((item) => (
-                  <div key={item.key} className='grid grid-cols-[auto_1fr_6rem] items-start gap-2 p-3'>
+                  <div key={item.key} className='grid grid-cols-[auto_1fr_8rem] items-start gap-2 p-3'>
                     <Checkbox
                       className='mt-2'
                       aria-label={t('includeLine')}
@@ -261,7 +261,7 @@ export function MenuReviewSheet({ proposal, categories, onOpenChange }: MenuRevi
                             </Button>
                           </div>
                           {item.choice.options.map((option) => (
-                            <div key={option.key} className='grid grid-cols-[1fr_6rem] gap-2'>
+                            <div key={option.key} className='grid grid-cols-[1fr_8rem] gap-2'>
                               <LocalizedInput
                                 ariaLabel={t('name')}
                                 value={option.name}
@@ -272,12 +272,13 @@ export function MenuReviewSheet({ proposal, categories, onOpenChange }: MenuRevi
                                 }
                                 compact
                               />
-                              <Input
+                              <MoneyInput
                                 type='number'
                                 step='0.5'
                                 min='0'
                                 aria-label={t('price')}
-                                className='h-8 tabular-nums'
+                                className='h-8'
+                                inputClassName='h-8 tabular-nums'
                                 value={option.price}
                                 onChange={(e) =>
                                   updateOption(item.key, option.key, {
@@ -291,12 +292,13 @@ export function MenuReviewSheet({ proposal, categories, onOpenChange }: MenuRevi
                       )}
                     </div>
                     {/* With sizes, the item costs the cheapest one */}
-                    <Input
+                    <MoneyInput
                       type='number'
                       step='0.5'
                       min='0'
                       aria-label={t('price')}
-                      className='h-8 tabular-nums'
+                      className='h-8'
+                      inputClassName='h-8 tabular-nums'
                       disabled={!!item.choice}
                       value={item.choice ? String(reviewItemPrice(item) ?? '') : item.price}
                       onChange={(e) => updateItem(item.key, { price: e.target.value })}

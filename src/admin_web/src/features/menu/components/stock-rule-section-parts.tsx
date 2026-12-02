@@ -9,6 +9,7 @@ import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Progress } from '@/components/ui/progress'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { SheetActions } from '@/components/entity-sheet'
@@ -168,12 +169,11 @@ export function CostAndMargin({ item }: { item: CatalogItemDto }) {
             {foodCost === null ? '—' : `${foodCost}%`}
           </dd>
           {foodCost !== null && (
-            <div className='bg-muted mx-auto mt-1 h-1 w-24 overflow-hidden rounded-full'>
-              <div
-                className={cn('h-full', over ? 'bg-destructive' : 'bg-primary')}
-                style={{ width: `${Math.min(100, foodCost)}%` }}
-              />
-            </div>
+            <Progress
+              value={foodCost}
+              className='bg-muted mx-auto mt-1 h-1 w-24'
+              indicatorClassName={over ? 'bg-destructive' : 'bg-primary'}
+            />
           )}
         </div>
       </dl>

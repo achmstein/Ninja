@@ -6,6 +6,7 @@ import { type CatalogItemDto } from '@ninja/api/catalog'
 import { type RecipesProposal } from '@ninja/api/inventory'
 import { Checkbox } from '@ninja/ui/checkbox'
 import { Input } from '@ninja/ui/input'
+import { Label } from '@ninja/ui/label'
 import { useContentLanguages } from '@/lib/content-languages'
 import { useLocalized, useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
@@ -268,20 +269,20 @@ export function TrackItemsSheet({ untracked, onOpenChange }: TrackItemsSheetProp
           const all = ids.every((id) => selected.has(id))
           return (
             <div key={category}>
-              <label className='flex cursor-pointer items-center gap-2 py-1 text-sm font-medium'>
+              <Label className='flex cursor-pointer items-center gap-2 py-1 text-sm font-medium'>
                 <Checkbox
                   checked={all ? true : ids.some((id) => selected.has(id)) ? 'indeterminate' : false}
                   onCheckedChange={(on) => toggleMany(ids, on === true)}
                 />
                 {category}
                 <span className='text-muted-foreground text-xs font-normal'>{items.length}</span>
-              </label>
+              </Label>
               <ul className='ms-6 divide-y'>
                 {items.map((item) => {
                   const id = toNumber(item.id)
                   return (
                     <li key={id}>
-                      <label
+                      <Label
                         className={cn(
                           'flex cursor-pointer items-center gap-2 py-1.5 text-sm',
                           !item.isAvailable && 'text-muted-foreground'
@@ -289,7 +290,7 @@ export function TrackItemsSheet({ untracked, onOpenChange }: TrackItemsSheetProp
                       >
                         <Checkbox checked={selected.has(id)} onCheckedChange={(on) => toggle(id, on === true)} />
                         <span className='min-w-0 flex-1 truncate'>{localized(item.name) || '—'}</span>
-                      </label>
+                      </Label>
                     </li>
                   )
                 })}

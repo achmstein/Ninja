@@ -6,6 +6,7 @@ import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { useSearch } from '@/context/search-provider'
 import { Button } from '@/components/ui/button'
+import { Kbd } from '@/components/ui/kbd'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { LanguageSwitch } from '@/components/language-switch'
 import { ThemeSwitch } from '@/components/theme-switch'
@@ -77,7 +78,7 @@ export function Header({ className, ...props }: HeaderProps) {
         >
           <SearchIcon className='size-4' />
           <span className='flex-1 text-start'>{t('goTo')}</span>
-          <kbd className='bg-background rounded border px-1.5 font-mono text-[11px]'>Ctrl K</kbd>
+          <Kbd className='bg-background border'>Ctrl K</Kbd>
         </button>
 
         <div className='ms-auto flex items-center gap-1 md:ms-0 md:gap-2 md:justify-self-end'>

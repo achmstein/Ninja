@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { Pencil } from 'lucide-react'
 import { type StockLevelView } from '@ninja/api/inventory'
-import { Input } from '@ninja/ui/input'
 import { Label } from '@ninja/ui/label'
 import { useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Spinner } from '@/components/ui/spinner'
+import { UnitInput } from '@/components/unit-input'
 import { formatQuantity, unitLabel } from '../format'
 import { useInventoryActions } from '../use-inventory-actions'
 
@@ -64,10 +64,9 @@ export function ReorderLevelPopover({ level }: { level: StockLevelView }) {
           }}
         >
           <div className='space-y-2'>
-            <Label htmlFor={`reorder-${level.stockItemId}`}>
-              {t('reorderLevel')} ({unitLabel(level.unit, t)})
-            </Label>
-            <Input
+            <Label htmlFor={`reorder-${level.stockItemId}`}>{t('reorderLevel')}</Label>
+            <UnitInput
+              unit={unitLabel(level.unit, t)}
               id={`reorder-${level.stockItemId}`}
               type='number'
               min='0'

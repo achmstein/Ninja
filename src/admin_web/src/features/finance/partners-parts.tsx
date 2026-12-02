@@ -15,6 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { DatePicker } from '@/components/date-picker'
 import { ExportButton } from '@/components/export-button'
+import { MoneyInput } from '@/components/unit-input'
 import { LedgerList } from './components/ledger-list'
 import { PARTNER_ENTRY, partnerEntryLabel, sourceLabel } from './format'
 import { partnerLedgerQueryOptions } from './queries'
@@ -104,12 +105,8 @@ export function PartnerLedger({ partner }: { partner: PartnerView }) {
             </div>
             <div className='flex flex-col gap-1.5'>
               <Label htmlFor='partner-amount'>{t('amount')}</Label>
-              <Input
+              <MoneyInput
                 id='partner-amount'
-                type='number'
-                min='0'
-                step='any'
-                inputMode='decimal'
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 autoFocus

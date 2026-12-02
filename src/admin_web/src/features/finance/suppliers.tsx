@@ -24,6 +24,7 @@ import { Main } from '@/components/layout/main'
 import { ListRow } from '@/components/list-row'
 import { Money } from '@/components/money'
 import { PageHeader } from '@/components/page-header'
+import { MoneyInput } from '@/components/unit-input'
 import { AccountsTabs } from './accounts-tabs'
 import { LedgerList } from './components/ledger-list'
 import { sourceLabel, SUPPLIER_ENTRY, supplierEntryLabel } from './format'
@@ -74,7 +75,7 @@ export function Suppliers() {
             </Button>
           }
         >
-          <label className='flex items-center gap-2 text-sm'>
+          <Label className='flex items-center gap-2 text-sm font-normal'>
             <Switch
               checked={showInactive}
               onCheckedChange={(checked) =>
@@ -87,7 +88,7 @@ export function Suppliers() {
               }
             />
             {t('showRetired')}
-          </label>
+          </Label>
           <AccountsTabs value='suppliers' />
         </PageHeader>
 
@@ -240,12 +241,8 @@ export function SupplierLedger({ supplier }: { supplier: SupplierView }) {
             </div>
             <div className='flex flex-col gap-1.5'>
               <Label htmlFor='sup-amount'>{t('amount')}</Label>
-              <Input
+              <MoneyInput
                 id='sup-amount'
-                type='number'
-                min='0'
-                step='any'
-                inputMode='decimal'
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 autoFocus

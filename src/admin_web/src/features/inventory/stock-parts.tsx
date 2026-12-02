@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeftRight, Boxes, Search } from 'lucide-react'
+import { ArrowLeftRight, Boxes } from 'lucide-react'
 import { type StockLevelView } from '@ninja/api/inventory'
 import { Input } from '@ninja/ui/input'
 import { useLocalized, useT } from '@/lib/i18n'
@@ -8,9 +8,12 @@ import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '@/components/ui/input-group'
+import { Progress } from '@/components/ui/progress'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Spinner } from '@/components/ui/spinner'
 import { EmptyState } from '@/components/empty-state'
+import { Tip } from '@/components/tip'
+import { SearchInput } from '@/components/unit-input'
 import { DaysLeft } from './components/days-left'
 import { asCounted, countedQuantity, countsInPacks, openingUnitCost } from './count-entry'
 import { formatAmount, formatQuantity, packsOf, unitLabel } from './format'
@@ -161,15 +164,12 @@ export function CountMode({ levels, total, query, onQueryChange, onDone }: Count
   return (
     <div className='flex min-h-0 flex-1 flex-col gap-3'>
       <div className='flex flex-wrap items-center gap-2'>
-        <div className='relative min-w-48 flex-1'>
-          <Search className='text-muted-foreground pointer-events-none absolute start-2.5 top-1/2 h-4 w-4 -translate-y-1/2' />
-          <Input
-            value={query}
-            onChange={(e) => onQueryChange(e.target.value)}
-            placeholder={t('searchStockPlaceholder')}
-            className='h-9 ps-8'
-          />
-        </div>
+        <SearchInput
+          className='min-w-48 flex-1'
+          value={query}
+          onChange={(e) => onQueryChange(e.target.value)}
+          placeholder={t('searchStockPlaceholder')}
+        />
         <Input
           value={note}
           onChange={(e) => setNote(e.target.value)}
@@ -244,16 +244,17 @@ export function CountMode({ levels, total, query, onQueryChange, onDone }: Count
                     />
                     <InputGroupAddon align='inline-end'>
                       {hasPack ? (
-                        <button
-                          type='button'
-                          className='text-muted-foreground hover:text-foreground flex items-center gap-1 text-sm underline decoration-dotted underline-offset-4'
-                          title={t('countSwitchUnit')}
-                          aria-label={`${t('countSwitchUnit')}: ${localized(level.name)}`}
-                          onClick={switchUnit}
-                        >
-                          {countUnit}
-                          <ArrowLeftRight className='size-3' />
-                        </button>
+                        <Tip label={t('countSwitchUnit')}>
+                          <button
+                            type='button'
+                            className='text-muted-foreground hover:text-foreground flex items-center gap-1 text-sm underline decoration-dotted underline-offset-4'
+                            aria-label={`${t('countSwitchUnit')}: ${localized(level.name)}`}
+                            onClick={switchUnit}
+                          >
+                            {countUnit}
+                            <ArrowLeftRight className='size-3' />
+                          </button>
+                        </Tip>
                       ) : (
                         <InputGroupText>{countUnit}</InputGroupText>
                       )}
@@ -303,11 +304,10 @@ function StockGauge({ onHand, reorderAt }: { onHand: number; reorderAt: number }
   const share = Math.max(0, Math.min(1, onHand / (reorderAt * 3)))
   const tone = onHand <= reorderAt ? 'bg-destructive' : onHand <= reorderAt * 2 ? 'bg-warning' : 'bg-success'
   return (
-    <div className='bg-muted mt-1.5 h-1 w-full max-w-40 overflow-hidden rounded-full'>
-      <div
-        className={cn('h-full rounded-full transition-[width] duration-500', tone)}
-        style={{ width: `${Math.max(share * 100, onHand > 0 ? 4 : 0)}%` }}
-      />
-    </div>
+    <Progress
+      value={Math.max(share * 100, onHand > 0 ? 4 : 0)}
+      className='bg-muted mt-1.5 h-1 max-w-40'
+      indicatorClassName={tone}
+    />
   )
 }

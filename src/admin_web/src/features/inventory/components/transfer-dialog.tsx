@@ -16,6 +16,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { Combobox } from '@/components/combobox'
 import { EntitySheet, SheetActions } from '@/components/entity-sheet'
 import { Field, FieldGrid } from '@/components/field'
+import { UnitInput } from '@/components/unit-input'
 import { formatQuantity, unitLabel } from '../format'
 import { stockLevelsQueryOptions, toStockItemOptions } from '../queries'
 import { useInventoryActions } from '../use-inventory-actions'
@@ -206,8 +207,9 @@ function TransferLine({
         >
           <X className='h-4 w-4' />
         </Button>
-        <LabeledInput label={level ? `${t('quantity')} (${unitLabel(level.unit, t)})` : t('quantity')}>
-          <Input
+        <LabeledInput label={t('quantity')}>
+          <UnitInput
+            unit={level ? unitLabel(level.unit, t) : undefined}
             type='number'
             min='0'
             step='any'

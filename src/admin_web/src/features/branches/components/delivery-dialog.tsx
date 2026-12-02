@@ -6,7 +6,6 @@ import { Bike, PenLine } from 'lucide-react'
 import { type BranchResponse } from '@ninja/api/tenant'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@ninja/ui/dialog'
 import { Input } from '@ninja/ui/input'
-import { useCurrencyLabel } from '@/lib/currency'
 import { useT } from '@/lib/i18n'
 import { areaOf, areaProblem, areaToApi, type AreaProblem, type DeliveryArea } from '@/lib/maps'
 import { toast } from '@/lib/toast'
@@ -14,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { Field, FieldGrid } from '@/components/field'
 import { StatusChip } from '@/components/status-chip'
+import { MoneyInput } from '@/components/unit-input'
 import { updateBranchMutation } from '../api/mutations'
 import { getAllBranchesQueryKey, getBranchesQueryKey } from '../api/queries'
 import {
@@ -70,7 +70,6 @@ export function DeliveryDialog({ branch, onOpenChange }: DeliveryDialogProps) {
 
 function DeliveryForm({ branch, onClose }: { branch: BranchResponse; onClose: () => void }) {
   const t = useT()
-  const currency = useCurrencyLabel()
   const queryClient = useQueryClient()
   // The three typed amounts are the form (delivery-settings.ts says what each may be); what is wrong
   // shows once Save is tried, and from then on as it is typed
@@ -245,11 +244,11 @@ function DeliveryForm({ branch, onClose }: { branch: BranchResponse; onClose: ()
         </div>
         <FieldGrid>
           <Field
-            label={`${t('deliveryFee')} (${currency})`}
+            label={t('deliveryFee')}
             htmlFor='delivery-fee'
             error={errors.fee ? <span id='delivery-fee-error'>{t('deliveryAmountInvalid')}</span> : undefined}
           >
-            <Input
+            <MoneyInput
               id='delivery-fee'
               type='number'
               inputMode='decimal'
@@ -262,11 +261,11 @@ function DeliveryForm({ branch, onClose }: { branch: BranchResponse; onClose: ()
             />
           </Field>
           <Field
-            label={`${t('deliveryMinimumOrder')} (${currency})`}
+            label={t('deliveryMinimumOrder')}
             htmlFor='delivery-minimum'
             error={errors.minimum ? <span id='delivery-minimum-error'>{t('deliveryAmountInvalid')}</span> : undefined}
           >
-            <Input
+            <MoneyInput
               id='delivery-minimum'
               type='number'
               inputMode='decimal'

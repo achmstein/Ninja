@@ -10,6 +10,7 @@ import { formatEgp } from '@/lib/money'
 import { toast } from '@/lib/toast'
 import { formatWhen } from '@/lib/when'
 import { Button } from '@/components/ui/button'
+import { Progress } from '@/components/ui/progress'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { createAppColumnHelper, DataTable, dataTableFeatures } from '@/components/data-table'
 import { ErrorState } from '@/components/error-state'
@@ -115,14 +116,7 @@ export function PromoCodesManagement() {
           {uses}
           {max != null && <span className='text-muted-foreground'> / {max}</span>}
         </span>
-        {max != null && max > 0 && (
-          <span className='bg-muted h-1 w-full overflow-hidden rounded-full'>
-            <span
-              className='bg-primary block h-full rounded-full'
-              style={{ width: `${Math.min(100, (uses / max) * 100)}%` }}
-            />
-          </span>
-        )}
+        {max != null && max > 0 && <Progress value={(uses / max) * 100} className='bg-muted h-1' />}
         {p.oncePerCustomer && <span className='text-muted-foreground text-xs'>{t('oncePerCustomer')}</span>}
       </div>
     )

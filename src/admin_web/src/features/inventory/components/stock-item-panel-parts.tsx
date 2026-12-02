@@ -13,6 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { SectionCard } from '@/components/section-card'
+import { UnitInput } from '@/components/unit-input'
 import { When } from '@/components/when'
 import { getStockMovements } from '../api/mutations'
 import {
@@ -111,10 +112,9 @@ export function QuickFix({ level }: { level: StockLevelView }) {
         {picked && (
           <form onSubmit={submit} className='flex flex-wrap items-end gap-3 rounded-md'>
             <div className='w-36 space-y-1.5'>
-              <Label htmlFor='fix-quantity'>
-                {t('quantity')} ({unitLabel(level.unit, t)})
-              </Label>
-              <Input
+              <Label htmlFor='fix-quantity'>{t('quantity')}</Label>
+              <UnitInput
+                unit={unitLabel(level.unit, t)}
                 id='fix-quantity'
                 type='number'
                 step='any'

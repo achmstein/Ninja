@@ -5,6 +5,16 @@ import { createPortal } from 'react-dom'
 import { type KitchenStationView, type PrintConnectorView } from '@ninja/api/ordering'
 import { Checkbox } from '@ninja/ui/checkbox'
 import { Input } from '@ninja/ui/input'
+import { Label } from '@ninja/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from '@ninja/ui/select'
 import { useLocalized, useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
@@ -225,23 +235,24 @@ export function StationForm({
 
         {printsTickets && (
           <Field label={t('printerTarget')} htmlFor='printer-target'>
-            <select
-              id='printer-target'
-              className='border-input bg-background h-9 w-full rounded-md border px-3 text-sm'
-              value={target}
-              onChange={(e) => setTarget(e.target.value)}
-            >
-              <option value='network'>{t('networkPrinter')}</option>
-              {connectors.map((connector) => (
-                <optgroup key={String(connector.id)} label={connector.name ?? ''}>
-                  {(connector.printers ?? []).map((printer) => (
-                    <option key={printer} value={`${connector.id}|${printer}`}>
-                      {printer}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
+            <Select value={target} onValueChange={setTarget}>
+              <SelectTrigger id='printer-target' className='w-full'>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value='network'>{t('networkPrinter')}</SelectItem>
+                {connectors.map((connector) => (
+                  <SelectGroup key={String(connector.id)}>
+                    <SelectLabel>{connector.name ?? ''}</SelectLabel>
+                    {(connector.printers ?? []).map((printer) => (
+                      <SelectItem key={printer} value={`${connector.id}|${printer}`}>
+                        {printer}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                ))}
+              </SelectContent>
+            </Select>
             {connectors.length === 0 && (
               <p className='text-muted-foreground text-xs'>{t('pairConnectorForWindowsPrinters')}</p>
             )}
@@ -299,7 +310,7 @@ export function StationForm({
             {categories.map(([id, label]) => {
               const owner = takenBy.get(id)
               return (
-                <label key={id} className='flex items-center gap-2 text-sm has-disabled:opacity-60'>
+                <Label key={id} className='flex items-center gap-2 text-sm font-normal has-disabled:opacity-60'>
                   <Checkbox
                     checked={categoryIds.includes(id)}
                     disabled={owner != null}
@@ -311,7 +322,7 @@ export function StationForm({
                       {t('categoryTakenBy', { station: owner })}
                     </span>
                   )}
-                </label>
+                </Label>
               )
             })}
           </div>

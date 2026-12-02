@@ -1,18 +1,23 @@
 import type { Message } from '../i18n.gen'
 
-// What the recipe editor works out for the owner, in its own words (lib/i18n/index.ts)
+// The wizard that writes an ingredient the customer's choices decide (lib/i18n/index.ts)
 export const recipesMessages = {
-  recipeSiblingsOffer: {
-    en: 'You have {count} kinds of {name}. Use the one that matches the customer’s choice ({groups})?',
-    ar: 'لديك {count} أنواع من {name}. هل يُستخدم النوع المطابق لاختيار العميل ({groups})؟',
+  recipeDone: { en: 'Done', ar: 'تم' },
+  recipeAddForGroup: { en: 'Add what changes with', ar: 'أضف ما يتغيّر مع' },
+  recipeNext: { en: 'Next', ar: 'التالي' },
+  recipeBack: { en: 'Back', ar: 'السابق' },
+  recipeStepOf: { en: 'Step {step} of {steps}', ar: 'الخطوة {step} من {steps}' },
+  recipeEditSteps: { en: 'Edit step by step', ar: 'تعديل خطوة بخطوة' },
+  recipeAskDependsOn: { en: 'Which choices decide the item used?', ar: 'أي الاختيارات تحدد الصنف المستخدم؟' },
+  recipeAskDependsOnHint: {
+    en: 'Tick every one that changes which stock item comes off the shelf.',
+    ar: 'علّم كل اختيار يغيّر الصنف الذي يُخصم من المخزون.',
   },
-  recipeUseMatching: { en: 'Yes, the matching one', ar: 'نعم، المطابق' },
-  recipeAlwaysThis: { en: 'No, always this one', ar: 'لا، هذا دائمًا' },
-  recipeKindBy: { en: 'Kind by {groups}', ar: 'النوع حسب {groups}' },
-  recipeMatchesTitle: { en: 'Which kind goes with each choice', ar: 'أي نوع مع كل اختيار' },
-  recipeNoMatch: { en: 'Pick one', ar: 'اختر النوع' },
-  recipeCorrect: { en: 'Correct', ar: 'صحيح' },
-  recipeAllAmounts: { en: 'All amounts', ar: 'كل الكميات' },
-  recipeAsIs: { en: 'As they are', ar: 'كما هي' },
-  recipeFollowsSize: { en: 'Multiplied with the size', ar: 'يتضاعف مع الحجم' },
+  recipeAskWhichItem: { en: 'Which item goes with each choice?', ar: 'أي صنف مع كل اختيار؟' },
+  recipeAskItem: { en: 'Which item?', ar: 'أي صنف؟' },
+  recipeAskAmount: { en: 'How much of it?', ar: 'كم الكمية؟' },
+  recipeAskAmountHint: {
+    en: 'If the amount differs with a choice, tick it and type an amount for each.',
+    ar: 'إن كانت الكمية تختلف مع اختيار، علّمه واكتب الكمية لكل واحد.',
+  },
 } satisfies Record<string, Message>

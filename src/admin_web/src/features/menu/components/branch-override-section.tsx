@@ -1,12 +1,10 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type CatalogItemDto } from '@ninja/api/catalog'
-import { Input } from '@ninja/ui/input'
 import { Switch } from '@ninja/ui/switch'
 import { useAllowedBranches } from '@ninja/web-core/branches'
 import { allOf } from '@ninja/web-core/query-keys'
 import { useBranchStore } from '@/stores/branch-store'
-import { useCurrencyLabel } from '@/lib/currency'
 import { useT } from '@/lib/i18n'
 import { formatEgp, toNumber } from '@/lib/money'
 import { toast } from '@/lib/toast'
@@ -15,6 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { SheetActions } from '@/components/entity-sheet'
 import { Field, FieldGrid } from '@/components/field'
+import { MoneyInput } from '@/components/unit-input'
 import { removeBranchItemOverrideMutation, setBranchItemOverrideMutation } from '../api/mutations'
 import { getBranchOverridesOptions, getBranchOverridesQueryKey, listItemsQueryKey } from '../api/queries'
 
@@ -101,7 +100,6 @@ function OverrideForm({
   onChanged,
 }: OverrideFormProps) {
   const t = useT()
-  const currency = useCurrencyLabel()
   const [price, setPrice] = useState(initial.price)
   const [onOffer, setOnOffer] = useState(initial.onOffer === true)
   const [offerPrice, setOfferPrice] = useState(initial.offerPrice)
@@ -149,8 +147,8 @@ function OverrideForm({
   return (
     <form id={FORM_ID} onSubmit={save}>
       <FieldGrid>
-        <Field label={`${t('priceAtBranch')} (${currency})`} htmlFor='override-price'>
-          <Input
+        <Field label={t('priceAtBranch')} htmlFor='override-price'>
+          <MoneyInput
             id='override-price'
             type='number'
             step='0.01'
@@ -165,7 +163,7 @@ function OverrideForm({
           htmlFor='override-offer'
           end={<Switch id='override-offer' checked={onOffer} onCheckedChange={setOnOffer} />}
         >
-          <Input
+          <MoneyInput
             type='number'
             step='0.01'
             min='0'

@@ -4,26 +4,16 @@ import { Alert, AlertDescription, AlertTitle } from '@ninja/ui/alert'
 import { useT } from '@/lib/i18n'
 import { Button } from '@/components/ui/button'
 import { type ComboboxOption } from '@/components/combobox'
+import { Tip } from '@/components/tip'
 import { unitLabel, type RecipeDraft } from '@/features/inventory/public'
 import { type MenuOptions } from '../menu-options'
 import { addLine, clearLine, keyGroupIds, lineKey, linesFor, setLine } from '../recipe-by-choice'
 import { newIngredient, ONE, single, type BuilderState, type IngredientSpec } from '../recipe-cards'
-import { compile, reconstruct, representative } from '../recipe-cards-compile'
-import {
-  isSizeGroup,
-  matchSiblings,
-  multiplied,
-  multiply,
-  multiplyingGroups,
-  setMultiple,
-  unmultiply,
-  type SiblingMatch,
-} from '../recipe-smart'
-import { RecipeDependsPanel } from './recipe-depends-panel'
+import { compile, reconstruct } from '../recipe-cards-compile'
 import { RecipeSlotsEditor, type IngredientOption } from './recipe-editor'
 import { AddRow, Block, Line } from './recipe-line'
-import { SiblingOffer, SizeMultiple } from './recipe-smart-bits'
-import { SmartLine } from './recipe-smart-line'
+import { RecipeTableBlock } from './recipe-table-block'
+import { RecipeWizard } from './recipe-wizard'
 
 /**
  * The recipe edited where it is read. The editor is the summary
@@ -57,9 +47,10 @@ export function RecipeBuilder({ draft, onChange, menu, ingredients }: Props) {
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set())
   // The one line opened into its fields
   const [active, setActive] = useState<string | null>(null)
+  // Ingredients kept with the ones the choices decide, whatever they hang on so far: being written there
   const [tabled, setTabled] = useState<ReadonlySet<number>>(new Set())
-  // A picked item with siblings on the shelf: the offer to use the one that matches the choice
-  const [offer, setOffer] = useState<{ specKey: number; match: SiblingMatch } | null>(null)
+  // Groups with nothing written under them yet, opened to write the first line
+  const [unfolded, setUnfolded] = useState<ReadonlySet<string>>(new Set())
 
   // The cards hold option ids, so editing a customization on its own page
   // leaves them stale; re-read from the draft when the choices move
@@ -84,20 +75,8 @@ export function RecipeBuilder({ draft, onChange, menu, ingredients }: Props) {
     onChange(compile(next, menu))
   }
 
-  // A size that multiplies the recipe says so once, on the size; amounts are shown unmultiplied
-  const multiples = multiplied(state.ingredients, menu)
-  const view = state.ingredients.map((spec) => unmultiply(spec, menu, multiples))
-  const shown = view.map((v) => v.spec)
-  const followed = new Map(view.map((v) => [v.spec.key, v.groupIds]))
-  const raw = new Map(state.ingredients.map((spec) => [spec.key, spec]))
-  const written = (spec: IngredientSpec) => Object.values(spec.amount.cells).some((v) => parseFloat(v) > 0)
-  const store = (spec: IngredientSpec): IngredientSpec => {
-    const before = raw.get(spec.key)
-    // An ingredient just added follows the sizes that multiply; one told not to stays as it was told
-    const groupIds = before && written(before) ? (followed.get(spec.key) ?? []) : multiplyingGroups(menu, multiples)
-    return multiply(spec, groupIds, menu, multiples)
-  }
-  const setIngredients = (next: IngredientSpec[]) => commit({ ...state, ingredients: next.map(store) })
+  const shown = state.ingredients
+  const setIngredients = (next: IngredientSpec[]) => commit({ ...state, ingredients: next })
   const replace = (key: number, next: IngredientSpec | null) =>
     setIngredients(shown.flatMap((i) => (i.key === key ? (next ? [next] : []) : [i])))
   const focus = (key: string) => {
@@ -130,7 +109,16 @@ export function RecipeBuilder({ draft, onChange, menu, ingredients }: Props) {
   const tables = shown.filter(isTable)
   // A card one group decides is that group's lines; one several decide is a line of its own kind
   const byChoice = shown.filter((spec) => !isTable(spec))
-  const sizes = multiplyingGroups(menu, multiples)
+
+  // A group nothing depends on by itself is not a block: an empty "by roast" beside the roast and
+  // spice table reads as something forgotten. It waits as a chip under the recipe
+  const used = (groupId: string) =>
+    byChoice.some((spec) => {
+      const ids = keyGroupIds(spec)
+      return ids.length === 1 && ids[0] === groupId
+    })
+  const groupsShown = menu.groups.filter((g) => used(g.id) || unfolded.has(g.id))
+  const groupsFolded = menu.groups.filter((g) => !groupsShown.includes(g))
 
   return (
     <div className='flex flex-col gap-2 text-sm'>
@@ -151,99 +139,33 @@ export function RecipeBuilder({ draft, onChange, menu, ingredients }: Props) {
                 active={active === key}
                 onOpen={() => setActive(key)}
                 onClose={() => setActive(null)}
-                onItem={(next) => {
-                  replace(spec.key, { ...spec, item: single(next) })
-                  const picked = next ? byValue.get(next) : undefined
-                  const match = picked ? matchSiblings(picked, menu, ingredients) : null
-                  setOffer(match ? { specKey: spec.key, match } : null)
-                }}
+                onItem={(next) => replace(spec.key, { ...spec, item: single(next) })}
                 onAmount={(next) => replace(spec.key, { ...spec, amount: single(next) })}
                 onRemove={() => {
                   setActive(null)
                   replace(spec.key, null)
                 }}
                 more={
-                  offer?.specKey === spec.key ? (
-                    <SiblingOffer
-                      match={offer.match}
-                      nameOf={nameOf}
-                      onYes={() => {
-                        replace(spec.key, { ...spec, item: offer.match.item })
-                        setOffer(null)
-                        setActive(`smart:${spec.key}`)
-                      }}
-                      onNo={() => setOffer(null)}
-                    />
-                  ) : (
-                    <div className='flex flex-wrap items-center gap-x-4 gap-y-1'>
-                      {sizes.length > 0 && written(spec) && (
-                        <label className='text-muted-foreground flex items-center gap-1.5 text-xs'>
-                          <input
-                            type='checkbox'
-                            checked={(followed.get(spec.key) ?? []).length > 0}
-                            onChange={(e) =>
-                              commit({
-                                ...state,
-                                ingredients: state.ingredients.map((i) =>
-                                  i.key === spec.key
-                                    ? multiply(spec, e.target.checked ? sizes : [], menu, multiples)
-                                    : i
-                                ),
-                              })
-                            }
-                          />
-                          {t('recipeFollowsSize')}
-                        </label>
-                      )}
-                      {menu.groups.length > 0 && (
-                        <Button
-                          type='button'
-                          variant='link'
-                          size='sm'
-                          className='text-muted-foreground h-auto p-0 text-xs'
-                          onClick={() => {
-                            setActive(null)
-                            setTabled((prev) => new Set(prev).add(spec.key))
-                          }}
-                        >
-                          {t('recipeVariesBy')}
-                        </Button>
-                      )}
-                    </div>
-                  )
+                  <div className='flex flex-wrap items-center gap-x-4 gap-y-1'>
+                    {menu.groups.length > 0 && (
+                      <Button
+                        type='button'
+                        variant='link'
+                        size='sm'
+                        className='text-muted-foreground h-auto p-0 text-xs'
+                        onClick={() => {
+                          setTabled((prev) => new Set(prev).add(spec.key))
+                          setActive(`wizard:${spec.key}`)
+                        }}
+                      >
+                        {t('recipeVariesBy')}
+                      </Button>
+                    )}
+                  </div>
                 }
               />
             )
           })}
-          {tables
-            .filter((spec) => !tabled.has(spec.key))
-            .map((spec) => {
-              const key = `smart:${spec.key}`
-              const cellPrefix = `${key}:`
-              return (
-                <SmartLine
-                  key={key}
-                  spec={spec}
-                  menu={menu}
-                  options={options}
-                  byValue={byValue}
-                  open={active === key || !!active?.startsWith(cellPrefix)}
-                  cell={active?.startsWith(cellPrefix) ? active.slice(cellPrefix.length) : null}
-                  onOpen={() => setActive(key)}
-                  onClose={() => setActive(null)}
-                  onCell={(cell) => setActive(cell === null ? key : cellPrefix + cell)}
-                  onChange={(patch) => replace(spec.key, { ...spec, ...patch })}
-                  onRemove={() => {
-                    setActive(null)
-                    replace(spec.key, null)
-                  }}
-                  onStructure={() => {
-                    setActive(null)
-                    setTabled((prev) => new Set(prev).add(spec.key))
-                  }}
-                />
-              )
-            })}
         </ul>
         <AddRow
           label={t('addIngredient')}
@@ -255,18 +177,66 @@ export function RecipeBuilder({ draft, onChange, menu, ingredients }: Props) {
         />
       </Block>
 
-      {/* The ingredient several choices decide together (the bag by roast and by spice) has its own way in */}
+      {/* What the customer's choices decide together (the bag by roast and by spice): read as its table, written by a wizard in the same place */}
+      {tables.map((spec) => {
+        const leave = () =>
+          setTabled((prev) => {
+            const next = new Set(prev)
+            next.delete(spec.key)
+            return next
+          })
+        if (active === `wizard:${spec.key}`) {
+          return (
+            <RecipeWizard
+              key={spec.key}
+              spec={spec}
+              menu={menu}
+              options={options}
+              byValue={byValue}
+              startAt={keyGroupIds(spec).length > 0 ? 2 : 1}
+              onChange={(patch) => replace(spec.key, { ...spec, ...patch })}
+              onRemove={() => {
+                setActive(null)
+                leave()
+                replace(spec.key, null)
+              }}
+              onDone={() => {
+                setActive(null)
+                leave()
+              }}
+            />
+          )
+        }
+        const prefix = `table:${spec.key}:`
+        return (
+          <RecipeTableBlock
+            key={spec.key}
+            spec={spec}
+            menu={menu}
+            options={options}
+            byValue={byValue}
+            active={active?.startsWith(prefix) ? active.slice(prefix.length) : null}
+            onActive={(cell) => setActive(cell === null ? null : prefix + cell)}
+            onChange={(patch) => replace(spec.key, { ...spec, ...patch })}
+            onRemove={() => replace(spec.key, null)}
+            onStructure={() => {
+              setTabled((prev) => new Set(prev).add(spec.key))
+              setActive(`wizard:${spec.key}`)
+            }}
+          />
+        )
+      })}
       {menu.groups.filter((g) => !g.allowMultiple).length > 1 && (
         <Button
           type='button'
           variant='outline'
           size='sm'
-          className='self-start'
+          className='self-start border-dashed'
           onClick={() => {
             const fresh = newIngredient()
             setIngredients([...shown, fresh])
-            setActive(null)
             setTabled((prev) => new Set(prev).add(fresh.key))
+            setActive(`wizard:${fresh.key}`)
           }}
         >
           <Plus />
@@ -274,33 +244,30 @@ export function RecipeBuilder({ draft, onChange, menu, ingredients }: Props) {
         </Button>
       )}
 
-      {tables
-        .filter((spec) => tabled.has(spec.key))
-        .map((spec) => (
-          <RecipeDependsPanel
-            key={spec.key}
-            spec={spec}
-            menu={menu}
-            ingredients={ingredients}
-            onChange={(patch) => replace(spec.key, { ...spec, ...patch })}
-            onRemove={() => replace(spec.key, null)}
-            onDone={() => {
-              setTabled((prev) => {
-                const next = new Set(prev)
-                next.delete(spec.key)
-                return next
-              })
-              // Several choices decide it: its line opens on which kind goes with each
-              if (keyGroupIds(spec).length > 1) setActive(`smart:${spec.key}`)
-            }}
-          />
-        ))}
-
-      {menu.groups.map((group) => (
+      {groupsShown.map((group) => (
         <Block
           key={group.id}
           title={t('recipeByChoice', { groups: group.label })}
           hint={group.allowMultiple ? t('recipeOnlyWhenPicked') : undefined}
+          // Opened by its chip and nothing written under it: it can be put away again
+          onClose={
+            used(group.id)
+              ? undefined
+              : () => {
+                  setActive(null)
+                  setIngredients(
+                    shown.filter((spec) => {
+                      const ids = keyGroupIds(spec)
+                      return !(ids.length === 1 && ids[0] === group.id)
+                    })
+                  )
+                  setUnfolded((prev) => {
+                    const next = new Set(prev)
+                    next.delete(group.id)
+                    return next
+                  })
+                }
+          }
         >
           <ul className='divide-y'>
             {group.options.map((option) => {
@@ -339,39 +306,49 @@ export function RecipeBuilder({ draft, onChange, menu, ingredients }: Props) {
                         />
                       )
                     })}
-                    {isSizeGroup(group) && option !== representative(group) && shown.some(written) && (
-                      <SizeMultiple
-                        value={multiples.get(option.id) ?? 1}
-                        onPick={(k) =>
-                          commit({ ...state, ingredients: setMultiple(state.ingredients, menu, option, k) })
-                        }
-                      />
-                    )}
-                    {lines.length === 0 && !(isSizeGroup(group) && option !== representative(group)) && (
-                      <li className='text-muted-foreground py-1.5'>—</li>
-                    )}
+                    {lines.length === 0 && <li className='text-muted-foreground py-1.5'>—</li>}
                   </ul>
-                  <Button
-                    type='button'
-                    variant='ghost'
-                    size='icon'
-                    className='text-muted-foreground size-8'
-                    aria-label={`${t('addIngredient')}: ${option.label}`}
-                    title={t('addIngredient')}
-                    onClick={() => {
-                      const added = addLine(byChoice, group, option.id, open)
-                      setIngredients([...added.ingredients, ...tables])
-                      focus(lineKey(added.specKey, option.id))
-                    }}
-                  >
-                    <Plus />
-                  </Button>
+                  <Tip label={t('addIngredient')}>
+                    <Button
+                      type='button'
+                      variant='ghost'
+                      size='icon'
+                      className='text-muted-foreground size-8'
+                      aria-label={`${t('addIngredient')}: ${option.label}`}
+                      onClick={() => {
+                        const added = addLine(byChoice, group, option.id, open)
+                        setIngredients([...added.ingredients, ...tables])
+                        focus(lineKey(added.specKey, option.id))
+                      }}
+                    >
+                      <Plus />
+                    </Button>
+                  </Tip>
                 </li>
               )
             })}
           </ul>
         </Block>
       ))}
+
+      {groupsFolded.length > 0 && (
+        <div className='flex flex-wrap items-center gap-1.5'>
+          <span className='text-muted-foreground text-xs'>{t('recipeAddForGroup')}</span>
+          {groupsFolded.map((group) => (
+            <Button
+              key={group.id}
+              type='button'
+              variant='outline'
+              size='sm'
+              className='h-7 border-dashed px-2.5 text-xs'
+              onClick={() => setUnfolded((prev) => new Set(prev).add(group.id))}
+            >
+              <Plus />
+              {group.label}
+            </Button>
+          ))}
+        </div>
+      )}
 
       {state.custom.length > 0 && (
         <Alert>

@@ -15,6 +15,7 @@ import { EntitySheet } from '@/components/entity-sheet'
 import { InfoTip } from '@/components/info-tip'
 import { Money } from '@/components/money'
 import { RowActions } from '@/components/row-actions'
+import { MoneyInput } from '@/components/unit-input'
 import { LEDGER_SOURCE, LEDGER_TYPE, PAY_SCHEME, payslipState, readableDay } from './format'
 import { PayslipChip } from './payslips'
 import { ledgerQueryOptions } from './queries'
@@ -315,17 +316,7 @@ function PayForm({ payslip, monthLabel, onClose }: { payslip: PayslipView; month
       <div className='grid gap-3 sm:grid-cols-2'>
         <div className='flex flex-col gap-1.5'>
           <Label htmlFor='pay-amount'>{t('amountPaid')}</Label>
-          <Input
-            id='pay-amount'
-            type='number'
-            min='0'
-            step='any'
-            inputMode='decimal'
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            autoFocus
-            required
-          />
+          <MoneyInput id='pay-amount' value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus required />
         </div>
         <div className='flex flex-col gap-1.5'>
           <Label htmlFor='pay-note'>{t('note')}</Label>

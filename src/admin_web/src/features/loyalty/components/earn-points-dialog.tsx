@@ -6,6 +6,7 @@ import { Label } from '@ninja/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ninja/ui/select'
 import { type TranslationKey, useT } from '@/lib/i18n'
 import { Button } from '@/components/ui/button'
+import { UnitInput } from '@/components/unit-input'
 import { useEarnPoints } from '../hooks/use-loyalty'
 
 interface EarnPointsDialogProps {
@@ -82,7 +83,8 @@ export function EarnPointsDialog({ open, onOpenChange, userId }: EarnPointsDialo
           <div className='grid gap-4 py-4'>
             <div className='grid gap-2'>
               <Label htmlFor='points'>{t('pointsAmount')}</Label>
-              <Input
+              <UnitInput
+                unit={t('pointsUnit', { count: parseInt(points, 10) || 0 })}
                 id='points'
                 type='number'
                 min='1'

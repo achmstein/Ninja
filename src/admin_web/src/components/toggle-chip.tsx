@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { Toggle } from '@/components/ui/toggle'
 
 /**
  * A choice that is on or off, among others (branches, weekdays): on, it is
@@ -22,21 +23,20 @@ export function ToggleChip({
   children: ReactNode
 }) {
   return (
-    <button
-      type='button'
-      aria-pressed={on}
-      onClick={onToggle}
+    <Toggle
+      pressed={on}
+      onPressedChange={onToggle}
       className={cn(
-        'focus-visible:ring-ring/50 inline-flex h-8 items-center justify-center gap-1.5 rounded-md border text-xs font-medium transition-colors outline-none focus-visible:ring-[3px]',
+        'h-8 min-w-0 gap-1.5 border text-xs',
         compact ? 'px-0' : 'px-3',
         on
-          ? 'border-primary bg-primary text-primary-foreground hover:bg-primary/90'
+          ? 'border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground'
           : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground border-dashed bg-transparent',
         className
       )}
     >
       {on && !compact && <Check className='size-3.5' strokeWidth={3} />}
       {children}
-    </button>
+    </Toggle>
   )
 }

@@ -18,6 +18,7 @@ import {
   type Lang,
   type LocalizedValue,
 } from '@/components/localized-input'
+import { UnitInput } from '@/components/unit-input'
 import {
   FormFillButton,
   localizedFields,
@@ -246,7 +247,8 @@ function StockItemForm({
         <div className='space-y-3 rounded-lg border p-3'>
           <FieldGrid>
             <Field label={t('packSize')} htmlFor='packSize'>
-              <Input
+              <UnitInput
+                unit={form.unitChoice === CUSTOM_UNIT ? form.customUnit : unitLabel(form.unitChoice, t)}
                 id='packSize'
                 type='number'
                 min='0'

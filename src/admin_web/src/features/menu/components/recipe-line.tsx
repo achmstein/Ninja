@@ -7,13 +7,38 @@ import { Combobox, type ComboboxOption } from '@/components/combobox'
 import { formatQuantity } from '@/features/inventory/public'
 import { Quantity } from './recipe-builder-parts'
 
-/** A titled block of the recipe, drawn as the summary draws it */
-export function Block({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+/** A titled block of the recipe, drawn as the summary draws it; `onClose` puts a way to take it away in its corner */
+export function Block({
+  title,
+  hint,
+  onClose,
+  children,
+}: {
+  title: string
+  hint?: string
+  onClose?: () => void
+  children: ReactNode
+}) {
+  const t = useT()
   return (
     <section className='overflow-hidden rounded-lg border'>
-      <header className='bg-muted/50 flex flex-wrap items-baseline justify-between gap-x-3 border-b px-3 py-1.5'>
-        <h4 className='text-xs font-semibold'>{title}</h4>
-        {hint && <span className='text-muted-foreground text-xs'>{hint}</span>}
+      <header className='bg-muted/50 flex items-center justify-between gap-x-3 border-b py-1 ps-3 pe-1'>
+        <h4 className='py-0.5 text-xs font-semibold'>{title}</h4>
+        <span className='flex items-center gap-1'>
+          {hint && <span className='text-muted-foreground pe-2 text-xs'>{hint}</span>}
+          {onClose && (
+            <Button
+              type='button'
+              variant='ghost'
+              size='icon'
+              className='text-muted-foreground hover:text-destructive size-6'
+              aria-label={`${t('removeLine')}: ${title}`}
+              onClick={onClose}
+            >
+              <Trash2 />
+            </Button>
+          )}
+        </span>
       </header>
       {children}
     </section>
@@ -107,7 +132,7 @@ export function Line({
           variant='ghost'
           size='icon'
           className='size-8 shrink-0'
-          aria-label={t('done')}
+          aria-label={t('recipeDone')}
           onClick={onClose}
         >
           <Check />

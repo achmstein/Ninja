@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@ninja/ui/dialog'
-import { Input } from '@ninja/ui/input'
 import { Label } from '@ninja/ui/label'
 import { accountsKey } from '@/api/keys'
 import { useT } from '@/lib/i18n'
@@ -9,6 +8,7 @@ import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
+import { MoneyInput } from '@/components/unit-input'
 import { formatEgp } from '@/features/orders/public'
 import { accountsService } from '../services/accounts-service'
 import type { AccountSummary } from '../types'
@@ -77,10 +77,9 @@ export function RecordPaymentDialog({ open, onOpenChange, account }: RecordPayme
             )}
 
             <div className='space-y-2'>
-              <Label htmlFor='amount'>{t('amountEgpLabel')}</Label>
-              <Input
+              <Label htmlFor='amount'>{t('amount')}</Label>
+              <MoneyInput
                 id='amount'
-                type='number'
                 step='0.01'
                 min='0.01'
                 placeholder='0.00'

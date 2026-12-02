@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Building2, ChefHat, Pencil, Plus, Power, Receipt, Search } from 'lucide-react'
 import { type BranchResponse } from '@ninja/api/tenant'
-import { Input } from '@ninja/ui/input'
 import { useFeatures } from '@/lib/brand'
 import { useLocalized, useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
@@ -13,6 +12,7 @@ import { ErrorState } from '@/components/error-state'
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/page-header'
 import { RowActions } from '@/components/row-actions'
+import { SearchInput } from '@/components/unit-input'
 import { updateBranchMutation, updateBranchSettingsMutation } from './api/mutations'
 import { getAllBranchesOptions, getAllBranchesQueryKey, getBranchesQueryKey } from './api/queries'
 import { BranchSheet, type BranchSetting } from './branch-sheet'
@@ -175,16 +175,13 @@ export function BranchesManagement() {
           <div className='grid gap-3'>
             {branches.length >= MANY && (
               <div className='flex flex-col gap-2 sm:flex-row sm:items-center'>
-                <div className='relative sm:w-72'>
-                  <Search className='text-muted-foreground pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2' />
-                  <Input
-                    type='search'
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder={t('searchBranchesPlaceholder')}
-                    className='h-9 ps-8'
-                  />
-                </div>
+                <SearchInput
+                  className='sm:w-72'
+                  type='search'
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={t('searchBranchesPlaceholder')}
+                />
                 {counts.inactive > 0 && (
                   <div className='flex flex-wrap gap-1'>
                     {(['all', 'active', 'inactive'] as const).map((f) => (

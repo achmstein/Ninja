@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { EntitySheet, SheetActions } from '@/components/entity-sheet'
+import { Tip } from '@/components/tip'
 import { getExpenseReceiptQueryKey } from '../api/queries'
 import { pickedReceipt, RECEIPT_ACCEPT } from '../receipts'
 import { useFinanceActions } from '../use-finance-actions'
@@ -25,17 +26,18 @@ export function ReceiptButton({ expense, onView }: { expense: ExpenseView; onVie
 
   return (
     <>
-      <Button
-        variant='ghost'
-        size='icon'
-        className={cn('size-8', expense.hasReceipt ? 'text-primary' : 'text-muted-foreground')}
-        aria-label={expense.hasReceipt ? t('viewReceipt') : t('attachReceipt')}
-        title={expense.hasReceipt ? t('viewReceipt') : t('attachReceipt')}
-        disabled={isPending}
-        onClick={() => (expense.hasReceipt ? onView() : input.current?.click())}
-      >
-        <Paperclip className='h-4 w-4' />
-      </Button>
+      <Tip label={expense.hasReceipt ? t('viewReceipt') : t('attachReceipt')}>
+        <Button
+          variant='ghost'
+          size='icon'
+          className={cn('size-8', expense.hasReceipt ? 'text-primary' : 'text-muted-foreground')}
+          aria-label={expense.hasReceipt ? t('viewReceipt') : t('attachReceipt')}
+          disabled={isPending}
+          onClick={() => (expense.hasReceipt ? onView() : input.current?.click())}
+        >
+          <Paperclip className='h-4 w-4' />
+        </Button>
+      </Tip>
       <input
         ref={input}
         type='file'

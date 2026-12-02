@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { NinjaMark } from '@/components/ninja-mark'
+import { Tip } from '@/components/tip'
 
 /**
  * The one look of "let the AI do it": an outline button in the main colour
@@ -30,19 +31,20 @@ export function AiButton({
   // Hovering pops the mark again, as it popped in
   const [replay, setReplay] = useState(0)
   return (
-    <Button
-      type='button'
-      size='sm'
-      variant={variant}
-      className={cn(variant === 'outline' && 'text-primary hover:text-primary', className)}
-      disabled={disabled || pending}
-      title={disabled ? why : undefined}
-      onClick={onClick}
-      onMouseEnter={() => setReplay((r) => r + 1)}
-    >
-      {/* Larger than the 16 px icons around it, so the hood and its slit read at a glance */}
-      <NinjaMark working={pending} replay={replay} className='size-5' />
-      {children}
-    </Button>
+    <Tip label={disabled ? why : undefined}>
+      <Button
+        type='button'
+        size='sm'
+        variant={variant}
+        className={cn(variant === 'outline' && 'text-primary hover:text-primary', className)}
+        disabled={disabled || pending}
+        onClick={onClick}
+        onMouseEnter={() => setReplay((r) => r + 1)}
+      >
+        {/* Larger than the 16 px icons around it, so the hood and its slit read at a glance */}
+        <NinjaMark working={pending} replay={replay} className='size-5' />
+        {children}
+      </Button>
+    </Tip>
   )
 }

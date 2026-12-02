@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { EntitySheet, SheetActions } from '@/components/entity-sheet'
 import { Field, FieldGrid, SwitchRow } from '@/components/field'
+import { MoneyInput } from '@/components/unit-input'
 import { PAID_FROM, paidFromLabel } from '../format'
 import { categoriesQueryOptions, partnersQueryOptions, recurringQueryOptions } from '../queries'
 import { useFinanceActions } from '../use-finance-actions'
@@ -142,12 +143,8 @@ function RecurringForm({ bill, onDone }: { bill: RecurringExpenseView | null; on
           </Select>
         </Field>
         <Field label={t('amount')} htmlFor='rec-amount'>
-          <Input
+          <MoneyInput
             id='rec-amount'
-            type='number'
-            min='0'
-            step='any'
-            inputMode='decimal'
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             autoFocus={!bill}
