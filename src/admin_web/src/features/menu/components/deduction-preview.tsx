@@ -75,7 +75,7 @@ export function DeductionPreview({
                     size='sm'
                     value={inGroup}
                     onValueChange={(values) => pickGroup(group, values)}
-                    className='flex-wrap'
+                    spaced
                   >
                     {items}
                   </ToggleGroup>
@@ -86,7 +86,7 @@ export function DeductionPreview({
                     size='sm'
                     value={inGroup[0] ?? ''}
                     onValueChange={(value) => pickGroup(group, value ? [value] : [])}
-                    className='flex-wrap'
+                    spaced
                   >
                     {items}
                   </ToggleGroup>

@@ -82,14 +82,7 @@ function Chips({
   return (
     <div className='flex flex-col gap-1.5'>
       <span className='text-xs font-medium'>{label}</span>
-      <ToggleGroup
-        type='multiple'
-        variant='outline'
-        size='sm'
-        className='flex-wrap'
-        value={value}
-        onValueChange={onChange}
-      >
+      <ToggleGroup type='multiple' variant='outline' size='sm' spaced value={value} onValueChange={onChange}>
         {groups.map((group) => (
           <ToggleGroupItem
             key={group.id}

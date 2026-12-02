@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 import { toggleVariants } from '@/components/ui/toggle'
 
 const ToggleGroupContext = React.createContext<
-  VariantProps<typeof toggleVariants>
+  VariantProps<typeof toggleVariants> & { spaced?: boolean }
 >({
   size: 'default',
   variant: 'default',
@@ -15,10 +15,14 @@ function ToggleGroup({
   className,
   variant,
   size,
+  spaced,
   children,
   ...props
 }: React.ComponentProps<typeof ToggleGroupPrimitive.Root> &
-  VariantProps<typeof toggleVariants>) {
+  VariantProps<typeof toggleVariants> & {
+    /** Items stand apart as chips and wrap onto more lines: a joined bar broken over two lines reads as two bars */
+    spaced?: boolean
+  }) {
   return (
     <ToggleGroupPrimitive.Root
       data-slot='toggle-group'
@@ -26,11 +30,12 @@ function ToggleGroup({
       data-size={size}
       className={cn(
         'group/toggle-group flex w-fit items-center rounded-md data-[variant=outline]:shadow-xs',
+        spaced && 'flex-wrap gap-1.5 data-[variant=outline]:shadow-none',
         className
       )}
       {...props}
     >
-      <ToggleGroupContext.Provider value={{ variant, size }}>
+      <ToggleGroupContext.Provider value={{ variant, size, spaced }}>
         {children}
       </ToggleGroupContext.Provider>
     </ToggleGroupPrimitive.Root>
@@ -60,7 +65,9 @@ function ToggleGroupItem({
         // Logical corners/borders so the group mirrors in RTL. Upstream also
         // sets `flex-1`, which makes every item the same width and pushes a
         // long label out of its box; items size to their label instead.
-        'shrink-0 rounded-none shadow-none first:rounded-s-md last:rounded-e-md focus:z-10 focus-visible:z-10 data-[variant=outline]:border-s-0 data-[variant=outline]:first:border-s',
+        context.spaced
+          ? 'shrink-0 rounded-md shadow-none focus:z-10 focus-visible:z-10'
+          : 'shrink-0 rounded-none shadow-none first:rounded-s-md last:rounded-e-md focus:z-10 focus-visible:z-10 data-[variant=outline]:border-s-0 data-[variant=outline]:first:border-s',
         className
       )}
       {...props}
