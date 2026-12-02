@@ -1,0 +1,4 @@
+/* The admin's own stylesheet, and its sources for the classes the mock-up draws */
+@import '../../src/styles/index.css';
+@source '../../src';
+@source './';
