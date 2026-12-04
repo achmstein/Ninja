@@ -1,5 +1,6 @@
 import { useNavigate } from '@tanstack/react-router'
 import {
+  BellRing,
   Bike,
   Check,
   ChefHat,
@@ -21,6 +22,7 @@ import { blurSwap } from '@/lib/motion'
 import { SERVICE_REQUEST } from '@/lib/services/notifications'
 import { cn } from '@/lib/utils'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { LiveIcon, type LiveStatus } from '@/components/ninja/live-icon'
 import { Odometer } from '@/components/ninja/odometer'
 import { DOCK_H } from '@/components/ninja/shell/chrome'
 import { hasLiveBill, OpenBills, type LiveBills } from '@/features/bills/public'
@@ -62,6 +64,24 @@ const STAGE_ICONS: Record<PillStage, typeof Send> = {
   notDelivered: X,
   paid: ReceiptText,
   cancelled: X,
+}
+
+/** How each stage lives in the row's icon: its colour, what it does, how far along the order is */
+const STAGE_LIFE: Record<PillStage, Omit<LiveStatus, 'key' | 'glyph'>> = {
+  awaitingPayment: { tone: 'wait', act: 'breathe' },
+  sent: { tone: 'quiet', act: 'fly', waiting: true },
+  confirmed: { tone: 'good', act: 'draw', progress: 0.25 },
+  preparing: { tone: 'news', act: 'steam', progress: 0.5 },
+  onTheWay: { tone: 'news', act: 'ride', progress: 0.78 },
+  delivered: { tone: 'good', act: 'pop', progress: 1 },
+  notDelivered: { tone: 'bad', act: 'shake' },
+  paid: { tone: 'good', act: 'pop' },
+  cancelled: { tone: 'bad', act: 'shake' },
+}
+
+function StageGlyph({ stage }: { stage: PillStage }) {
+  const Icon = STAGE_ICONS[stage]
+  return <Icon />
 }
 
 /**
@@ -149,7 +169,6 @@ export function DockBill({ live, trayEmpty, className }: { live: LiveBills; tray
         : total > 0 || clock
           ? place
           : null
-  const StageIcon = stage ? STAGE_ICONS[stage] : null
   const placeKind = stay
     ? Number(stay.placeKind)
     : table
@@ -183,6 +202,26 @@ export function DockBill({ live, trayEmpty, className }: { live: LiveBills; tray
       ? () => void requests.send(SERVICE_REQUEST.callWaiter)
       : null
 
+  // The row's icon as a live status: what it means, how it acts, how far along the order is
+  const liveStatus: LiveStatus = stage
+    ? { key: stage, glyph: <StageGlyph stage={stage} />, ...STAGE_LIFE[stage] }
+    : asking
+      ? { key: 'asking', glyph: <BellRing />, tone: 'wait', act: 'ring' }
+      : {
+          key: table && !confirmed ? 'unconfirmed' : `place-${placeKind ?? 'bill'}`,
+          glyph:
+            table && !confirmed ? (
+              // A table from an earlier session shows as a question until answered
+              <CircleHelp />
+            ) : placeKind != null ? (
+              <PlaceIcon kind={placeKind} />
+            ) : (
+              <ReceiptText />
+            ),
+          tone: 'quiet',
+          act: 'none',
+        }
+
   return (
     <>
       <AnimatePresence initial={false}>
@@ -208,43 +247,19 @@ export function DockBill({ live, trayEmpty, className }: { live: LiveBills; tray
               aria-hidden
               className='bg-background/30 absolute top-1.5 left-1/2 h-1 w-9 -translate-x-1/2 rounded-full'
             />
-            {/* The order's stage when one is on its way (its colour saying how it is going), else the place */}
-            <span
-              className={cn(
-                'relative grid size-11 shrink-0 place-items-center rounded-full transition-colors duration-300',
-                stage === 'confirmed' || stage === 'paid'
-                  ? 'bg-emerald-500 text-white'
-                  : stage === 'cancelled'
-                    ? 'bg-red-500 text-white'
-                    : stage === 'awaitingPayment'
-                      ? 'bg-amber-400 text-black'
-                      : 'bg-background/12'
-              )}
-            >
-              <AnimatePresence mode='popLayout' initial={false}>
-                <motion.span key={stage ?? 'place'} {...swap} className='grid place-items-center'>
-                  {StageIcon ? (
-                    <StageIcon
-                      className={cn('size-5', stage === 'sent' && 'animate-pulse motion-reduce:animate-none')}
-                    />
-                  ) : table && !confirmed ? (
-                    // A table from an earlier session shows as a question until answered
-                    <CircleHelp className='size-5' />
-                  ) : placeKind != null ? (
-                    <PlaceIcon kind={placeKind} className='size-5' />
-                  ) : (
-                    <ReceiptText className='size-5' />
-                  )}
-                </motion.span>
-              </AnimatePresence>
+            {/* The order's stage when one is on its way, alive (components/ninja/live-icon.tsx), else the place.
+                The ring round it has its own room; the negative margin keeps the disc where it was */}
+            <span className='relative -m-[5px] shrink-0'>
+              <LiveIcon status={liveStatus} />
               {/* One dot at a time: amber while the waiter or the bill is asked for (the more urgent), else
                   green and live while the room's clock runs */}
-              {asking ? (
-                <span className='ring-foreground absolute end-0 top-0 size-2.5 rounded-full bg-amber-400 ring-2' />
+              {asking && stage ? (
+                <span className='ring-foreground absolute end-1 top-1 size-2.5 rounded-full bg-amber-400 ring-2' />
               ) : (
                 stay &&
-                !stage && (
-                  <span className='absolute end-0 top-0 grid size-2.5 place-items-center'>
+                !stage &&
+                !asking && (
+                  <span className='absolute end-1 top-1 grid size-2.5 place-items-center'>
                     <span className='absolute inset-0 animate-ping rounded-full bg-emerald-400/60 motion-reduce:animate-none' />
                     <span className='ring-foreground size-2.5 rounded-full bg-emerald-400 ring-2' />
                   </span>

@@ -16,6 +16,9 @@ export default defineConfig({
     emptyOutDir: true,
     cssCodeSplit: false,
     modulePreload: false,
-    rollupOptions: { output: { format: 'iife', inlineDynamicImports: true, entryFileNames: 'app.js', assetFileNames: 'app[extname]' } },
+    rollupOptions: {
+      // MOCK=dock-icon builds dock-icon.html instead of the ordering mock-up
+      input: path.resolve(__dirname, `${process.env.MOCK ?? 'index'}.html`),
+      output: { format: 'iife', inlineDynamicImports: true, entryFileNames: 'app.js', assetFileNames: 'app[extname]' } },
   },
 })
