@@ -21,8 +21,8 @@ import 'package:ninja_client/features/promotions/promotion.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The promotion running at the branch (client_web's components/promotions):
-/// it opens once on its own over the menu, out of the dock, and not again
-/// once seen; the API's answer reads into it.
+/// all of them open once on its own as a deck over the menu, out of the
+/// dock, and not again once seen; the API's answer reads into it.
 
 class _NoFavorites extends FavoritesNotifier {
   @override
@@ -50,12 +50,11 @@ class _Brand extends BrandNotifier {
 MenuItem _item(int id) => MenuItem(
   id: id,
   name: LocalizedText(en: 'Item $id'),
-  description: const LocalizedText(en: ''),
+  description: LocalizedText(en: id == 2 ? 'Toffee sauce and cream' : ''),
   price: 50,
   catalogTypeId: 1,
   catalogTypeName: const LocalizedText(en: 'Coffee'),
 );
-
 
 late ProviderContainer _container;
 
@@ -65,6 +64,14 @@ const _promotion = Promotion(
   pictureUri: 'https://example.test/api/catalog/promotions/7/pic?v=promo_7_1.webp',
   link: PromotionLink.item,
   linkId: 2,
+);
+
+const _second = Promotion(
+  id: 8,
+  headline: LocalizedText(en: 'Late breakfast'),
+  pictureUri: 'https://example.test/api/catalog/promotions/8/pic?v=promo_8_1.webp',
+  link: PromotionLink.book,
+  linkId: null,
 );
 
 Widget _host() {
@@ -83,7 +90,7 @@ Widget _host() {
         localeProvider.overrideWith(_Locale.new),
         groupedMenuItemsProvider.overrideWith((ref, _) async => menu),
         topMenuItemsProvider.overrideWith((ref) async => const []),
-        livePromotionProvider.overrideWith((ref) async => _promotion),
+        livePromotionsProvider.overrideWith((ref) async => const [_promotion, _second]),
       ],
     ),
     child: MaterialApp(
@@ -109,6 +116,12 @@ void main() {
     cueOnScreen.value = null;
   });
 
+  test('every live promotion counts as unseen until it is seen', () {
+    expect(anyUnseen(const [_promotion, _second], {_promotion.seenKey}), isTrue);
+    expect(anyUnseen(const [_promotion, _second], {_promotion.seenKey, _second.seenKey}), isFalse);
+    expect(anyUnseen(const [], const {}), isFalse);
+  });
+
   test('the live promotion reads from the API, its link and its picture sizes', () {
     final read = Promotion.fromJson({
       'id': 3,
@@ -124,8 +137,10 @@ void main() {
     expect(Promotion.fromJson({'id': 4, 'headline': <String, dynamic>{}, 'pictureUri': null, 'link': 'Nope'}).link, PromotionLink.none);
   });
 
-  testWidgets('it opens once on its own over the menu, and not again once seen', (tester) async {
-    SharedPreferences.setMockInitialValues({hintsStorageKey: ['swipe', 'zoom', 'holdAdd']});
+  testWidgets('the deck opens once on its own over the menu, steps through them, and not again once seen', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      hintsStorageKey: ['swipe', 'zoom', 'holdAdd'],
+    });
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(_host());
@@ -135,16 +150,33 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1200));
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('Order now'), findsOneWidget);
-    expect(_container.read(seenPromotionsProvider), contains(_promotion.seenKey));
+    // Opened, every one in the deck is seen
+    expect(_container.read(seenPromotionsProvider), containsAll([_promotion.seenKey, _second.seenKey]));
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getStringList('promotions_seen'), contains(_promotion.seenKey));
+    expect(prefs.getStringList('promotions_seen'), containsAll([_promotion.seenKey, _second.seenKey]));
+    // The item it promotes, read from the menu: its headline and its price under the picture
+    Finder inDeck(String text) => find.descendant(of: find.byType(PromotionDeck), matching: find.text(text));
+    expect(inDeck('Waffle Wednesday'), findsOneWidget);
+    expect(inDeck('Toffee sauce and cream'), findsOneWidget);
+    expect(inDeck('50.00 EGP'), findsOneWidget);
+
+    // After its five seconds the deck moves on to the next, and its button with it
+    await tester.pump(const Duration(milliseconds: 5100));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Book now'), findsOneWidget);
+    expect(find.text('Order now'), findsNothing);
+    // A tap on the start half goes back
+    final frame = tester.getRect(find.byType(AspectRatio).last);
+    await tester.tapAt(Offset(frame.left + 20, frame.center.dy));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Order now'), findsOneWidget);
 
     // Closed, and the menu built again: seen, it stays closed
     Navigator.of(tester.element(find.text('Order now'))).pop();
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(_host());
-    _container.read(seenPromotionsProvider.notifier).see(_promotion);
+    _container.read(seenPromotionsProvider.notifier).seeAll([_promotion, _second]);
     await tester.pump(const Duration(milliseconds: 2500));
     expect(find.text('Order now'), findsNothing);
 

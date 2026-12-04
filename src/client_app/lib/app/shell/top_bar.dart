@@ -69,8 +69,8 @@ class NinjaTopBar extends ConsumerWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // The promotion running, once shown, to open again
-                  const PromotionChip(),
+                  // The promotions running: a gift that opens them, wobbling while any is new here
+                  const PromotionsButton(),
                   NinjaIconButton(
                     size: 36,
                     semanticLabel: l10n.claimScan,

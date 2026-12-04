@@ -39,14 +39,16 @@ final dockRowShownProvider = Provider<bool>((ref) {
 /// A delivery being made or on its way, as the server says it live
 /// (Ordering's `GET {id}/delivery/live`): about how many minutes are left, who
 /// is bringing it and their number while they are. Read again when the order
-/// moves on and every half minute while it is followed; nothing for any other
+/// moves on and every half minute while it is followed (every 15 s on its way,
+/// for the ring round the dock's icon); nothing for any other
 /// order, and nothing where the server cannot be reached (the row then says
 /// the stage alone).
 final dockDeliveryProvider = FutureProvider.autoDispose<DeliveryLive?>((ref) async {
   final live = ref.watch(liveOrderProvider);
   final orderId = live?.orderId;
   if (orderId == null || (live!.stage != OrderStage.preparing && live.stage != OrderStage.onTheWay)) return null;
-  final again = Timer(const Duration(seconds: 30), ref.invalidateSelf);
+  // On its way the ring round the dock's icon follows the rider, so it is read twice as often (client_web's 15 s)
+  final again = Timer(Duration(seconds: live.stage == OrderStage.onTheWay ? 15 : 30), ref.invalidateSelf);
   ref.onDispose(again.cancel);
   try {
     return await ref.watch(orderRepositoryProvider).getDeliveryLive(orderId);
@@ -82,7 +84,8 @@ class DockBill extends ConsumerWidget {
     final forming = ref.watch(formingOrdersProvider);
     final total = open.fold(0.0, (sum, bill) => sum + bill.total) + forming.fold(0.0, (sum, o) => sum + o.total - o.loyaltyDiscount);
 
-    final place = destination?.name.localized(context) ??
+    final place =
+        destination?.name.localized(context) ??
         open.firstOrNull?.locationName?.localized(context) ??
         forming.firstOrNull?.placeName?.localized(context) ??
         l10n.atTheCounter;
@@ -105,8 +108,11 @@ class DockBill extends ConsumerWidget {
         : null;
     // The order on its way says where it is in the top line; otherwise the line is where the customer is
     // A dot on the place while the waiter or the bill is asked for, so the answer is one tap away
-    final asking = destination != null &&
-        ref.watch(myRequestsProvider).any((r) => r.placeId == destination.placeId && r.isOpen && r.requestType != ServiceRequestType.changeOption);
+    final asking =
+        destination != null &&
+        ref
+            .watch(myRequestsProvider)
+            .any((r) => r.placeId == destination.placeId && r.isOpen && r.requestType != ServiceRequestType.changeOption);
     // With no order on its way the top line is where the customer is, or, while a waiter or the bill is
     // asked for, that in words and not only the dot. An order on its way has its own two lines below
     final line = asking && stageWord == null ? l10n.dockWaiterComing : (total > 0 || stay != null ? place : null);
@@ -119,13 +125,17 @@ class DockBill extends ConsumerWidget {
     final VoidCallback? endPress = riderPhone != null
         ? () => launchUrl(Uri.parse('tel:$riderPhone'))
         : callWaiter
-            ? () => ref.read(serviceRequestProvider.notifier).submitRequest(CreateServiceRequest(
+        ? () => ref
+              .read(serviceRequestProvider.notifier)
+              .submitRequest(
+                CreateServiceRequest(
                   placeId: destination.placeId,
                   placeKind: destination.placeKind,
                   placeName: destination.name,
                   requestType: ServiceRequestType.callWaiter,
-                ))
-            : null;
+                ),
+              )
+        : null;
     final label = toPay
         ? l10n.orderPayNow
         : riderPhone != null
@@ -137,21 +147,49 @@ class DockBill extends ConsumerWidget {
         : destination == null
         ? l10n.ninjaBillOpen
         : destination.isStay
-            ? l10n.ninjaRoomOpen
-            : l10n.ninjaTableOpen;
+        ? l10n.ninjaRoomOpen
+        : l10n.ninjaTableOpen;
 
-    final (IconData icon, Color fill, Color ink) = switch (stage) {
-      OrderStage.awaitingPayment => (LucideIcons.creditCard, NinjaColors.warning, Colors.black),
-      OrderStage.sent => (LucideIcons.send, c.foreground.withValues(alpha: 0.12), c.foreground),
-      OrderStage.confirmed => (LucideIcons.check, NinjaColors.successSolid, Colors.white),
-      // A delivery on its way to the door: being made, then with its rider, then there
-      OrderStage.preparing => (LucideIcons.chefHat, c.foreground.withValues(alpha: 0.12), c.foreground),
-      OrderStage.onTheWay => (LucideIcons.bike, NinjaColors.successSolid, Colors.white),
-      OrderStage.delivered => (LucideIcons.house, NinjaColors.successSolid, Colors.white),
-      OrderStage.notDelivered => (LucideIcons.x, NinjaColors.warning, Colors.white),
-      OrderStage.cancelled => (LucideIcons.x, NinjaColors.errorSolid, Colors.white),
-      null => (destination?.placeKind.icon ?? LucideIcons.receiptText, c.foreground.withValues(alpha: 0.12), c.foreground),
-    };
+    // The row's icon as a live status (core/ui/live_icon.dart, client_web's STAGE_LIFE): what it means, how
+    // it acts, how far along the order is. The rider coming near the door is news of its own
+    final progress = delivery?.progress;
+    final LiveStatus status = stage != null
+        ? LiveStatus(
+            key: stage == OrderStage.onTheWay && (delivery?.nearby ?? false) ? '${stage.name}-near' : stage.name,
+            icon: stageIcon(stage),
+            tone: switch (stage) {
+              OrderStage.awaitingPayment => LiveTone.wait,
+              OrderStage.sent => LiveTone.quiet,
+              OrderStage.confirmed || OrderStage.delivered => LiveTone.good,
+              OrderStage.preparing || OrderStage.onTheWay => LiveTone.news,
+              OrderStage.notDelivered || OrderStage.cancelled => LiveTone.bad,
+            },
+            act: switch (stage) {
+              OrderStage.awaitingPayment => LiveAct.breathe,
+              OrderStage.sent => LiveAct.fly,
+              OrderStage.confirmed => LiveAct.draw,
+              OrderStage.preparing => LiveAct.steam,
+              OrderStage.onTheWay => LiveAct.ride,
+              OrderStage.delivered => LiveAct.pop,
+              OrderStage.notDelivered || OrderStage.cancelled => LiveAct.shake,
+            },
+            // On the way, the ring follows the rider: the last stretch of the journey, as far as they have come
+            progress: switch (stage) {
+              OrderStage.confirmed => 0.25,
+              OrderStage.preparing => 0.5,
+              OrderStage.onTheWay => progress != null ? 0.55 + 0.45 * (progress.clamp(0, 100) / 100) : 0.78,
+              OrderStage.delivered => 1.0,
+              _ => null,
+            },
+            waiting: stage == OrderStage.sent,
+          )
+        : asking
+        ? const LiveStatus(key: 'asking', icon: LucideIcons.bellRing, tone: LiveTone.wait, act: LiveAct.ring)
+        : LiveStatus(
+            key: 'place-${destination?.placeKind.name ?? 'bill'}',
+            icon: destination?.placeKind.icon ?? LucideIcons.receiptText,
+            tone: LiveTone.quiet,
+          );
 
     final lit = toPay || payNext || endPress != null;
 
@@ -185,19 +223,19 @@ class DockBill extends ConsumerWidget {
                 Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    AnimatedContainer(
-                      duration: Motion.slow,
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(color: fill, shape: BoxShape.circle),
-                      child: BlurSwap(
-                        alignment: Alignment.center,
-                        child: Icon(icon, key: ValueKey(icon), size: 20, color: ink),
+                    // The ring round it has its own room outside the disc: laid out at the disc's size, the disc
+                    // stays where it was
+                    SizedBox.square(
+                      dimension: 44,
+                      child: OverflowBox(
+                        maxWidth: 44 + liveRing * 2,
+                        maxHeight: 44 + liveRing * 2,
+                        child: LiveIcon(status: status),
                       ),
                     ),
-                    // One dot at a time on the place: amber while the waiter or the bill is asked for (the more
-                    // urgent), else green and live while the room's clock runs
-                    if (asking)
+                    // One dot at a time: amber while the waiter or the bill is asked for with an order on its way
+                    // (with none, the icon is the bell), else green and live while the room's clock runs
+                    if (asking && stage != null)
                       PositionedDirectional(
                         end: 0,
                         top: 0,
@@ -211,7 +249,7 @@ class DockBill extends ConsumerWidget {
                           ),
                         ),
                       )
-                    else if (stay != null && stage == null)
+                    else if (stay != null && stage == null && !asking)
                       PositionedDirectional(end: 0, top: 0, child: LiveDot(size: 10, ring: c.background)),
                   ],
                 ),
@@ -237,63 +275,74 @@ class DockBill extends ConsumerWidget {
                           [asking ? l10n.dockWaiterComing : (rider ?? place), if (total > 0) money(total)].join(' · '),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: context.localeText(theme.typography.caption.copyWith(
-                            color: asking ? NinjaColors.warning : c.foreground.withValues(alpha: 0.7),
-                            fontWeight: asking ? FontWeight.w600 : null,
-                          )),
+                          style: context.localeText(
+                            theme.typography.caption.copyWith(
+                              color: asking ? NinjaColors.warning : c.foreground.withValues(alpha: 0.7),
+                              fontWeight: asking ? FontWeight.w600 : null,
+                            ),
+                          ),
                         ),
                       ] else ...[
-                      if (line != null)
-                        Row(
-                          children: [
-                            Flexible(
-                              child: BlurSwap(
-                                child: Text(
-                                  line,
-                                  key: ValueKey(line),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: context.localeText(theme.typography.caption.copyWith(color: c.foreground.withValues(alpha: 0.7))),
+                        if (line != null)
+                          Row(
+                            children: [
+                              Flexible(
+                                child: BlurSwap(
+                                  child: Text(
+                                    line,
+                                    key: ValueKey(line),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: context.localeText(
+                                      theme.typography.caption.copyWith(color: c.foreground.withValues(alpha: 0.7)),
+                                    ),
+                                  ),
                                 ),
+                              ),
+                              // With a bill to show, the room's time rides along the top line. The dot stands on its
+                              // own so it sits between the name and the time in either direction: inside the time's
+                              // left-to-right text it ended up after the time in Arabic
+                              if (stay != null && total > 0 && stage == null) ...[
+                                Text(' · ', style: theme.typography.caption.copyWith(color: c.foreground.withValues(alpha: 0.7))),
+                                EverySecond(
+                                  builder: (context) => Text(
+                                    stay.formattedDuration,
+                                    textDirection: TextDirection.ltr,
+                                    style: theme.typography.caption.copyWith(
+                                      color: c.foreground.withValues(alpha: 0.7),
+                                      fontFeatures: NinjaTypography.tabular,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        if (total > 0)
+                          RollingNumber(
+                            money(total),
+                            value: total,
+                            style: context.localeText(theme.typography.name.copyWith(fontWeight: FontWeight.w700, color: c.foreground)),
+                          )
+                        else if (stay != null)
+                          // Nothing on the bill yet: the room's time is the row's big line
+                          EverySecond(
+                            builder: (context) => Text(
+                              stay.formattedDuration,
+                              textDirection: TextDirection.ltr,
+                              style: theme.typography.name.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: c.foreground,
+                                fontFeatures: NinjaTypography.tabular,
                               ),
                             ),
-                            // With a bill to show, the room's time rides along the top line. The dot stands on its
-                            // own so it sits between the name and the time in either direction: inside the time's
-                            // left-to-right text it ended up after the time in Arabic
-                            if (stay != null && total > 0 && stage == null) ...[
-                              Text(' · ', style: theme.typography.caption.copyWith(color: c.foreground.withValues(alpha: 0.7))),
-                              EverySecond(
-                                builder: (context) => Text(
-                                  stay.formattedDuration,
-                                  textDirection: TextDirection.ltr,
-                                  style: theme.typography.caption.copyWith(color: c.foreground.withValues(alpha: 0.7), fontFeatures: NinjaTypography.tabular),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      if (total > 0)
-                        RollingNumber(
-                          money(total),
-                          value: total,
-                          style: context.localeText(theme.typography.name.copyWith(fontWeight: FontWeight.w700, color: c.foreground)),
-                        )
-                      else if (stay != null)
-                        // Nothing on the bill yet: the room's time is the row's big line
-                        EverySecond(
-                          builder: (context) => Text(
-                            stay.formattedDuration,
-                            textDirection: TextDirection.ltr,
-                            style: theme.typography.name.copyWith(fontWeight: FontWeight.w700, color: c.foreground, fontFeatures: NinjaTypography.tabular),
+                          )
+                        else
+                          Text(
+                            place,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.localeText(theme.typography.name.copyWith(fontWeight: FontWeight.w700, color: c.foreground)),
                           ),
-                        )
-                      else
-                        Text(
-                          place,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.localeText(theme.typography.name.copyWith(fontWeight: FontWeight.w700, color: c.foreground)),
-                        ),
                       ],
                     ],
                   ),
@@ -306,19 +355,21 @@ class DockBill extends ConsumerWidget {
                     height: 40,
                     padding: EdgeInsetsDirectional.only(start: riderPhone != null ? 12 : 16, end: lit ? 16 : 12),
                     // The next thing to do, lit: the way to pay, the rider's number, the waiter
-                    decoration: ShapeDecoration(color: lit ? c.foreground : c.foreground.withValues(alpha: 0.12), shape: const StadiumBorder()),
+                    decoration: ShapeDecoration(
+                      color: lit ? c.foreground : c.foreground.withValues(alpha: 0.12),
+                      shape: const StadiumBorder(),
+                    ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        if (riderPhone != null) ...[
-                          Icon(LucideIcons.phone, size: 16, color: c.background),
-                          const SizedBox(width: 4),
-                        ],
-                        Text(label, style: context.localeText(theme.typography.note.copyWith(fontWeight: FontWeight.w600, color: lit ? c.background : c.foreground))),
-                        if (!lit) ...[
-                          const SizedBox(width: 4),
-                          Icon(LucideIcons.chevronUp, size: 16, color: c.foreground),
-                        ],
+                        if (riderPhone != null) ...[Icon(LucideIcons.phone, size: 16, color: c.background), const SizedBox(width: 4)],
+                        Text(
+                          label,
+                          style: context.localeText(
+                            theme.typography.note.copyWith(fontWeight: FontWeight.w600, color: lit ? c.background : c.foreground),
+                          ),
+                        ),
+                        if (!lit) ...[const SizedBox(width: 4), Icon(LucideIcons.chevronUp, size: 16, color: c.foreground)],
                       ],
                     ),
                   ),
@@ -331,3 +382,15 @@ class DockBill extends ConsumerWidget {
     );
   }
 }
+
+/// The icon for where an order has got to
+IconData stageIcon(OrderStage stage) => switch (stage) {
+  OrderStage.awaitingPayment => LucideIcons.creditCard,
+  OrderStage.sent => LucideIcons.send,
+  OrderStage.confirmed => LucideIcons.check,
+  // A delivery on its way to the door: being made, then with its rider, then there
+  OrderStage.preparing => LucideIcons.chefHat,
+  OrderStage.onTheWay => LucideIcons.bike,
+  OrderStage.delivered => LucideIcons.house,
+  OrderStage.notDelivered || OrderStage.cancelled => LucideIcons.x,
+};

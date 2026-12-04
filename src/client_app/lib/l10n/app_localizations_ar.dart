@@ -2025,7 +2025,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get promoBookNow => 'احجز دلوقتي';
 
   @override
-  String get promoShowAgain => 'شوف العرض';
+  String get promoOffers => 'العروض';
 
   @override
   String get billShowDetails => 'اعرض التفاصيل';
@@ -3840,7 +3840,7 @@ class AppLocalizationsAr001 extends AppLocalizationsAr {
   String get promoBookNow => 'احجز الآن';
 
   @override
-  String get promoShowAgain => 'اعرض العرض';
+  String get promoOffers => 'العروض';
 
   @override
   String get billShowDetails => 'عرض التفاصيل';

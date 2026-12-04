@@ -2034,7 +2034,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get promoBookNow => 'Book now';
 
   @override
-  String get promoShowAgain => 'See what\'s on';
+  String get promoOffers => 'Offers';
 
   @override
   String get billShowDetails => 'Show details';

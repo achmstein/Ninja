@@ -143,7 +143,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> with TickerProviderStat
     cueOnScreen.addListener(_onHints);
     itemOpen.addListener(_onHints);
     pendingCategory.addListener(_turnToCategory);
-    ref.listenManual(livePromotionProvider, (_, next) => _offerPromotion(next.value), fireImmediately: true);
+    ref.listenManual(livePromotionsProvider, (_, next) => _offerPromotions(next.value ?? const []), fireImmediately: true);
   }
 
   @override
@@ -253,19 +253,21 @@ class _MenuScreenState extends ConsumerState<MenuScreen> with TickerProviderStat
     }
   }
 
-  /// The promotion running at the branch: shown once on its own as the menu settles, with nothing open
-  /// over it and no cue on screen; after that its chip in the top bar opens it again
+  /// The promotions running at the branch: their deck opens once on its own as the menu settles while any
+  /// is new to this device, with nothing open over it and no cue on screen; after that the gift in the top
+  /// bar opens it again. Opening it marks every one in it seen
   Timer? _promoTimer;
-  void _offerPromotion(Promotion? promotion) {
+  void _offerPromotions(List<Promotion> promotions) {
     _promoTimer?.cancel();
-    if (promotion == null || ref.read(seenPromotionsProvider).contains(promotion.seenKey)) return;
+    if (!anyUnseen(promotions, ref.read(seenPromotionsProvider))) return;
     _promoTimer = Timer(const Duration(milliseconds: 900), () {
       // Seen asked again now: the device's list comes in from storage a moment after a launch
-      if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true) || ref.read(seenPromotionsProvider).contains(promotion.seenKey)) return;
+      final seen = ref.read(seenPromotionsProvider);
+      if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true) || !anyUnseen(promotions, seen)) return;
       // Something open over the menu: asked again a moment later
-      if (itemOpen.value || ref.read(orderOpenProvider) || cueOnScreen.value != null) return _offerPromotion(promotion);
-      ref.read(seenPromotionsProvider.notifier).see(promotion);
-      showPromotion(context, promotion);
+      if (itemOpen.value || ref.read(orderOpenProvider) || cueOnScreen.value != null) return _offerPromotions(promotions);
+      // It opens on the first one not seen yet
+      showPromotions(context, promotions, start: promotions.indexWhere((p) => !seen.contains(p.seenKey)));
     });
   }
 
@@ -291,5 +293,4 @@ class _MenuScreenState extends ConsumerState<MenuScreen> with TickerProviderStat
 
   @override
   Widget build(BuildContext context) => _screen(context);
-
 }

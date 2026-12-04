@@ -3621,11 +3621,11 @@ abstract class AppLocalizations {
   /// **'Book now'**
   String get promoBookNow;
 
-  /// No description provided for @promoShowAgain.
+  /// No description provided for @promoOffers.
   ///
   /// In en, this message translates to:
-  /// **'See what\'s on'**
-  String get promoShowAgain;
+  /// **'Offers'**
+  String get promoOffers;
 
   /// No description provided for @billShowDetails.
   ///

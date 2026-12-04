@@ -75,10 +75,7 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> with TickerProvider
     // Driven by the session appearing rather than by the join button, so it
     // also covers a session a cashier starts for a walk-in.
     ref.listenManual(myStaysProvider, (_, next) {
-      final inRoom = next.whenOrNull(
-            data: (sessions) => sessions.any((s) => s.status == StayStatus.running),
-          ) ??
-          false;
+      final inRoom = next.whenOrNull(data: (sessions) => sessions.any((s) => s.status == StayStatus.running)) ?? false;
       if (inRoom && ref.read(currentPlaceProvider) != null) {
         ref.read(currentPlaceProvider.notifier).clear();
       }
@@ -112,10 +109,10 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> with TickerProvider
 
     trayFlights.addListener(_onFlights);
 
-    // The promotion asked again now and then and on coming back to the app, so one switched off goes without a
+    // The promotions asked again now and then and on coming back to the app, so one switched off goes without a
     // restart. Kept here, with the frame, so it stops with it
-    _promotionAgain = Timer.periodic(promotionFresh, (_) => ref.invalidate(livePromotionProvider));
-    _lifecycle = AppLifecycleListener(onResume: () => ref.invalidate(livePromotionProvider));
+    _promotionAgain = Timer.periodic(promotionFresh, (_) => ref.invalidate(livePromotionsProvider));
+    _lifecycle = AppLifecycleListener(onResume: () => ref.invalidate(livePromotionsProvider));
 
     // The order opened: what it will be checked against is fresh (points earned since, no stale error)
     _tray.addListener(() {
@@ -163,5 +160,4 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> with TickerProvider
 
   @override
   Widget build(BuildContext context) => _screen(context);
-
 }
