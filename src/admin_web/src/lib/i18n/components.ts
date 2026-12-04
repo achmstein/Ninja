@@ -24,6 +24,8 @@ export const componentsMessages = {
   logoMadeForLight: { en: 'Darkened to read on light', ar: 'تم تغميقه ليظهر على الفاتح' },
   logoMadeForDark: { en: 'Lightened to read on dark', ar: 'تم تفتيحه ليظهر على الداكن' },
   logoLostOnDark: { en: 'Hard to see: set a dark mode logo', ar: 'صعب الرؤية: أضف شعارًا للوضع الداكن' },
+  logoHardToSee: { en: 'Hard to see here', ar: 'صعب الرؤية هنا' },
+  logoKeepColours: { en: "Keep the logo's own colours", ar: 'الاحتفاظ بألوان الشعار الأصلية' },
   logoFillDark: {
     en: 'Also use the version made for dark mode as the dark mode logo',
     ar: 'استخدم النسخة المجهزة للوضع الداكن كشعار للوضع الداكن أيضًا',

@@ -43,6 +43,8 @@ export const componentsMessages = {
   logoMadeForLight: 'Darkened to read on light',
   logoMadeForDark: 'Lightened to read on dark',
   logoLostOnDark: 'Hard to see: set a dark mode logo',
+  logoHardToSee: 'Hard to see here',
+  logoKeepColours: "Keep the logo's own colours",
   logoFillDark: 'Also use the version made for dark mode as the dark mode logo',
   swatches: 'From the logo',
   eyedropper: 'Pick from the screen',

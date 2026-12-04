@@ -38,14 +38,18 @@ type Pending = {
   logo: CleanedLogo
   choice: Choice
   fillDark: boolean
+  /** The logo saved in its own colours, not the version made to read on the slot's surface */
+  keepColours: boolean
 }
 
 /**
  * What a choice puts in its slot and, for a light slot, what it can put in the dark one: a logo the slot's
  * own surface would swallow is the version made for it; a dark logo offers the version made for the dark
- * surface, and a white mark (made into a dark one for the light slot) offers itself as it was.
+ * surface, and a white mark (made into a dark one for the light slot) offers itself as it was. Kept in its
+ * own colours, the logo goes in as chosen and the dark slot is left to fall back to it.
  */
-function plan(slot: ImageSlot, choice: LogoChoice): { own: LogoImage; dark: LogoImage | null } {
+function plan(slot: ImageSlot, choice: LogoChoice, keepColours = false): { own: LogoImage; dark: LogoImage | null } {
+  if (keepColours) return { own: choice, dark: null }
   if (slot.endsWith('-dark')) return { own: choice.onDark ?? choice, dark: null }
   return {
     own: choice.onLight ?? choice,
@@ -100,6 +104,7 @@ export function useLogoCleanup({ onUse, hasImage }: Options): {
       logo,
       choice,
       fillDark: Boolean(dark && darkSlot && !hasImage?.(darkSlot)),
+      keepColours: false,
     })
   }
 
@@ -110,7 +115,7 @@ export function useLogoCleanup({ onUse, hasImage }: Options): {
 
   const confirm = () => {
     if (!pending) return
-    const { own, dark } = plan(pending.slot, pending.logo[pending.choice] ?? pending.logo.original)
+    const { own, dark } = plan(pending.slot, pending.logo[pending.choice] ?? pending.logo.original, pending.keepColours)
     const darkSlot = DARK_OF[pending.slot]
     onUse([
       { slot: pending.slot, file: own.file },
@@ -126,16 +131,21 @@ export function useLogoCleanup({ onUse, hasImage }: Options): {
       })
     : []
   const chosen = pending ? (pending.logo[pending.choice] ?? pending.logo.original) : null
-  const result = pending && chosen ? plan(pending.slot, chosen) : null
+  const result = pending && chosen ? plan(pending.slot, chosen, pending.keepColours) : null
   const darkSlotOnly = pending?.slot.endsWith('-dark') ?? false
+  // The version made for the slot's own surface, when its colours were changed to read there
+  const recoloured = chosen ? (darkSlotOnly ? chosen.onDark : chosen.onLight) : null
 
   // What the dark surface shows: a dark slot its own logo; a light slot's logo the dark one it fills, or
   // itself when the dark slot is left alone (the apps fall back to it), with a word when that loses it
   const darkNote = (): string | undefined => {
     if (!pending || !chosen || !result) return undefined
-    if (darkSlotOnly) return result.own !== chosen ? t('logoMadeForDark') : undefined
+    if (darkSlotOnly) {
+      if (pending.keepColours) return chosen.onDark ? t('logoHardToSee') : undefined
+      return result.own !== chosen ? t('logoMadeForDark') : undefined
+    }
     if (pending.fillDark && result.dark) return t('logoMadeForDark')
-    return result.dark ? t('logoLostOnDark') : undefined
+    return result.dark || (pending.keepColours && chosen.onDark) ? t('logoLostOnDark') : undefined
   }
 
   const dialog = (
@@ -172,16 +182,24 @@ export function useLogoCleanup({ onUse, hasImage }: Options): {
               <div className={cn('grid gap-3', !darkSlotOnly && 'sm:grid-cols-2')}>
                 {!darkSlotOnly && (
                   <SurfaceTile
-                    key={`light-${pending.choice}`}
+                    key={`light-${pending.choice}-${pending.keepColours}`}
                     label={t('logoOnLight')}
                     surface={LIGHT}
                     before={chosen.url}
                     after={result.own.url}
-                    note={result.own !== chosen ? t('logoMadeForLight') : undefined}
+                    note={
+                      pending.keepColours
+                        ? chosen.onLight
+                          ? t('logoHardToSee')
+                          : undefined
+                        : result.own !== chosen
+                          ? t('logoMadeForLight')
+                          : undefined
+                    }
                   />
                 )}
                 <SurfaceTile
-                  key={`dark-${pending.choice}-${pending.fillDark}`}
+                  key={`dark-${pending.choice}-${pending.fillDark}-${pending.keepColours}`}
                   label={t('logoOnDark')}
                   surface={DARK}
                   before={darkSlotOnly ? chosen.url : result.own.url}
@@ -191,6 +209,18 @@ export function useLogoCleanup({ onUse, hasImage }: Options): {
                   note={darkNote()}
                 />
               </div>
+              {recoloured && (
+                <div className='flex items-start gap-2 pt-1'>
+                  <Checkbox
+                    id='logo-keep-colours'
+                    checked={pending.keepColours}
+                    onCheckedChange={(checked) => setPending({ ...pending, keepColours: checked === true })}
+                  />
+                  <Label htmlFor='logo-keep-colours' className='leading-snug font-normal'>
+                    {t('logoKeepColours')}
+                  </Label>
+                </div>
+              )}
               {result.dark && DARK_OF[pending.slot] && (
                 <div className='flex items-start gap-2 pt-1'>
                   <Checkbox
