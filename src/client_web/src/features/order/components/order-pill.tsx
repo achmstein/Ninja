@@ -147,18 +147,21 @@ export function OrderPill() {
     queryKey: partOf(getOrderQueryKey({ path: { orderId: orderNumber ?? 0 } }), 'deliveryLive'),
     queryFn: () => getDeliveryLive(orderNumber!),
     enabled: onItsWay,
-    refetchInterval: onItsWay ? 30_000 : false,
+    // On the way it moves, as the rider app reports where it is: read it more often then
+    refetchInterval: onItsWay ? (stage === 'onTheWay' ? 15_000 : 30_000) : false,
   })
   const live = onItsWay ? liveQuery.data : null
   const minutes = live?.etaMinutes != null && live.etaMinutes > 0 ? live.etaMinutes : null
   const riderName = live?.riderName ?? (onItsWay ? order?.delivery?.riderName : null) ?? null
   const riderPhone = stage === 'onTheWay' ? (live?.riderPhone ?? null) : null
+  const progress = stage === 'onTheWay' && live?.progress != null ? Math.min(1, Math.max(0, live.progress / 100)) : null
+  const nearby = stage === 'onTheWay' && live?.nearby === true
 
   // The dock shows the order while it is followed (components/ninja/dock-bill.tsx)
   useEffect(() => {
-    if (visible) useLiveOrder.setState({ stage, orderNumber, minutes, riderName, riderPhone })
+    if (visible) useLiveOrder.setState({ stage, orderNumber, minutes, riderName, riderPhone, progress, nearby })
     else clearLiveOrder()
-  }, [visible, stage, orderNumber, minutes, riderName, riderPhone])
+  }, [visible, stage, orderNumber, minutes, riderName, riderPhone, progress, nearby])
   useEffect(() => clearLiveOrder, [])
 
   // What is worth interrupting for (turned down) the island says out loud, opened with the order's

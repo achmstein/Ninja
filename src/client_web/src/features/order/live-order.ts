@@ -12,9 +12,21 @@ export type LiveOrder = {
   /** Who is bringing a delivery, and their number while they are */
   riderName: string | null
   riderPhone: string | null
+  /** How much of the way the rider has covered, 0 to 1, from where the rider app says they are; null when it cannot be said */
+  progress: number | null
+  /** The rider has been near the door */
+  nearby: boolean
 }
 
-const NONE: LiveOrder = { stage: null, orderNumber: null, minutes: null, riderName: null, riderPhone: null }
+const NONE: LiveOrder = {
+  stage: null,
+  orderNumber: null,
+  minutes: null,
+  riderName: null,
+  riderPhone: null,
+  progress: null,
+  nearby: false,
+}
 
 /**
  * The order the customer is following (components/order-pill.tsx works it
@@ -44,6 +56,8 @@ export function useDockOrder(): LiveOrder {
     minutes: PREVIEW_MINUTES[preview.stage] ?? null,
     riderName: preview.stage === 'onTheWay' ? 'Karim' : null,
     riderPhone: preview.stage === 'onTheWay' ? '01000000000' : null,
+    progress: preview.stage === 'onTheWay' ? 0.6 : null,
+    nearby: false,
   }
 }
 
@@ -53,6 +67,9 @@ export type DeliveryLive = {
   riderName?: string | null
   riderPhone?: string | null
   etaMinutes?: number | null
+  /** 0 to 100, the share of the way covered, while on the way */
+  progress?: number | null
+  nearby?: boolean
 }
 
 export async function getDeliveryLive(orderId: number): Promise<DeliveryLive | null> {

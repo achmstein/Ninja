@@ -117,7 +117,7 @@ export function DockBill({ live, trayEmpty, className }: { live: LiveBills; tray
   // states is looked at without placing one
   const preview = useDockPreview()
   const previewed = preview.on && preview.stage != null
-  const { stage, orderNumber, minutes, riderName, riderPhone } = useDockOrder()
+  const { stage, orderNumber, minutes, riderName, riderPhone, progress, nearby } = useDockOrder()
   const navigate = useNavigate()
   // Waiting for its payment ahead: the row is the way to pay it, not the bill
   const toPay = stage === 'awaitingPayment' && orderNumber != null
@@ -204,7 +204,14 @@ export function DockBill({ live, trayEmpty, className }: { live: LiveBills; tray
 
   // The row's icon as a live status: what it means, how it acts, how far along the order is
   const liveStatus: LiveStatus = stage
-    ? { key: stage, glyph: <StageGlyph stage={stage} />, ...STAGE_LIFE[stage] }
+    ? {
+        // The rider coming near the door is news of its own: the icon greets it as a new status
+        key: nearby ? `${stage}-near` : stage,
+        glyph: <StageGlyph stage={stage} />,
+        ...STAGE_LIFE[stage],
+        // On the way, the ring follows the rider: the last stretch of the journey, as far as they have come
+        ...(stage === 'onTheWay' && progress != null ? { progress: 0.55 + 0.45 * progress } : {}),
+      }
     : asking
       ? { key: 'asking', glyph: <BellRing />, tone: 'wait', act: 'ring' }
       : {
