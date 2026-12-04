@@ -431,6 +431,8 @@ export type KitchenOrder = {
 };
 
 export type KitchenOrderItem = {
+    productId?: null | number | string;
+    optionIds?: null | Array<number | string>;
     productName?: LocalizedText;
     units?: number | string;
     customizationsDescription?: null | LocalizedText;

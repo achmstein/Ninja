@@ -1,23 +1,32 @@
+import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { Gift, X } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import { type PromotionDto } from '@ninja/api/catalog'
+import { type CatalogItemDto, type PromotionDto } from '@ninja/api/catalog'
 import { useBranchStore } from '@/stores/branch-store'
-import { useLocalized, useT } from '@/lib/i18n'
+import { useLanguage, useLocalized, usePrice, useT } from '@/lib/i18n'
 import { pillAction } from '@/components/ui/ninja-sheet'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
-import { promotionPictureUrl } from '@/features/menu/public'
-import { getLivePromotionOptions } from '../api/queries'
+import { isOnOffer, promotionPictureUrl } from '@/features/menu/public'
+import { getLivePromotionOptions, getLivePromotionsOptions } from '../api/queries'
 
 /** How many promotions the device remembers having shown: older ones are long over */
 const KEEP_SEEN = 30
+/** How long each promotion stays in the deck before the next, ms */
+const STEP_MS = 5000
 
 /** The promotions this device has been shown, by their id and picture: a new picture is a new promotion seen afresh */
-const useSeen = create<{ seen: string[]; see: (key: string) => void }>()(
+const useSeen = create<{ seen: string[]; see: (keys: string[]) => void }>()(
   persist(
     (set) => ({
       seen: [],
-      see: (key) => set((s) => (s.seen.includes(key) ? s : { seen: [...s.seen, key].slice(-KEEP_SEEN) })),
+      see: (keys) =>
+        set((s) => {
+          const fresh = keys.filter((k) => !s.seen.includes(k))
+          return fresh.length ? { seen: [...s.seen, ...fresh].slice(-KEEP_SEEN) } : s
+        }),
     }),
     // Where storage is blocked (a private window) the access throws and the store keeps to memory
     { name: 'ninja-promotions-seen', storage: createJSONStorage(() => window.localStorage) }
@@ -25,47 +34,116 @@ const useSeen = create<{ seen: string[]; see: (key: string) => void }>()(
 )
 
 const keyOf = (p: PromotionDto) => `${p.id}:${p.pictureUri ?? ''}`
+const isPromotion = (p: unknown): p is PromotionDto => p != null && typeof p === 'object' && 'id' in p
 
 /**
- * The promotion running now at the customer's branch, if any, and whether
- * this device has been shown it yet. Asked again every couple of minutes and
- * on coming back to the tab: one may start (or end) while the app is open.
+ * Every promotion running now at the customer's branch, newest first, and
+ * whether any of them this device has not been shown yet. Asked again every
+ * couple of minutes and on coming back to the tab: one may start (or end)
+ * while the app is open. A server from before the list answers only the one
+ * newest, which stands alone then.
  */
-export function useLivePromotion(): { promotion: PromotionDto | null; seen: boolean; markSeen: () => void } {
+export function useLivePromotions(): { promotions: PromotionDto[]; unseen: boolean; markSeen: () => void } {
   const branchId = useBranchStore((s) => s.branchId)
-  const { data } = useQuery({
-    ...getLivePromotionOptions({ query: { branchId } }),
-    staleTime: 2 * 60_000,
-    refetchInterval: 2 * 60_000,
-    // Back on the tab, asked again: one switched off meanwhile goes without a reload
-    refetchOnWindowFocus: true,
-  })
-  // No content when none runs: whatever came back that is not a promotion is none
-  const promotion = data && typeof data === 'object' && 'id' in data ? (data as PromotionDto) : null
-  const seen = useSeen((s) => (promotion ? s.seen.includes(keyOf(promotion)) : true))
+  const refresh = { staleTime: 2 * 60_000, refetchInterval: 2 * 60_000, refetchOnWindowFocus: true } as const
+  const all = useQuery({ ...getLivePromotionsOptions({ query: { branchId } }), ...refresh, retry: false })
+  const one = useQuery({ ...getLivePromotionOptions({ query: { branchId } }), ...refresh, enabled: all.isError })
+  const promotions = all.isError
+    ? isPromotion(one.data)
+      ? [one.data]
+      : []
+    : Array.isArray(all.data)
+      ? all.data.filter(isPromotion)
+      : []
+  const unseen = useSeen((s) => promotions.some((p) => !s.seen.includes(keyOf(p))))
   const see = useSeen((s) => s.see)
-  return { promotion, seen, markSeen: () => promotion && see(keyOf(promotion)) }
+  return { promotions, unseen, markSeen: () => see(promotions.map(keyOf)) }
 }
 
 /**
- * The promotion as a sheet out of the dock: its picture, the way the
- * business designed it, and the one button it has (to an item, a category or
- * booking). The headline is its title for a screen reader: it is drawn in
- * the picture.
+ * The promotions as a sheet out of the dock: a deck, one at a time, each
+ * picture whole and big over its own colours blurred (a wide banner is not
+ * cut down to a slice), what it is and what it costs under it, and the one
+ * button for the promotion on screen. With more than one, a bar each along
+ * the top fills as it shows and the deck moves on; a swipe or a tap on
+ * either half steps it, a held press stops it.
  */
 export function PromoPopup({
-  promotion,
+  promotions,
   open,
   onOpenChange,
   onGo,
+  itemOf,
 }: {
-  promotion: PromotionDto
+  promotions: PromotionDto[]
   open: boolean
   onOpenChange: (open: boolean) => void
+  onGo: (promotion: PromotionDto) => void
+  /** The menu's item a promotion opens, for its words and price */
+  itemOf: (id: number) => CatalogItemDto | undefined
+}) {
+  const t = useT()
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent className='gap-0 px-3 pb-3'>
+        <SheetTitle className='sr-only'>{t('promoShowAgain')}</SheetTitle>
+        <button
+          type='button'
+          onClick={() => onOpenChange(false)}
+          aria-label={t('close')}
+          className='bg-foreground/10 absolute end-3 top-3 z-10 grid size-9 place-items-center rounded-full'
+        >
+          <X className='size-4' />
+        </button>
+        {open && promotions.length > 0 && (
+          <Deck
+            promotions={promotions}
+            itemOf={itemOf}
+            onGo={(promotion) => {
+              onOpenChange(false)
+              onGo(promotion)
+            }}
+          />
+        )}
+      </SheetContent>
+    </Sheet>
+  )
+}
+
+function Deck({
+  promotions,
+  itemOf,
+  onGo,
+}: {
+  promotions: PromotionDto[]
+  itemOf: (id: number) => CatalogItemDto | undefined
   onGo: (promotion: PromotionDto) => void
 }) {
   const t = useT()
   const localized = useLocalized()
+  const price = usePrice()
+  const rtl = useLanguage((s) => s.language) === 'ar'
+  const reduced = useReducedMotion()
+  const [index, setIndex] = useState(0)
+  const [held, setHeld] = useState(false)
+  const many = promotions.length > 1
+  const at = Math.min(index, promotions.length - 1)
+  const promotion = promotions[at]
+  const go = (next: number) => setIndex((next + promotions.length) % promotions.length)
+  const goRef = useRef(go)
+  useEffect(() => {
+    goRef.current = go
+  })
+  // The deck moves on by itself, unless held or there is only the one
+  useEffect(() => {
+    if (!many || held) return
+    const id = window.setTimeout(() => goRef.current(at + 1), STEP_MS)
+    return () => window.clearTimeout(id)
+  }, [at, held, many])
+  const downX = useRef(0)
+
+  const item = promotion.link === 'Item' && promotion.linkId != null ? itemOf(Number(promotion.linkId)) : undefined
+  const onOffer = item ? isOnOffer(item) : false
   const action =
     promotion.link === 'Item'
       ? t('promoOrderNow')
@@ -74,46 +152,132 @@ export function PromoPopup({
         : promotion.link === 'Book'
           ? t('promoBookNow')
           : null
+  const picture = promotion.pictureUri ? promotionPictureUrl(promotion, 1280) : null
+
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className='gap-4 px-3 pb-3'>
-        <SheetTitle className='sr-only'>{localized(promotion.headline)}</SheetTitle>
-        {promotion.pictureUri && (
-          <img
-            src={promotionPictureUrl(promotion, 1280)}
-            alt=''
-            className='aspect-[4/5] max-h-[62svh] w-full rounded-[1.4rem] object-cover'
-          />
-        )}
-        {action && (
-          <button
-            type='button'
-            className={pillAction}
-            onClick={() => {
-              onOpenChange(false)
-              onGo(promotion)
-            }}
+    <div className='flex flex-col gap-3 pt-1'>
+      {many && (
+        // One bar per promotion: those shown full, this one filling
+        <div className='flex gap-1 pe-11' dir={rtl ? 'rtl' : 'ltr'}>
+          {promotions.map((p, i) => (
+            <span key={p.id} className='bg-foreground/15 h-1 flex-1 overflow-hidden rounded-full'>
+              {i < at ? (
+                <span className='bg-foreground block h-full w-full' />
+              ) : i === at ? (
+                <motion.span
+                  key={`${at}-${held}`}
+                  className='bg-foreground block h-full'
+                  initial={{ width: '0%' }}
+                  animate={held ? undefined : { width: '100%' }}
+                  transition={{ duration: STEP_MS / 1000, ease: 'linear' }}
+                />
+              ) : null}
+            </span>
+          ))}
+        </div>
+      )}
+
+      <div
+        className='relative aspect-[4/5] max-h-[64svh] w-full touch-pan-y overflow-hidden rounded-[1.4rem] bg-black select-none'
+        onPointerDown={(e) => {
+          downX.current = e.clientX
+          setHeld(true)
+        }}
+        onPointerCancel={() => setHeld(false)}
+        onPointerUp={(e) => {
+          setHeld(false)
+          if (!many) return
+          const dx = e.clientX - downX.current
+          // A swipe moves along the reading direction; a tap on the line's start half goes back
+          if (Math.abs(dx) > 40) {
+            go(at + (dx < 0 !== rtl ? 1 : -1))
+            return
+          }
+          const box = e.currentTarget.getBoundingClientRect()
+          const onRight = e.clientX > box.left + box.width / 2
+          go(at + (onRight === rtl ? -1 : 1))
+        }}
+      >
+        <AnimatePresence initial={false} mode='popLayout'>
+          <motion.div
+            key={promotion.id}
+            className='absolute inset-0'
+            initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 1.04 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.35 }}
           >
-            {action}
-          </button>
-        )}
-      </SheetContent>
-    </Sheet>
+            {picture && (
+              <>
+                {/* Its own colours, blurred, fill the frame; the picture sits whole on them */}
+                <img
+                  src={promotionPictureUrl(promotion, 320)}
+                  alt=''
+                  className='absolute inset-0 size-full scale-125 object-cover opacity-80 blur-2xl'
+                />
+                <img
+                  src={picture}
+                  alt=''
+                  draggable={false}
+                  className='absolute inset-x-0 top-[14%] max-h-[62%] w-full object-contain drop-shadow-2xl'
+                />
+              </>
+            )}
+            <div className='absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/75' />
+            {/* What it is and what it costs, in words, under the picture */}
+            <div className='absolute inset-x-0 bottom-0 flex flex-col gap-1 p-4 text-white'>
+              <span className='text-title font-bold'>{localized(promotion.headline)}</span>
+              {item && localized(item.description) && (
+                <span className='text-note line-clamp-2 opacity-85'>{localized(item.description)}</span>
+              )}
+              {item && (
+                <span className='mt-1 flex items-baseline gap-2 tabular-nums'>
+                  <span className='bg-primary text-primary-foreground rounded-full px-3 py-1 text-[17px] font-extrabold'>
+                    {price(onOffer ? item.offerPrice : item.price)}
+                  </span>
+                  {onOffer && <span className='text-note line-through opacity-70'>{price(item.price)}</span>}
+                </span>
+              )}
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      {action && (
+        <button type='button' className={pillAction} onClick={() => onGo(promotion)}>
+          {action}
+        </button>
+      )}
+    </div>
   )
 }
 
-/** The promotion kept in the top bar once it has been shown: its picture in a small circle, opening it again */
-export function PromoChip({ promotion, onOpen }: { promotion: PromotionDto; onOpen: () => void }) {
+/**
+ * The way back to the promotions in the top bar: a gift in the business's
+ * colour with how many are running, wobbling while any of them has not been
+ * shown on this device
+ */
+export function PromoChip({ count, fresh, onOpen }: { count: number; fresh: boolean; onOpen: () => void }) {
   const t = useT()
+  const reduced = useReducedMotion()
   return (
     <button
       type='button'
       onClick={onOpen}
       aria-label={t('promoShowAgain')}
-      className='ring-primary/70 ring-offset-background size-9 shrink-0 overflow-hidden rounded-full ring-2 ring-offset-2 transition-transform active:scale-95'
+      className='relative grid size-10 shrink-0 place-items-center rounded-full transition-transform active:scale-95'
     >
-      {promotion.pictureUri && (
-        <img src={promotionPictureUrl(promotion, 320)} alt='' className='size-full object-cover' />
+      <motion.span
+        className='bg-primary text-primary-foreground grid size-10 place-items-center rounded-full'
+        animate={fresh && !reduced ? { rotate: [0, -12, 10, -6, 0] } : { rotate: 0 }}
+        transition={fresh && !reduced ? { duration: 0.8, repeat: Infinity, repeatDelay: 1.6 } : { duration: 0.2 }}
+      >
+        <Gift className='size-5' />
+      </motion.span>
+      {count > 1 && (
+        <span className='bg-foreground text-background ring-background absolute -end-0.5 -top-0.5 grid size-5 place-items-center rounded-full text-[11px] font-bold tabular-nums ring-2'>
+          {count}
+        </span>
       )}
     </button>
   )

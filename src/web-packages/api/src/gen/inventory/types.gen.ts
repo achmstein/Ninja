@@ -32,6 +32,19 @@ export type ItemAdvice = {
     advice: LocalizedText;
 };
 
+export type KitchenRecipeLineView = {
+    stockItemId: number | string;
+    name: LocalizedText;
+    unit: string;
+    quantity: number | string;
+};
+
+export type KitchenRecipeView = {
+    catalogItemId: number | string;
+    units: number | string;
+    lines: Array<KitchenRecipeLineView>;
+};
+
 export type LocalizedText = {
     en?: null | string;
     ar?: null | string;
@@ -1422,3 +1435,66 @@ export type TrackByUnitResponses = {
 };
 
 export type TrackByUnitResponse = TrackByUnitResponses[keyof TrackByUnitResponses];
+
+export type GetKitchenRecipeItemsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/inventory/kitchen/recipes';
+};
+
+export type GetKitchenRecipeItemsErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type GetKitchenRecipeItemsResponses = {
+    /**
+     * OK
+     */
+    200: Array<number | string>;
+};
+
+export type GetKitchenRecipeItemsResponse = GetKitchenRecipeItemsResponses[keyof GetKitchenRecipeItemsResponses];
+
+export type GetKitchenRecipeData = {
+    body?: never;
+    path: {
+        catalogItemId: number;
+    };
+    query?: {
+        options?: string;
+        units?: number | string;
+    };
+    url: '/api/inventory/kitchen/recipes/{catalogItemId}';
+};
+
+export type GetKitchenRecipeErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type GetKitchenRecipeResponses = {
+    /**
+     * OK
+     */
+    200: KitchenRecipeView;
+};
+
+export type GetKitchenRecipeResponse = GetKitchenRecipeResponses[keyof GetKitchenRecipeResponses];

@@ -1038,6 +1038,27 @@ export type GetLivePromotionResponses = {
 
 export type GetLivePromotionResponse = GetLivePromotionResponses[keyof GetLivePromotionResponses];
 
+export type GetLivePromotionsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * The branch the customer is at
+         */
+        branchId?: number | string;
+    };
+    url: '/api/catalog/promotions/live/all';
+};
+
+export type GetLivePromotionsResponses = {
+    /**
+     * OK
+     */
+    200: Array<PromotionDto>;
+};
+
+export type GetLivePromotionsResponse = GetLivePromotionsResponses[keyof GetLivePromotionsResponses];
+
 export type GetPromotionPictureData = {
     body?: never;
     path: {

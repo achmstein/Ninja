@@ -57,6 +57,12 @@ public static class PromotionApi
             .WithDescription("The newest promotion switched on, with a picture, inside its dates, days and hours, at the branch (any branch when none is named). No content when none runs. The app shows it once to each customer, by its id and picture.")
             .WithTags("Promotions");
 
+        api.MapGet("/promotions/live/all", GetLivePromotions)
+            .WithName("GetLivePromotions")
+            .WithSummary("Every promotion running now at a branch")
+            .WithDescription("The promotions switched on, with a picture, inside their dates, days and hours, at the branch (any branch when none is named), the newest first. Empty when none runs. The app shows them as a deck the customer swipes through.")
+            .WithTags("Promotions");
+
         api.MapGet("/promotions/{id:int}/pic", GetPromotionPicture)
             .WithName("GetPromotionPicture")
             .WithSummary("A promotion's picture")
@@ -117,6 +123,22 @@ public static class PromotionApi
             .ToListAsync();
         var live = candidates.FirstOrDefault(p => p.IsLiveAt(branchId, DateTime.UtcNow, TenantClock.Now));
         return live is null ? TypedResults.NoContent() : TypedResults.Ok(live.ToDto(BaseUrl(http), true));
+    }
+
+    public static async Task<Ok<List<PromotionDto>>> GetLivePromotions(
+        CatalogContext context,
+        HttpContext http,
+        [Description("The branch the customer is at")] int? branchId = null)
+    {
+        var candidates = await context.Promotions.AsNoTracking()
+            .Where(p => p.IsActive && p.PictureFileName != null)
+            .OrderByDescending(p => p.UpdatedAt)
+            .ToListAsync();
+        var baseUrl = BaseUrl(http);
+        return TypedResults.Ok(candidates
+            .Where(p => p.IsLiveAt(branchId, DateTime.UtcNow, TenantClock.Now))
+            .Select(p => p.ToDto(baseUrl, true))
+            .ToList());
     }
 
     [ProducesResponseType<byte[]>(StatusCodes.Status200OK, "image/webp")]

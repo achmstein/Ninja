@@ -11,7 +11,7 @@ import { useTimeout } from '@/components/ninja/gestures/use-hint'
 import { DECK_COMPACT_TOP, DECK_TOP, TABS_H } from '@/components/ninja/shell/chrome'
 import { NinjaTopBar } from '@/components/ninja/shell/top-bar'
 import { NearestBranchPrimer } from '@/features/places/public'
-import { PromoChip, PromoPopup, useLivePromotion } from '@/features/promotions/public'
+import { PromoChip, PromoPopup, useLivePromotions } from '@/features/promotions/public'
 import { LiquidTabs } from './category-tabs'
 import type { HomeProps } from './data/use-menu'
 import { Deck, type DeckPosition } from './deck/deck'
@@ -122,11 +122,11 @@ export function MenuScreen({ menu }: HomeProps) {
   const loading = menu.isLoading && columns.length === 0
 
   const { onSuggest, openItem, onQuickAdd, addFromTune } = useMenuAdding({ store, target, reduced, canOrder })
-  // The promotion running at the branch: shown once on its own as the menu settles, with nothing open over
-  // it; after that its chip in the top bar opens it again
-  const live = useLivePromotion()
+  // The promotions running at the branch: shown once on their own as the menu settles, with nothing open
+  // over them, whenever one of them is new to this device; after that the gift in the top bar opens them again
+  const live = useLivePromotions()
   const [promoOpen, setPromoOpen] = useState(false)
-  const promoWaiting = live.promotion != null && !live.seen && !promoOpen
+  const promoWaiting = live.promotions.length > 0 && live.unseen && !promoOpen
   const promoBlocked = useStore(store, (s) => promoWaiting && (s.tuning != null || s.expanded))
   useTimeout(promoWaiting && !loading && columns.length > 0 && !promoBlocked, 900, () => {
     setPromoOpen(true)
@@ -303,9 +303,16 @@ export function MenuScreen({ menu }: HomeProps) {
             className='absolute inset-x-0 top-0'
             style={{ y: barY }}
             end={
-              live.promotion && (live.seen || promoOpen) ? (
+              live.promotions.length > 0 ? (
                 <span className='flex items-center gap-2'>
-                  <PromoChip promotion={live.promotion} onOpen={() => setPromoOpen(true)} />
+                  <PromoChip
+                    count={live.promotions.length}
+                    fresh={live.unseen && !promoOpen}
+                    onOpen={() => {
+                      setPromoOpen(true)
+                      live.markSeen()
+                    }}
+                  />
                   {!classic && <MenuSearch sections={menu.sections} onOpen={openItem} />}
                 </span>
               ) : classic ? undefined : (
@@ -371,8 +378,14 @@ export function MenuScreen({ menu }: HomeProps) {
       </div>
 
       <Flights store={store} />
-      {live.promotion && (
-        <PromoPopup promotion={live.promotion} open={promoOpen} onOpenChange={setPromoOpen} onGo={goPromotion} />
+      {live.promotions.length > 0 && (
+        <PromoPopup
+          promotions={live.promotions}
+          open={promoOpen}
+          onOpenChange={setPromoOpen}
+          onGo={goPromotion}
+          itemOf={(id) => byId.get(String(id))}
+        />
       )}
       <Announcer store={store} />
     </MotionConfig>
