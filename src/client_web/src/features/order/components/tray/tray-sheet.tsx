@@ -110,7 +110,8 @@ export function OrderSheet({
           ) : order.delivery.offered ? (
             <>
               <DeliveryChoice delivery={order.delivery} cloudKitchen={cloudKitchen} />
-              {order.block === 'table' && (
+              {/* The delivery's own card already asks a guest to sign in: not said twice */}
+              {order.block === 'table' && order.delivery.problem !== 'signIn' && (
                 <p className='opacity-80'>{t(cloudKitchen ? 'signInToOrderPickup' : 'scanTableToOrder')}</p>
               )}
               {!order.block && order.payAhead.offered && (

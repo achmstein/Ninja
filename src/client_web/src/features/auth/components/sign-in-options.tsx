@@ -135,17 +135,20 @@ export function SignInOptions({ onCard = false }: { onCard?: boolean }) {
  * or Apple side by side, or a new account. Whichever they choose, the tray
  * keeps its items through the round trip, so the order waits for them.
  */
-export function GuestSignInChoices() {
+export function GuestSignInChoices({ prompt = true }: { prompt?: boolean } = {}) {
   const t = useT()
   const { google, apple } = useSocial()
   const signIn = useSignIn()
   return (
     <div className='flex flex-col gap-2.5'>
-      <div className='text-muted-foreground text-caption flex items-center gap-3'>
-        <div className='bg-border h-px flex-1' />
-        {t('guestSignInPrompt')}
-        <div className='bg-border h-px flex-1' />
-      </div>
+      {/* Its own line saying why, unless the place it stands in already says it */}
+      {prompt && (
+        <div className='text-muted-foreground text-caption flex items-center gap-3'>
+          <div className='bg-border h-px flex-1' />
+          {t('guestSignInPrompt')}
+          <div className='bg-border h-px flex-1' />
+        </div>
+      )}
       {(google || apple) && (
         <div className={google && apple ? 'grid grid-cols-2 gap-2' : 'grid'}>
           {google && (

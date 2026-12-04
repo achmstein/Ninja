@@ -118,16 +118,15 @@ export function DeliveryChoice({ delivery, cloudKitchen }: { delivery: DeliveryS
       </div>
 
       {/* The branch brings orders to signed-in customers only: no address
-          for a guest to fill in, but the way to sign in, right here */}
+          for a guest to fill in, but the way to sign in, right here. One card, said once: its line is
+          why, so the choices under it do not say it again */}
       {delivery.problem === 'signIn' && (
-        <div className='bg-background/10 flex flex-col gap-3 rounded-2xl p-3' role='status'>
+        <div className='text-foreground bg-background flex flex-col gap-2.5 rounded-2xl p-3' role='status'>
           <span className='text-note flex items-center gap-2 font-semibold'>
             <LogIn className='size-4 shrink-0' />
             {t('deliveryNeedsAccount')}
           </span>
-          <div className='text-foreground bg-background rounded-xl p-3'>
-            <GuestSignInChoices />
-          </div>
+          <GuestSignInChoices prompt={false} />
         </div>
       )}
 
