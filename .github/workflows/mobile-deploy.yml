@@ -181,9 +181,12 @@ jobs:
       # uploads until its first bundle goes in by hand), so the signed bundle
       # is always there to download
       - name: Upload AAB artifact
+        # A copy kept for download from the run; never what holds the build back (the storage can be full)
+        continue-on-error: true
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 7
           if-no-files-found: ignore
           name: client-app-android-aab
           path: src/client_app/build/app/outputs/bundle/release/app-release.aab
@@ -197,8 +200,11 @@ jobs:
         run: flutter build apk --release --build-number="$CLIENT_BUILD_NUMBER" --build-name="$CLIENT_BUILD_NAME" --dart-define-from-file="../../tenants/$TENANT.json"
 
       - name: Upload APK artifact
+        # A copy kept for download from the run; never what holds the build back (the storage can be full)
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 7
           name: client-app-android-apk
           path: src/client_app/build/app/outputs/flutter-apk/app-release.apk
 
@@ -270,8 +276,11 @@ jobs:
           printf '{"version":"%s","build":%s,"date":"%s","sha256":"%s"}\n' "$version" "$BUILD_NUMBER" "$(date -u +%Y-%m-%d)" "$sha" > build/apps-publish/ninja-pos.json
 
       - name: Upload APK artifact
+        # A copy kept for download from the run; never what holds the build back (the storage can be full)
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 7
           name: pos-app-android-apk
           path: src/pos_app/build/apps-publish/*
 
@@ -353,8 +362,11 @@ jobs:
           printf '{"version":"%s","build":%s,"date":"%s","sha256":"%s"}\n' "$version" "$BUILD_NUMBER" "$(date -u +%Y-%m-%d)" "$sha" > build/apps-publish/ninja-kds.json
 
       - name: Upload APK artifact
+        # A copy kept for download from the run; never what holds the build back (the storage can be full)
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 7
           name: kds-app-android-apk
           path: src/kds_app/build/apps-publish/*
 
@@ -452,8 +464,11 @@ jobs:
           printf '{"version":"%s","build":%s,"date":"%s","sha256":"%s"}\n' "$version" "$BUILD_NUMBER" "$(date -u +%Y-%m-%d)" "$sha" > build/apps-publish/ninja-rider.json
 
       - name: Upload APK artifact
+        # A copy kept for download from the run; never what holds the build back (the storage can be full)
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 7
           name: rider-app-android-apk
           path: src/rider_app/build/apps-publish/*
 
@@ -632,9 +647,12 @@ jobs:
       # Kept even when the release stops after the build (App Review still has
       # the last one, or the app's page lacks something Apple asks for)
       - name: Upload IPA artifact
+        # A copy kept for download from the run; never what holds the build back (the storage can be full)
+        continue-on-error: true
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 7
           if-no-files-found: ignore
           name: client-app-ios-ipa
           path: src/client_app/build/ios/ipa/*.ipa
