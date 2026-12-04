@@ -21,7 +21,18 @@
  */
 import { ARABIC_FONTS, fontStylesheetUrl, knownFont, LATIN_FONTS } from './brand-fonts'
 import { presetOf, withStyleDefaults } from './brand-styles'
-import { clamp, contrastRatio, hexToOklch, oklch, oklchToHex, textOn, WHITE, type Oklch, type Scheme } from './oklch'
+import {
+  clamp,
+  contrastRatio,
+  hexToOklch,
+  oklch,
+  oklchToHex,
+  readableOn,
+  textOn,
+  WHITE,
+  type Oklch,
+  type Scheme,
+} from './oklch'
 
 const STYLE_ID = 'brand-theme'
 const FONT_LINK_ID = 'brand-font'
@@ -110,6 +121,7 @@ export type SchemeColors = Partial<
     | 'input'
     | 'primary'
     | 'primaryForeground'
+    | 'primaryText'
     | 'ring'
     | 'secondary'
     | 'secondaryForeground'
@@ -179,6 +191,9 @@ export function brandColors(input: BrandThemeInput | null | undefined): { light:
     dark.primary = d
     dark.primaryForeground = textOn(d)
     dark.ring = d
+    // Set as text on the page (an offer's price), the colour a shade that reads there
+    light.primaryText = readableOn(l, light.background ?? NEUTRAL.light.background)
+    dark.primaryText = readableOn(d, dark.background ?? NEUTRAL.dark.background)
   }
 
   const accent = seed(theme?.accent)
@@ -213,6 +228,7 @@ const VAR_OF: Record<keyof SchemeColors, string> = {
   input: '--input',
   primary: '--primary',
   primaryForeground: '--primary-foreground',
+  primaryText: '--primary-text',
   ring: '--ring',
   secondary: '--secondary',
   secondaryForeground: '--secondary-foreground',

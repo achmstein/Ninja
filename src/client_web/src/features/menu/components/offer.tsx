@@ -92,7 +92,7 @@ export function OfferPrice({
         className={cn(
           'font-bold',
           // The offer price in the business's colour; on a photo's shade, white as the rest of its text
-          tone === 'page' ? 'text-offer text-caption' : 'text-white'
+          tone === 'page' ? 'text-offer-text text-caption' : 'text-white'
         )}
       >
         {price(item.offerPrice)}

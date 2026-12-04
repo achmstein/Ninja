@@ -124,7 +124,7 @@ export const ZoomTile = memo(function ZoomTile({
       </div>
       <span className='text-caption mt-1.5 truncate font-semibold'>{localized(item.name)}</span>
       <span className='text-caption tabular-nums'>
-        <span className={cn(onOffer ? 'text-offer font-semibold' : 'text-muted-foreground')}>
+        <span className={cn(onOffer ? 'text-offer-text font-semibold' : 'text-muted-foreground')}>
           {price(onOffer ? item.offerPrice : item.price)}
         </span>
         {onOffer && <span className='text-muted-foreground ms-1.5 line-through'>{price(item.price)}</span>}

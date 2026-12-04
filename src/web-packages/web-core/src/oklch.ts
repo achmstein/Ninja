@@ -84,6 +84,21 @@ export const WHITE: Oklch = { l: 0.985, c: 0, h: 0 }
 /** Ink for a fill of this hue: near-black with a trace of it. */
 const inkOn = (h: number): Oklch => ({ l: 0.15, c: 0.02, h })
 
+/**
+ * The colour as text on a page: its own hue, darkened on a light page (lightened on a dark one) only as
+ * far as it takes to read there. A pale brand (a bright yellow) set as text on white is otherwise lost.
+ */
+export function readableOn(color: Oklch, page: Oklch, min = 4.5): Oklch {
+  const darken = page.l >= 0.5
+  let text = color
+  for (let i = 0; i < 100 && contrastRatio(text, page) < min; i++) {
+    const l = clamp(text.l + (darken ? -0.01 : 0.01), 0.05, 0.98)
+    if (l === text.l) break
+    text = { ...text, l }
+  }
+  return text
+}
+
 /** White or near-black, whichever contrasts more with the fill. */
 export function textOn(fill: Oklch): Oklch {
   const ink = inkOn(fill.h)

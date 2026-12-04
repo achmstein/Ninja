@@ -48,6 +48,8 @@
   --offer: var(--primary);
   --offer-to: var(--primary);
   --offer-foreground: var(--primary-foreground);
+  /* An offer's price as text on the page: the brand's colour in a shade that reads there (brand-theme.ts) */
+  --offer-text: var(--primary-text, var(--primary));
   --border: oklch(0.929 0.013 255.508);
   --input: oklch(0.929 0.013 255.508);
   --ring: oklch(0.704 0.04 256.788);
@@ -83,6 +85,8 @@
   --offer: var(--primary);
   --offer-to: var(--primary);
   --offer-foreground: var(--primary-foreground);
+  /* An offer's price as text on the page: the brand's colour in a shade that reads there (brand-theme.ts) */
+  --offer-text: var(--primary-text, var(--primary));
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.551 0.027 264.364);
@@ -150,6 +154,7 @@
   --color-offer: var(--offer);
   --color-offer-to: var(--offer-to);
   --color-offer-foreground: var(--offer-foreground);
+  --color-offer-text: var(--offer-text);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
