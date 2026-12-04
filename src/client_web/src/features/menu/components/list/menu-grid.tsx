@@ -115,16 +115,34 @@ export const MenuGrid = memo(function MenuGrid({
     jumping.current = true
     shown.current = jump!.index
     onSectionRef.current(jump!.index)
-    el.scrollTo({ top: Math.max(0, section.offsetTop - roomTop(el)), behavior: 'smooth' })
+    // Where the heading sits under the bar. The categories between here and there are drawn only as the
+    // scroll reaches them, at their real height rather than the size held for them, which moves the
+    // heading on: a long menu (forty crepes) would stop short with the category before still showing.
+    // So the scroll aims again whenever the heading moves, and lands exactly once it settles
+    const target = () =>
+      Math.min(Math.max(0, section.offsetTop - roomTop(el)), Math.max(0, el.scrollHeight - el.clientHeight))
+    let aim = target()
+    el.scrollTo({ top: aim, behavior: 'smooth' })
+    const reaim = () => {
+      const next = target()
+      if (Math.abs(next - aim) <= 1) return
+      aim = next
+      el.scrollTo({ top: aim, behavior: 'smooth' })
+    }
     const done = () => {
       if (!jumping.current) return
+      el.removeEventListener('scroll', reaim)
+      const final = target()
+      if (Math.abs(el.scrollTop - final) > 1) el.scrollTo({ top: final, behavior: 'auto' })
       jumping.current = false
       spyRef.current()
     }
+    el.addEventListener('scroll', reaim, { passive: true })
     // Let go once the scroll settles (scrollend where there is one, a timer where there is not)
-    el.addEventListener('scrollend', done, { once: true })
-    const timer = window.setTimeout(done, 900)
+    el.addEventListener('scrollend', done)
+    const timer = window.setTimeout(done, 1200)
     return () => {
+      el.removeEventListener('scroll', reaim)
       el.removeEventListener('scrollend', done)
       window.clearTimeout(timer)
     }
