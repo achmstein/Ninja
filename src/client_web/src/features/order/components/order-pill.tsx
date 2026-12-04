@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
 import { Bike, Check, ChefHat, CreditCard, House, ReceiptText, Send, X } from 'lucide-react'
+import { useAuth } from 'react-oidc-context'
 import { type OrderSummary } from '@ninja/api/ordering'
 import { partOf } from '@ninja/web-core/query-keys'
 import { useBrandName } from '@/lib/brand'
@@ -67,6 +68,21 @@ const TYPES: Record<PillStage, IslandFace['type']> = {
   cancelled: 'error',
 }
 
+/** How far back an order still under way is picked up again when the app opens with nothing followed */
+const RESUME_WITHIN_MS = 2 * 60 * 60_000
+/** The stages an order is still under way in: the business has it, or it is being made or brought */
+const UNDERWAY: PillStage[] = ['sent', 'awaitingPayment', 'preparing', 'onTheWay']
+
+/** When the newest order still under way was placed (what following it starts from); null for none */
+function resumable(orders: readonly OrderSummary[]): number | null {
+  const newest = [...orders]
+    .filter((o) => UNDERWAY.includes(stageOf(o)))
+    .map((o) => Date.parse(o.date ?? ''))
+    .filter((t) => !Number.isNaN(t))
+    .sort((a, b) => b - a)[0]
+  return newest ?? null
+}
+
 /**
  * The order just placed, followed: which order it is and where it has got
  * to (Sent, Confirmed), for the dock to show quietly beside the bill
@@ -87,6 +103,24 @@ export function OrderPill() {
   const navigate = useNavigate()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const [now, setNow] = useState(() => Date.now())
+
+  // Opened again with nothing followed (the app was closed, or the phone dropped the tab while the order was
+  // made), a signed-in customer's order still under way is picked up again, so the dock goes on to say the
+  // rider has set off rather than nothing at all. Asked once as the app opens
+  const auth = useAuth()
+  const resume = placedAt == null && !dismissed && auth.isAuthenticated
+  const recentQuery = useQuery({
+    ...getOrdersByUserOptions({
+      query: { pageIndex: 0, pageSize: 5, fromDate: new Date(now - RESUME_WITHIN_MS).toISOString() },
+    }),
+    enabled: resume,
+    staleTime: Infinity,
+  })
+  const underway = resume ? resumable(recentQuery.data?.items ?? []) : null
+  const follow = useOrderPill((s) => s.follow)
+  useEffect(() => {
+    if (underway != null) follow(underway)
+  }, [underway, follow])
 
   const following = placedAt != null && !dismissed
   const ordersQuery = useQuery({
