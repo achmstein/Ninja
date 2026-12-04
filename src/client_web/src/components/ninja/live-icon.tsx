@@ -3,9 +3,9 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { cn } from '@/lib/utils'
 
 /** What a status means, as its colour says it */
-export type LiveTone = 'quiet' | 'news' | 'good' | 'wait' | 'bad'
+type LiveTone = 'quiet' | 'news' | 'good' | 'wait' | 'bad'
 /** How the icon lives while the status lasts */
-export type LiveAct = 'none' | 'fly' | 'draw' | 'steam' | 'ride' | 'pop' | 'ring' | 'breathe' | 'shake'
+type LiveAct = 'none' | 'fly' | 'draw' | 'steam' | 'ride' | 'pop' | 'ring' | 'breathe' | 'shake'
 
 export type LiveStatus = {
   /** A new key is a new status: the icon greets it */
@@ -36,7 +36,7 @@ const RING: Record<LiveTone, string> = {
 }
 const SPARKS = ['#34d399', 'var(--primary)', '#fbbf24', '#f472b6', '#60a5fa', '#34d399', 'var(--primary)', '#fbbf24']
 /** The ring's room round the disc, px a side */
-export const LIVE_RING = 5
+const LIVE_RING = 5
 
 /**
  * A status as one round icon that greets a new status and keeps living while it lasts: the disc takes
