@@ -41,6 +41,8 @@ export const sharedMessages = {
   tenderChangedFrom: { en: 'Was {from} · changed by {name} · {time}', ar: 'كانت {from} · غيّرها {name} · {time}' },
   creditNote: { en: 'Credit note #{number}', ar: 'إشعار استرجاع #\u200F{number}' },
   refundedSoFar: { en: 'Refunded', ar: 'مسترجع' },
+  receiptShared: { en: 'Shared', ar: 'مشترك' },
+  receiptFor: { en: 'For {name}', ar: 'لـ {name}' },
   selectedLinesCount: {
     plural: 'count',
     en: { '=1': '1 selected', other: '{count} selected' },

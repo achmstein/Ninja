@@ -1,5 +1,6 @@
 import { ReceiptText } from 'lucide-react'
 import type { BillView, ReceiptView } from '@ninja/api/sales'
+import { byPerson } from '@ninja/web-core/by-person'
 import { useBranches } from '@/lib/branch'
 import { showPhone } from '@/lib/brand'
 import { useLanguage, useLocalized, usePrice, useT, type TranslationKey } from '@/lib/i18n'
@@ -59,6 +60,8 @@ function Receipt({ receipt }: { receipt: ReceiptView }) {
   const change = Number(receipt.changeGiven)
   const refunded = Number(receipt.refundedTotal)
   const hasBreakdown = discount > 0 || service > 0 || vat > 0
+  // Whose it is, said once: one person under the head, several as headings over their own lines
+  const people = byPerson(receipt.lines)
 
   const row = 'flex items-baseline justify-between gap-2 tabular-nums'
   // The dashed rule a thermal printer draws between the receipt's parts
@@ -87,26 +90,34 @@ function Receipt({ receipt }: { receipt: ReceiptView }) {
           })}
         </div>
         {localized(receipt.locationName) && <div className='text-[11px]'>{localized(receipt.locationName)}</div>}
+        {people.single && <div className='text-[12px] font-semibold'>{t('receiptFor', { name: people.single })}</div>}
       </div>
 
       {rule}
 
-      <div className='flex flex-col gap-1.5'>
-        {receipt.lines.map((line, i) => (
-          <div key={i}>
-            <div className={row}>
-              <span>{localized(line.description)}</span>
-              <span className='shrink-0'>{price(Number(line.total))}</span>
+      {(people.groups ?? [{ name: null, lines: receipt.lines, total: 0 }]).map((group, g) => (
+        <div key={g} className='flex flex-col gap-1.5'>
+          {people.groups && (
+            <div className={`${row} border-b border-black text-[12px] font-bold ${g > 0 ? 'mt-2' : ''}`}>
+              <span>{group.name ?? t('receiptShared')}</span>
+              <span className='shrink-0'>{price(group.total)}</span>
             </div>
-            <div className='text-[10px] tabular-nums'>
-              {Number(line.qty)} × {price(Number(line.unitPrice))}
-              {Number(line.discount) > 0 && ` − ${price(Number(line.discount))} (${t('discount')})`}
-              {line.customerName && ` · ${line.customerName}`}
+          )}
+          {group.lines.map((line, i) => (
+            <div key={i}>
+              <div className={row}>
+                <span>{localized(line.description)}</span>
+                <span className='shrink-0'>{price(Number(line.total))}</span>
+              </div>
+              <div className='text-[10px] tabular-nums'>
+                {Number(line.qty)} × {price(Number(line.unitPrice))}
+                {Number(line.discount) > 0 && ` − ${price(Number(line.discount))} (${t('discount')})`}
+              </div>
+              {localized(line.details) && <div className='text-[10px]'>{localized(line.details)}</div>}
             </div>
-            {localized(line.details) && <div className='text-[10px]'>{localized(line.details)}</div>}
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      ))}
 
       {rule}
 

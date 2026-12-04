@@ -292,6 +292,8 @@
       }
     }
   },
+  "receiptFor": "لـ {name}",
+  "receiptShared": "مشترك",
   "receiptUnavailable": "الإيصال مش متاح",
   "serviceCharge": "خدمة {rate}%",
   "@serviceCharge": {

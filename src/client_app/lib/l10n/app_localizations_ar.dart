@@ -886,6 +886,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String receiptFor(String name) {
+    return 'لـ $name';
+  }
+
+  @override
+  String get receiptShared => 'مشترك';
+
+  @override
   String get receiptUnavailable => 'الإيصال مش متاح';
 
   @override

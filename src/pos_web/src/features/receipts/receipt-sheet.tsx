@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { createPortal } from 'react-dom'
 import type { TicketDetail } from '@ninja/api/sales/types.gen'
+import { byPerson } from '@ninja/web-core/by-person'
 import { useBranchStore } from '@/stores/branch-store'
 import { useBrand, useBrandName } from '@/lib/brand'
 import { useLocale, useLocalized, useT } from '@/lib/i18n/index'
@@ -85,6 +86,8 @@ export function ReceiptSheet({
   const receiptNumber = receiptNumberOverride ?? ticket.receiptNumber
   const date = ticket.settledAt ? new Date(ticket.settledAt) : new Date()
   const refunds = ticket.refunds ?? []
+  // Whose it is, said once: one person under the head, several as headings over their own lines
+  const people = byPerson(ticket.lines ?? [])
 
   const tenderLabel = (tender: string) => {
     const key = tenderLabelKey[tender]
@@ -139,21 +142,36 @@ export function ReceiptSheet({
         </div>
         {localized(ticket.locationName) && <div style={{ fontSize: 11 }}>{localized(ticket.locationName)}</div>}
         {takenBy && <div style={{ fontSize: 11 }}>{takenBy}</div>}
+        {people.single && (
+          <div style={{ fontSize: 12, fontWeight: 600 }}>{t('receiptFor', { name: people.single })}</div>
+        )}
       </div>
 
       <div style={{ borderTop: '1px dashed #000', margin: '2mm 0' }} />
 
-      {(ticket.lines ?? []).map((line) => (
-        <div key={String(line.id)} style={{ marginBottom: '1.5mm' }}>
-          <div style={row}>
-            <span>{localized(line.description)}</span>
-            <span style={{ whiteSpace: 'nowrap' }}>{money(line.total)}</span>
-          </div>
-          <div style={{ fontSize: 10, color: '#000' }}>
-            {toNumber(line.qty)} × {money(line.unitPrice)}
-            {toNumber(line.discount) > 0 && ` − ${money(line.discount)} (${t('discount')})`}
-          </div>
-          {localized(line.details) && <div style={{ fontSize: 10 }}>{localized(line.details)}</div>}
+      {(people.groups ?? [{ name: null, lines: ticket.lines ?? [], total: 0 }]).map((group, g) => (
+        <div key={g} style={{ marginTop: people.groups && g > 0 ? '2.5mm' : 0 }}>
+          {people.groups && (
+            <div
+              style={{ ...row, fontSize: 12, fontWeight: 700, borderBottom: '1px solid #000', marginBottom: '1.5mm' }}
+            >
+              <span>{group.name ?? t('receiptShared')}</span>
+              <span style={{ whiteSpace: 'nowrap' }}>{money(group.total)}</span>
+            </div>
+          )}
+          {group.lines.map((line) => (
+            <div key={String(line.id)} style={{ marginBottom: '1.5mm' }}>
+              <div style={row}>
+                <span>{localized(line.description)}</span>
+                <span style={{ whiteSpace: 'nowrap' }}>{money(line.total)}</span>
+              </div>
+              <div style={{ fontSize: 10, color: '#000' }}>
+                {toNumber(line.qty)} × {money(line.unitPrice)}
+                {toNumber(line.discount) > 0 && ` − ${money(line.discount)} (${t('discount')})`}
+              </div>
+              {localized(line.details) && <div style={{ fontSize: 10 }}>{localized(line.details)}</div>}
+            </div>
+          ))}
         </div>
       ))}
 

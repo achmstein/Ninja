@@ -5,6 +5,7 @@ import { Loader2, Printer, Undo2, X } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
 import type { TicketDetail } from '@ninja/api/sales'
 import { Button } from '@ninja/ui/button'
+import { byPerson } from '@ninja/web-core/by-person'
 import { friendlyDay, friendlyTime } from '@/lib/friendly-day'
 import { useLocale, useLocalized, useT } from '@/lib/i18n'
 import { useMoney, toNumber } from '@/lib/money'
@@ -118,6 +119,10 @@ function Receipt({ ticket, title }: { ticket: TicketDetail; title: React.ReactNo
     return `${friendlyDay(at, locale, { today: t('today'), yesterday: t('yesterday') })} ${friendlyTime(at, locale)}`
   }
 
+  // Whose each line is, said once: one person at the head, several as the lines' headings
+  const people = byPerson(ticket.lines ?? [])
+  const single = people.single != null && people.single !== title ? people.single : null
+
   // What earlier credit notes took of each line, said on the line
   const backByLine = new Map<number, number>()
   for (const refund of refunds) {
@@ -163,6 +168,7 @@ function Receipt({ ticket, title }: { ticket: TicketDetail; title: React.ReactNo
               when(ticket.settledAt),
               ticket.settledBy,
               takenBy,
+              single,
             ]
               .filter(Boolean)
               .join(' · ')}
@@ -175,46 +181,54 @@ function Receipt({ ticket, title }: { ticket: TicketDetail; title: React.ReactNo
   const reading = (
     <>
       <ul className='divide-y border-b'>
-        {(ticket.lines ?? []).map((line) => {
-          const back = backByLine.get(toNumber(line.id)) ?? 0
-          const allBack = back >= toNumber(line.qty)
-          return (
-            <li key={String(line.id)} className='flex min-h-14 items-center gap-3 py-2'>
-              <span
-                className={cn(
-                  'text-muted-foreground min-w-10 shrink-0 whitespace-nowrap tabular-nums',
-                  allBack && 'opacity-50'
-                )}
-              >
-                {toNumber(line.qty)}×
+        {(people.groups ?? [{ name: null, lines: ticket.lines ?? [], total: 0 }]).map((group) => [
+          people.groups && (
+            <li
+              key={`person-${group.name ?? ''}`}
+              className='bg-muted/40 flex items-center justify-between gap-3 px-1 py-1.5'
+            >
+              <span className='type-detail min-w-0 truncate font-semibold'>
+                {group.name ? <bdi>{group.name}</bdi> : t('receiptShared')}
               </span>
-              <span className={cn('min-w-0 flex-1', allBack && 'opacity-50')}>
-                <span className='type-body block truncate font-medium'>{localized(line.description)}</span>
-                {localized(line.details) && (
-                  <span className='text-muted-foreground type-detail block truncate'>{localized(line.details)}</span>
-                )}
-                {line.customerName && (
-                  <span className='text-muted-foreground type-detail block truncate'>
-                    <bdi>{line.customerName}</bdi>
-                  </span>
-                )}
-                {toNumber(line.discount) > 0 && (
-                  <span className='text-muted-foreground type-detail block'>
-                    {t('discount')} −{money(line.discount)}
-                  </span>
-                )}
-              </span>
-              {back > 0 && (
-                <span className='bg-destructive/10 text-destructive type-caption shrink-0 rounded-full px-2 font-semibold tabular-nums'>
-                  {t('refundedSoFar')} {back}
-                </span>
-              )}
-              <span className={cn('type-body shrink-0 font-medium tabular-nums', allBack && 'opacity-50')}>
-                {money(line.total)}
-              </span>
+              <span className='text-muted-foreground type-detail shrink-0 tabular-nums'>{money(group.total)}</span>
             </li>
-          )
-        })}
+          ),
+          ...group.lines.map((line) => {
+            const back = backByLine.get(toNumber(line.id)) ?? 0
+            const allBack = back >= toNumber(line.qty)
+            return (
+              <li key={String(line.id)} className='flex min-h-14 items-center gap-3 py-2'>
+                <span
+                  className={cn(
+                    'text-muted-foreground min-w-10 shrink-0 whitespace-nowrap tabular-nums',
+                    allBack && 'opacity-50'
+                  )}
+                >
+                  {toNumber(line.qty)}×
+                </span>
+                <span className={cn('min-w-0 flex-1', allBack && 'opacity-50')}>
+                  <span className='type-body block truncate font-medium'>{localized(line.description)}</span>
+                  {localized(line.details) && (
+                    <span className='text-muted-foreground type-detail block truncate'>{localized(line.details)}</span>
+                  )}
+                  {toNumber(line.discount) > 0 && (
+                    <span className='text-muted-foreground type-detail block'>
+                      {t('discount')} −{money(line.discount)}
+                    </span>
+                  )}
+                </span>
+                {back > 0 && (
+                  <span className='bg-destructive/10 text-destructive type-caption shrink-0 rounded-full px-2 font-semibold tabular-nums'>
+                    {t('refundedSoFar')} {back}
+                  </span>
+                )}
+                <span className={cn('type-body shrink-0 font-medium tabular-nums', allBack && 'opacity-50')}>
+                  {money(line.total)}
+                </span>
+              </li>
+            )
+          }),
+        ])}
       </ul>
 
       {/* How the total was made up, only when a discount, service or VAT is in it: the total itself is in the band above */}

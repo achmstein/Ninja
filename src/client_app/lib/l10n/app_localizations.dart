@@ -1725,6 +1725,18 @@ abstract class AppLocalizations {
   /// **'Receipt #{number}'**
   String receiptNumber(int number);
 
+  /// No description provided for @receiptFor.
+  ///
+  /// In en, this message translates to:
+  /// **'For {name}'**
+  String receiptFor(String name);
+
+  /// No description provided for @receiptShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared'**
+  String get receiptShared;
+
   /// No description provided for @receiptUnavailable.
   ///
   /// In en, this message translates to:

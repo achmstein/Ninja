@@ -895,6 +895,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String receiptFor(String name) {
+    return 'For $name';
+  }
+
+  @override
+  String get receiptShared => 'Shared';
+
+  @override
   String get receiptUnavailable => 'Receipt unavailable';
 
   @override

@@ -487,6 +487,15 @@
       }
     }
   },
+  "receiptFor": "For {name}",
+  "@receiptFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptShared": "Shared",
   "receiptUnavailable": "Receipt unavailable",
   "serviceCharge": "Service {rate}%",
   "@serviceCharge": {
