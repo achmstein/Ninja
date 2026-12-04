@@ -106,6 +106,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ready => 'جاهز';
 
   @override
+  String get recipeUnavailable => 'الوصفة مش متاحة';
+
+  @override
   String get history => 'السجل';
 
   @override

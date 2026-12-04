@@ -106,6 +106,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ready => 'Ready';
 
   @override
+  String get recipeUnavailable => 'Recipe not available';
+
+  @override
   String get history => 'History';
 
   @override

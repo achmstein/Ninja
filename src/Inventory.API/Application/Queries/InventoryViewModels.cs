@@ -198,3 +198,11 @@ public record RecipeCostLineView(int StockItemId, LocalizedText Name, string Uni
 /// <param name="BaseCost">A sale with nothing chosen: the defaults at the branch's average costs.</param>
 /// <param name="Uncosted">Ingredients with no cost at this branch yet (never received); the figures are lower bounds.</param>
 public record RecipeCostView(int CatalogItemId, decimal BaseCost, IReadOnlyList<RecipeCostLineView> Lines, IReadOnlyList<int> Uncosted);
+
+/// <summary>
+/// What one line of an order takes, as the kitchen screen shows it: each ingredient for the line's
+/// choices and count, in its own unit (the recipe resolved as a sale deducts it).
+/// </summary>
+public record KitchenRecipeView(int CatalogItemId, int Units, IReadOnlyList<KitchenRecipeLineView> Lines);
+
+public record KitchenRecipeLineView(int StockItemId, LocalizedText Name, string Unit, decimal Quantity);

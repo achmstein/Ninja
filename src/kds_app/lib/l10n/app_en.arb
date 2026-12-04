@@ -31,6 +31,7 @@
   "retry": "Retry",
   "noOrders": "Nothing to prepare",
   "ready": "Ready",
+  "recipeUnavailable": "Recipe not available",
   "history": "History",
   "noHistory": "Nothing ready yet today",
   "bringBack": "Bring back",

@@ -212,6 +212,8 @@ public class OrderQueries(OrderingContext context) : IOrderQueries
                     .Where(oi => stationId == null || oi.StationId == stationId)
                     .Select(oi => new KitchenOrderItem
                     {
+                        ProductId = oi.ProductId,
+                        OptionIds = oi.OptionIds,
                         ProductName = oi.ProductName,
                         Units = oi.Units,
                         CustomizationsDescription = oi.CustomizationsDescription,

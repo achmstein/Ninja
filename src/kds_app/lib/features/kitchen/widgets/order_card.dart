@@ -9,6 +9,7 @@ import 'package:ninja_app_core/theme/text_styles.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/kitchen_order.dart';
 import '../status.dart';
+import '../recipes/recipe_dialog.dart';
 import 'item_line.dart';
 import 'elapsed_ring.dart';
 
@@ -75,8 +76,8 @@ class OrderCard extends StatelessWidget {
     final tone = isCancelled
         ? CardTone.cancelled
         : isReady
-            ? CardTone.ready
-            : orderUrgency(order.since, now).tone;
+        ? CardTone.ready
+        : orderUrgency(order.since, now).tone;
     final clock = isReady
         ? MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(order.readyAt!.toLocal()))
         : formatElapsed(order.since, now);
@@ -87,8 +88,8 @@ class OrderCard extends StatelessWidget {
     final channel = place.isNotEmpty
         ? place
         : order.isPos
-            ? l10n.counter
-            : l10n.pickup;
+        ? l10n.counter
+        : l10n.pickup;
     // Who it is for: the name to call out. A counter sale or a table order
     // without a name needs nobody called, so the line is left out; an app
     // pickup without a name is a guest.
@@ -96,8 +97,8 @@ class OrderCard extends StatelessWidget {
     final who = customer.isNotEmpty
         ? customer
         : (order.isPos || place.isNotEmpty)
-            ? ''
-            : l10n.walkIn;
+        ? ''
+        : l10n.walkIn;
 
     // A delivery platform's order: its logo and the code the rider asks for,
     // big enough to match the bag to the rider across the pass, and how it leaves
@@ -173,13 +174,13 @@ class OrderCard extends StatelessWidget {
                 // How far through its time, filling toward late; a finished or
                 // cancelled order has no clock to run
                 if (!isReady && !isCancelled) ...[
-                  Padding(padding: const EdgeInsets.only(top: 4), child: ElapsedRing(since: order.since, now: now)),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: ElapsedRing(since: order.since, now: now),
+                  ),
                   const SizedBox(width: 8),
                 ],
-                Text(
-                  clock,
-                  style: type.clock.copyWith(color: clockColor),
-                ),
+                Text(clock, style: type.clock.copyWith(color: clockColor)),
               ],
             ),
           ),
@@ -191,8 +192,10 @@ class OrderCard extends StatelessWidget {
                   Icon(FIcons.x, size: Sizes.icon, color: theme.colors.destructive),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(l10n.orderCancelled,
-                        style: type.action.copyWith(fontWeight: FontWeight.w700, color: theme.colors.destructive)),
+                    child: Text(
+                      l10n.orderCancelled,
+                      style: type.action.copyWith(fontWeight: FontWeight.w700, color: theme.colors.destructive),
+                    ),
                   ),
                 ],
               ),
@@ -202,10 +205,15 @@ class OrderCard extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
               child: Row(
                 children: [
-                  Icon(platform?.expedition == 'Pickup' ? FIcons.shoppingBag : FIcons.bike,
-                      size: Sizes.iconSmall, color: theme.colors.mutedForeground),
+                  Icon(
+                    platform?.expedition == 'Pickup' ? FIcons.shoppingBag : FIcons.bike,
+                    size: Sizes.iconSmall,
+                    color: theme.colors.mutedForeground,
+                  ),
                   const SizedBox(width: 6),
-                  Expanded(child: Text(handover, style: type.detail.copyWith(fontWeight: FontWeight.w500))),
+                  Expanded(
+                    child: Text(handover, style: type.detail.copyWith(fontWeight: FontWeight.w500)),
+                  ),
                 ],
               ),
             ),
@@ -217,8 +225,10 @@ class OrderCard extends StatelessWidget {
                   Icon(FIcons.triangleAlert, size: Sizes.iconSmall, color: theme.colors.destructive),
                   const SizedBox(width: 6),
                   Expanded(
-                    child: Text(l10n.platformCancelled,
-                        style: type.detail.copyWith(fontWeight: FontWeight.w600, color: theme.colors.destructive)),
+                    child: Text(
+                      l10n.platformCancelled,
+                      style: type.detail.copyWith(fontWeight: FontWeight.w600, color: theme.colors.destructive),
+                    ),
                   ),
                 ],
               ),
@@ -242,17 +252,21 @@ class OrderCard extends StatelessWidget {
                       orderNumber: order.orderNumber,
                       index: index,
                       enabled: onReady != null && !isCancelled && !item.isCancelled,
+                      // Its recipe a tap away, for that very line's choices and count
+                      trailing: isCancelled ? null : RecipeButton(item: item),
                       units: '${item.isCancelled ? item.units : item.unitsToMake}×',
                       unitsStyle: type.item.copyWith(
-                          fontWeight: isCancelled || item.isCancelled ? FontWeight.w500 : FontWeight.w700,
-                          decoration: isCancelled || item.isCancelled ? TextDecoration.lineThrough : null,
-                          color: item.isCancelled ? theme.colors.mutedForeground : null,
-                          fontFeatures: tabular),
+                        fontWeight: isCancelled || item.isCancelled ? FontWeight.w500 : FontWeight.w700,
+                        decoration: isCancelled || item.isCancelled ? TextDecoration.lineThrough : null,
+                        color: item.isCancelled ? theme.colors.mutedForeground : null,
+                        fontFeatures: tabular,
+                      ),
                       name: item.productName.localized(context),
                       nameStyle: type.item.copyWith(
-                          fontWeight: isCancelled || item.isCancelled ? FontWeight.w500 : FontWeight.w600,
-                          decoration: isCancelled || item.isCancelled ? TextDecoration.lineThrough : null,
-                          color: item.isCancelled ? theme.colors.mutedForeground : theme.colors.foreground),
+                        fontWeight: isCancelled || item.isCancelled ? FontWeight.w500 : FontWeight.w600,
+                        decoration: isCancelled || item.isCancelled ? TextDecoration.lineThrough : null,
+                        color: item.isCancelled ? theme.colors.mutedForeground : theme.colors.foreground,
+                      ),
                       details: [
                         if (item.isCancelled || item.isPartlyCancelled)
                           Text(
@@ -263,11 +277,15 @@ class OrderCard extends StatelessWidget {
                             style: type.detail.copyWith(fontWeight: FontWeight.w500, color: theme.colors.destructive),
                           ),
                         if (!item.isCancelled && item.customizationsDescription != null)
-                          Text(item.customizationsDescription!.localized(context),
-                              style: type.detail.copyWith(color: theme.colors.mutedForeground)),
+                          Text(
+                            item.customizationsDescription!.localized(context),
+                            style: type.detail.copyWith(color: theme.colors.mutedForeground),
+                          ),
                         if (!item.isCancelled && item.specialInstructions != null)
-                          Text(item.specialInstructions!,
-                              style: type.detail.copyWith(fontWeight: FontWeight.w600, color: amber)),
+                          Text(
+                            item.specialInstructions!,
+                            style: type.detail.copyWith(fontWeight: FontWeight.w600, color: amber),
+                          ),
                       ],
                     ),
                   ],
@@ -284,8 +302,10 @@ class OrderCard extends StatelessWidget {
                 color: theme.colors.muted.withValues(alpha: 0.6),
                 border: const BorderDirectional(start: BorderSide(color: AppColors.amber500, width: 3)),
               ),
-              child: Text(order.customerNote!,
-                  style: type.detail.copyWith(fontWeight: FontWeight.w500, color: theme.colors.foreground)),
+              child: Text(
+                order.customerNote!,
+                style: type.detail.copyWith(fontWeight: FontWeight.w500, color: theme.colors.foreground),
+              ),
             ),
           if (parts.isNotEmpty)
             // The stations it is split between, in words: the ones still making
@@ -326,9 +346,9 @@ class OrderCard extends StatelessWidget {
               child: onBringBack != null
                   ? _button(theme, variant: FButtonVariant.outline, icon: FIcons.undo2, label: l10n.bringBack, onPress: onBringBack!)
                   : isCancelled
-                      // The same call as Ready: it takes the ticket off this screen. Plain, as the ticket is: nothing left to shout
-                      ? _button(theme, variant: FButtonVariant.outline, label: l10n.cancelledRemove, onPress: onReady!)
-                      : _button(theme, variant: null, label: l10n.ready, onPress: onReady!),
+                  // The same call as Ready: it takes the ticket off this screen. Plain, as the ticket is: nothing left to shout
+                  ? _button(theme, variant: FButtonVariant.outline, label: l10n.cancelledRemove, onPress: onReady!)
+                  : _button(theme, variant: null, label: l10n.ready, onPress: onReady!),
             ),
         ],
       ),
@@ -365,7 +385,13 @@ class OrderCard extends StatelessWidget {
   }
 
   /// The ticket's main action across its whole width, tapped with a wet finger
-  Widget _button(FThemeData theme, {required FButtonVariant? variant, IconData? icon, required String label, required VoidCallback onPress}) {
+  Widget _button(
+    FThemeData theme, {
+    required FButtonVariant? variant,
+    IconData? icon,
+    required String label,
+    required VoidCallback onPress,
+  }) {
     return SizedBox(
       height: Sizes.control,
       child: FButton(

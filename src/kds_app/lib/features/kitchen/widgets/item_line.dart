@@ -33,6 +33,9 @@ class ItemLine extends StatelessWidget {
   /// False on a card that is not being worked (the history)
   final bool enabled;
 
+  /// At the line's end, before its check: the recipe's book, where the item has one
+  final Widget? trailing;
+
   const ItemLine({
     super.key,
     required this.orderNumber,
@@ -43,6 +46,7 @@ class ItemLine extends StatelessWidget {
     required this.nameStyle,
     this.details = const [],
     this.enabled = true,
+    this.trailing,
   });
 
   @override
@@ -73,6 +77,7 @@ class ItemLine extends StatelessWidget {
                       ],
                     ),
                   ),
+                  ?trailing,
                   if (enabled) ...[const SizedBox(width: 8), ItemCheck(done: done)],
                 ],
               ),
@@ -153,7 +158,14 @@ class _StrikePainter extends CustomPainter {
   final TextScaler scaler;
   final Color color;
 
-  const _StrikePainter({required this.text, required this.style, required this.progress, required this.direction, required this.scaler, required this.color});
+  const _StrikePainter({
+    required this.text,
+    required this.style,
+    required this.progress,
+    required this.direction,
+    required this.scaler,
+    required this.color,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -176,7 +188,9 @@ class _StrikePainter extends CustomPainter {
       left -= length;
       // Through the middle of the lowercase letters
       final y = line.baseline - line.ascent * 0.32;
-      final (x0, x1) = direction == TextDirection.rtl ? (line.left + line.width, line.left + line.width - length) : (line.left, line.left + length);
+      final (x0, x1) = direction == TextDirection.rtl
+          ? (line.left + line.width, line.left + line.width - length)
+          : (line.left, line.left + length);
       canvas.drawLine(Offset(x0, y), Offset(x1, y), paint);
     }
   }

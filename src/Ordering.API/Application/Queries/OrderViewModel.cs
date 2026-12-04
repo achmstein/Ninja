@@ -295,6 +295,10 @@ public record KitchenOrder
 
 public record KitchenOrderItem
 {
+    /// <summary>The menu item, for its recipe; null on a cancellation slip.</summary>
+    public int? ProductId { get; init; }
+    /// <summary>The choices made, as the recipe resolves them; null for none.</summary>
+    public List<int>? OptionIds { get; init; }
     public LocalizedText ProductName { get; init; } = new();
     public int Units { get; init; }
     public LocalizedText? CustomizationsDescription { get; init; }

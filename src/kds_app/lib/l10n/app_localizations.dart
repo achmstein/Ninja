@@ -284,6 +284,12 @@ abstract class AppLocalizations {
   /// **'Ready'**
   String get ready;
 
+  /// No description provided for @recipeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipe not available'**
+  String get recipeUnavailable;
+
   /// No description provided for @history.
   ///
   /// In en, this message translates to:

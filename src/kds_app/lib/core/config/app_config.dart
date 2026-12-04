@@ -27,6 +27,9 @@ class AppConfig {
   static String get bffBaseUrl => CoreEndpoints.bffBaseUrl;
   static String get ordersApiUrl => CoreEndpoints.ordersApiUrl;
   static String get kitchenApiUrl => '${CoreEndpoints.bffBaseUrl}/api/kitchen/';
+
+  /// A line's recipe, from the storeroom (Inventory.API's kitchen side)
+  static String get recipesApiUrl => '${CoreEndpoints.bffBaseUrl}/api/inventory/kitchen/';
   static String get branchesApiUrl => CoreEndpoints.branchesApiUrl;
   static String get tenantApiUrl => CoreEndpoints.tenantApiUrl;
   static String get identityUrl => CoreEndpoints.identityUrl;
@@ -38,19 +41,10 @@ class AppConfig {
   // The scheme must match what the native folders declare
   // (AndroidManifest.xml); it becomes flavor data with them in Phase 5 of
   // docs/ninja-plan.md.
-  static const String _redirectScheme =
-      String.fromEnvironment('REDIRECT_SCHEME', defaultValue: 'com.ninja.kds');
+  static const String _redirectScheme = String.fromEnvironment('REDIRECT_SCHEME', defaultValue: 'com.ninja.kds');
   static const String redirectUri = '$_redirectScheme://callback';
   static const String postLogoutRedirectUri = '$_redirectScheme://';
-  static const List<String> scopes = [
-    'openid',
-    'profile',
-    'email',
-    'roles',
-    'branches',
-    'offline_access',
-    'orders',
-  ];
+  static const List<String> scopes = ['openid', 'profile', 'email', 'roles', 'branches', 'offline_access', 'orders'];
 
   /// Who may run the kitchen display — mirrors the backend "Pos" policy, the
   /// same gate kds_web applies: the till's staff, or its own Kitchen account

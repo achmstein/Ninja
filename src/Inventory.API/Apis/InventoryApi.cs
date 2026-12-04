@@ -159,6 +159,20 @@ public static class InventoryApi
             .WithName("TrackByUnit")
             .WithSummary("Track a menu item sold as-is: one stock item, one each, sells out when it runs dry");
 
+        // The kitchen reads a line's recipe (what it takes for its choices) and nothing else of the storeroom
+        var kitchen = app.NewVersionedApi("InventoryKitchen")
+            .MapGroup("api/inventory/kitchen")
+            .HasApiVersion(1.0)
+            .RequireAuthorization("Kitchen");
+
+        kitchen.MapGet("/recipes", GetKitchenRecipeItems)
+            .WithName("GetKitchenRecipeItems")
+            .WithSummary("The menu items the kitchen screen has a recipe to show for");
+
+        kitchen.MapGet("/recipes/{catalogItemId:int}", GetKitchenRecipe)
+            .WithName("GetKitchenRecipe")
+            .WithSummary("What one order line takes: the recipe resolved for its choices (options=1,2) and count (units)");
+
         return api;
     }
 
@@ -553,6 +567,24 @@ public static class InventoryApi
         [FromServices] IInventoryQueries queries)
     {
         var recipe = await queries.GetRecipeAsync(catalogItemId);
+        return recipe is null ? TypedResults.NotFound() : TypedResults.Ok(recipe);
+    }
+
+    public static async Task<Ok<IReadOnlyList<int>>> GetKitchenRecipeItems([FromServices] IInventoryQueries queries)
+        => TypedResults.Ok(await queries.GetKitchenRecipeItemIdsAsync());
+
+    public static async Task<Results<Ok<KitchenRecipeView>, NotFound>> GetKitchenRecipe(
+        int catalogItemId,
+        [FromQuery] string? options,
+        [FromQuery] int? units,
+        [FromServices] IInventoryQueries queries)
+    {
+        var optionIds = (options ?? string.Empty)
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(o => int.TryParse(o, out var id) ? id : 0)
+            .Where(id => id > 0)
+            .ToList();
+        var recipe = await queries.GetKitchenRecipeAsync(catalogItemId, optionIds, Math.Clamp(units ?? 1, 1, 999));
         return recipe is null ? TypedResults.NotFound() : TypedResults.Ok(recipe);
     }
 

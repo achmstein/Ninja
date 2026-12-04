@@ -135,6 +135,8 @@ public class KitchenQueries(OrderingContext context) : IKitchenQueries
                 o.CustomerNote,
                 Items = o.OrderItems.Select(oi => new KitchenOrderItem
                 {
+                    ProductId = oi.ProductId,
+                    OptionIds = oi.OptionIds,
                     ProductName = oi.ProductName,
                     Units = oi.Units,
                     CustomizationsDescription = oi.CustomizationsDescription,

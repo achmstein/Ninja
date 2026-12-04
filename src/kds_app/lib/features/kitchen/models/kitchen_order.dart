@@ -3,6 +3,12 @@ import 'package:ninja_app_core/models/localized_text.dart';
 /// One line of an order, as the kitchen needs it: what and how many, plus
 /// the customizations and instructions that change how it is made. No money.
 class KitchenOrderItem {
+  /// The menu item, for its recipe; null on a cancellation slip and on servers from before recipes
+  final int? productId;
+
+  /// The choices made, as the recipe resolves them
+  final List<int> optionIds;
+
   final LocalizedText productName;
   final int units;
   final LocalizedText? customizationsDescription;
@@ -15,6 +21,8 @@ class KitchenOrderItem {
   final String? cancelReason;
 
   const KitchenOrderItem({
+    this.productId,
+    this.optionIds = const [],
     required this.productName,
     required this.units,
     this.customizationsDescription,
@@ -33,13 +41,15 @@ class KitchenOrderItem {
   bool get isPartlyCancelled => cancelledUnits > 0 && unitsToMake > 0;
 
   factory KitchenOrderItem.fromJson(Map<String, dynamic> json) => KitchenOrderItem(
-        productName: LocalizedText.parse(json['productName']),
-        units: readInt(json['units']),
-        customizationsDescription: LocalizedText.parseNullable(json['customizationsDescription']),
-        specialInstructions: _text(json['specialInstructions']),
-        cancelledUnits: readInt(json['cancelledUnits']),
-        cancelReason: _text(json['cancelReason']),
-      );
+    productId: json['productId'] == null ? null : readInt(json['productId']),
+    optionIds: [for (final id in (json['optionIds'] as List<dynamic>? ?? const [])) readInt(id)],
+    productName: LocalizedText.parse(json['productName']),
+    units: readInt(json['units']),
+    customizationsDescription: LocalizedText.parseNullable(json['customizationsDescription']),
+    specialInstructions: _text(json['specialInstructions']),
+    cancelledUnits: readInt(json['cancelledUnits']),
+    cancelReason: _text(json['cancelReason']),
+  );
 }
 
 /// One station's share of an order, as the pass shows it: done once its
@@ -50,21 +60,16 @@ class KitchenOrderPart {
   final bool showsOnScreen;
   final DateTime? readyAt;
 
-  const KitchenOrderPart({
-    required this.stationId,
-    required this.stationName,
-    this.showsOnScreen = true,
-    this.readyAt,
-  });
+  const KitchenOrderPart({required this.stationId, required this.stationName, this.showsOnScreen = true, this.readyAt});
 
   bool get isReady => readyAt != null;
 
   factory KitchenOrderPart.fromJson(Map<String, dynamic> json) => KitchenOrderPart(
-        stationId: readInt(json['stationId']),
-        stationName: LocalizedText.parse(json['stationName']),
-        showsOnScreen: json['showsOnScreen'] != false,
-        readyAt: readUtc(json['readyAt']),
-      );
+    stationId: readInt(json['stationId']),
+    stationName: LocalizedText.parse(json['stationName']),
+    showsOnScreen: json['showsOnScreen'] != false,
+    readyAt: readUtc(json['readyAt']),
+  );
 }
 
 /// What a delivery platform (Talabat) said about its order, as the kitchen
@@ -119,6 +124,7 @@ class KitchenOrder {
 
   /// Who placed it: Customer, Guest or Pos
   final String source;
+
   /// The place it was ordered from; kind 'Room', 'Table' or 'Station'
   final String? placeKind;
   final LocalizedText? placeName;
@@ -152,6 +158,7 @@ class KitchenOrder {
   DateTime get since => confirmedAt ?? date;
   bool get isPos => source == 'Pos';
   bool get isReady => readyAt != null;
+
   /// Every item on it (on a station's screen, the station's part) was
   /// cancelled one by one at the till: nothing is left to make either
   bool get allItemsCancelled => items.isNotEmpty && items.every((item) => item.isCancelled);
@@ -160,40 +167,36 @@ class KitchenOrder {
 
   /// The same order marked ready at [readyAt], or back on the board for null
   KitchenOrder withReadyAt(DateTime? readyAt) => KitchenOrder(
-        orderNumber: orderNumber,
-        date: date,
-        confirmedAt: confirmedAt,
-        readyAt: readyAt,
-        cancelledAt: cancelledAt,
-        source: source,
-        placeKind: placeKind,
-        placeName: placeName,
-        customerName: customerName,
-        customerNote: customerNote,
-        items: items,
-        parts: parts,
-        platform: platform,
-      );
+    orderNumber: orderNumber,
+    date: date,
+    confirmedAt: confirmedAt,
+    readyAt: readyAt,
+    cancelledAt: cancelledAt,
+    source: source,
+    placeKind: placeKind,
+    placeName: placeName,
+    customerName: customerName,
+    customerNote: customerNote,
+    items: items,
+    parts: parts,
+    platform: platform,
+  );
 
   factory KitchenOrder.fromJson(Map<String, dynamic> json) => KitchenOrder(
-        orderNumber: readInt(json['orderNumber']),
-        date: readUtc(json['date']) ?? DateTime.now().toUtc(),
-        confirmedAt: readUtc(json['confirmedAt']),
-        readyAt: readUtc(json['readyAt']),
-        cancelledAt: readUtc(json['cancelledAt']),
-        source: _text(json['source']) ?? 'Customer',
-        placeKind: json['placeKind'] as String?,
-        placeName: LocalizedText.parseNullable(json['placeName']),
-        customerName: _text(json['customerName']),
-        customerNote: _text(json['customerNote']),
-        items: [
-          for (final item in (json['items'] as List<dynamic>? ?? const [])) KitchenOrderItem.fromJson(item as Map<String, dynamic>),
-        ],
-        parts: [
-          for (final part in (json['parts'] as List<dynamic>? ?? const [])) KitchenOrderPart.fromJson(part as Map<String, dynamic>),
-        ],
-        platform: KitchenPlatform.parse(json['platform']),
-      );
+    orderNumber: readInt(json['orderNumber']),
+    date: readUtc(json['date']) ?? DateTime.now().toUtc(),
+    confirmedAt: readUtc(json['confirmedAt']),
+    readyAt: readUtc(json['readyAt']),
+    cancelledAt: readUtc(json['cancelledAt']),
+    source: _text(json['source']) ?? 'Customer',
+    placeKind: json['placeKind'] as String?,
+    placeName: LocalizedText.parseNullable(json['placeName']),
+    customerName: _text(json['customerName']),
+    customerNote: _text(json['customerNote']),
+    items: [for (final item in (json['items'] as List<dynamic>? ?? const [])) KitchenOrderItem.fromJson(item as Map<String, dynamic>)],
+    parts: [for (final part in (json['parts'] as List<dynamic>? ?? const [])) KitchenOrderPart.fromJson(part as Map<String, dynamic>)],
+    platform: KitchenPlatform.parse(json['platform']),
+  );
 }
 
 /// Numbers come as `number | string` on this API
@@ -207,7 +210,16 @@ DateTime? readUtc(Object? value) {
   final parsed = DateTime.tryParse(value);
   if (parsed == null) return null;
   if (parsed.isUtc) return parsed;
-  return DateTime.utc(parsed.year, parsed.month, parsed.day, parsed.hour, parsed.minute, parsed.second, parsed.millisecond, parsed.microsecond);
+  return DateTime.utc(
+    parsed.year,
+    parsed.month,
+    parsed.day,
+    parsed.hour,
+    parsed.minute,
+    parsed.second,
+    parsed.millisecond,
+    parsed.microsecond,
+  );
 }
 
 String? _text(Object? value) {

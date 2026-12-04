@@ -24,6 +24,12 @@ public interface IInventoryQueries
     Task<IReadOnlyList<RecipeView>> GetRecipesAsync();
     Task<RecipeView?> GetRecipeAsync(int catalogItemId);
 
+    /// <summary>The menu items the kitchen has a recipe to show for: every recipe but an item sold as it is.</summary>
+    Task<IReadOnlyList<int>> GetKitchenRecipeItemIdsAsync();
+
+    /// <summary>A line's recipe for its choices and count; null when the item has none to show.</summary>
+    Task<KitchenRecipeView?> GetKitchenRecipeAsync(int catalogItemId, IReadOnlyCollection<int> optionIds, int units);
+
     /// <summary>Transfers the branch sent or received, newest first.</summary>
     Task<PagedResult<TransferView>> GetTransfersAsync(int branchId, int pageIndex, int pageSize);
     Task<TransferView?> GetTransferAsync(int id);
@@ -157,6 +163,34 @@ public class InventoryQueries(InventoryContext context) : IInventoryQueries
         if (recipe is null) return null;
         return ToView(recipe, await NamesAsync(recipe.Lines.Select(l => l.StockItemId)));
     }
+
+    public async Task<IReadOnlyList<int>> GetKitchenRecipeItemIdsAsync()
+    {
+        var recipes = await context.Recipes.AsNoTracking().ToListAsync();
+        var items = await NamesAsync(recipes.SelectMany(r => r.Lines).Select(l => l.StockItemId));
+        return recipes.Where(r => !SoldAsIs(r, items)).Select(r => r.CatalogItemId).ToList();
+    }
+
+    public async Task<KitchenRecipeView?> GetKitchenRecipeAsync(int catalogItemId, IReadOnlyCollection<int> optionIds, int units)
+    {
+        var recipe = await context.Recipes.AsNoTracking().FirstOrDefaultAsync(r => r.CatalogItemId == catalogItemId);
+        if (recipe is null) return null;
+        var items = await NamesAsync(recipe.Lines.Select(l => l.StockItemId));
+        if (SoldAsIs(recipe, items)) return null;
+        // As a sale takes it out of the storeroom: each slot resolved for the choices, times the count
+        var lines = recipe.Explode(units, optionIds)
+            .GroupBy(x => x.StockItemId)
+            .Select(g => new KitchenRecipeLineView(g.Key, Name(items, g.Key), Unit(items, g.Key), g.Sum(x => x.Quantity)))
+            .ToList();
+        return new KitchenRecipeView(catalogItemId, units, lines);
+    }
+
+    /// <summary>Tracked by the unit (a can, a bottle): one of a stock item that sells out with it, nothing to make</summary>
+    private static bool SoldAsIs(Recipe recipe, Dictionary<int, StockItem> items)
+        => recipe.Lines.Count == 1
+           && recipe.Lines.First().Quantity == 1
+           && items.TryGetValue(recipe.Lines.First().StockItemId, out var item)
+           && item.AutoSoldOut;
 
     public async Task<PagedResult<TransferView>> GetTransfersAsync(int branchId, int pageIndex, int pageSize)
     {

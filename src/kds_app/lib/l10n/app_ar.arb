@@ -31,6 +31,7 @@
   "retry": "حاول مرة أخرى",
   "noOrders": "لا توجد طلبات",
   "ready": "جاهز",
+  "recipeUnavailable": "الوصفة مش متاحة",
   "history": "السجل",
   "noHistory": "لا توجد طلبات جاهزة اليوم بعد",
   "bringBack": "إرجاع",
