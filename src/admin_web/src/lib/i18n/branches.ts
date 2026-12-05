@@ -18,6 +18,11 @@ export const branchesMessages = {
     en: 'Customers order from their table; orders wait for staff to confirm.',
     ar: 'يطلب العملاء من طاولتهم؛ وتنتظر الطلبات تأكيد الموظفين.',
   },
+  takesOrdersToCollect: { en: 'Orders to collect from anywhere', ar: 'طلبات استلام من أي مكان' },
+  takesOrdersToCollectHint: {
+    en: 'Signed-in customers order ahead and collect at the counter. Off: orders are taken at the tables only, from their QR code. Delivery has its own switch.',
+    ar: 'العملاء المسجلين يطلبوا مسبقًا ويستلموا من الكاشير. لو مقفول: الطلبات من على الترابيزات بس، من الكود بتاعها. التوصيل ليه مفتاح لوحده.',
+  },
   reservationsEnabledHint: {
     en: 'Customers can hold or book a table or room from the menu.',
     ar: 'يمكن للعملاء حجز طاولة أو غرفة من المنيو.',

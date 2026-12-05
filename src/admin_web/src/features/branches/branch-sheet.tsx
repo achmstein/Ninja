@@ -15,10 +15,11 @@ import {
   Receipt,
   Navigation,
   Ruler,
+  ShoppingBag,
 } from 'lucide-react'
 import { type BranchResponse } from '@ninja/api/tenant'
 import { Switch } from '@ninja/ui/switch'
-import { useFeatures } from '@/lib/brand'
+import { useFeatures, useIsCloudKitchen } from '@/lib/brand'
 import { useLocalized, useT } from '@/lib/i18n'
 import { formatEgp } from '@/lib/money'
 import { showPhone } from '@/lib/phone'
@@ -30,7 +31,7 @@ import { InfoTip } from '@/components/info-tip'
 import { StatusChip } from '@/components/status-chip'
 import { getKitchenStationsOptions, getBranchPricingOptions, getDeliveryZonesOptions } from './api/queries'
 
-export type BranchSetting = 'isOrderingEnabled' | 'isReservationsEnabled' | 'isDeliveryEnabled'
+export type BranchSetting = 'isOrderingEnabled' | 'isReservationsEnabled' | 'isDeliveryEnabled' | 'takesOrdersToCollect'
 
 const percent = (rate: number | string | undefined) => String(Math.round(Number(rate ?? 0) * 10000) / 100)
 
@@ -69,6 +70,7 @@ export function BranchSheet({
   const t = useT()
   const localized = useLocalized()
   const features = useFeatures()
+  const cloudKitchen = useIsCloudKitchen()
   const branchId = Number(branch?.id ?? 0)
 
   // The same queries the kitchen and pricing dialogs make, so opening them
@@ -151,6 +153,18 @@ export function BranchSheet({
           disabled={savingSettings}
           onChange={(v) => onToggle('isOrderingEnabled', v)}
         />
+        {/* Off, the branch takes orders at its tables only: from a table's code, signed in or not.
+            A cloud kitchen has no tables, so it always takes them to collect */}
+        {!cloudKitchen && (
+          <ToggleRow
+            icon={ShoppingBag}
+            title={t('takesOrdersToCollect')}
+            hint={t('takesOrdersToCollectHint')}
+            checked={branch.takesOrdersToCollect ?? true}
+            disabled={savingSettings}
+            onChange={(v) => onToggle('takesOrdersToCollect', v)}
+          />
+        )}
         {features.reservations && (
           <ToggleRow
             icon={CalendarCheck}
