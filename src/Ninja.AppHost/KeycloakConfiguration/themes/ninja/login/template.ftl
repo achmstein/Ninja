@@ -126,7 +126,12 @@
     </#if>
 </head>
 
-<body class="${properties.kcBodyClass!} ${bodyClass}<#if appLook> nj-app</#if>" data-page-id="login-${pageId}">
+<#-- A customer's first sign-in page, where the business has Google or Apple on: those alone, no email
+     and password and no sign-up by email. An account met again later (linking Google to an account
+     made with an email before) still asks its password, so that page keeps its form -->
+<#assign socialOnly = appLook && (pageId!'') == 'login' && social?? && (social.providers)?has_content
+    && !(auth?has_content && auth.showUsername())>
+<body class="${properties.kcBodyClass!} ${bodyClass}<#if appLook> nj-app</#if><#if socialOnly> nj-social-only</#if>" data-page-id="login-${pageId}">
 <main class="nj-page">
     <#-- The platform's own realm gets the platform's brand: its N tile and
          its lowercase wordmark in the display face. Every business realm keeps

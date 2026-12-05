@@ -2191,6 +2191,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get phoneSignInFailed => 'مقدرناش نسجّل دخولك. جرب تاني.';
+
+  @override
+  String get signInWithGoogle => 'الدخول بجوجل';
+
+  @override
+  String get signInWithApple => 'الدخول بأبل';
 }
 
 /// The translations for Arabic, as used in World (`ar_001`).
@@ -3937,4 +3943,10 @@ class AppLocalizationsAr001 extends AppLocalizationsAr {
 
   @override
   String get deliveryCardStale => 'افتح التطبيق لآخر تحديث';
+
+  @override
+  String get signInWithGoogle => 'تسجيل الدخول بجوجل';
+
+  @override
+  String get signInWithApple => 'تسجيل الدخول بأبل';
 }

@@ -692,5 +692,7 @@
   "phoneSignInTooMany": "اتبعت أكواد كتير على الرقم ده. جرّب بعد ساعة.",
   "phoneSignInCodeWrong": "الكود مش صح. جرب تاني.",
   "phoneSignInCodeGone": "الكود ده خلص. اطلب كود تاني.",
-  "phoneSignInFailed": "مقدرناش نسجّل دخولك. جرب تاني."
+  "phoneSignInFailed": "مقدرناش نسجّل دخولك. جرب تاني.",
+  "signInWithGoogle": "الدخول بجوجل",
+  "signInWithApple": "الدخول بأبل"
 }

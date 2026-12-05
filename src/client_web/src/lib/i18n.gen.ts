@@ -645,6 +645,8 @@ export const messages = {
   phoneSignInCodeWrong: { en: "That isn't the code. Try again.", ar: "الكود مش صح. جرب تاني." },
   phoneSignInCodeGone: { en: "That code is no longer good. Ask for another.", ar: "الكود ده خلص. اطلب كود تاني." },
   phoneSignInFailed: { en: "Couldn't sign you in. Try again.", ar: "مقدرناش نسجّل دخولك. جرب تاني." },
+  signInWithGoogle: { en: "Continue with Google", ar: "الدخول بجوجل" },
+  signInWithApple: { en: "Continue with Apple", ar: "الدخول بأبل" },
 } as const satisfies Record<string, Message>
 
 /** Modern Standard Arabic, read instead of `ar` when the business speaks it. */
@@ -1152,4 +1154,6 @@ export const messagesArStandard: Partial<Record<keyof typeof messages, string | 
   deliveryCardDoor: "باب بيتك",
   deliveryCardMin: "دقيقة",
   deliveryCardStale: "افتح التطبيق لآخر تحديث",
+  signInWithGoogle: "تسجيل الدخول بجوجل",
+  signInWithApple: "تسجيل الدخول بأبل",
 }

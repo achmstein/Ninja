@@ -142,84 +142,82 @@ export function ClaimScreen(page: ClaimPage) {
                   {fieldProblem === 'socialTaken' && (
                     <p className='text-destructive text-note text-center'>{t('claimSocialTaken')}</p>
                   )}
-                  <div className='text-muted-foreground text-caption flex items-center gap-3 px-2 pt-1.5'>
-                    <div className='bg-border h-px flex-1' />
-                    {t('claimOrEmail')}
-                    <div className='bg-border h-px flex-1' />
-                  </div>
                 </div>
               )}
-              <form
-                className='flex flex-col gap-4'
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  page.submit(email, password)
-                }}
-                noValidate
-              >
-                <div className='space-y-2'>
-                  <Label htmlFor='claimEmail'>{t('email')}</Label>
-                  <Input
-                    id='claimEmail'
-                    type='email'
-                    autoComplete='email'
-                    dir='ltr'
-                    className='h-12 rounded-2xl'
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    aria-invalid={fieldProblem === 'badEmail' || fieldProblem === 'emailTaken'}
-                  />
-                  {(fieldProblem === 'badEmail' || fieldProblem === 'emailTaken') && (
-                    <p className='text-destructive text-note'>{t(problemText[fieldProblem], { name })}</p>
-                  )}
-                </div>
-                <div className='space-y-2'>
-                  <Label htmlFor='claimPassword'>{t('password')}</Label>
-                  <div className='relative'>
-                    <Input
-                      id='claimPassword'
-                      type={showPassword ? 'text' : 'password'}
-                      autoComplete='new-password'
-                      dir='ltr'
-                      // ltr for what is typed, so its own end is the right; in Arabic the eye sits on the left,
-                      // and the room for it goes there too
-                      className='h-12 rounded-2xl pr-11 rtl:pr-4 rtl:pl-11'
-                      placeholder={t('createPassword')}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      aria-invalid={fieldProblem === 'weakPassword'}
-                    />
-                    <button
-                      type='button'
-                      className='text-muted-foreground absolute inset-y-0 end-0 grid w-11 place-items-center'
-                      aria-label={t(showPassword ? 'hidePassword' : 'showPassword')}
-                      onClick={() => setShowPassword((v) => !v)}
-                    >
-                      {showPassword ? <EyeOff className='size-4' /> : <Eye className='size-4' />}
-                    </button>
-                  </div>
-                  {fieldProblem === 'weakPassword' && (
-                    <p className='text-destructive text-note'>{t('passwordMustBe8Chars')}</p>
-                  )}
-                </div>
-
-                {(fieldProblem === 'tooMany' || fieldProblem === 'failed') && (
-                  <p className='text-destructive text-note text-center'>{t(problemText[fieldProblem], { name })}</p>
-                )}
-                {page.signedIn && (
-                  <p className='text-muted-foreground text-note text-center'>{t('claimSignedInNote')}</p>
-                )}
-
-                <Button
-                  type='submit'
-                  size='lg'
-                  className='text-body h-[52px] rounded-full font-bold'
-                  disabled={page.claiming}
+              {/* An email and a password only where the business has neither Google nor Apple on */}
+              {!(google || apple) && (
+                <form
+                  className='flex flex-col gap-4'
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    page.submit(email, password)
+                  }}
+                  noValidate
                 >
-                  {page.claiming && <Loader2 className='size-4 animate-spin' />}
-                  {t('claimSubmit')}
-                </Button>
-              </form>
+                  <div className='space-y-2'>
+                    <Label htmlFor='claimEmail'>{t('email')}</Label>
+                    <Input
+                      id='claimEmail'
+                      type='email'
+                      autoComplete='email'
+                      dir='ltr'
+                      className='h-12 rounded-2xl'
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      aria-invalid={fieldProblem === 'badEmail' || fieldProblem === 'emailTaken'}
+                    />
+                    {(fieldProblem === 'badEmail' || fieldProblem === 'emailTaken') && (
+                      <p className='text-destructive text-note'>{t(problemText[fieldProblem], { name })}</p>
+                    )}
+                  </div>
+                  <div className='space-y-2'>
+                    <Label htmlFor='claimPassword'>{t('password')}</Label>
+                    <div className='relative'>
+                      <Input
+                        id='claimPassword'
+                        type={showPassword ? 'text' : 'password'}
+                        autoComplete='new-password'
+                        dir='ltr'
+                        // ltr for what is typed, so its own end is the right; in Arabic the eye sits on the left,
+                        // and the room for it goes there too
+                        className='h-12 rounded-2xl pr-11 rtl:pr-4 rtl:pl-11'
+                        placeholder={t('createPassword')}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        aria-invalid={fieldProblem === 'weakPassword'}
+                      />
+                      <button
+                        type='button'
+                        className='text-muted-foreground absolute inset-y-0 end-0 grid w-11 place-items-center'
+                        aria-label={t(showPassword ? 'hidePassword' : 'showPassword')}
+                        onClick={() => setShowPassword((v) => !v)}
+                      >
+                        {showPassword ? <EyeOff className='size-4' /> : <Eye className='size-4' />}
+                      </button>
+                    </div>
+                    {fieldProblem === 'weakPassword' && (
+                      <p className='text-destructive text-note'>{t('passwordMustBe8Chars')}</p>
+                    )}
+                  </div>
+
+                  {(fieldProblem === 'tooMany' || fieldProblem === 'failed') && (
+                    <p className='text-destructive text-note text-center'>{t(problemText[fieldProblem], { name })}</p>
+                  )}
+                  {page.signedIn && (
+                    <p className='text-muted-foreground text-note text-center'>{t('claimSignedInNote')}</p>
+                  )}
+
+                  <Button
+                    type='submit'
+                    size='lg'
+                    className='text-body h-[52px] rounded-full font-bold'
+                    disabled={page.claiming}
+                  >
+                    {page.claiming && <Loader2 className='size-4 animate-spin' />}
+                    {t('claimSubmit')}
+                  </Button>
+                </form>
+              )}
             </Panel>
           )}
         </RiseItem>

@@ -110,22 +110,18 @@ export function SignInOptions({ onCard = false }: { onCard?: boolean }) {
           {t('continueWithApple')}
         </Button>
       )}
-      {(google || apple) && (
-        <div className='text-muted-foreground text-caption flex items-center gap-3 px-2'>
-          <div className='bg-border h-px flex-1' />
-          {t('orContinueWith')}
-          <div className='bg-border h-px flex-1' />
-        </div>
+      {/* No email where the business has Google or Apple on: an email and a password only as the last way in */}
+      {!(google || apple) && (
+        <Button
+          size='lg'
+          variant='secondary'
+          className={cn('rounded-pill w-full', onCard && 'bg-background hover:bg-background/80')}
+          onClick={() => signIn()}
+        >
+          <Mail className='h-4 w-4' />
+          {t('continueWithEmail')}
+        </Button>
       )}
-      <Button
-        size='lg'
-        variant='secondary'
-        className={cn('rounded-pill w-full', onCard && 'bg-background hover:bg-background/80')}
-        onClick={() => signIn()}
-      >
-        <Mail className='h-4 w-4' />
-        {t('continueWithEmail')}
-      </Button>
     </div>
   )
 }
@@ -168,10 +164,12 @@ export function GuestSignInChoices({ prompt = true }: { prompt?: boolean } = {})
           )}
         </div>
       )}
-      <Button variant='secondary' className='rounded-pill' onClick={() => signIn(undefined, true)}>
-        <UserPlus className='h-4 w-4' />
-        {t('createNewAccount')}
-      </Button>
+      {!(google || apple) && (
+        <Button variant='secondary' className='rounded-pill' onClick={() => signIn(undefined, true)}>
+          <UserPlus className='h-4 w-4' />
+          {t('createNewAccount')}
+        </Button>
+      )}
     </div>
   )
 }

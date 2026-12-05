@@ -502,5 +502,7 @@
   "deliveryCardCallCafe": "اتصل بـ{name}",
   "deliveryCardDoor": "باب بيتك",
   "deliveryCardMin": "دقيقة",
-  "deliveryCardStale": "افتح التطبيق لآخر تحديث"
+  "deliveryCardStale": "افتح التطبيق لآخر تحديث",
+  "signInWithGoogle": "تسجيل الدخول بجوجل",
+  "signInWithApple": "تسجيل الدخول بأبل"
 }

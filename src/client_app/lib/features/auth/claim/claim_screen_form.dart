@@ -3,19 +3,19 @@ part of 'claim_screen.dart';
 /// The claim screen's form and its failure, drawn from its state
 extension _FormPart on _ClaimScreenState {
   List<Widget> _failed(AppLocalizations l10n, ClaimFailure failure) => [
-        EmptyState(
-          icon: LucideIcons.link2Off,
-          title: _linkMessage(l10n, failure),
-          action: failure == ClaimFailure.used
-              ? NinjaButton(mainAxisSize: MainAxisSize.min, onPress: () => context.go('/login'), child: AppText(l10n.signIn))
-              : NinjaButton(
-                  variant: NinjaButtonVariant.outline,
-                  mainAxisSize: MainAxisSize.min,
-                  onPress: _startOver,
-                  child: AppText(l10n.claimTryAnother),
-                ),
-        ),
-      ];
+    EmptyState(
+      icon: LucideIcons.link2Off,
+      title: _linkMessage(l10n, failure),
+      action: failure == ClaimFailure.used
+          ? NinjaButton(mainAxisSize: MainAxisSize.min, onPress: () => context.go('/login'), child: AppText(l10n.signIn))
+          : NinjaButton(
+              variant: NinjaButtonVariant.outline,
+              mainAxisSize: MainAxisSize.min,
+              onPress: _startOver,
+              child: AppText(l10n.claimTryAnother),
+            ),
+    ),
+  ];
 
   List<Widget> _form(AppLocalizations l10n, ClaimPreview preview) {
     final theme = context.theme;
@@ -24,7 +24,6 @@ extension _FormPart on _ClaimScreenState {
     final google = social == null || social.contains('google');
     final apple = social == null || social.contains('apple');
     final busy = _loading || _loadingProvider != null;
-    final mutedNote = context.localeText(theme.typography.note.copyWith(color: theme.colors.mutedForeground));
     return [
       // Whose account it is: the business's mark, the name and phone the counter took
       SlabCard(
@@ -38,9 +37,14 @@ extension _FormPart on _ClaimScreenState {
                 const BrandMark(size: 64),
                 const SizedBox(height: 12),
                 BrandHeading(preview.name, style: theme.typography.headline.copyWith(color: ink)),
-                if (preview.phoneNumber != null) Text(ref.watch(brandProvider).locale.showPhone(preview.phoneNumber), textDirection: TextDirection.ltr, style: note),
+                if (preview.phoneNumber != null)
+                  Text(ref.watch(brandProvider).locale.showPhone(preview.phoneNumber), textDirection: TextDirection.ltr, style: note),
                 const SizedBox(height: 12),
-                Text(google || apple ? l10n.claimIntroChoose(_businessName) : l10n.claimIntro(_businessName), textAlign: TextAlign.center, style: note),
+                Text(
+                  google || apple ? l10n.claimIntroChoose(_businessName) : l10n.claimIntro(_businessName),
+                  textAlign: TextAlign.center,
+                  style: note,
+                ),
               ],
             );
           },
@@ -79,55 +83,53 @@ extension _FormPart on _ClaimScreenState {
                     style: context.localeText(theme.typography.note.copyWith(color: theme.colors.destructive)),
                   ),
                 ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(child: Divider(color: theme.colors.border, height: 1)),
-                  Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text(l10n.claimOrEmail, style: mutedNote)),
-                  Expanded(child: Divider(color: theme.colors.border, height: 1)),
-                ],
-              ),
-              const SizedBox(height: 20),
             ],
-            NinjaField.email(
-              controller: _emailController,
-              label: AppText(l10n.email),
-              hint: l10n.enterEmail,
-              textInputAction: TextInputAction.next,
-            ),
-            if (_emailError != null) _fieldError(_emailError!),
-            const SizedBox(height: 16),
-            NinjaField.password(
-              controller: _passwordController,
-              label: AppText(l10n.password),
-              hint: l10n.createPassword,
-              textInputAction: TextInputAction.next,
-            ),
-            const SizedBox(height: 16),
-            NinjaField.password(
-              controller: _confirmController,
-              label: AppText(l10n.confirmPassword),
-              hint: l10n.confirmYourPassword,
-              textInputAction: TextInputAction.done,
-              onSubmit: (_) => _submit(),
-            ),
-            if (_formError != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Text(
-                  _formError!,
-                  textAlign: TextAlign.center,
-                  style: context.localeText(theme.typography.note.copyWith(color: theme.colors.destructive)),
-                ),
+            // An email and a password only where the business has neither Google nor Apple on
+            if (!google && !apple) ...[
+              NinjaField.email(
+                controller: _emailController,
+                label: AppText(l10n.email),
+                hint: l10n.enterEmail,
+                textInputAction: TextInputAction.next,
               ),
-            const SizedBox(height: 20),
-            NinjaButton(
-              lifted: true,
-              onPress: busy ? null : _submit,
-              child: _loading
-                  ? SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: theme.colors.primaryForeground))
-                  : AppText(l10n.claimSubmit),
-            ),
+              if (_emailError != null) _fieldError(_emailError!),
+              const SizedBox(height: 16),
+              NinjaField.password(
+                controller: _passwordController,
+                label: AppText(l10n.password),
+                hint: l10n.createPassword,
+                textInputAction: TextInputAction.next,
+              ),
+              const SizedBox(height: 16),
+              NinjaField.password(
+                controller: _confirmController,
+                label: AppText(l10n.confirmPassword),
+                hint: l10n.confirmYourPassword,
+                textInputAction: TextInputAction.done,
+                onSubmit: (_) => _submit(),
+              ),
+              if (_formError != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text(
+                    _formError!,
+                    textAlign: TextAlign.center,
+                    style: context.localeText(theme.typography.note.copyWith(color: theme.colors.destructive)),
+                  ),
+                ),
+              const SizedBox(height: 20),
+              NinjaButton(
+                lifted: true,
+                onPress: busy ? null : _submit,
+                child: _loading
+                    ? SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: theme.colors.primaryForeground),
+                      )
+                    : AppText(l10n.claimSubmit),
+              ),
+            ],
           ],
         ),
       ),

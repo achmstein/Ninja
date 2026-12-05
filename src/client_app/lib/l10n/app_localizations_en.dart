@@ -2202,4 +2202,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneSignInFailed => 'Couldn\'t sign you in. Try again.';
+
+  @override
+  String get signInWithGoogle => 'Continue with Google';
+
+  @override
+  String get signInWithApple => 'Continue with Apple';
 }

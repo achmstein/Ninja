@@ -1042,5 +1042,9 @@
   "phoneSignInTooMany": "Too many codes were sent to this number. Try again in an hour.",
   "phoneSignInCodeWrong": "That isn't the code. Try again.",
   "phoneSignInCodeGone": "That code is no longer good. Ask for another.",
-  "phoneSignInFailed": "Couldn't sign you in. Try again."
+  "phoneSignInFailed": "Couldn't sign you in. Try again.",
+  "signInWithGoogle": "Continue with Google",
+  "signInWithApple": "Continue with Apple",
+  "@signInWithGoogle": {"description": "The sign-in page's Google button"},
+  "@signInWithApple": {"description": "The sign-in page's Apple button"}
 }

@@ -625,6 +625,17 @@ textarea.nj-input {
 
 /* ---- Social sign-in ---- */
 
+/* A customer's sign-in where the business has Google or Apple: those alone (template.ftl's socialOnly) */
+.nj-social-only #kc-form,
+.nj-social-only #kc-info,
+.nj-social-only .nj-social h2 {
+  display: none;
+}
+
+.nj-social-only .nj-social-button {
+  min-height: 3rem;
+}
+
 .nj-social {
   display: flex;
   flex-direction: column;

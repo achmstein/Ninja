@@ -40,10 +40,16 @@ class _Claims implements ClaimRepository {
   }
 }
 
-/// The business, answering without the network
+/// The business, answering without the network: by default one with neither Google nor Apple on,
+/// where the email and password are the way in
 class _Tenant implements TenantRepository {
+  _Tenant({this.social = const {}});
+  final Set<String> social;
   @override
-  Future<TenantBrand> getBrand() async => const TenantBrand(name: LocalizedText(en: 'Chillax', ar: 'تشيلاكس'));
+  Future<TenantBrand> getBrand() async => TenantBrand(
+    name: const LocalizedText(en: 'Chillax', ar: 'تشيلاكس'),
+    socialProviders: social,
+  );
 }
 
 /// A phone's screen (390 × 1000), so the whole form is in view under the page's bar
@@ -53,25 +59,25 @@ void _phone(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
-Widget _app(ClaimRepository claims, {String? token}) => ProviderScope(
-      overrides: [
-        claimRepositoryProvider.overrideWithValue(claims),
-        tenantRepositoryProvider.overrideWithValue(_Tenant()),
-      ],
-      child: MaterialApp(
-        locale: const Locale('en'),
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: materialThemeFor(NinjaTheme.neutral(Brightness.light)),
-        builder: (context, child) => IslandHost(child: child!),
-        home: ClaimScreen(token: token),
-      ),
-    );
+Widget _app(ClaimRepository claims, {String? token, Set<String> social = const {}}) => ProviderScope(
+  overrides: [
+    claimRepositoryProvider.overrideWithValue(claims),
+    tenantRepositoryProvider.overrideWithValue(_Tenant(social: social)),
+  ],
+  child: MaterialApp(
+    locale: const Locale('en'),
+    localizationsDelegates: const [
+      AppLocalizations.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    supportedLocales: AppLocalizations.supportedLocales,
+    theme: materialThemeFor(NinjaTheme.neutral(Brightness.light)),
+    builder: (context, child) => IslandHost(child: child!),
+    home: ClaimScreen(token: token),
+  ),
+);
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -119,6 +125,16 @@ void main() {
       expect(find.text('Salma Nabil'), findsOneWidget);
       expect(find.text('\u2066010 12345678\u2069'), findsOneWidget);
       expect(find.text('Create my account'), findsOneWidget);
+    });
+
+    testWidgets('a business with Google on offers it, and no email and password', (tester) async {
+      _phone(tester);
+      await tester.pumpWidget(_app(_Claims(), token: _token, social: {'google'}));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Salma Nabil'), findsOneWidget);
+      expect(find.text('Google'), findsOneWidget);
+      expect(find.text('Create my account'), findsNothing);
     });
 
     testWidgets('an expired link asks for a new one', (tester) async {

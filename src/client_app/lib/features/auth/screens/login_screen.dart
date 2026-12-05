@@ -121,8 +121,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final note = context.localeText(theme.typography.note.copyWith(color: colors.mutedForeground));
     final link = context.localeText(theme.typography.note.copyWith(color: colors.foreground, fontWeight: FontWeight.w700));
 
-    // The way every sign-in page reads: the business's mark in the middle, the email form and
-    // its button, then the other ways in (Google, Apple) side by side, and the links at the foot
+    // The business's mark in the middle, its ways in under it, the code from the counter at the foot
     return Scaffold(
       backgroundColor: colors.background,
       body: SafeArea(
@@ -149,85 +148,68 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   const SizedBox(height: 16),
                 ],
-                NinjaField.email(
-                  controller: _emailController,
-                  label: AppText(l10n.email),
-                  hint: l10n.enterEmail,
-                  textInputAction: TextInputAction.next,
-                ),
-                const SizedBox(height: 16),
-                NinjaField.password(
-                  controller: _passwordController,
-                  label: AppText(l10n.password),
-                  hint: l10n.enterPassword,
-                  textInputAction: TextInputAction.done,
-                  onSubmit: (_) => _handleSignIn(),
-                ),
-                const SizedBox(height: 24),
-                NinjaButton(lifted: true, busy: _isLoading, onPress: busy ? null : _handleSignIn, child: AppText(l10n.signIn)),
-                // No password, no email: the number and a code sent to it (widgets/phone_sign_in.dart)
-                if (AppConfig.phoneSignIn) ...[
+                // Google and Apple where the business has them on, one under the other; the phone and
+                // its code when the build has it (widgets/phone_sign_in.dart). No email and password,
+                // and no sign-up by email, but as the last way in for a business with none of those
+                if (google) ...[
+                  NinjaButton(
+                    variant: NinjaButtonVariant.outline,
+                    busy: _loadingProvider == SocialProvider.google,
+                    onPress: busy ? null : () => _handleSocialSignIn(SocialProvider.google),
+                    prefix: SvgPicture.asset('assets/images/google_g.svg', width: 18, height: 18),
+                    child: AppText(l10n.signInWithGoogle),
+                  ),
                   const SizedBox(height: 12),
+                ],
+                if (apple) ...[
+                  NinjaButton(
+                    variant: NinjaButtonVariant.inverse,
+                    busy: _loadingProvider == SocialProvider.apple,
+                    onPress: busy ? null : () => _handleSocialSignIn(SocialProvider.apple),
+                    prefix: const Icon(Icons.apple, size: 20),
+                    child: AppText(l10n.signInWithApple),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                if (AppConfig.phoneSignIn) ...[
                   NinjaButton(
                     variant: NinjaButtonVariant.outline,
                     onPress: busy ? null : () => showPhoneSignIn(context),
                     prefix: const Icon(LucideIcons.smartphone, size: 18),
                     child: AppText(l10n.phoneSignInButton),
                   ),
+                  const SizedBox(height: 12),
                 ],
-                if (google || apple) ...[
-                  const SizedBox(height: 28),
-                  Row(
+                if (!google && !apple) ...[
+                  NinjaField.email(
+                    controller: _emailController,
+                    label: AppText(l10n.email),
+                    hint: l10n.enterEmail,
+                    textInputAction: TextInputAction.next,
+                  ),
+                  const SizedBox(height: 16),
+                  NinjaField.password(
+                    controller: _passwordController,
+                    label: AppText(l10n.password),
+                    hint: l10n.enterPassword,
+                    textInputAction: TextInputAction.done,
+                    onSubmit: (_) => _handleSignIn(),
+                  ),
+                  const SizedBox(height: 24),
+                  NinjaButton(lifted: true, busy: _isLoading, onPress: busy ? null : _handleSignIn, child: AppText(l10n.signIn)),
+                  const SizedBox(height: 32),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Expanded(child: Divider(color: colors.border, height: 1)),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Text(l10n.orContinueWith, style: note),
+                      Text(l10n.dontHaveAccount, style: note),
+                      GestureDetector(
+                        onTap: () => context.push('/register'),
+                        child: Text(l10n.register, style: link),
                       ),
-                      Expanded(child: Divider(color: colors.border, height: 1)),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  // The provider's name alone: the line above already says what they are for
-                  Row(
-                    children: [
-                      if (google)
-                        Expanded(
-                          child: NinjaButton(
-                            variant: NinjaButtonVariant.outline,
-                            busy: _loadingProvider == SocialProvider.google,
-                            onPress: busy ? null : () => _handleSocialSignIn(SocialProvider.google),
-                            prefix: SvgPicture.asset('assets/images/google_g.svg', width: 18, height: 18),
-                            child: AppText(l10n.google),
-                          ),
-                        ),
-                      if (google && apple) const SizedBox(width: 12),
-                      if (apple)
-                        Expanded(
-                          child: NinjaButton(
-                            variant: NinjaButtonVariant.inverse,
-                            busy: _loadingProvider == SocialProvider.apple,
-                            onPress: busy ? null : () => _handleSocialSignIn(SocialProvider.apple),
-                            prefix: const Icon(Icons.apple, size: 20),
-                            child: AppText(l10n.apple),
-                          ),
-                        ),
                     ],
                   ),
                 ],
-                const SizedBox(height: 32),
-                // The other ways to an account: a new one, or the one the counter made for them
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(l10n.dontHaveAccount, style: note),
-                    GestureDetector(
-                      onTap: () => context.push('/register'),
-                      child: Text(l10n.register, style: link),
-                    ),
-                  ],
-                ),
                 const SizedBox(height: 12),
                 // Added at the counter by name and phone: the till's QR or
                 // link turns that into an account they can sign in to

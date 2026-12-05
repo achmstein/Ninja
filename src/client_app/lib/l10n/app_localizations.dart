@@ -3920,6 +3920,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t sign you in. Try again.'**
   String get phoneSignInFailed;
+
+  /// The sign-in page's Google button
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get signInWithGoogle;
+
+  /// The sign-in page's Apple button
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
+  String get signInWithApple;
 }
 
 class _AppLocalizationsDelegate
