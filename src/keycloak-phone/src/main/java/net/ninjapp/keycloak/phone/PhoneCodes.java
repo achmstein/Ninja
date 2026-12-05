@@ -33,11 +33,13 @@ final class PhoneCodes {
 
     private final SingleUseObjectProvider store;
     private final String realmId;
+    private final String realmName;
     private final CodeSender sender;
 
     PhoneCodes(KeycloakSession session, RealmModel realm, CodeSender sender) {
         this.store = session.singleUseObjects();
         this.realmId = realm.getId();
+        this.realmName = realm.getName();
         this.sender = sender;
     }
 
@@ -71,7 +73,7 @@ final class PhoneCodes {
         String codeKey = key("code", number);
         store.remove(codeKey);
         store.put(codeKey, Phone.CODE_LIFE, Map.of(CODE, code, TRIES, "0"));
-        if (!sender.send(number, code, locale)) {
+        if (!sender.send(realmName, number, code, locale)) {
             store.remove(codeKey);
             return Sent.UNREACHABLE;
         }

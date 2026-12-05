@@ -30,6 +30,10 @@ public class ControlContext(DbContextOptions<ControlContext> options) : DbContex
 
     public DbSet<MapsSettings> MapsSettings => Set<MapsSettings>();
 
+    public DbSet<WhatsAppSettings> WhatsAppSettings => Set<WhatsAppSettings>();
+
+    public DbSet<PhoneCodeUsage> PhoneCodeUsage => Set<PhoneCodeUsage>();
+
     public DbSet<FirebaseSettings> FirebaseSettings => Set<FirebaseSettings>();
 
     public DbSet<TenantApp> TenantApps => Set<TenantApp>();
@@ -122,6 +126,28 @@ public class ControlContext(DbContextOptions<ControlContext> options) : DbContex
             entity.Property(e => e.AndroidKey).HasMaxLength(512).HasConversion(key);
             entity.Property(e => e.IosKey).HasMaxLength(512).HasConversion(key);
             entity.Property(e => e.ReferrerDomains).HasMaxLength(4000);
+        });
+
+        modelBuilder.Entity<WhatsAppSettings>(entity =>
+        {
+            // One row, always id 1; the token encrypted like the AI's keys (Meta's run to a few hundred characters)
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).ValueGeneratedNever();
+            entity.Property(e => e.PhoneNumberId).HasMaxLength(32);
+            entity.Property(e => e.Token).HasMaxLength(2048).HasConversion(_secrets.NullableConverter());
+            entity.Property(e => e.Template).HasMaxLength(120).IsRequired();
+            entity.Property(e => e.LanguageAr).HasMaxLength(16).IsRequired();
+            entity.Property(e => e.LanguageEn).HasMaxLength(16).IsRequired();
+            entity.Property(e => e.ApiVersion).HasMaxLength(16).IsRequired();
+            entity.Ignore(e => e.Ready);
+        });
+
+        modelBuilder.Entity<PhoneCodeUsage>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Slug).HasMaxLength(64).IsRequired();
+            entity.HasIndex(e => new { e.Slug, e.Day }).IsUnique();
+            entity.HasIndex(e => e.Day);
         });
 
         modelBuilder.Entity<AiProvider>(entity =>

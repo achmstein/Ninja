@@ -19,8 +19,9 @@ import org.keycloak.Config;
  * NINJA_PHONE_TEST_CODE=482193
  * </pre>
  *
- * or NINJA_PHONE_SENDER=whatsapp, which sends them by WhatsApp
- * (WhatsAppSender), with the test numbers still taking their fixed code.
+ * or NINJA_PHONE_SENDER=control: the platform's control plane sends them by
+ * WhatsApp, as its panel's WhatsApp tab is set (ControlSender), with the
+ * test numbers still taking their fixed code.
  *
  * With no sender configured there is none, and the phone is never offered:
  * every sign-in goes on as it did before.
@@ -37,16 +38,16 @@ interface CodeSender {
      */
     String codeFor(String number, String random);
 
-    /** Sends it; false when it could not be sent */
-    boolean send(String number, String code, String locale);
+    /** Sends it for the business (its realm's name); false when it could not be sent */
+    boolean send(String realm, String number, String code, String locale);
 
     static CodeSender from(Config.Scope config) {
         String kind = setting(config, "sender", "none");
         if ("test".equals(kind)) {
             return Test.from(config);
         }
-        if ("whatsapp".equals(kind)) {
-            return WhatsAppSender.from(config);
+        if ("control".equals(kind)) {
+            return ControlSender.from(config);
         }
         if (!"none".equals(kind)) {
             Logger.getLogger(CodeSender.class).warnf("Unknown phone code sender '%s': the phone sign-in is off", kind);
@@ -81,7 +82,7 @@ interface CodeSender {
         }
 
         @Override
-        public boolean send(String number, String code, String locale) {
+        public boolean send(String realm, String number, String code, String locale) {
             return false;
         }
     }
@@ -129,7 +130,7 @@ interface CodeSender {
         }
 
         @Override
-        public boolean send(String number, String code, String locale) {
+        public boolean send(String realm, String number, String code, String locale) {
             return numbers.contains(number);
         }
     }

@@ -765,6 +765,12 @@ export type PaymentDto = {
     recordedBy: string;
 };
 
+export type PhoneCodeUsageDto = {
+    slug: string;
+    sent: number | string;
+    failed: number | string;
+};
+
 export type PlanCatalogResponse = {
     modules: Array<Module>;
     plans: Array<PlanDto>;
@@ -946,6 +952,17 @@ export type SaveMapsSettingsResult = {
      * Whether the Android or iOS key changed: the phone apps take it at their next build
      */
     appKeysChanged: boolean;
+};
+
+export type SaveWhatsAppSettingsRequest = {
+    enabled?: null | boolean;
+    phoneNumberId?: null | string;
+    token?: null | string;
+    clearToken?: boolean;
+    template?: null | string;
+    languageAr?: null | string;
+    languageEn?: null | string;
+    apiVersion?: null | string;
 };
 
 export type ServiceHealth = {
@@ -1191,6 +1208,11 @@ export type TenantUsage = {
     cpuPercent: number | string;
 };
 
+export type TestWhatsAppRequest = {
+    number: string;
+    language?: null | string;
+};
+
 export type UpdateBrandRequest = {
     name: BrandText;
     primaryColor: null | string;
@@ -1293,6 +1315,52 @@ export type UpdateTenantRequest = {
 
 export type UpgradeRequest = {
     imageTag: null | string;
+};
+
+export type WhatsAppSendResult = {
+    ok: boolean;
+    milliseconds: number | string;
+    error: null | string;
+};
+
+export type WhatsAppSettingsDto = {
+    /**
+     * Whether sign-in codes go out by WhatsApp; off, the phone sign-in is not offered
+     */
+    enabled: boolean;
+    /**
+     * The sending number's id in WhatsApp Manager (API Setup), not the number itself
+     */
+    phoneNumberId: null | string;
+    /**
+     * The system user's permanent token, shown by its last four characters
+     */
+    token: MapsKeyDto;
+    /**
+     * The approved authentication template's name
+     */
+    template: string;
+    /**
+     * The template's Arabic language code, as approved
+     */
+    languageAr: string;
+    /**
+     * The template's English language code, as approved
+     */
+    languageEn: string;
+    /**
+     * The Graph API version the call names
+     */
+    apiVersion: string;
+    /**
+     * Whether everything a code needs is set and it is switched on
+     */
+    ready: boolean;
+    /**
+     * Codes by business over the last 30 days, most first
+     */
+    usage: Array<PhoneCodeUsageDto>;
+    updatedAt: null | string;
 };
 
 export type GetPlatformData = {
@@ -4104,6 +4172,99 @@ export type TestMapsSearchResponses = {
 };
 
 export type TestMapsSearchResponse = TestMapsSearchResponses[keyof TestMapsSearchResponses];
+
+export type GetWhatsAppSettingsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/control/whatsapp';
+};
+
+export type GetWhatsAppSettingsErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type GetWhatsAppSettingsResponses = {
+    /**
+     * OK
+     */
+    200: WhatsAppSettingsDto;
+};
+
+export type GetWhatsAppSettingsResponse = GetWhatsAppSettingsResponses[keyof GetWhatsAppSettingsResponses];
+
+export type SaveWhatsAppSettingsData = {
+    body: SaveWhatsAppSettingsRequest;
+    path?: never;
+    query?: never;
+    url: '/api/control/whatsapp';
+};
+
+export type SaveWhatsAppSettingsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type SaveWhatsAppSettingsError = SaveWhatsAppSettingsErrors[keyof SaveWhatsAppSettingsErrors];
+
+export type SaveWhatsAppSettingsResponses = {
+    /**
+     * OK
+     */
+    200: WhatsAppSettingsDto;
+};
+
+export type SaveWhatsAppSettingsResponse = SaveWhatsAppSettingsResponses[keyof SaveWhatsAppSettingsResponses];
+
+export type TestWhatsAppCodeData = {
+    body: TestWhatsAppRequest;
+    path?: never;
+    query?: never;
+    url: '/api/control/whatsapp/test';
+};
+
+export type TestWhatsAppCodeErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type TestWhatsAppCodeError = TestWhatsAppCodeErrors[keyof TestWhatsAppCodeErrors];
+
+export type TestWhatsAppCodeResponses = {
+    /**
+     * OK
+     */
+    200: WhatsAppSendResult;
+};
+
+export type TestWhatsAppCodeResponse = TestWhatsAppCodeResponses[keyof TestWhatsAppCodeResponses];
 
 export type GetFirebaseSettingsData = {
     body?: never;

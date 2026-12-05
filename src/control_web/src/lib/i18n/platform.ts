@@ -36,6 +36,7 @@ export const platformMessages = {
   leadDelete: 'Delete',
   tabAi: 'AI',
   tabMaps: 'Google Maps',
+  tabWhatsApp: 'WhatsApp',
   tabNodes: 'Nodes',
   nodeDrain: 'Drain',
   nodeRetire: 'Retire',
@@ -185,6 +186,51 @@ export const platformMessages = {
   },
   mapsTestFailed: 'Google did not answer: {error}',
   mapsTestSaveFirst: 'Save a server key to test it.',
+
+  // WhatsApp: the phone sign-in's codes
+  whatsAppOff: 'The phone sign-in is off',
+  whatsAppOffHint:
+    'Customers sign in with Google or Apple only until WhatsApp is set up here and switched on. The test numbers still work.',
+  whatsAppSender: 'Sign-in codes by WhatsApp',
+  whatsAppSenderHint:
+    "Ninja's one sending number for every business. Each code goes straight through Meta's Cloud API as the approved authentication template; a change here reaches the next code.",
+  whatsAppEnabled: 'Send sign-in codes',
+  whatsAppNumberId: 'Phone number ID',
+  whatsAppNumberIdHint: 'WhatsApp Manager › API Setup: the long ID of the sending number, not the phone number itself.',
+  whatsAppToken: 'Access token',
+  whatsAppTokenHint:
+    "A system user's permanent token (Business Settings › System users) with whatsapp_business_messaging. Never shown again after saving.",
+  whatsAppTemplate: 'Template',
+  whatsAppTemplateHint:
+    "The approved authentication template's name, as WhatsApp Manager shows it: the code in its body and a Copy code button.",
+  whatsAppLanguages: 'Languages',
+  whatsAppLanguageAr: 'Arabic language code',
+  whatsAppLanguageEn: 'English language code',
+  whatsAppLanguagesHint: "The template's Arabic and English language codes, as approved (ar, en or en_US).",
+  whatsAppApiVersion: 'Graph API version',
+  whatsAppApiVersionHint: 'The version the call names; Meta keeps each one for about two years.',
+  whatsAppSaved: 'WhatsApp saved',
+  whatsAppTest: 'Send a test code',
+  whatsAppTestHint:
+    'One made-up code to a phone through the saved settings, straight to Meta: whether it arrives, and how fast. Each one is billed as a code.',
+  whatsAppTestNumber: 'Phone number',
+  whatsAppTestSend: 'Send',
+  whatsAppTestSaveFirst: 'Save the phone number ID and a token to test them.',
+  whatsAppTestOk: 'Meta took it in {ms} ms: it should arrive on WhatsApp now',
+  whatsAppTestFailed: 'Meta did not take it: {error}',
+  whatsAppUsage: 'Codes sent',
+  whatsAppUsageHint: {
+    plural: 'count',
+    forms: {
+      '=0': 'By business, over the last 30 days. None yet.',
+      one: 'By business, over the last 30 days: 1 code in all.',
+      other: 'By business, over the last 30 days: {count} codes in all.',
+    },
+  },
+  whatsAppUsageNone: 'No codes sent yet.',
+  whatsAppUsageBusiness: 'Business',
+  whatsAppUsageSent: 'Sent',
+  whatsAppUsageFailed: 'Failed',
 
   // Team: the people who run the platform
   inviteOperator: 'Invite operator',

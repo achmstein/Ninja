@@ -54,6 +54,7 @@ public static partial class ControlApi
         MapTalabatSettingsApi(api);
         MapAiApi(api);
         MapMapsApi(api);
+        MapWhatsAppApi(api);
         MapFirebaseApi(api);
         MapAppApi(api);
         MapAppBuildApi(api);

@@ -99,12 +99,10 @@ services:
       NINJA_PHONE_SENDER: ${NINJA_PHONE_SENDER:-none}
       NINJA_PHONE_TEST_NUMBERS: ${NINJA_PHONE_TEST_NUMBERS:-}
       NINJA_PHONE_TEST_CODE: ${NINJA_PHONE_TEST_CODE:-}
-      # "whatsapp": the codes go by WhatsApp, Meta's Cloud API (WhatsAppSender.java); the test numbers still work
-      NINJA_PHONE_WHATSAPP_PHONE_NUMBER_ID: ${NINJA_PHONE_WHATSAPP_PHONE_NUMBER_ID:-}
-      NINJA_PHONE_WHATSAPP_TOKEN: ${NINJA_PHONE_WHATSAPP_TOKEN:-}
-      NINJA_PHONE_WHATSAPP_TEMPLATE: ${NINJA_PHONE_WHATSAPP_TEMPLATE:-sign_in_code}
-      NINJA_PHONE_WHATSAPP_LANGUAGE_AR: ${NINJA_PHONE_WHATSAPP_LANGUAGE_AR:-ar}
-      NINJA_PHONE_WHATSAPP_LANGUAGE_EN: ${NINJA_PHONE_WHATSAPP_LANGUAGE_EN:-en}
+      # "control": the control plane sends the codes by WhatsApp as its panel's WhatsApp tab is set
+      # (ControlSender.java); the key is derived from the platform's encryption key by the deploy
+      NINJA_PHONE_CONTROL_URL: http://control-api:8080
+      NINJA_PHONE_CONTROL_KEY: ${NINJA_PHONE_CONTROL_KEY:-}
     volumes:
       # The platform realm (ninja) on first boot; tenant realms are created by the control plane
       - ./realms:/opt/keycloak/data/import:ro

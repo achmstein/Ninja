@@ -19,6 +19,8 @@ export {
   getPlatformJobsQueryKey,
   getPlatformMailOptions,
   getPlatformOptions,
+  getWhatsAppSettingsOptions,
+  getWhatsAppSettingsQueryKey,
   getTenantAppQueryKey,
   getTenantQueryKey,
   listAiProviderModelsOptions,

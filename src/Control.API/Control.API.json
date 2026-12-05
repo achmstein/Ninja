@@ -3933,6 +3933,134 @@
         ]
       }
     },
+    "/api/control/whatsapp": {
+      "get": {
+        "tags": [
+          "Control"
+        ],
+        "summary": "The phone sign-in's WhatsApp: the sending number's id, the token (by its last four characters), the template and the codes sent by business",
+        "operationId": "GetWhatsAppSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppSettingsDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          { }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Control"
+        ],
+        "summary": "Change the WhatsApp settings; a token left out keeps the saved one. The next code follows",
+        "operationId": "SaveWhatsAppSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveWhatsAppSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppSettingsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          { }
+        ]
+      }
+    },
+    "/api/control/whatsapp/test": {
+      "post": {
+        "tags": [
+          "Control"
+        ],
+        "summary": "Send one made-up code to a number through the saved settings, straight to Meta: whether it is taken and how fast",
+        "operationId": "TestWhatsAppCode",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestWhatsAppRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppSendResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          { }
+        ]
+      }
+    },
     "/api/control/firebase": {
       "get": {
         "tags": [
@@ -9033,6 +9161,35 @@
           }
         }
       },
+      "PhoneCodeUsageDto": {
+        "required": [
+          "slug",
+          "sent",
+          "failed"
+        ],
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "sent": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "failed": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "PlanCatalogResponse": {
         "required": [
           "modules",
@@ -9716,6 +9873,57 @@
           "appKeysChanged": {
             "type": "boolean",
             "description": "Whether the Android or iOS key changed: the phone apps take it at their next build"
+          }
+        }
+      },
+      "SaveWhatsAppSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "phoneNumberId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "token": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "clearToken": {
+            "type": "boolean",
+            "default": false
+          },
+          "template": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "languageAr": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "languageEn": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "apiVersion": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -10766,6 +10974,23 @@
           }
         }
       },
+      "TestWhatsAppRequest": {
+        "required": [
+          "number"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string"
+          },
+          "language": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "UpdateBrandRequest": {
         "required": [
           "name",
@@ -11160,6 +11385,99 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "WhatsAppSendResult": {
+        "required": [
+          "ok",
+          "milliseconds",
+          "error"
+        ],
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "milliseconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "WhatsAppSettingsDto": {
+        "required": [
+          "enabled",
+          "phoneNumberId",
+          "token",
+          "template",
+          "languageAr",
+          "languageEn",
+          "apiVersion",
+          "ready",
+          "usage",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether sign-in codes go out by WhatsApp; off, the phone sign-in is not offered"
+          },
+          "phoneNumberId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The sending number's id in WhatsApp Manager (API Setup), not the number itself"
+          },
+          "token": {
+            "description": "The system user's permanent token, shown by its last four characters",
+            "$ref": "#/components/schemas/MapsKeyDto"
+          },
+          "template": {
+            "type": "string",
+            "description": "The approved authentication template's name"
+          },
+          "languageAr": {
+            "type": "string",
+            "description": "The template's Arabic language code, as approved"
+          },
+          "languageEn": {
+            "type": "string",
+            "description": "The template's English language code, as approved"
+          },
+          "apiVersion": {
+            "type": "string",
+            "description": "The Graph API version the call names"
+          },
+          "ready": {
+            "type": "boolean",
+            "description": "Whether everything a code needs is set and it is switched on"
+          },
+          "usage": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PhoneCodeUsageDto"
+            },
+            "description": "Codes by business over the last 30 days, most first"
+          },
+          "updatedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       }

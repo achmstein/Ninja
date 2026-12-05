@@ -60,9 +60,15 @@ public static class Extensions
         // The AI: the gateway the businesses call and the panel's own menu reading, both routed by the roles the panel sets
         builder.Services.AddSingleton<AiRouter>();
         builder.Services.AddSingleton<AiUsageRecorder>();
+        // The phone sign-in's codes by WhatsApp: the panel's settings, the sender and the count by business
+        builder.Services.AddSingleton<WhatsAppStore>();
+        builder.Services.AddSingleton<WhatsAppSender>();
+        builder.Services.AddSingleton<PhoneCodeUsageRecorder>();
         builder.Services.AddSingleton<AiImages>();
         builder.Services.AddScoped<ItemPhotos>();
 #pragma warning disable EXTEXP0001
+        // A sign-in code waits on this answer: ten seconds, and no retry that could send it twice
+        builder.Services.AddHttpClient(WhatsAppSender.ClientName, client => client.Timeout = TimeSpan.FromSeconds(10)).RemoveAllResilienceHandlers();
         // A model takes its time; no retries here on top of the stack's SDK's own
         builder.Services.AddHttpClient(ControlApi.AiProviderClient, client => client.Timeout = TimeSpan.FromSeconds(180)).RemoveAllResilienceHandlers();
         // The Google Maps tab's test: one call, as a stack would make it, never retried (each is billed)

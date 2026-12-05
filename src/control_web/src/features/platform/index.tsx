@@ -38,11 +38,23 @@ import { NodesTable } from './nodes-table'
 import { PlatformBackups } from './platform-backups'
 import { QueueSummary, QueueTable } from './queue-table'
 import { TeamTable } from './team-table'
+import { WhatsAppSettings } from './whatsapp-settings'
 
 const route = getRouteApi('/_authenticated/')
 
 type Tab =
-  'tenants' | 'requests' | 'queue' | 'capacity' | 'nodes' | 'backups' | 'audit' | 'team' | 'ai' | 'maps' | 'firebase'
+  | 'tenants'
+  | 'requests'
+  | 'queue'
+  | 'capacity'
+  | 'nodes'
+  | 'backups'
+  | 'audit'
+  | 'team'
+  | 'ai'
+  | 'maps'
+  | 'whatsapp'
+  | 'firebase'
 
 /**
  * The platform in one page: the box's headroom always in view, then the
@@ -232,6 +244,7 @@ export function PlatformPage() {
             <TabsTrigger value='team'>{t('tabTeam')}</TabsTrigger>
             <TabsTrigger value='ai'>{t('tabAi')}</TabsTrigger>
             <TabsTrigger value='maps'>{t('tabMaps')}</TabsTrigger>
+            <TabsTrigger value='whatsapp'>{t('tabWhatsApp')}</TabsTrigger>
             <TabsTrigger value='firebase'>{t('tabFirebase')}</TabsTrigger>
           </TabsList>
         </div>
@@ -272,6 +285,9 @@ export function PlatformPage() {
         </TabsContent>
         <TabsContent value='maps'>
           <MapsSettings />
+        </TabsContent>
+        <TabsContent value='whatsapp'>
+          <WhatsAppSettings />
         </TabsContent>
         <TabsContent value='firebase'>
           <FirebaseSettings />

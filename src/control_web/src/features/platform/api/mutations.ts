@@ -20,11 +20,13 @@ export {
   saveAppBuildSettingsMutation,
   saveFirebaseSettingsMutation,
   saveMapsSettingsMutation,
+  saveWhatsAppSettingsMutation,
   signOutOperatorMutation,
   testAiRoleMutation,
   testAppBuildSettingsMutation,
   testFirebaseMutation,
   testMapsSearchMutation,
+  testWhatsAppCodeMutation,
   updateLeadMutation,
   updateNodeMutation,
 } from '@ninja/api/control/@tanstack/react-query.gen'

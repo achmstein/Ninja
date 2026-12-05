@@ -1,5 +1,6 @@
 using Ninja.Control.API.Apis;
 using Ninja.Control.API.Extensions;
+using Ninja.Control.API.Platform;
 using Ninja.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -27,5 +28,7 @@ app.MapControlApi();
 app.MapTalabatApi();
 // Every business's AI calls, at control-api:8080/ai/v1 on the platform's network
 app.MapAiGateway();
+// Keycloak's phone extension asks here for each sign-in code to be sent by WhatsApp
+app.MapPhoneSender();
 
 app.Run();

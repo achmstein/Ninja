@@ -30,7 +30,7 @@ const KEYS: { name: KeyName; label: TranslationKey; hint: TranslationKey }[] = [
 ]
 
 /** What the form does with a key on save: keep it, put the typed one in its place, or take it off */
-type KeyEdit = { mode: 'keep' } | { mode: 'replace'; value: string } | { mode: 'clear' }
+export type KeyEdit = { mode: 'keep' } | { mode: 'replace'; value: string } | { mode: 'clear' }
 
 const savedKey = (settings: MapsSettingsDto, name: KeyName): MapsKeyDto =>
   ({ server: settings.serverKey, browser: settings.browserKey, android: settings.androidKey, ios: settings.iosKey })[
@@ -222,7 +222,7 @@ function MapsForm({ settings }: { settings: MapsSettingsDto }) {
 }
 
 /** One key: its last four once saved, with Replace and Clear; an empty box to paste one into until then. */
-function KeyRow({
+export function KeyRow({
   id,
   label,
   hint,
