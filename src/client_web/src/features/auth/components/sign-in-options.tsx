@@ -1,4 +1,4 @@
-import { Mail, UserPlus } from 'lucide-react'
+import { Mail, Smartphone, UserPlus } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
 import { useGuestStore } from '@/stores/guest-store'
 import { useBrand } from '@/lib/brand'
@@ -9,6 +9,8 @@ import { cn } from '@/lib/utils'
 import { useTheme } from '@/context/theme-provider'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { pillAction } from '@/components/ui/ninja-sheet'
+import { usePhoneGate, usePhoneSignIn } from './phone-gate'
 
 export function GoogleIcon() {
   return (
@@ -88,12 +90,24 @@ export function SignInOptions({ onCard = false }: { onCard?: boolean }) {
   const t = useT()
   const { google, apple } = useSocial()
   const signIn = useSignIn()
+  const phone = usePhoneSignIn()
+  const { signInByPhone, phoneGateDialog } = usePhoneGate()
 
   // On its own (a sheet, a page's middle) the buttons keep a narrow column, centred; inside a card
   // (`onCard`: the You page's, the same one the Book page asks with) they take the card's width, and
   // the email button its page colour, which reads on the card's tint
   return (
     <div className={cn('flex w-full flex-col gap-2.5', !onCard && 'mx-auto max-w-xs')}>
+      {/* The one main way in, while the platform can send its code; Google and Apple quieter under it */}
+      {phone && (
+        <>
+          <button type='button' className={cn(pillAction, 'h-12 w-full')} onClick={() => signInByPhone()}>
+            <Smartphone className='h-4 w-4' />
+            {t('phoneSignInButton')}
+          </button>
+          {phoneGateDialog}
+        </>
+      )}
       {google && (
         <Button size='lg' variant='outline' className='rounded-pill w-full' onClick={() => signIn(google.hint)}>
           <GoogleIcon />
@@ -103,7 +117,8 @@ export function SignInOptions({ onCard = false }: { onCard?: boolean }) {
       {apple && (
         <Button
           size='lg'
-          className='bg-foreground text-background hover:bg-foreground/90 rounded-pill w-full'
+          variant={phone ? 'outline' : 'default'}
+          className={cn('rounded-pill w-full', !phone && 'bg-foreground text-background hover:bg-foreground/90')}
           onClick={() => signIn(apple.hint)}
         >
           <AppleIcon />
@@ -111,7 +126,7 @@ export function SignInOptions({ onCard = false }: { onCard?: boolean }) {
         </Button>
       )}
       {/* No email where the business has Google or Apple on: an email and a password only as the last way in */}
-      {!(google || apple) && (
+      {!(google || apple || phone) && (
         <Button
           size='lg'
           variant='secondary'

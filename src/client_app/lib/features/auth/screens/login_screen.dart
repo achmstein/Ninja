@@ -1,5 +1,5 @@
+import '../application/phone_sign_in_status.dart';
 import '../widgets/phone_sign_in.dart';
-import '../../../core/config/app_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -117,6 +117,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final businessName = ref.watch(brandProvider).displayName(Localizations.localeOf(context));
     final google = social == null || social.contains('google');
     final apple = social == null || social.contains('apple');
+    // The phone first, while the platform can send its code (the control panel's WhatsApp switch)
+    final phone = ref.watch(phoneSignInAvailableProvider).value ?? false;
     final busy = _isLoading || _loadingProvider != null;
     final note = context.localeText(theme.typography.note.copyWith(color: colors.mutedForeground));
     final link = context.localeText(theme.typography.note.copyWith(color: colors.foreground, fontWeight: FontWeight.w700));
@@ -148,9 +150,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   const SizedBox(height: 16),
                 ],
-                // Google and Apple where the business has them on, one under the other; the phone and
-                // its code when the build has it (widgets/phone_sign_in.dart). No email and password,
+                // The phone and its code first while the platform can send codes (widgets/phone_sign_in.dart),
+                // then Google and Apple where the business has them on, one under the other. No email and password,
                 // and no sign-up by email, but as the last way in for a business with none of those
+                if (phone) ...[
+                  NinjaButton(
+                    lifted: true,
+                    onPress: busy ? null : () => showPhoneSignIn(context),
+                    prefix: const Icon(LucideIcons.smartphone, size: 18),
+                    child: AppText(l10n.phoneSignInButton),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 if (google) ...[
                   NinjaButton(
                     variant: NinjaButtonVariant.outline,
@@ -163,7 +174,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ],
                 if (apple) ...[
                   NinjaButton(
-                    variant: NinjaButtonVariant.inverse,
+                    // One filled button on the screen: Apple's black only while the phone is not offered
+                    variant: phone ? NinjaButtonVariant.outline : NinjaButtonVariant.inverse,
                     busy: _loadingProvider == SocialProvider.apple,
                     onPress: busy ? null : () => _handleSocialSignIn(SocialProvider.apple),
                     prefix: const Icon(Icons.apple, size: 20),
@@ -171,16 +183,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   const SizedBox(height: 12),
                 ],
-                if (AppConfig.phoneSignIn) ...[
-                  NinjaButton(
-                    variant: NinjaButtonVariant.outline,
-                    onPress: busy ? null : () => showPhoneSignIn(context),
-                    prefix: const Icon(LucideIcons.smartphone, size: 18),
-                    child: AppText(l10n.phoneSignInButton),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                if (!google && !apple) ...[
+                if (!google && !apple && !phone) ...[
                   NinjaField.email(
                     controller: _emailController,
                     label: AppText(l10n.email),

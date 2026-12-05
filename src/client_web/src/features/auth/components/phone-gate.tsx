@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useAuth } from 'react-oidc-context'
 import type { GuestContact } from '@/stores/guest-store'
 import { usePhoneRule } from '@/lib/brand'
 import { useLanguage, useT } from '@/lib/i18n'
-import { loginPageParams } from '@/lib/oidc'
+import { getAuthority, loginPageParams } from '@/lib/oidc'
 import { formatPhone, isValidPhone, normalizePhone } from '@/lib/phone'
 import { guestDetailsParams } from '@/lib/services/identity'
 import { cn } from '@/lib/utils'
@@ -22,15 +23,36 @@ export function accountPreview(): boolean {
   return asked('preview-account', 'nj_preview_account')
 }
 
+/** What the business's sign-in last said: whether a code can go out now */
+let phoneLive = false
+
 /**
- * Whether this visit makes its account by phone at the first order, where a
- * guest's name and number were asked before. Off for everyone until codes
- * can really be sent (the customers' sign-in, src/keycloak-phone, has only
- * its test sender yet); a visit turns it on for itself with
+ * Whether customers sign in with their phone: the business's sign-in says so
+ * (GET {realm}/phone-sign-in, src/keycloak-phone), true while the platform's
+ * WhatsApp is switched on, so the control panel shows or hides the phone
+ * with no new build. A visit can still turn it on for itself with
  * `?phone-account`, kept for the tab, to try it with a test number.
  */
+export function usePhoneSignIn(): boolean {
+  const status = useQuery({
+    queryKey: ['phone-sign-in', getAuthority()],
+    queryFn: async () => {
+      const response = await fetch(`${getAuthority()}/phone-sign-in`)
+      if (!response.ok) return false
+      const body = (await response.json()) as { available?: boolean }
+      // Kept for phoneAccountOn(), which the order's sending asks outside a component
+      phoneLive = body.available === true
+      return phoneLive
+    },
+    staleTime: 60_000,
+    retry: false,
+  })
+  return status.data === true || asked('phone-account', 'nj_phone_account')
+}
+
+/** The same, outside a component: what the sign-in last said, or the visit's own `?phone-account` */
 export function phoneAccountOn(): boolean {
-  return asked('phone-account', 'nj_phone_account')
+  return phoneLive || asked('phone-account', 'nj_phone_account')
 }
 
 function asked(param: string, key: string): boolean {

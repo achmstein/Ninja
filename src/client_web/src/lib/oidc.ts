@@ -24,7 +24,7 @@ function brandAuthority(): string | null {
   }
 }
 
-function getAuthority(): string {
+export function getAuthority(): string {
   return brandAuthority() ?? `${keycloakUrl}/realms/${realm}`
 }
 const clientId = 'client-web'
