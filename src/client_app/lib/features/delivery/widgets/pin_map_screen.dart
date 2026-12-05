@@ -35,10 +35,10 @@ class PinnedPoint {
 /// here". [at] is a pin already put (an address changed, or one being added
 /// that is moved again); none is a new address, which opens on the phone's own
 /// fix. Null when the customer goes back without putting it anywhere.
-Future<PinnedPoint?> pickPinOnMap(BuildContext context, {LatLng? at}) =>
-    Navigator.of(context, rootNavigator: true).push<PinnedPoint>(
-      MaterialPageRoute(fullscreenDialog: true, builder: (_) => PinMapScreen(at: at)),
-    );
+Future<PinnedPoint?> pickPinOnMap(BuildContext context, {LatLng? at}) => Navigator.of(
+  context,
+  rootNavigator: true,
+).push<PinnedPoint>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => PinMapScreen(at: at)));
 
 /// A new pin is taken only once it was put somewhere (the map moved, a street
 /// found, or the phone's fix): the map's starting point is the branch, and a
@@ -111,7 +111,10 @@ class _PinMapScreenState extends ConsumerState<PinMapScreen> {
     });
     final allowed = await ref.read(locationProvider.notifier).locate(precise: true);
     if (!allowed && mounted) {
-      showIsland(title: Text(l10n.locationOff), icon: Icon(LucideIcons.mapPinOff, color: context.theme.colors.mutedForeground));
+      showIsland(
+        title: Text(l10n.locationOff),
+        icon: Icon(LucideIcons.mapPinOff, color: context.theme.colors.mutedForeground),
+      );
     }
   }
 
@@ -217,12 +220,11 @@ class _PinMapScreenState extends ConsumerState<PinMapScreen> {
                   PositionedDirectional(
                     end: 16,
                     bottom: 16,
-                    child: _OnMap(
-                      label: l10n.useMyLocation,
+                    child: _FindMe(
+                      label: location.locating ? l10n.locating : l10n.locateMe,
+                      busy: location.locating,
+                      calling: !_pinned && here == null && !location.locating,
                       onTap: location.locating ? null : _useMyLocation,
-                      child: location.locating
-                          ? Padding(padding: const EdgeInsets.all(14), child: CircularProgressIndicator(strokeWidth: 2, color: c.foreground))
-                          : Icon(LucideIcons.locateFixed, size: 20, color: c.foreground),
                     ),
                   ),
                 ],
@@ -250,9 +252,14 @@ class _PinMapScreenState extends ConsumerState<PinMapScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  AppText(l10n.useMyLocation, style: caption.copyWith(fontWeight: FontWeight.w600, color: c.foreground)),
-                                  AppText(_tried ? l10n.deliveryNeedPin : l10n.deliveryPinWhy,
-                                      style: _tried ? caption.copyWith(color: c.destructive) : caption),
+                                  AppText(
+                                    l10n.useMyLocation,
+                                    style: caption.copyWith(fontWeight: FontWeight.w600, color: c.foreground),
+                                  ),
+                                  AppText(
+                                    _tried ? l10n.deliveryNeedPin : l10n.deliveryPinWhy,
+                                    style: _tried ? caption.copyWith(color: c.destructive) : caption,
+                                  ),
                                 ],
                               ),
                             ),
@@ -308,6 +315,89 @@ class _OnMap extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(color: context.theme.colors.background, shape: BoxShape.circle, boxShadow: Ninja.surfaceShadow),
           child: child,
+        ),
+      ),
+    );
+  }
+}
+
+/// The way to the customer's own position, on the map: a pill in the business's colour that says what it does.
+/// Until the phone has said where it is, or the map was moved by hand, a ring keeps washing out of it to call
+/// for the tap (not under reduce motion).
+class _FindMe extends StatefulWidget {
+  final String label;
+  final bool busy;
+  final bool calling;
+  final VoidCallback? onTap;
+
+  const _FindMe({required this.label, required this.busy, required this.calling, required this.onTap});
+
+  @override
+  State<_FindMe> createState() => _FindMeState();
+}
+
+class _FindMeState extends State<_FindMe> with SingleTickerProviderStateMixin {
+  late final _ring = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
+
+  @override
+  void dispose() {
+    _ring.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.theme.colors;
+    final calling = widget.calling && !MediaQuery.disableAnimationsOf(context);
+    if (calling && !_ring.isAnimating) _ring.repeat();
+    if (!calling && _ring.isAnimating) _ring.stop();
+    final pill = Container(
+      height: 48,
+      padding: const EdgeInsetsDirectional.only(start: 16, end: 20),
+      decoration: ShapeDecoration(color: c.primary, shape: const StadiumBorder(), shadows: Ninja.surfaceShadow),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.busy)
+            SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: c.primaryForeground))
+          else
+            Icon(LucideIcons.locateFixed, size: 20, color: c.primaryForeground),
+          const SizedBox(width: 8),
+          AppText(
+            widget.label,
+            style: context.localeText(context.theme.typography.note.copyWith(fontWeight: FontWeight.w700, color: c.primaryForeground)),
+          ),
+        ],
+      ),
+    );
+    return Semantics(
+      button: true,
+      label: widget.label,
+      excludeSemantics: true,
+      child: Pressable(
+        onTap: widget.onTap,
+        scale: 0.94,
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.center,
+          children: [
+            if (calling)
+              Positioned.fill(
+                child: AnimatedBuilder(
+                  animation: _ring,
+                  builder: (context, _) => Transform.scale(
+                    scale: 1 + _ring.value * 0.35,
+                    child: DecoratedBox(
+                      decoration: ShapeDecoration(
+                        color: c.primary.withValues(alpha: 0.45 * (1 - _ring.value)),
+                        shape: const StadiumBorder(),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            pill,
+          ],
         ),
       ),
     );

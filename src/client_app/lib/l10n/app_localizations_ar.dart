@@ -1616,6 +1616,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get useMyLocation => 'استخدم مكاني';
 
   @override
+  String get locateMe => 'حدّد مكاني';
+
+  @override
   String get locationOff =>
       'اللوكيشن مقفول للتطبيق ده. افتحه من إعدادات الموبايل.';
 
@@ -1637,7 +1640,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deliveryPinWhy =>
-      'استخدم مكانك عشان الدبوس ييجي على بابك بالظبط والمندوب يلاقيك.';
+      'استخدم مكانك عشان العلامة تيجي على بابك بالظبط والمندوب يلاقيك.';
 
   @override
   String get ninjaChangeBranch => 'غيّر الفرع';
@@ -1741,7 +1744,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get deliveryMovePin => 'حرّك الخريطة لحد ما الدبوس ييجي على بابك';
+  String get deliveryMovePin => 'حرّك الخريطة لحد ما العلامة تيجي على بابك';
 
   @override
   String get deliverySearchAddress => 'دوّر على شارعك أو منطقتك';
@@ -1808,7 +1811,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deliverySaveDetails => 'احفظ العنوان';
 
   @override
-  String get deliveryAdjustPin => 'عدّل مكان الدبوس';
+  String get deliveryAdjustPin => 'عدّل مكان العلامة';
 
   @override
   String get deliveryAddressSaved => 'العنوان اتحفظ';
@@ -1859,7 +1862,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get problemBelowMinimum => 'زوّد شوية عشان التوصيل.';
 
   @override
-  String get problemPinInvalid => 'الدبوس ده مش نقطة على الخريطة.';
+  String get problemPinInvalid => 'العلامة دي مش نقطة على الخريطة.';
 
   @override
   String get problemPlaceConflict => 'الطلب يا للترابيزة يا للباب، مش الاتنين.';
@@ -3428,6 +3431,9 @@ class AppLocalizationsAr001 extends AppLocalizationsAr {
   String get useMyLocation => 'استخدم موقعي';
 
   @override
+  String get locateMe => 'حدد موقعي';
+
+  @override
   String get locationOff =>
       'خدمة الموقع غير مفعّلة لهذا التطبيق. فعّلها من إعدادات الهاتف.';
 
@@ -3449,7 +3455,7 @@ class AppLocalizationsAr001 extends AppLocalizationsAr {
 
   @override
   String get deliveryPinWhy =>
-      'استخدم موقعك لوضع الدبوس على بابك تمامًا ليصل إليك المندوب.';
+      'استخدم موقعك لوضع العلامة على بابك تمامًا ليصل إليك المندوب.';
 
   @override
   String get ninjaChangeBranch => 'تغيير الفرع';
@@ -3554,7 +3560,7 @@ class AppLocalizationsAr001 extends AppLocalizationsAr {
   }
 
   @override
-  String get deliveryMovePin => 'حرّك الخريطة حتى يقع الدبوس على بابك';
+  String get deliveryMovePin => 'حرّك الخريطة حتى تقع العلامة على بابك';
 
   @override
   String get deliverySearchAddress => 'ابحث عن شارعك أو منطقتك';
@@ -3621,7 +3627,7 @@ class AppLocalizationsAr001 extends AppLocalizationsAr {
   String get deliverySaveDetails => 'حفظ العنوان';
 
   @override
-  String get deliveryAdjustPin => 'تعديل موقع الدبوس';
+  String get deliveryAdjustPin => 'تعديل موقع العلامة';
 
   @override
   String get deliveryAddressSaved => 'تم حفظ العنوان';
@@ -3673,7 +3679,7 @@ class AppLocalizationsAr001 extends AppLocalizationsAr {
   String get problemBelowMinimum => 'أضف المزيد قليلًا للتوصيل.';
 
   @override
-  String get problemPinInvalid => 'هذا الدبوس ليس نقطة على الخريطة.';
+  String get problemPinInvalid => 'هذه العلامة ليست نقطة على الخريطة.';
 
   @override
   String get problemPlaceConflict =>

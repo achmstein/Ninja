@@ -86,7 +86,7 @@ export function PromoPopup({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className='gap-0 px-3 pb-3'>
-        <SheetTitle className='sr-only'>{t('promoShowAgain')}</SheetTitle>
+        <SheetTitle className='sr-only'>{t('promoOffers')}</SheetTitle>
         <button
           type='button'
           onClick={() => onOpenChange(false)}
@@ -264,7 +264,7 @@ export function PromoChip({ count, fresh, onOpen }: { count: number; fresh: bool
     <button
       type='button'
       onClick={onOpen}
-      aria-label={t('promoShowAgain')}
+      aria-label={t('promoOffers')}
       className='relative grid size-10 shrink-0 place-items-center rounded-full transition-transform active:scale-95'
     >
       <motion.span

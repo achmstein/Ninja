@@ -4,6 +4,7 @@ import { useAuth } from 'react-oidc-context'
 import { useDeliveryStore, type DeliveryAddress } from '@/stores/delivery-store'
 import { type LatLng } from '@/lib/geo'
 import { useLanguage, useT } from '@/lib/i18n'
+import { nudgeOrder } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { addressRow, labelKind, shownLabel, type LabelKind } from '../address-line'
@@ -78,7 +79,10 @@ export function AddressSheet({
             onCancel={() => (editing != null && (!empty || manage) ? setEditing(null) : onOpenChange(false))}
             onDone={(address) => {
               if (!manage) {
-                if (address) setAddress(address)
+                if (address) {
+                  setAddress(address)
+                  nudgeOrder()
+                }
                 onOpenChange(false)
               } else {
                 setEditing(null)
@@ -106,6 +110,7 @@ export function AddressSheet({
                       }
                       setAddress(address)
                       onOpenChange(false)
+                      nudgeOrder()
                     }}
                     aria-pressed={on}
                     className={cn(

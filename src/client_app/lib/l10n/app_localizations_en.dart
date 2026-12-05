@@ -1617,6 +1617,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get useMyLocation => 'Use my location';
 
   @override
+  String get locateMe => 'Find me';
+
+  @override
   String get locationOff =>
       'Location is off for this app. Turn it on in your phone\'s settings.';
 
@@ -1638,7 +1641,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deliveryPinWhy =>
-      'Use your location to put the pin right on your door, so the rider finds you.';
+      'Use your location to put the marker right on your door, so the rider finds you.';
 
   @override
   String get ninjaChangeBranch => 'Change branch';
@@ -1743,7 +1746,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get deliveryMovePin => 'Move the map to put the pin on your door';
+  String get deliveryMovePin => 'Move the map to put the marker on your door';
 
   @override
   String get deliverySearchAddress => 'Search for your street or area';
@@ -1812,7 +1815,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deliverySaveDetails => 'Save address';
 
   @override
-  String get deliveryAdjustPin => 'Adjust pin';
+  String get deliveryAdjustPin => 'Adjust marker';
 
   @override
   String get deliveryAddressSaved => 'Address saved';
@@ -1865,7 +1868,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get problemBelowMinimum => 'Add a little more for delivery.';
 
   @override
-  String get problemPinInvalid => 'That pin isn\'t a point on the map.';
+  String get problemPinInvalid => 'That marker isn\'t a point on the map.';
 
   @override
   String get problemPlaceConflict =>

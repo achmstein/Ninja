@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -66,54 +67,116 @@ class OrderButton extends ConsumerWidget {
             : 'order';
         final ink = c.primaryForeground;
         final label = context.localeText(theme.typography.body.copyWith(color: ink, fontWeight: FontWeight.w700));
-        return Pressable(
-          // Held (a delivery short of its minimum, out of range, with no address): the button still takes a
-          // press, and the press brings what is missing into sight, said once under the address
-          onTap: busy
-              ? null
-              : open && held
-              ? showDeliveryNote
-              : open
-              ? () async {
-                  unawaited(HapticFeedback.mediumImpact());
-                  final placed = await placeTrayOrder(context, ref);
-                  if (placed) motion.setExpanded(false);
-                }
-              : () => motion.setExpanded(true),
-          child: AnimatedSize(
-            duration: Motion.base,
-            curve: Motion.enter,
-            child: AnimatedOpacity(
+        return _Nudged(
+          child: Pressable(
+            // Held (a delivery short of its minimum, out of range, with no address): the button still takes a
+            // press, and the press brings what is missing into sight, said once under the address
+            onTap: busy
+                ? null
+                : open && held
+                ? showDeliveryNote
+                : open
+                ? () async {
+                    unawaited(HapticFeedback.mediumImpact());
+                    final placed = await placeTrayOrder(context, ref);
+                    if (placed) motion.setExpanded(false);
+                  }
+                : () => motion.setExpanded(true),
+            child: AnimatedSize(
               duration: Motion.base,
-              opacity: open && held ? 0.45 : 1,
-              child: Container(
-              height: 48,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              alignment: Alignment.center,
-              decoration: ShapeDecoration(color: c.primary, shape: const StadiumBorder(), shadows: Ninja.ctaShadow),
-              child: BlurSwap(
-                alignment: Alignment.center,
-                child: Row(
-                  key: ValueKey(state),
-                  mainAxisSize: MainAxisSize.min,
-                  children: switch (state) {
-                    'busy' => [
-                      SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: ink)),
-                      const SizedBox(width: 8),
-                      Text(l10n.ninjaSending, style: label),
-                    ],
-                    'place' => [
-                      Icon(online ? LucideIcons.creditCard : LucideIcons.check, size: 16, color: ink),
-                      const SizedBox(width: 8),
-                      Text(online ? l10n.payAheadPlace : l10n.placeOrder, style: label),
-                    ],
-                    _ => [Text(l10n.ninjaOrder, style: label)],
-                  },
+              curve: Motion.enter,
+              child: AnimatedOpacity(
+                duration: Motion.base,
+                opacity: open && held ? 0.45 : 1,
+                child: Container(
+                  height: 48,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  alignment: Alignment.center,
+                  decoration: ShapeDecoration(color: c.primary, shape: const StadiumBorder(), shadows: Ninja.ctaShadow),
+                  child: BlurSwap(
+                    alignment: Alignment.center,
+                    child: Row(
+                      key: ValueKey(state),
+                      mainAxisSize: MainAxisSize.min,
+                      children: switch (state) {
+                        'busy' => [
+                          SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: ink)),
+                          const SizedBox(width: 8),
+                          Text(l10n.ninjaSending, style: label),
+                        ],
+                        'place' => [
+                          Icon(online ? LucideIcons.creditCard : LucideIcons.check, size: 16, color: ink),
+                          const SizedBox(width: 8),
+                          Text(online ? l10n.payAheadPlace : l10n.placeOrder, style: label),
+                        ],
+                        _ => [Text(l10n.ninjaOrder, style: label)],
+                      },
+                    ),
+                  ),
                 ),
               ),
             ),
-            ),
           ),
+        );
+      },
+    );
+  }
+}
+
+/// The order button shaken once when [orderNudge] asks, after the sheet that asked has gone, with a light
+/// buzz; under reduce motion it only grows a little
+class _Nudged extends StatefulWidget {
+  final Widget child;
+
+  const _Nudged({required this.child});
+
+  @override
+  State<_Nudged> createState() => _NudgedState();
+}
+
+class _NudgedState extends State<_Nudged> with SingleTickerProviderStateMixin {
+  late final _shake = AnimationController(vsync: this, duration: const Duration(milliseconds: 600));
+  Timer? _wait;
+
+  @override
+  void initState() {
+    super.initState();
+    orderNudge.addListener(_nudge);
+  }
+
+  @override
+  void dispose() {
+    orderNudge.removeListener(_nudge);
+    _wait?.cancel();
+    _shake.dispose();
+    super.dispose();
+  }
+
+  void _nudge() {
+    _wait?.cancel();
+    _wait = Timer(const Duration(milliseconds: 450), () {
+      if (!mounted) return;
+      unawaited(HapticFeedback.lightImpact());
+      _shake.forward(from: 0);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final calm = MediaQuery.disableAnimationsOf(context);
+    return AnimatedBuilder(
+      animation: _shake,
+      child: widget.child,
+      builder: (context, child) {
+        final t = _shake.value;
+        if (t == 0 || t == 1) return child!;
+        // A swell that settles, and side to side three times, dying away
+        final swell = 1 + 0.06 * math.sin(t * math.pi);
+        if (calm) return Transform.scale(scale: swell, child: child);
+        final dx = 9 * math.sin(t * math.pi * 6) * (1 - t);
+        return Transform.translate(
+          offset: Offset(dx, 0),
+          child: Transform.scale(scale: swell, child: child),
         );
       },
     );

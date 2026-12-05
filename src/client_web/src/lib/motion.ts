@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import type { Transition } from 'motion/react'
 
 /**
@@ -94,3 +95,24 @@ export const recede = {
   go: { duration: 0.2, ease: ease.exit },
   back: { ...springSoft, delay: 0.12 },
 } satisfies Record<string, Transition>
+
+const NUDGE_ORDER = 'ninja:nudge-order'
+
+/**
+ * Points the eye at the order's own button: a step of the order was just done (an address chosen) and
+ * the customer may think that was the end, when the order has still to be sent
+ */
+export function nudgeOrder() {
+  window.dispatchEvent(new Event(NUDGE_ORDER))
+}
+
+/** Counts the nudges asked of the order's button; a new count is a new shake */
+export function useOrderNudge(): number {
+  const [count, setCount] = useState(0)
+  useEffect(() => {
+    const on = () => setCount((n) => n + 1)
+    window.addEventListener(NUDGE_ORDER, on)
+    return () => window.removeEventListener(NUDGE_ORDER, on)
+  }, [])
+  return count
+}

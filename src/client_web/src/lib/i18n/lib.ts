@@ -15,7 +15,7 @@ export const libMessages = {
     ar: 'العنوان ده برّه منطقة توصيل الفرع.',
   },
   problemBelowMinimum: { en: 'Add a little more for delivery.', ar: 'زوّد شوية عشان التوصيل.' },
-  problemPinInvalid: { en: "That pin isn't a point on the map.", ar: 'الدبوس ده مش نقطة على الخريطة.' },
+  problemPinInvalid: { en: "That marker isn't a point on the map.", ar: 'العلامة دي مش نقطة على الخريطة.' },
   problemPlaceConflict: {
     en: 'An order goes to a table or to your door, not both.',
     ar: 'الطلب يا للترابيزة يا للباب، مش الاتنين.',

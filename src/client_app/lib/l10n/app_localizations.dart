@@ -2901,6 +2901,12 @@ abstract class AppLocalizations {
   /// **'Use my location'**
   String get useMyLocation;
 
+  /// No description provided for @locateMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Find me'**
+  String get locateMe;
+
   /// No description provided for @locationOff.
   ///
   /// In en, this message translates to:
@@ -2934,7 +2940,7 @@ abstract class AppLocalizations {
   /// No description provided for @deliveryPinWhy.
   ///
   /// In en, this message translates to:
-  /// **'Use your location to put the pin right on your door, so the rider finds you.'**
+  /// **'Use your location to put the marker right on your door, so the rider finds you.'**
   String get deliveryPinWhy;
 
   /// No description provided for @ninjaChangeBranch.
@@ -3102,7 +3108,7 @@ abstract class AppLocalizations {
   /// No description provided for @deliveryMovePin.
   ///
   /// In en, this message translates to:
-  /// **'Move the map to put the pin on your door'**
+  /// **'Move the map to put the marker on your door'**
   String get deliveryMovePin;
 
   /// No description provided for @deliverySearchAddress.
@@ -3234,7 +3240,7 @@ abstract class AppLocalizations {
   /// No description provided for @deliveryAdjustPin.
   ///
   /// In en, this message translates to:
-  /// **'Adjust pin'**
+  /// **'Adjust marker'**
   String get deliveryAdjustPin;
 
   /// No description provided for @deliveryAddressSaved.
@@ -3336,7 +3342,7 @@ abstract class AppLocalizations {
   /// No description provided for @problemPinInvalid.
   ///
   /// In en, this message translates to:
-  /// **'That pin isn\'t a point on the map.'**
+  /// **'That marker isn\'t a point on the map.'**
   String get problemPinInvalid;
 
   /// No description provided for @problemPlaceConflict.

@@ -15,7 +15,10 @@ export const deliveryMessages = {
   deliveryAddressTitle: { en: 'Deliver to', ar: 'التوصيل إلى' },
   deliveryNewAddress: { en: 'New address', ar: 'عنوان جديد' },
   deliveryEditAddress: { en: 'Edit address', ar: 'تعديل العنوان' },
-  deliveryMovePin: { en: 'Move the map to put the pin on your door', ar: 'حرّك الخريطة لحد ما الدبوس ييجي على بابك' },
+  deliveryMovePin: {
+    en: 'Move the map to put the marker on your door',
+    ar: 'حرّك الخريطة لحد ما العلامة تيجي على بابك',
+  },
   deliveryStreet: { en: 'Area, street or a nearby landmark', ar: 'المنطقة والشارع أو علامة قريبة' },
   deliveryConfirmPin: { en: 'Confirm location', ar: 'أكّد المكان' },
   deliveryChange: { en: 'Change', ar: 'غيّر' },

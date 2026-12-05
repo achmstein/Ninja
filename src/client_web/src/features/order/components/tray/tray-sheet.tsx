@@ -1,16 +1,17 @@
-import { useContext, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { Check, CreditCard, Loader2, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react'
 import {
   animate,
   AnimatePresence,
   motion,
+  useAnimate,
   useMotionValue,
   useReducedMotion,
   useTransform,
   type PanInfo,
 } from 'motion/react'
 import { useArabicStyle, useLanguage, useLocalized, usePrice, useT } from '@/lib/i18n'
-import { blurSwap, ease } from '@/lib/motion'
+import { blurSwap, ease, useOrderNudge } from '@/lib/motion'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { DeliveryChoice, PickupFrom } from '@/features/delivery/public'
@@ -306,11 +307,28 @@ export function OrderButton({
   onBlocked?: () => void
 }) {
   const t = useT()
-  const swap = blurSwap(useReducedMotion())
+  const reduced = useReducedMotion()
+  const swap = blurSwap(reduced)
   // Said once the order is open, in place of Place order; shut, the button only opens it
   const state = busy ? 'busy' : open ? 'place' : 'order'
+  // An address just chosen is not the end of it: once its sheet has gone the button shakes, so the eye finds
+  // the one step left (a buzz with it; under reduce motion it only grows a little)
+  const nudge = useOrderNudge()
+  const [scope, shake] = useAnimate<HTMLButtonElement>()
+  useEffect(() => {
+    if (nudge === 0 || !scope.current) return
+    navigator.vibrate?.(20)
+    void shake(
+      scope.current,
+      reduced
+        ? { scale: [1, 1.06, 1] }
+        : { x: [0, -9, 9, -7, 7, -4, 4, 0], scale: [1, 1.06, 1.06, 1.04, 1.04, 1.02, 1, 1] },
+      { duration: reduced ? 0.4 : 0.6, delay: 0.45, ease: 'easeInOut' }
+    )
+  }, [nudge, reduced, shake, scope])
   return (
     <motion.button
+      ref={scope}
       type='button'
       layout
       transition={SPRING}

@@ -146,14 +146,21 @@ export function AddressForm(props: {
                       location.locate()
                     }}
                     disabled={location.locating}
-                    className='bg-background text-foreground absolute end-3 bottom-3 grid size-12 place-items-center rounded-full shadow-md'
-                    aria-label={t('useMyLocation')}
+                    className='bg-primary text-primary-foreground text-note absolute end-3 bottom-3 isolate flex h-12 items-center gap-2 rounded-full ps-4 pe-5 font-bold shadow-lg transition-transform active:scale-95'
                   >
+                    {/* Until the phone has said where it is, or the map was moved by hand, it calls for the tap */}
+                    {!pinned && !location.here && !location.locating && (
+                      <span
+                        aria-hidden
+                        className='bg-primary absolute inset-0 -z-10 rounded-full opacity-50 motion-safe:animate-ping'
+                      />
+                    )}
                     {location.locating ? (
                       <Loader2 className='size-5 animate-spin' />
                     ) : (
                       <LocateFixed className='size-5' />
                     )}
+                    {location.locating ? t('locating') : t('locateMe')}
                   </button>
                 )}
               </div>

@@ -39,7 +39,8 @@ class _AddressFormStateImpl extends ConsumerState<AddressForm> {
   late final _directions = TextEditingController(text: _initial?.directions ?? '');
   // Shown the local way; kept and sent in the international form
   late final _phone = TextEditingController(
-      text: ref.read(brandProvider).locale.editablePhone(_initial?.phone ?? ref.read(authServiceProvider).phoneNumber));
+    text: ref.read(brandProvider).locale.editablePhone(_initial?.phone ?? ref.read(authServiceProvider).phoneNumber),
+  );
   late LabelKind _kind = labelKind(_initial?.label);
   late final _labelText = TextEditingController(text: labelKind(_initial?.label) == LabelKind.other ? (_initial?.label ?? '') : '');
 
@@ -92,10 +93,16 @@ class _AddressFormStateImpl extends ConsumerState<AddressForm> {
     setState(() => _busy = true);
     try {
       final saved = await ref.read(deliveryAddressesProvider).save(address);
-      showIsland(title: Text(l10n.deliveryAddressSaved), icon: const Icon(LucideIcons.check, color: NinjaColors.success));
+      showIsland(
+        title: Text(l10n.deliveryAddressSaved),
+        icon: const Icon(LucideIcons.check, color: NinjaColors.success),
+      );
       widget.onDone(saved);
     } catch (_) {
-      showIsland(title: Text(l10n.deliveryAddressNotSaved), icon: const Icon(LucideIcons.circleX, color: NinjaColors.error));
+      showIsland(
+        title: Text(l10n.deliveryAddressNotSaved),
+        icon: const Icon(LucideIcons.circleX, color: NinjaColors.error),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -108,10 +115,16 @@ class _AddressFormStateImpl extends ConsumerState<AddressForm> {
     setState(() => _busy = true);
     try {
       await ref.read(deliveryAddressesProvider).remove(id);
-      showIsland(title: Text(l10n.deliveryAddressRemoved), icon: const Icon(LucideIcons.check, color: NinjaColors.success));
+      showIsland(
+        title: Text(l10n.deliveryAddressRemoved),
+        icon: const Icon(LucideIcons.check, color: NinjaColors.success),
+      );
       widget.onDone(null);
     } catch (_) {
-      showIsland(title: Text(l10n.deliveryAddressNotRemoved), icon: const Icon(LucideIcons.circleX, color: NinjaColors.error));
+      showIsland(
+        title: Text(l10n.deliveryAddressNotRemoved),
+        icon: const Icon(LucideIcons.circleX, color: NinjaColors.error),
+      );
     } finally {
       if (mounted) {
         setState(() {
@@ -173,7 +186,7 @@ class _AddressFormStateImpl extends ConsumerState<AddressForm> {
             child: AppText(problem, style: caption.copyWith(color: c.destructive)),
           ),
         const SizedBox(height: 12),
-        // What it is called: Home, Work, or the customer's own word
+        // What it is called: Home or Work, as on the web (one named otherwise before keeps its name)
         Row(
           children: [
             for (final kind in const [LabelKind.home, LabelKind.work]) ...[
@@ -186,22 +199,17 @@ class _AddressFormStateImpl extends ConsumerState<AddressForm> {
                   decoration: ShapeDecoration(color: _kind == kind ? c.primary : c.muted, shape: const StadiumBorder()),
                   child: AppText(
                     kind == LabelKind.home ? l10n.deliveryLabelHome : l10n.deliveryLabelWork,
-                    style: context.localeText(theme.typography.note.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: _kind == kind ? c.primaryForeground : c.foreground,
-                    )),
+                    style: context.localeText(
+                      theme.typography.note.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: _kind == kind ? c.primaryForeground : c.foreground,
+                      ),
+                    ),
                   ),
                 ),
               ),
               const SizedBox(width: 8),
             ],
-            Expanded(
-              child: NinjaField(
-                controller: _labelText,
-                hint: l10n.deliveryLabel,
-                onChange: (_) => setState(() => _kind = LabelKind.other),
-              ),
-            ),
           ],
         ),
         const SizedBox(height: 16),

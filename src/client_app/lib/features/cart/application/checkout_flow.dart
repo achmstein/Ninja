@@ -77,13 +77,13 @@ OrderStage orderStageOf(Order order) {
 
 /// How long a stage stays on the dock once reached; null while the order is still on its way to the customer
 Duration? lingerOf(OrderStage stage) => switch (stage) {
-      // Waiting for its payment ahead: on the dock, with the way to pay, until paid or let go
-      OrderStage.awaitingPayment || OrderStage.sent || OrderStage.preparing || OrderStage.onTheWay => null,
-      OrderStage.delivered => const Duration(seconds: 10),
-      // The rider couldn't find the door, or nobody answered: said, and held long enough to be read
-      OrderStage.notDelivered => const Duration(seconds: 30),
-      OrderStage.confirmed || OrderStage.cancelled => const Duration(seconds: 6),
-    };
+  // Waiting for its payment ahead: on the dock, with the way to pay, until paid or let go
+  OrderStage.awaitingPayment || OrderStage.sent || OrderStage.preparing || OrderStage.onTheWay => null,
+  OrderStage.delivered => const Duration(seconds: 10),
+  // The rider couldn't find the door, or nobody answered: said, and held long enough to be read
+  OrderStage.notDelivered => const Duration(seconds: 30),
+  OrderStage.confirmed || OrderStage.cancelled => const Duration(seconds: 6),
+};
 
 /// Where the order being followed is kept between reloads: the web's own key
 const _followKey = 'ninja-order-pill';
@@ -117,7 +117,10 @@ class LiveOrderNotifier extends Notifier<LiveOrder?> {
       _clear?.cancel();
       _poll?.cancel();
     });
-    ref.listen(ordersProvider, (_, next) => _follow(next.orders, loaded: !next.isLoading));
+    ref.listen(ordersProvider, (_, next) {
+      if (state == null && !_looked && !next.isLoading && next.orders.isNotEmpty) _resume(next.orders);
+      _follow(next.orders, loaded: !next.isLoading);
+    });
     _restore();
     return null;
   }
@@ -136,6 +139,27 @@ class LiveOrderNotifier extends Notifier<LiveOrder?> {
     _keep();
     _pollWhile(true);
     _follow(ref.read(ordersProvider).orders);
+  }
+
+  /// Whether the first orders list has been looked through for an order still under way
+  bool _looked = false;
+
+  /// Opened with nothing followed (an order placed on the web, at the till, or before this app was
+  /// installed): the customer's newest order of the last two hours still under way is followed, so the
+  /// dock says the rider has set off rather than nothing at all (client_web's order-pill, the same)
+  void _resume(List<Order> orders) {
+    _looked = true;
+    final now = DateTime.now();
+    final underway = orders.where((o) => now.difference(o.date.toLocal()) < _followDelivery && lingerOf(orderStageOf(o)) == null).toList()
+      ..sort((a, b) => b.id.compareTo(a.id));
+    if (underway.isEmpty) return;
+    final order = underway.first;
+    _before = order.id - 1;
+    _restored = true;
+    _since = order.date.toLocal();
+    state = const LiveOrder(OrderStage.sent);
+    _keep();
+    _pollWhile(true);
   }
 
   /// A reload while an order is being followed: follow it again, from the orders list
@@ -192,7 +216,9 @@ class LiveOrderNotifier extends Notifier<LiveOrder?> {
       // Turned down is worth interrupting for: the island says so out loud, opened with the items
       if (stage == OrderStage.cancelled) _announce(order);
       // So is a delivery at the door, or one that could not get there
-      if (stage == OrderStage.onTheWay || stage == OrderStage.delivered || stage == OrderStage.notDelivered) _announceDelivery(stage, rider, paid: order.paidAhead);
+      if (stage == OrderStage.onTheWay || stage == OrderStage.delivered || stage == OrderStage.notDelivered) {
+        _announceDelivery(stage, rider, paid: order.paidAhead);
+      }
     }
     final linger = lingerOf(stage);
     _clear?.cancel();
@@ -219,16 +245,20 @@ class LiveOrderNotifier extends Notifier<LiveOrder?> {
     final (String title, IconData icon, Color color) = switch (stage) {
       // Paid ahead online: nothing to pay at the door
       OrderStage.onTheWay => (
-          paid
-              ? (rider != null ? l10n.orderPaidOnTheWayRiderNote(rider) : l10n.orderPaidOnTheWayNote)
-              : (rider != null ? l10n.orderOnTheWayRiderNote(rider) : l10n.orderOnTheWayNote),
-          LucideIcons.bike,
-          NinjaColors.success,
-        ),
+        paid
+            ? (rider != null ? l10n.orderPaidOnTheWayRiderNote(rider) : l10n.orderPaidOnTheWayNote)
+            : (rider != null ? l10n.orderOnTheWayRiderNote(rider) : l10n.orderOnTheWayNote),
+        LucideIcons.bike,
+        NinjaColors.success,
+      ),
       OrderStage.delivered => (l10n.orderDeliveredNote, LucideIcons.house, NinjaColors.success),
       _ => (l10n.orderNotDeliveredNote(business), LucideIcons.circleX, NinjaColors.warning),
     };
-    showIsland(title: Text(title), icon: Icon(icon, color: color), duration: const Duration(seconds: 5));
+    showIsland(
+      title: Text(title),
+      icon: Icon(icon, color: color),
+      duration: const Duration(seconds: 5),
+    );
     HapticFeedback.mediumImpact();
   }
 
@@ -242,8 +272,8 @@ class LiveOrderNotifier extends Notifier<LiveOrder?> {
         // Paid ahead: the money goes back; never paid: nothing was charged
         note: order.paysOnline
             ? (order.paidAhead
-                ? lookupAppLocalizations(ref.read(localeProvider)).orderPaidCancelledNote(ref.read(brandNameProvider))
-                : lookupAppLocalizations(ref.read(localeProvider)).orderUnpaidCancelledNote)
+                  ? lookupAppLocalizations(ref.read(localeProvider)).orderPaidCancelledNote(ref.read(brandNameProvider))
+                  : lookupAppLocalizations(ref.read(localeProvider)).orderUnpaidCancelledNote)
             : null,
         business: ref.read(brandNameProvider),
         total: order.total > 0 ? money(order.total) : null,
@@ -291,7 +321,9 @@ Future<bool> placeTrayOrder(BuildContext context, WidgetRef ref) async {
   final payOnline = ref.read(payAheadProvider).online;
 
   ref.read(liveOrderProvider.notifier).placing();
-  final success = await ref.read(checkoutProvider.notifier).submitOrder(
+  final success = await ref
+      .read(checkoutProvider.notifier)
+      .submitOrder(
         items: cart.items,
         placeId: destination?.placeId,
         sessionId: destination?.sessionId,
@@ -319,11 +351,17 @@ Future<bool> placeTrayOrder(BuildContext context, WidgetRef ref) async {
       if (orderId != null && context.mounted) {
         unawaited(showPayOrderSheet(context, orderId, start: true));
       } else {
-        showIsland(title: Text(l10n.payAheadFinishFromDock), icon: const Icon(LucideIcons.creditCard, color: NinjaColors.warning));
+        showIsland(
+          title: Text(l10n.payAheadFinishFromDock),
+          icon: const Icon(LucideIcons.creditCard, color: NinjaColors.warning),
+        );
       }
     } else {
       unawaited(SoundService.instance.playSuccess());
-      showIsland(title: Text(l10n.orderPlacedSuccessfully), icon: const Icon(LucideIcons.check, color: NinjaColors.success));
+      showIsland(
+        title: Text(l10n.orderPlacedSuccessfully),
+        icon: const Icon(LucideIcons.check, color: NinjaColors.success),
+      );
     }
   } else {
     final checkout = ref.read(checkoutProvider);
@@ -331,21 +369,24 @@ Future<bool> placeTrayOrder(BuildContext context, WidgetRef ref) async {
     final code = checkout.errorCode;
     if (code == 'delivery.not_delivering') unawaited(ref.read(brandProvider.notifier).refresh());
     final said = deliveryProblemText(l10n, code);
-    showIsland(title: Text(said ?? checkout.error ?? l10n.failedToPlaceOrder), icon: const Icon(LucideIcons.circleX, color: NinjaColors.error));
+    showIsland(
+      title: Text(said ?? checkout.error ?? l10n.failedToPlaceOrder),
+      icon: const Icon(LucideIcons.circleX, color: NinjaColors.error),
+    );
   }
   return success;
 }
 
 /// A delivery rule the order broke, in the customer's words; null for any other refusal
 String? deliveryProblemText(AppLocalizations l10n, String? code) => switch (code) {
-      'delivery.not_delivering' => l10n.problemNotDelivering,
-      'delivery.out_of_range' => l10n.problemOutOfRange,
-      'delivery.area_off' => l10n.problemAreaOff,
-      'delivery.below_minimum' => l10n.problemBelowMinimum,
-      'delivery.phone_invalid' => l10n.deliveryNeedPhone,
-      'delivery.address_required' => l10n.deliveryNeedStreet,
-      'delivery.pin_invalid' => l10n.problemPinInvalid,
-      'delivery.place_conflict' => l10n.problemPlaceConflict,
-      'delivery.too_long' => l10n.problemTooLong,
-      _ => null,
-    };
+  'delivery.not_delivering' => l10n.problemNotDelivering,
+  'delivery.out_of_range' => l10n.problemOutOfRange,
+  'delivery.area_off' => l10n.problemAreaOff,
+  'delivery.below_minimum' => l10n.problemBelowMinimum,
+  'delivery.phone_invalid' => l10n.deliveryNeedPhone,
+  'delivery.address_required' => l10n.deliveryNeedStreet,
+  'delivery.pin_invalid' => l10n.problemPinInvalid,
+  'delivery.place_conflict' => l10n.problemPlaceConflict,
+  'delivery.too_long' => l10n.problemTooLong,
+  _ => null,
+};

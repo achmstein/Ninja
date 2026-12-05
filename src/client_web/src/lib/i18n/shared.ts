@@ -49,6 +49,7 @@ export const sharedMessages = {
   ninjaRoomOpen: { en: 'Your room', ar: 'أوضتك' },
   ninjaYoureIn: { en: "You're in {name}", ar: 'انت في {name}' },
   useMyLocation: { en: 'Use my location', ar: 'استخدم مكاني' },
+  locateMe: { en: 'Find me', ar: 'حدّد مكاني' },
   locating: { en: 'Finding you…', ar: 'بندوّر على مكانك…' },
   deliveryNeedsAccount: { en: 'Sign in to order delivery from here', ar: 'سجّل دخول عشان تطلب توصيل من هنا' },
   deliveryNeedStreet: {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/motion/motion.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../core/ui/ui.dart';
 import '../../../core/widgets/app_text.dart';
@@ -105,8 +106,8 @@ class _AddressSheetState extends ConsumerState<_AddressSheet> {
     final title = form == null
         ? (widget.manage ? l10n.myAddresses : l10n.deliveryAddressTitle)
         : form.address == null
-            ? l10n.deliveryNewAddress
-            : l10n.deliveryEditAddress;
+        ? l10n.deliveryNewAddress
+        : l10n.deliveryEditAddress;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -114,7 +115,10 @@ class _AddressSheetState extends ConsumerState<_AddressSheet> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-          child: AppText(title, style: context.localeText(theme.typography.headline.copyWith(fontWeight: FontWeight.w800, color: theme.colors.foreground))),
+          child: AppText(
+            title,
+            style: context.localeText(theme.typography.headline.copyWith(fontWeight: FontWeight.w800, color: theme.colors.foreground)),
+          ),
         ),
         if (form != null)
           AddressForm(
@@ -126,13 +130,24 @@ class _AddressSheetState extends ConsumerState<_AddressSheet> {
                 setState(() => _editing = null);
                 return;
               }
-              if (address != null) ref.read(deliveryChoiceProvider.notifier).setAddress(address);
+              if (address != null) {
+                ref.read(deliveryChoiceProvider.notifier).setAddress(address);
+                nudgeOrder();
+              }
               Navigator.of(context).pop();
             },
           )
         else ...[
           if (saved.isLoading && !saved.hasValue)
-            SizedBox(height: 96, child: Center(child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2, color: theme.colors.mutedForeground))))
+            SizedBox(
+              height: 96,
+              child: Center(
+                child: SizedBox.square(
+                  dimension: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: theme.colors.mutedForeground),
+                ),
+              ),
+            )
           else
             for (final address in list)
               _AddressRow(
@@ -145,13 +160,17 @@ class _AddressSheetState extends ConsumerState<_AddressSheet> {
                     return;
                   }
                   ref.read(deliveryChoiceProvider.notifier).setAddress(address);
+                  nudgeOrder();
                   Navigator.of(context).pop();
                 },
               ),
           if (widget.manage && empty)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 16),
-              child: AppText(l10n.myAddressesEmpty, style: context.localeText(theme.typography.note.copyWith(color: theme.colors.mutedForeground))),
+              child: AppText(
+                l10n.myAddressesEmpty,
+                style: context.localeText(theme.typography.note.copyWith(color: theme.colors.mutedForeground)),
+              ),
             ),
           Pressable(
             onTap: _addNew,
@@ -225,7 +244,9 @@ class _AddressRow extends StatelessWidget {
                       row.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: context.localeText(theme.typography.body.copyWith(fontWeight: FontWeight.w600, color: theme.colors.foreground)),
+                      style: context.localeText(
+                        theme.typography.body.copyWith(fontWeight: FontWeight.w600, color: theme.colors.foreground),
+                      ),
                     ),
                     // Only when there is more to say than the line above already does
                     if (row.line.isNotEmpty)
@@ -241,7 +262,11 @@ class _AddressRow extends StatelessWidget {
               if (selected)
                 Icon(LucideIcons.check, size: 20, color: theme.colors.foreground)
               else if (manage)
-                Icon(Directionality.of(context) == TextDirection.rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight, size: 16, color: theme.colors.mutedForeground),
+                Icon(
+                  Directionality.of(context) == TextDirection.rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
+                  size: 16,
+                  color: theme.colors.mutedForeground,
+                ),
             ],
           ),
         ),
