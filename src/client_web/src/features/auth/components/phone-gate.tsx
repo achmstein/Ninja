@@ -31,7 +31,7 @@ let phoneLive = false
 
 /**
  * Whether customers sign in with their phone: the business's sign-in says so
- * (GET {realm}/phone-sign-in, src/keycloak-phone), true while the platform's
+ * (GET {realm}/phone-sign-in/status, src/keycloak-phone), true while the platform's
  * WhatsApp is switched on, so the control panel shows or hides the phone
  * with no new build. A visit can still turn it on for itself with
  * `?phone-account`, kept for the tab, to try it with a test number.
@@ -40,7 +40,7 @@ export function usePhoneSignIn(): boolean {
   const status = useQuery({
     queryKey: phoneSignInKey(getAuthority()),
     queryFn: async () => {
-      const response = await fetch(`${getAuthority()}/phone-sign-in`)
+      const response = await fetch(`${getAuthority()}/phone-sign-in/status`)
       if (!response.ok) return false
       const body = (await response.json()) as { available?: boolean }
       // Kept for phoneAccountOn(), which the order's sending asks outside a component

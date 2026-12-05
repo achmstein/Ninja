@@ -2,6 +2,7 @@ package net.ninjapp.keycloak.phone;
 
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.OPTIONS;
+import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -14,7 +15,8 @@ import org.keycloak.services.resource.RealmResourceProviderFactory;
 
 /**
  * Whether a customer can sign in with their phone right now:
- * GET /realms/{business}/phone-sign-in answers {"available":true|false}.
+ * GET /realms/{business}/phone-sign-in/status answers {"available":true|false}
+ * (Keycloak's web layer answers a realm extension only below its own path).
  * The web and the phone app ask it before offering the phone, so switching
  * WhatsApp on or off on the control panel shows or hides the phone sign-in
  * with no new build. It says nothing about anyone, so any page may ask it.
@@ -27,6 +29,7 @@ public class PhoneStatusResource implements RealmResourceProvider {
     }
 
     @GET
+    @Path("status")
     @Produces(MediaType.APPLICATION_JSON)
     public Response status() {
         boolean available = PhoneFormAuthenticatorFactory.sender().available();
@@ -36,6 +39,7 @@ public class PhoneStatusResource implements RealmResourceProvider {
     }
 
     @OPTIONS
+    @Path("status")
     public Response preflight() {
         return open(Response.noContent())
                 .header("Access-Control-Allow-Methods", "GET, OPTIONS")
