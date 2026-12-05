@@ -26,7 +26,6 @@ export const libMessages = {
     ar: 'ده آخر عدد عناوين ينفع تحفظه. شيل واحد الأول.',
   },
   problemAddressGone: { en: "That address isn't there any more.", ar: 'العنوان ده مبقاش موجود.' },
-  problemGuestName: { en: 'Tell us your name to order.', ar: 'قولنا اسمك عشان تطلب.' },
   problemGuestNeedsPlace: {
     en: 'A table or room is needed to order as a guest.',
     ar: 'لازم ترابيزة أو أوضة عشان تطلب كضيف.',

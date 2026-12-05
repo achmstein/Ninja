@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import jsQR from 'jsqr'
-import { CameraOff, ScanLine } from 'lucide-react'
+import { CameraOff, QrCode, ScanLine } from 'lucide-react'
 import { useActivePlace } from '@/stores/place-store'
 import { useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
@@ -159,6 +159,21 @@ export function TableScanner({ open, onOpenChange }: { open: boolean; onOpenChan
         </Button>
       </DialogContent>
     </Dialog>
+  )
+}
+
+/** The button that opens the scanner, for wherever the customer is told to scan their table. */
+export function ScanTableButton({ className }: { className?: string }) {
+  const t = useT()
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button size='lg' className={className} onClick={() => setOpen(true)}>
+        <QrCode className='h-4 w-4' />
+        {t('scanTable')}
+      </Button>
+      <TableScanner open={open} onOpenChange={setOpen} />
+    </>
   )
 }
 

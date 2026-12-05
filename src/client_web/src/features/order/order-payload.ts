@@ -8,12 +8,34 @@ import type { CartLine } from './cart'
  * tray) sends the same body under the same rules: see use-place-order.
  */
 
-/** What checkout needs first, if anything: an account. Nobody orders as a guest */
-export type CheckoutBlock = 'account' | null
+/** What checkout needs first, if anything: a table's code scanned, or an account */
+export type CheckoutBlock = 'table' | 'account' | null
 
-/** Every order is placed signed in: by phone and its code, or Google or Apple */
-export function checkoutBlock({ isGuest }: { isGuest: boolean }): CheckoutBlock {
-  return isGuest ? 'account' : null
+/**
+ * Who orders from where. At a table (or a room) anyone does, signed in or not: the scan is the whole
+ * way in. Away from one, an order is brought (delivery) or collected, and both need an account; a
+ * branch that takes orders at its tables only takes none to collect. A cloud kitchen has no tables,
+ * so a guest there is asked to sign in, not to scan.
+ */
+export function checkoutBlock({
+  isGuest,
+  destination,
+  delivering = false,
+  takesOrdersToCollect = true,
+  hasTables = true,
+}: {
+  isGuest: boolean
+  destination: OrderDestination
+  delivering?: boolean
+  /** Off: the branch takes orders at its tables only */
+  takesOrdersToCollect?: boolean
+  hasTables?: boolean
+}): CheckoutBlock {
+  if (destination) return null
+  if (delivering) return isGuest ? 'account' : null
+  if (!takesOrdersToCollect) return hasTables ? 'table' : null
+  if (isGuest) return hasTables ? 'table' : 'account'
+  return null
 }
 
 export type OrderExtras = {

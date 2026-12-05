@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { isAxiosError } from 'axios'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import { useAuth } from 'react-oidc-context'
 import { getOrdersByUserQueryKey } from '@/api/queries'
+import { useGuestStore } from '@/stores/guest-store'
 import { useBrandName } from '@/lib/brand'
 import { useSecondTick } from '@/lib/clock'
 import { useT } from '@/lib/i18n'
@@ -25,6 +27,8 @@ const GIVE_UP_MS = 30_000
 export function usePayOrderPage(id: number, start: boolean) {
   const t = useT()
   const business = useBrandName()
+  const auth = useAuth()
+  const contact = useGuestStore((s) => s.contact)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [gaveUp, setGaveUp] = useState(false)
@@ -61,7 +65,7 @@ export function usePayOrderPage(id: number, start: boolean) {
     pay.mutate({
       path: { orderId: id },
       // A guest's name and phone, as given at the checkout; a signed-in customer is known from the token
-      body: {},
+      body: auth.isAuthenticated ? {} : { payerName: contact?.name ?? null, payerPhone: contact?.phone ?? null },
     })
 
   // Just placed: on to paying at once, once

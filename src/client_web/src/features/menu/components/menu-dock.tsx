@@ -98,7 +98,11 @@ export const MenuDock = memo(function MenuDock({
           extras={extras}
           bare={bare}
           cloudKitchen={cloudKitchen}
-          onSignIn={() => setSignInOpen(true)}
+          // The order folds away first, and the sign-in opens a frame later: the two never take the same tap
+          onSignIn={() => {
+            setExpanded(false)
+            requestAnimationFrame(() => setSignInOpen(true))
+          }}
         />
         {/* The bill running now, in the tray's row while the tray is empty */}
         <DockBill live={live} trayEmpty={trayEmpty} />

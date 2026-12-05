@@ -64,7 +64,6 @@ describe('servingBranch', () => {
     distanceMeters,
     fee: 0,
     minimumOrder: 0,
-    signInRequired: false,
   })
   const branch = (id: number, extra: object = {}) =>
     ({ id, isActive: true, isOrderingEnabled: true, ...extra }) as never

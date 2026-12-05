@@ -7,8 +7,8 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import type { PayView } from '@ninja/api/sales'
 import { PaySheet } from './pay-sheet'
 
-// A customer at the table, signed in with an account that has no name yet (Apple can give none)
-vi.mock('react-oidc-context', () => ({ useAuth: () => ({ isAuthenticated: true, user: { profile: {} } }) }))
+// A guest at the table, not signed in
+vi.mock('react-oidc-context', () => ({ useAuth: () => ({ isAuthenticated: false, user: null }) }))
 
 // Two rounds on the bill: the guest's coffee (60) and someone else's cake (90); nothing paid yet
 const bill: PayView = {

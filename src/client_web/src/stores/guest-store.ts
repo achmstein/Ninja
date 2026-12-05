@@ -14,7 +14,7 @@ import { persist } from 'zustand/middleware'
  * guests towards an account.
  */
 
-export type GuestContact = {
+type GuestContact = {
   name: string
   phone: string
 }

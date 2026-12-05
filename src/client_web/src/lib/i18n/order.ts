@@ -7,10 +7,18 @@ export const orderMessages = {
     en: { '=1': '1 item', other: '{count} items' },
     ar: { '=1': 'صنف واحد', '=2': 'صنفين', other: '{count} أصناف' },
   },
-  // Nobody orders as a guest: the tray asks for a sign-in first
+  // Away from a table an order needs an account (delivery, or to collect)
   signInToOrder: { en: 'Sign in to order', ar: 'سجّل دخولك عشان تطلب' },
-  signInToPay: { en: 'Sign in to pay the bill', ar: 'سجّل دخولك عشان تدفع الحساب' },
-  signInToAskTheStaff: { en: 'Sign in to call the staff', ar: 'سجّل دخولك عشان تنادي الويتر' },
+  // At a table nobody needs an account: the table's code is the way in
+  scanTableToOrder: {
+    en: 'Scan the QR code on your table to order, or sign in to order ahead',
+    ar: 'امسح الكود اللي على الترابيزة عشان تطلب، أو سجل دخول وتطلب تستلم',
+  },
+  // A branch that takes orders at its tables only
+  tablesOnlyHere: {
+    en: 'Orders here are taken at the tables: scan the QR code on yours',
+    ar: 'الطلبات هنا من على الترابيزات بس: امسح الكود اللي على ترابيزتك',
+  },
   // A cloud kitchen: no table to scan, so the order is collected, and a
   // guest the kitchen does not take signs in to order ahead
   orderToCollect: {

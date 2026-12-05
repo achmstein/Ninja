@@ -3,8 +3,10 @@ import { isAxiosError } from 'axios'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useAuth } from 'react-oidc-context'
+import { useGuestStore } from '@/stores/guest-store'
 import { useActivePlace, useActivePlaceConfirmed } from '@/stores/place-store'
-import { brandQueryKey } from '@/lib/brand'
+import { useSelectedBranch } from '@/lib/branch'
+import { brandQueryKey, useIsCloudKitchen } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
 import { isModuleOff, problemMessage } from '@/lib/problem'
 import { toast } from '@/lib/toast'
@@ -37,6 +39,9 @@ export function usePlaceOrder({
   const auth = useAuth()
   const queryClient = useQueryClient()
   const destination = useOrderDestination()
+  const branch = useSelectedBranch()
+  const cloudKitchen = useIsCloudKitchen()
+  const ensureGuestId = useGuestStore((s) => s.ensureGuestId)
   const activePlace = useActivePlace()
   const placeConfirmed = useActivePlaceConfirmed()
   const tableUnconfirmed = destination?.kind === 'place' && activePlace != null && !placeConfirmed
@@ -52,7 +57,13 @@ export function usePlaceOrder({
   const payAhead = usePayAhead(destination)
   const navigate = useNavigate()
 
-  const block = checkoutBlock({ isGuest })
+  const block = checkoutBlock({
+    isGuest,
+    destination,
+    delivering: delivery.active,
+    takesOrdersToCollect: branch?.takesOrdersToCollect ?? true,
+    hasTables: !cloudKitchen,
+  })
 
   const savePreferences = useMutation({
     ...saveUserPreferencesMutation(),
@@ -113,9 +124,9 @@ export function usePlaceOrder({
 
   /** Sends the order; resolves false when a gate stopped it before anything was sent. */
   const submit = async (extras: OrderExtras = NO_EXTRAS): Promise<boolean> => {
-    // Not signed in: the phone and its code where the platform can send one (components/auth/phone-gate),
+    // An account it needs: the phone and its code where the platform can send one (components/auth/phone-gate),
     // back signed in with the order open as they left it; otherwise the tray's sign-in, Google or Apple
-    if (isGuest) {
+    if (block === 'account') {
       if (phoneAccountOn()) {
         const phone = (delivery.active && delivery.address?.phone) || undefined
         signInByPhone({ phone })
@@ -129,11 +140,13 @@ export function usePlaceOrder({
     }
     // The tray says what stands in the way and holds the button; this is the last word
     if (delivery.active && !delivery.ready) return false
-    if (!(await ensureProfileComplete())) return false
+    if (!isGuest && !(await ensureProfileComplete())) return false
+    // At a table without an account: the device's own id, minted now, is how the order stays theirs
+    const guestId = isGuest ? ensureGuestId() : null
 
     const deliverTo = delivery.active ? delivery.address : null
     const payOnline = payAhead.online
-    const signature = orderSignature(lines, extras, null, destination, deliverTo, payOnline)
+    const signature = orderSignature(lines, extras, guestId, destination, deliverTo, payOnline)
     if (!requestIdRef.current || requestIdRef.current.signature !== signature) {
       requestIdRef.current = { signature, id: crypto.randomUUID() }
       writePending(requestIdRef.current)
@@ -142,7 +155,7 @@ export function usePlaceOrder({
       body: orderBody({
         lines,
         extras,
-        isGuest: false,
+        isGuest,
         profile: auth.user?.profile,
         guestContact: null,
         destination,

@@ -14,6 +14,7 @@ import { useArabicStyle, useLanguage, useLocalized, usePrice, useT } from '@/lib
 import { blurSwap, ease, useOrderNudge } from '@/lib/motion'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
+import { SignInOptions } from '@/features/auth/public'
 import { DeliveryChoice, PickupFrom } from '@/features/delivery/public'
 import { PayChoice } from '@/features/pay/public'
 import { StillHereCard, PlaceIcon } from '@/features/places/public'
@@ -119,8 +120,14 @@ export function OrderSheet({
                 />
               )}
             </>
+          ) : order.block === 'table' ? (
+            <p className='opacity-80'>{t(order.isGuest ? 'scanTableToOrder' : 'tablesOnlyHere')}</p>
           ) : order.block === 'account' ? (
-            <p className='opacity-80'>{t('signInToOrder')}</p>
+            // The ways in, right here in the open order: no second sheet over this one
+            <div className='flex flex-col gap-3'>
+              <p className='opacity-80'>{t('signInToOrder')}</p>
+              <SignInOptions onCard />
+            </div>
           ) : (
             <>
               {/* No delivery, more than one branch: which one it is collected from, a tap from choosing another */}

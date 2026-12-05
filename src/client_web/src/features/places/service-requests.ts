@@ -3,6 +3,7 @@ import { isAxiosError } from 'axios'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from 'react-oidc-context'
 import type { LocalizedText } from '@ninja/api/spaces'
+import { getGuestId, useGuestStore } from '@/stores/guest-store'
 import { useT, type TranslationKey } from '@/lib/i18n'
 import {
   cancelServiceRequest,
@@ -14,7 +15,6 @@ import {
   type ServiceRequestView,
 } from '@/lib/services/notifications'
 import { toast } from '@/lib/toast'
-import { askToSignIn } from '@/features/auth/public'
 
 /** The place a request is sent from: a table the customer scanned, or the
  *  place of their running stay. */
@@ -60,12 +60,15 @@ export function useServiceRequests(target: RequestTarget) {
   const t = useT()
   const auth = useAuth()
   const queryClient = useQueryClient()
+  const ensureGuestId = useGuestStore((s) => s.ensureGuestId)
   const [pending, setPending] = useState<ServiceRequestType | null>(null)
 
+  // Nobody to ask for: a guest gets an id with their first request
+  const identified = auth.isAuthenticated || getGuestId() != null
   const { data: mine = [] } = useQuery({
     queryKey: MY_REQUESTS_KEY,
     queryFn: getMyServiceRequests,
-    enabled: auth.isAuthenticated && target.placeId > 0,
+    enabled: identified && target.placeId > 0,
     staleTime: 5_000,
     refetchInterval: 30_000,
   })
@@ -88,11 +91,7 @@ export function useServiceRequests(target: RequestTarget) {
   /** `optionCode`: the rate option wanted, for a changeOption request */
   const send = async (type: ServiceRequestType, optionCode?: string): Promise<boolean> => {
     if (stateOf(type).phase !== 'idle') return false
-    // Nothing at a table without an account: the sign-in first, saying why
-    if (!auth.isAuthenticated) {
-      askToSignIn(t('signInToAskTheStaff'))
-      return false
-    }
+    if (!auth.isAuthenticated) ensureGuestId()
     setPending(type)
     try {
       const created = await createServiceRequest({

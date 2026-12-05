@@ -22,12 +22,28 @@ const line: CartLine = {
 }
 
 describe('checkoutBlock', () => {
-  it('lets a signed-in customer through wherever they are', () => {
-    expect(checkoutBlock({ isGuest: false })).toBeNull()
+  const table = { kind: 'place', placeId: 4 } as unknown as Parameters<typeof checkoutBlock>[0]['destination']
+
+  it('lets anyone order at a table, signed in or not, even where the branch takes tables only', () => {
+    expect(checkoutBlock({ isGuest: true, destination: table })).toBeNull()
+    expect(checkoutBlock({ isGuest: false, destination: table, takesOrdersToCollect: false })).toBeNull()
   })
 
-  it('asks anyone not signed in to sign in, at a table, for delivery or to collect', () => {
-    expect(checkoutBlock({ isGuest: true })).toBe('account')
+  it('asks a guest away from a table to scan one, or to sign in where there are no tables', () => {
+    expect(checkoutBlock({ isGuest: true, destination: null })).toBe('table')
+    expect(checkoutBlock({ isGuest: true, destination: null, hasTables: false })).toBe('account')
+  })
+
+  it('brings orders to accounts only', () => {
+    expect(checkoutBlock({ isGuest: true, destination: null, delivering: true })).toBe('account')
+    expect(
+      checkoutBlock({ isGuest: false, destination: null, delivering: true, takesOrdersToCollect: false })
+    ).toBeNull()
+  })
+
+  it('takes no order to collect at a branch that takes them at its tables only', () => {
+    expect(checkoutBlock({ isGuest: false, destination: null })).toBeNull()
+    expect(checkoutBlock({ isGuest: false, destination: null, takesOrdersToCollect: false })).toBe('table')
   })
 })
 

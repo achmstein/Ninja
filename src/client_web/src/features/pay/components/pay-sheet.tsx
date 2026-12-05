@@ -5,6 +5,7 @@ import { CircleAlert, Lock } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useAuth } from 'react-oidc-context'
 import { type PayView } from '@ninja/api/sales'
+import { useGuestStore } from '@/stores/guest-store'
 import { useLocalized, usePrice, useT, type TranslationKey } from '@/lib/i18n'
 import { blurSwap, springSoft } from '@/lib/motion'
 import { Button } from '@/components/ui/button'
@@ -13,7 +14,6 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { MorphButton } from '@/components/motion/morph-button'
 import { Odometer } from '@/components/ninja/odometer'
 import { Segment, Slab } from '@/components/ninja/page/parts'
-import { SignInOptions } from '@/features/auth/public'
 import { startOnlinePaymentMutation } from '../api/mutations'
 import {
   customShare,
@@ -85,7 +85,6 @@ export function PaySheet({
 }) {
   const t = useT()
   const localized = useLocalized()
-  const auth = useAuth()
   const view = usePayView(source, { enabled: open })
   const data = view.data
 
@@ -113,12 +112,6 @@ export function PaySheet({
               {t('retry')}
             </Button>
           </div>
-        ) : !auth.isAuthenticated ? (
-          // Paying is done signed in, as ordering is: the sign-in, then back to the bill
-          <div className='flex flex-col gap-4 p-5'>
-            <p className='text-note text-muted-foreground text-center'>{t('signInToPay')}</p>
-            <SignInOptions />
-          </div>
         ) : (
           // Keyed by the bill so a new one starts with a clean choice
           <PayForm key={String(data.ticketId)} view={data} start={start} onRefetch={() => view.refetch()} />
@@ -133,6 +126,8 @@ function PayForm({ view, start, onRefetch }: { view: PayView; start: PayStart; o
   const price = usePrice()
   const auth = useAuth()
   const reduced = useReducedMotion()
+  const guestContact = useGuestStore((s) => s.contact)
+  const ensureGuestId = useGuestStore((s) => s.ensureGuestId)
 
   const modes = modesFor(view, start)
   const [chosen, setMode] = useState<SplitKind>(modes[0])
@@ -148,8 +143,13 @@ function PayForm({ view, start, onRefetch }: { view: PayView; start: PayStart; o
   const [seats, setSeats] = useState(() => startSeats(view.people, view.shares.length))
   const [chosenSeats, setChosenSeats] = useState<ReadonlySet<number>>(() => new Set([0]))
   const [amountText, setAmountText] = useState('')
-  // Who paid, so the others at the table see whose share it was: the account's name, asked only when it has none
-  const knownName = (auth.user?.profile?.name ?? auth.user?.profile?.preferred_username)?.trim() || ''
+  // Who paid, so the others at the table see whose share it was: known already for an account or a
+  // guest who gave a name at checkout, so asked only of a guest we have no name for
+  const knownName =
+    (auth.isAuthenticated
+      ? (auth.user?.profile?.name ?? auth.user?.profile?.preferred_username)
+      : guestContact?.name
+    )?.trim() || ''
   const [name, setName] = useState('')
 
   const total = num(view.total)
@@ -186,6 +186,8 @@ function PayForm({ view, start, onRefetch }: { view: PayView; start: PayStart; o
 
   const confirm = () => {
     setProblem(null)
+    // A guest who ordered nothing has no id yet; the payment is theirs by it
+    if (!auth.isAuthenticated) ensureGuestId()
     pay.mutate({
       path: { ticketId: Number(view.ticketId) },
       body: {
