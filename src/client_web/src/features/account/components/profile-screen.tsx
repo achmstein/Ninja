@@ -66,17 +66,13 @@ export function ProfileScreen(page: ProfilePage) {
               <User className='pointer-events-none absolute -end-6 -bottom-10 -z-10 size-44 -rotate-12 opacity-[0.07]' />
             )}
             <div className='bg-background/12 grid size-16 shrink-0 place-items-center rounded-full text-2xl font-extrabold'>
-              {signedIn ? (
-                (page.name || '?')[0]?.toUpperCase()
-              ) : page.guest ? (
-                page.guest.name[0]?.toUpperCase()
-              ) : (
-                <User className='size-7 opacity-70' />
-              )}
+              {signedIn ? (page.name || '?')[0]?.toUpperCase() : <User className='size-7 opacity-70' />}
             </div>
             <div className='min-w-0 flex-1'>
               {/* Two lines for a long name: beside the avatar and the points ring one line cut it short */}
-              <div className='heading text-headline line-clamp-2 break-words'>{page.name || t('guestUser')}</div>
+              <div className='heading text-headline line-clamp-2 break-words'>
+                {page.name || t(signedIn ? 'guestUser' : 'youSignInTitle')}
+              </div>
               {page.phone && (
                 <div className='text-note truncate opacity-60'>
                   {/* The digits run left to right; the line sits where the page reads from */}
@@ -87,11 +83,6 @@ export function ProfileScreen(page: ProfilePage) {
                 <div className='text-caption mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-2.5 py-1 font-bold text-amber-300'>
                   <Award className='size-3.5' />
                   {loyalty.tierName}
-                </div>
-              )}
-              {!signedIn && page.guest && (
-                <div className='bg-background/12 text-caption mt-2 inline-flex rounded-full px-2.5 py-1 font-semibold'>
-                  {t('orderingAsGuest')}
                 </div>
               )}
             </div>
@@ -111,7 +102,7 @@ export function ProfileScreen(page: ProfilePage) {
               tone='invite'
               icon={UserRound}
               title={t('youSignInTitle')}
-              body={page.guest ? t('guestSignInPrompt') : t('signInPrompt')}
+              body={t('signInPrompt')}
               action={<SignInOptions onCard />}
             />
           </RiseItem>

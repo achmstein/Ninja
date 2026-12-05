@@ -9,6 +9,8 @@ export const orderMessages = {
   },
   // Nobody orders as a guest: the tray asks for a sign-in first
   signInToOrder: { en: 'Sign in to order', ar: 'سجّل دخولك عشان تطلب' },
+  signInToPay: { en: 'Sign in to pay the bill', ar: 'سجّل دخولك عشان تدفع الحساب' },
+  signInToAskTheStaff: { en: 'Sign in to call the staff', ar: 'سجّل دخولك عشان تنادي الويتر' },
   // A cloud kitchen: no table to scan, so the order is collected, and a
   // guest the kitchen does not take signs in to order ahead
   orderToCollect: {

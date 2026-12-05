@@ -36,7 +36,6 @@ export function AddressForm(props: {
     auth,
     branch,
     phonePlaceholder,
-    isGuest,
     location,
     explain,
     point,
@@ -58,8 +57,6 @@ export function AddressForm(props: {
     directions,
     setDirections,
     setPhone,
-    name,
-    setName,
     kind,
     setKind,
     step,
@@ -74,7 +71,6 @@ export function AddressForm(props: {
     busy,
     phoneOk,
     streetOk,
-    nameOk,
     problem,
     phoneField,
     confirmPin,
@@ -255,18 +251,6 @@ export function AddressForm(props: {
             ]}
             note={{ label: t('deliveryRiderNote'), value: directions, onChange: setDirections, maxLength: 500 }}
           />
-          {isGuest && (
-            <Input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder={t('deliveryYourName')}
-              aria-label={t('deliveryYourName')}
-              aria-invalid={tried && !nameOk}
-              aria-describedby={tried && problem ? 'address-problem' : undefined}
-              maxLength={100}
-              autoComplete='name'
-            />
-          )}
           {phoneField ? (
             <Input
               value={phone}

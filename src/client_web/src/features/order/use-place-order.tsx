@@ -3,7 +3,6 @@ import { isAxiosError } from 'axios'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useAuth } from 'react-oidc-context'
-import { useGuestStore } from '@/stores/guest-store'
 import { useActivePlace, useActivePlaceConfirmed } from '@/stores/place-store'
 import { brandQueryKey } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
@@ -119,7 +118,7 @@ export function usePlaceOrder({
     if (isGuest) {
       if (phoneAccountOn()) {
         const phone = (delivery.active && delivery.address?.phone) || undefined
-        signInByPhone({ phone, name: useGuestStore.getState().contact?.name || undefined })
+        signInByPhone({ phone })
       }
       return false
     }

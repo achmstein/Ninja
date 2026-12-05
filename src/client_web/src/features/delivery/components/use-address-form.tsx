@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from 'react-oidc-context'
 import { addressFormProfileKey } from '@/api/keys'
 import { useDeliveryStore, type DeliveryAddress } from '@/stores/delivery-store'
-import { useGuestStore } from '@/stores/guest-store'
 import { useSelectedBranch } from '@/lib/branch'
 import { useBrand, usePhoneRule } from '@/lib/brand'
 import { pointOf, useLocationPermission, useMyLocation, type LatLng } from '@/lib/geo'
@@ -36,9 +35,6 @@ export function useAddressForm({
   const country = useBrand()?.locale.country ?? 'EG'
   // A mobile as the business's country writes one, to show in the field
   const phonePlaceholder = usePhoneRule().placeholder
-  const guestPhone = useGuestStore((s) => s.contact?.phone ?? '')
-  const guestName = useGuestStore((s) => s.contact?.name ?? '')
-  const isGuest = !auth.isAuthenticated
   // A new address takes the GPS's own fix, not the coarse one the branch list may have had: at once where
   // the browser gives it already, else on the customer's word, once they have read why (under the map)
   const location = useMyLocation(initial == null, { precise: true, quiet: true })
@@ -71,13 +67,10 @@ export function useAddressForm({
   const [directions, setDirections] = useState(initial?.directions ?? '')
   // What the customer typed; until then their own number (a guest's checkout one, or the account's)
   const [typedPhone, setPhone] = useState<string | null>(() => {
-    const known = initial?.phone ?? (guestPhone || null)
+    const known = initial?.phone ?? null
     // Shown the local way; read however it is typed or a phone's autofill hands it over
     return known == null ? null : formatPhone(known, country)
   })
-  // A guest's name, asked here beside the rider's number: the two are the
-  // guest's contact for the order, so checkout need not ask for them again
-  const [name, setName] = useState(guestName)
   const [kind, setKind] = useState<LabelKind>(labelKind(initial?.label))
   // A name the customer gave it before is kept; only Home and Work are offered now
   const labelText = labelKind(initial?.label) === 'other' ? (initial?.label ?? '') : ''
@@ -103,19 +96,16 @@ export function useAddressForm({
 
   const phoneOk = isValidPhone(phone, country)
   const streetOk = street.trim().length > 0
-  const nameOk = !isGuest || name.trim().length > 0
   const problem = !pinned
     ? t('deliveryNeedPin')
     : !streetOk
       ? t('deliveryNeedStreet')
-      : !nameOk
-        ? t('deliveryNeedName')
-        : !phoneOk
-          ? t('deliveryNeedPhone')
-          : null
+      : !phoneOk
+        ? t('deliveryNeedPhone')
+        : null
 
-  // The account's number is shown, not asked for; a field only for a guest, on request, or when there is none that works
-  const phoneField = isGuest || editPhone || (!phoneOk && !profile.isLoading)
+  // The account's number is shown, not asked for; a field on request, or when there is none that works
+  const phoneField = editPhone || (!phoneOk && !profile.isLoading)
 
   const confirmPin = () => {
     if (!pinned) {
@@ -148,12 +138,6 @@ export function useAddressForm({
       directions: directions.trim() || null,
       // In the one international form, however it was typed
       phone: normalizePhone(phone, country),
-    }
-    if (isGuest) {
-      // The guest's contact is now known: placing the order goes straight through
-      useGuestStore.getState().setContact({ name: name.trim(), phone: normalizePhone(phone, country) })
-      onDone(address)
-      return
     }
     try {
       const body = addressBody(address)
@@ -189,9 +173,6 @@ export function useAddressForm({
     branch,
     country,
     phonePlaceholder,
-    guestPhone,
-    guestName,
-    isGuest,
     location,
     permission,
     explain,
@@ -217,8 +198,6 @@ export function useAddressForm({
     setDirections,
     typedPhone,
     setPhone,
-    name,
-    setName,
     kind,
     setKind,
     labelText,
@@ -241,7 +220,6 @@ export function useAddressForm({
     busy,
     phoneOk,
     streetOk,
-    nameOk,
     problem,
     phoneField,
     confirmPin,

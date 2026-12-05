@@ -2,7 +2,6 @@
 // clients): one function per key's first part, so a refresh names the same key its query does.
 // Called bare it is that first part alone, which refreshes everything under it.
 
-export const claimPreviewKey = (...parts: unknown[]) => ['claimPreview', ...parts] as const
 
 export const myProfileKey = (...parts: unknown[]) => ['my-profile', ...parts] as const
 

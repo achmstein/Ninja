@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SignedInRouteImport } from './routes/_signed-in'
 import { Route as BillsRouteImport } from './routes/bills'
-import { Route as ClaimRouteImport } from './routes/claim'
 import { Route as PlacesRouteImport } from './routes/places'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SettingsRouteImport } from './routes/settings'
@@ -39,11 +38,6 @@ const SignedInRoute = SignedInRouteImport.update({
 const BillsRoute = BillsRouteImport.update({
   id: '/bills',
   path: '/bills',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ClaimRoute = ClaimRouteImport.update({
-  id: '/claim',
-  path: '/claim',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlacesRoute = PlacesRouteImport.update({
@@ -115,7 +109,6 @@ const PayOrderOrderIdRoute = PayOrderOrderIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/bills': typeof BillsRoute
-  '/claim': typeof ClaimRoute
   '/places': typeof PlacesRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
@@ -133,7 +126,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/bills': typeof BillsRoute
-  '/claim': typeof ClaimRoute
   '/places': typeof PlacesRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
@@ -153,7 +145,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_signed-in': typeof SignedInRouteWithChildren
   '/bills': typeof BillsRoute
-  '/claim': typeof ClaimRoute
   '/places': typeof PlacesRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
@@ -173,7 +164,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/bills'
-    | '/claim'
     | '/places'
     | '/profile'
     | '/settings'
@@ -191,7 +181,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/bills'
-    | '/claim'
     | '/places'
     | '/profile'
     | '/settings'
@@ -210,7 +199,6 @@ export interface FileRouteTypes {
     | '/'
     | '/_signed-in'
     | '/bills'
-    | '/claim'
     | '/places'
     | '/profile'
     | '/settings'
@@ -230,7 +218,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SignedInRoute: typeof SignedInRouteWithChildren
   BillsRoute: typeof BillsRoute
-  ClaimRoute: typeof ClaimRoute
   PlacesRoute: typeof PlacesRoute
   ProfileRoute: typeof ProfileRoute
   SettingsRoute: typeof SettingsRoute
@@ -264,13 +251,6 @@ declare module '@tanstack/react-router' {
       path: '/bills'
       fullPath: '/bills'
       preLoaderRoute: typeof BillsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/claim': {
-      id: '/claim'
-      path: '/claim'
-      fullPath: '/claim'
-      preLoaderRoute: typeof ClaimRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/places': {
@@ -387,7 +367,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SignedInRoute: SignedInRouteWithChildren,
   BillsRoute: BillsRoute,
-  ClaimRoute: ClaimRoute,
   PlacesRoute: PlacesRoute,
   ProfileRoute: ProfileRoute,
   SettingsRoute: SettingsRoute,

@@ -3,7 +3,6 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { Loader2 } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
 import { Button } from '@/components/ui/button'
-import { readPendingClaim } from '@/features/auth/claim'
 
 export const Route = createFileRoute('/auth/callback')({
   component: AuthCallback,
@@ -15,10 +14,7 @@ function AuthCallback() {
 
   useEffect(() => {
     if (!auth.isAuthenticated) return
-    // Signed in with Google or Apple from the claim page: back there to finish
-    const claim = readPendingClaim()
-    if (claim) navigate({ to: '/claim', search: { token: claim.token }, replace: true })
-    else navigate({ to: '/', replace: true })
+    navigate({ to: '/', replace: true })
   }, [auth.isAuthenticated, navigate])
 
   if (auth.error) {

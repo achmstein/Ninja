@@ -5,7 +5,6 @@ export const routesMessages = {
   // The You page's card for a visitor, the same card the Book page asks with
   youSignInTitle: { en: 'Sign in or create an account', ar: 'سجّل دخول أو اعمل حساب' },
   // The profile of someone who ordered as a guest: who they gave, and that it is not an account
-  orderingAsGuest: { en: "You're ordering as a guest", ar: 'انت بتطلب كزائر' },
   signInForBills: {
     en: 'Sign in to see your bills, or order as a guest',
     ar: 'سجل دخول عشان تشوف حسابك، أو اطلب كزائر',
@@ -15,20 +14,6 @@ export const routesMessages = {
   yourBalance: { en: 'Your balance', ar: 'رصيدك' },
   // Installing the PWA — web only by definition
   installApp: { en: 'Install app', ar: 'نزّل الابلكيشن' },
-  // Claiming the account the business added at the counter: the web-only
-  // claim* strings; the rest come from the ARB files, shared with the app
-  claimDoneHint: {
-    en: 'Sign in with {email} to see your points and orders.',
-    ar: 'سجل دخول بـ {email} عشان تشوف نقطك وطلباتك.',
-  },
-  claimDoneSocialHint: {
-    en: 'Taking you to your points and orders…',
-    ar: 'هندخلك على نقطك وطلباتك…',
-  },
-  claimSignedInNote: {
-    en: "You're signed in with another account. Creating this one signs you out of it.",
-    ar: 'انت داخل بحساب تاني. لما تعمل الحساب ده هتخرج منه.',
-  },
   showPassword: { en: 'Show password', ar: 'اظهر الباسورد' },
   hidePassword: { en: 'Hide password', ar: 'اخفي الباسورد' },
   confirmingPayment: { en: 'Confirming your payment…', ar: 'بنأكد الدفع…' },

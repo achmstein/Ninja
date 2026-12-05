@@ -5,7 +5,7 @@ import { useBranches, useSelectedBranch } from '@/lib/branch'
 import { useDistance } from '@/lib/geo'
 import { useLanguage, useLocalized, usePrice, useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { GuestSignInChoices } from '@/features/auth/public'
+import { SignInOptions } from '@/features/auth/public'
 import { useAtBranch, BranchSheet, useBranchesByDistance, useBranchSwitch } from '@/features/places/public'
 import { addressRow, shownLabel } from '../address-line'
 import { type DeliveryState } from '../delivery'
@@ -117,16 +117,14 @@ export function DeliveryChoice({ delivery, cloudKitchen }: { delivery: DeliveryS
         })}
       </div>
 
-      {/* The branch brings orders to signed-in customers only: no address
-          for a guest to fill in, but the way to sign in, right here. One card, said once: its line is
-          why, so the choices under it do not say it again */}
+      {/* Delivery is for signed-in customers: no address to fill in yet, but the way to sign in, right here */}
       {delivery.problem === 'signIn' && (
         <div className='text-foreground bg-background flex flex-col gap-2.5 rounded-2xl p-3' role='status'>
           <span className='text-note flex items-center gap-2 font-semibold'>
             <LogIn className='size-4 shrink-0' />
             {t('deliveryNeedsAccount')}
           </span>
-          <GuestSignInChoices prompt={false} />
+          <SignInOptions onCard />
         </div>
       )}
 

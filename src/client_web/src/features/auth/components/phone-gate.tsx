@@ -1,12 +1,10 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from 'react-oidc-context'
-import type { GuestContact } from '@/stores/guest-store'
 import { usePhoneRule } from '@/lib/brand'
 import { useLanguage, useT } from '@/lib/i18n'
 import { getAuthority, loginPageParams } from '@/lib/oidc'
 import { formatPhone, isValidPhone, normalizePhone } from '@/lib/phone'
-import { guestDetailsParams } from '@/lib/services/identity'
 import { cn } from '@/lib/utils'
 import { useTheme } from '@/context/theme-provider'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -100,7 +98,6 @@ export function usePhoneGate() {
   const language = useLanguage((s) => s.language)
   const country = usePhoneRule().country
   const [open, setOpen] = useState(false)
-  const name = useRef('')
 
   const go = (phone: string) => {
     try {
@@ -110,16 +107,11 @@ export function usePhoneGate() {
     }
     void auth.signinRedirect({
       login_hint: normalizePhone(phone, country),
-      extraQueryParams: {
-        ...loginPageParams(resolvedTheme, language).extraQueryParams,
-        // The name they gave for the order names the new account; the phone is the hint itself
-        ...guestDetailsParams({ name: name.current, phone: '' }),
-      },
+      extraQueryParams: loginPageParams(resolvedTheme, language).extraQueryParams,
     })
   }
 
-  const signInByPhone = (orderKnows: Partial<GuestContact> = {}) => {
-    name.current = orderKnows.name ?? ''
+  const signInByPhone = (orderKnows: { phone?: string } = {}) => {
     if (isValidPhone(orderKnows.phone ?? '', country)) go(orderKnows.phone!)
     else setOpen(true)
   }

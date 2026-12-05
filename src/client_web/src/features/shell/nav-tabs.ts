@@ -12,7 +12,7 @@ export const NAV_TABS = [
     to: '/profile',
     key: 'youTab',
     icon: User,
-    under: ['/bills', '/receipts/', '/pay/', '/settings', '/loyalty', '/account', '/claim'],
+    under: ['/bills', '/receipts/', '/pay/', '/settings', '/loyalty', '/account'],
   },
 ] as const
 

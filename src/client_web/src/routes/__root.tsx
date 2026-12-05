@@ -9,6 +9,7 @@ import { useLanguage } from '@/lib/i18n'
 import { usePushRegistration } from '@/lib/use-push'
 import { ThemeProvider, useTheme } from '@/context/theme-provider'
 import { TopBarChips } from '@/components/ninja/shell/top-bar'
+import { SignInPromptHost } from '@/features/auth/public'
 import { useClaimGuestOrders } from '@/features/auth/use-claim-guest'
 import { ScanCodeButton } from '@/features/places/components/table-scanner'
 import { useBranchFallback } from '@/features/places/use-branch-switch'
@@ -39,6 +40,8 @@ function RootLayout() {
         <TopBarChips value={<ScanCodeButton />}>
           <Frame />
           <AppToaster />
+          {/* The sign-in that anything needing an account opens (askToSignIn) */}
+          <SignInPromptHost />
         </TopBarChips>
       </ThemeProvider>
     </DirectionProvider>

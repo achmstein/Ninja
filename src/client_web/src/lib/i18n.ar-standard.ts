@@ -43,8 +43,6 @@ export const arStandard: Record<string, string | Record<string, string>> = {
   youSignInTitle: 'سجّل الدخول أو أنشئ حسابًا',
   signInPrompt: 'سجّل الدخول لترى طلباتك ونقاطك',
   orderAsGuest: 'اطلب كزائر',
-  orderingAsGuest: 'أنت تطلب كزائر',
-  guestSignInPrompt: 'سجّل الدخول لتحتفظ بطلباتك وتجمع النقاط',
   signInInstead: 'أو سجّل الدخول',
   google: 'جوجل',
   apple: 'أبل',

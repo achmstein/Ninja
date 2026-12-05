@@ -1,10 +1,8 @@
-import { Mail, Smartphone, UserPlus } from 'lucide-react'
+import { Mail, Smartphone } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
-import { useGuestStore } from '@/stores/guest-store'
 import { useBrand } from '@/lib/brand'
 import { useLanguage, useT } from '@/lib/i18n'
 import { loginPageParams } from '@/lib/oidc'
-import { guestDetailsParams } from '@/lib/services/identity'
 import { cn } from '@/lib/utils'
 import { useTheme } from '@/context/theme-provider'
 import { Button } from '@/components/ui/button'
@@ -63,18 +61,9 @@ function useSignIn() {
   const language = useLanguage((state) => state.language)
   return (idpHint?: string, create = false) => {
     const { extraQueryParams } = loginPageParams(resolvedTheme, language)
-    // A guest who ordered here brings what they gave at checkout: the sign-in pages start with their
-    // name and phone filled in (the login theme's guest-details.js). Google or Apple then go by the
-    // sign-in page (nj_idp) rather than straight past it, so it can keep them for the step after
-    const guest = useGuestStore.getState().contact
-    const details = guest ? guestDetailsParams(guest) : null
     auth.signinRedirect({
       prompt: create ? 'create' : undefined,
-      extraQueryParams: {
-        ...extraQueryParams,
-        ...details,
-        ...(idpHint ? (details ? { nj_idp: idpHint } : { kc_idp_hint: idpHint }) : null),
-      },
+      extraQueryParams: { ...extraQueryParams, ...(idpHint ? { kc_idp_hint: idpHint } : null) },
     })
   }
 }
@@ -135,54 +124,6 @@ export function SignInOptions({ onCard = false }: { onCard?: boolean }) {
         >
           <Mail className='h-4 w-4' />
           {t('continueWithEmail')}
-        </Button>
-      )}
-    </div>
-  )
-}
-
-/**
- * The guest's other way in, under the name and phone they are giving: Google
- * or Apple side by side, or a new account. Whichever they choose, the tray
- * keeps its items through the round trip, so the order waits for them.
- */
-export function GuestSignInChoices({ prompt = true }: { prompt?: boolean } = {}) {
-  const t = useT()
-  const { google, apple } = useSocial()
-  const signIn = useSignIn()
-  return (
-    <div className='flex flex-col gap-2.5'>
-      {/* Its own line saying why, unless the place it stands in already says it */}
-      {prompt && (
-        <div className='text-muted-foreground text-caption flex items-center gap-3'>
-          <div className='bg-border h-px flex-1' />
-          {t('guestSignInPrompt')}
-          <div className='bg-border h-px flex-1' />
-        </div>
-      )}
-      {(google || apple) && (
-        <div className={google && apple ? 'grid grid-cols-2 gap-2' : 'grid'}>
-          {google && (
-            <Button variant='outline' className='rounded-pill' onClick={() => signIn(google.hint)}>
-              <GoogleIcon />
-              {t('google')}
-            </Button>
-          )}
-          {apple && (
-            <Button
-              className='bg-foreground text-background hover:bg-foreground/90 rounded-pill'
-              onClick={() => signIn(apple.hint)}
-            >
-              <AppleIcon />
-              {t('apple')}
-            </Button>
-          )}
-        </div>
-      )}
-      {!(google || apple) && (
-        <Button variant='secondary' className='rounded-pill' onClick={() => signIn(undefined, true)}>
-          <UserPlus className='h-4 w-4' />
-          {t('createNewAccount')}
         </Button>
       )}
     </div>

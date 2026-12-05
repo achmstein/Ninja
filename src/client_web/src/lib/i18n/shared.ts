@@ -15,10 +15,6 @@ export const sharedMessages = {
     en: 'Sign in to see your orders and points',
     ar: 'سجل دخول عشان تشوف طلباتك ونقطك',
   },
-  guestSignInPrompt: {
-    en: 'Sign in to keep your orders and earn points',
-    ar: 'سجل دخول عشان تحتفظ بطلباتك وتجمع نقط',
-  },
   continueWithGoogle: { en: 'Continue with Google', ar: 'جوجل' },
   continueWithApple: { en: 'Continue with Apple', ar: 'أبل' },
   sent: { en: 'Sent', ar: 'اتبعت' },
