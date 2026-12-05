@@ -105,37 +105,6 @@ extension AuthSignIn on AuthService {
         },
       );
 
-  /// Signs in with Google or Apple without keeping the session: the claim screen's first step.
-  /// The account that sign-in made is folded into the counter account by the claim, and
-  /// [keepSocialSignIn] then signs in to that one. Null when it did not go through
-  /// ([lastSocialError] says why).
-  Future<SocialSignIn?> startSocialSignIn(SocialProvider provider) async {
-    lastSocialError = null;
-    lastSocialAccountExists = false;
-    try {
-      final got = await _providerToken(provider);
-      if (got == null) return null;
-      final response = await _identity.exchange(got.token, got.type, got.alias);
-      final data = response.data;
-      final accessToken = data is Map ? data['access_token'] as String? : null;
-      if (accessToken == null) return null;
-      return SocialSignIn._(got.token, got.alias, got.type, accessToken);
-    } on DioException catch (e) {
-      final data = e.response?.data;
-      final described = data is Map ? data['error_description']?.toString() : data?.toString();
-      lastSocialAccountExists = e.response?.statusCode == 400 && (described?.contains('User already exists') ?? false);
-      lastSocialError = 'Sign-in ${e.response?.statusCode ?? e.type.name}${described == null ? '' : ': $described'}';
-      return null;
-    } catch (e) {
-      debugPrint('Social sign in error: $e');
-      lastSocialError = e.toString();
-      return null;
-    }
-  }
-
-  /// Signs in for good with what [startSocialSignIn] got, without asking the provider again
-  Future<bool> keepSocialSignIn(SocialSignIn signIn) => _exchangeSocialToken(signIn._socialToken, signIn._providerAlias, signIn._tokenType);
-
   /// Register a new user
   Future<bool> register(String firstName, String lastName, String email, String phone, String password) async {
     try {

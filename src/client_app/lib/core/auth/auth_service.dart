@@ -15,17 +15,6 @@ export 'auth_state.dart';
 
 part 'auth_sign_in.dart';
 
-/// A sign-in with Google or Apple that is not kept yet: the provider's token, and the access
-/// token it was traded for (the claim screen's proof of who signed in)
-class SocialSignIn {
-  final String _socialToken;
-  final String _providerAlias;
-  final String _tokenType;
-  final String accessToken;
-
-  const SocialSignIn._(this._socialToken, this._providerAlias, this._tokenType, this.accessToken);
-}
-
 /// Authentication service using native OIDC with Resource Owner Password Credentials
 /// and native social login SDKs (Google Sign-In, Apple Sign In)
 class AuthService extends Notifier<AuthState> implements TokenSource {
@@ -51,10 +40,6 @@ class AuthService extends Notifier<AuthState> implements TokenSource {
   static const _isSocialLoginKey = 'is_social_login';
   static const _nameKey = 'profile_name';
   static const _phoneKey = 'profile_phone';
-
-  /// Whether the last [AuthSignIn.startSocialSignIn] found the email already has an account here that is
-  /// not signed in to with that provider
-  bool lastSocialAccountExists = false;
 
   @override
   AuthState build() => const AuthState();

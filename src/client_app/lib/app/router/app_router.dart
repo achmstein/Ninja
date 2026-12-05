@@ -20,7 +20,6 @@ import '../../features/profile/screens/loyalty_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
 import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
-import '../../features/auth/claim/claim_screen.dart';
 import '../shell/main_scaffold.dart';
 
 /// The app's own splash while the sign-in is checked: the page's light (or
@@ -94,9 +93,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       // login would lose it. The page sends them on itself; a timed place
       // asks for sign-in only when they join or hold.
       final isPlaceLink = currentLocation.startsWith('/p/');
-      // A counter customer's link to take their account over: they have no
-      // way to sign in yet, which is the point of it
-      final isClaiming = currentLocation == '/claim';
 
       // While initializing, stay on or go to splash, remembering the page that was asked for
       if (isInitializing) {
@@ -109,13 +105,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         final opened = _openedAt;
         _openedAt = null;
         if (isAuthenticated) return opened ?? '/menu';
-        if (opened != null && (opened.startsWith('/p/') || opened.startsWith('/claim'))) return opened;
+        if (opened != null && opened.startsWith('/p/')) return opened;
         if (opened != null) _pendingLink = opened;
         return '/login';
       }
 
       // Redirect to login if not authenticated
-      if (!isAuthenticated && !isLoggingIn && !isRegistering && !isPlaceLink && !isClaiming) {
+      if (!isAuthenticated && !isLoggingIn && !isRegistering && !isPlaceLink) {
         return '/login';
       }
 
@@ -154,14 +150,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/register',
         builder: (context, state) => const RegisterScreen(),
-      ),
-
-      // A counter customer's claim link opened as an App Link
-      // (https://{business}/claim?token=…), or the sign-in page's "Have a code
-      // from the business?" with no token yet
-      GoRoute(
-        path: '/claim',
-        builder: (context, state) => ClaimScreen(token: state.uri.queryParameters['token']),
       ),
 
       // A place's QR opened as an App Link (chillax.site/p/{id})

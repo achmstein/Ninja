@@ -114,7 +114,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final l10n = AppLocalizations.of(context)!;
     // Only the providers the business has on; a brand that does not say keeps both
     final social = ref.watch(brandProvider).socialProviders;
-    final businessName = ref.watch(brandProvider).displayName(Localizations.localeOf(context));
     final google = social == null || social.contains('google');
     final apple = social == null || social.contains('apple');
     // The phone first, while the platform can send its code (the control panel's WhatsApp switch)
@@ -213,15 +212,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ],
                   ),
                 ],
-                const SizedBox(height: 12),
-                // Added at the counter by name and phone: the till's QR or
-                // link turns that into an account they can sign in to
-                Center(
-                  child: GestureDetector(
-                    onTap: () => context.push('/claim'),
-                    child: Text(l10n.haveBusinessCode(businessName), textAlign: TextAlign.center, style: link),
-                  ),
-                ),
               ],
             ),
           ),
