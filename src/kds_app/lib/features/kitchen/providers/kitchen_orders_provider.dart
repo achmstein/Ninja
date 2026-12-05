@@ -18,6 +18,15 @@ import 'package:ninja_app_core/network/server_clock.dart';
 class KitchenOrdersNotifier extends AsyncNotifier<List<KitchenOrder>> {
   Timer? _poll;
 
+  /// Counts the board's own taps (Ready, Bring back), at the press and at the server's answer. A refetch
+  /// asked before the last of them answers with the board as it was before it: laid over the tap, it put a
+  /// card just sent back on the board for a moment, and took it off again (slower on a weak connection)
+  int _taps = 0;
+
+  /// The taps the server has not answered yet, by order: ready or brought back. Laid over every refetch
+  /// until answered, so the card stays where the tap put it
+  final Map<int, bool> _pending = {};
+
   @override
   Future<List<KitchenOrder>> build() async {
     ref.watch(selectedBranchIdProvider);
@@ -37,9 +46,23 @@ class KitchenOrdersNotifier extends AsyncNotifier<List<KitchenOrder>> {
   /// rather than blanking it.
   Future<void> refresh() async {
     if (!ref.read(featuresProvider).kds) return;
+    final asked = _taps;
     final result = await AsyncValue.guard(_fetch);
-    if (!ref.mounted) return;
-    if (result.hasValue) state = result;
+    if (!ref.mounted || asked != _taps) return;
+    if (result.hasValue) state = AsyncData(_withPending(result.requireValue));
+  }
+
+  List<KitchenOrder> _withPending(List<KitchenOrder> orders) {
+    if (_pending.isEmpty) return orders;
+    final now = serverClock.now().toUtc();
+    return [
+      for (final order in orders)
+        switch (_pending[order.orderNumber]) {
+          true when !order.isReady => order.withReadyAt(now),
+          false when order.isReady => order.withReadyAt(null),
+          _ => order,
+        },
+    ];
   }
 
   /// Ready / Bring back. The card leaves (or rejoins) the board the instant
@@ -51,6 +74,8 @@ class KitchenOrdersNotifier extends AsyncNotifier<List<KitchenOrder>> {
     final previous = state.value;
     if (previous == null) return;
     final now = serverClock.now().toUtc();
+    _pending[orderNumber] = ready;
+    _taps++;
     state = AsyncData([
       for (final order in previous)
         if (order.orderNumber == orderNumber) order.withReadyAt(ready ? now : null) else order,
@@ -63,6 +88,8 @@ class KitchenOrdersNotifier extends AsyncNotifier<List<KitchenOrder>> {
       if (ref.mounted) state = AsyncData(previous);
       rethrow;
     } finally {
+      _pending.remove(orderNumber);
+      _taps++;
       await refresh();
     }
   }
@@ -74,12 +101,12 @@ final kitchenOrdersProvider = AsyncNotifierProvider<KitchenOrdersNotifier, List<
 
 /// The board: what is still to be made, oldest first
 List<KitchenOrder> openOrders(List<KitchenOrder> orders) => [
-      for (final order in orders)
-        if (!order.isReady) order,
-    ];
+  for (final order in orders)
+    if (!order.isReady) order,
+];
 
 /// The history: what was finished today, newest first
 List<KitchenOrder> finishedOrders(List<KitchenOrder> orders) => [
-      for (final order in orders)
-        if (order.isReady) order,
-    ]..sort((a, b) => b.readyAt!.compareTo(a.readyAt!));
+  for (final order in orders)
+    if (order.isReady) order,
+]..sort((a, b) => b.readyAt!.compareTo(a.readyAt!));
