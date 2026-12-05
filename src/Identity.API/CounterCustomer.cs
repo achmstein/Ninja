@@ -61,7 +61,46 @@ public static class CounterCustomer
     /// own it is the customer's, and no link can take it over again.
     /// </summary>
     public static bool IsClaimable(IReadOnlyDictionary<string, string[]>? attributes, string? email) =>
-        IsAddedAtCounter(attributes) && IsStandInEmail(email);
+        IsAddedAtCounter(attributes) && IsStandInEmail(email) && !IsPhoneProved(attributes);
+
+    /// <summary>
+    /// Whether the number was proved for the account (the phone sign-in's
+    /// code, src/keycloak-phone): then the number's owner holds it, and it is
+    /// no one else's to take over.
+    /// </summary>
+    public static bool IsPhoneProved(IReadOnlyDictionary<string, string[]>? attributes) =>
+        attributes?.GetValueOrDefault(PhoneVerifiedAttribute)?.FirstOrDefault() == "true";
+
+    public const string PhoneVerifiedAttribute = "phoneNumberVerified";
+
+    /// <summary>
+    /// A new account for a customer known by name and number, as Keycloak's
+    /// admin API takes it: on the stand-in address, added at the counter, so the
+    /// till's link or the number's code can hand it over later.
+    /// </summary>
+    public static System.Text.Json.Nodes.JsonObject NewAccount(string name, string phone, string addedBy, string addedByName)
+    {
+        var parts = name.Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var email = StandInEmail(phone);
+        return new System.Text.Json.Nodes.JsonObject
+        {
+            ["username"] = email,
+            ["email"] = email,
+            ["emailVerified"] = false,
+            ["firstName"] = parts.Length > 0 ? parts[0] : name.Trim(),
+            ["lastName"] = parts.Length > 1 ? parts[1] : "",
+            ["enabled"] = true,
+            ["requiredActions"] = new System.Text.Json.Nodes.JsonArray(),
+            ["attributes"] = new System.Text.Json.Nodes.JsonObject
+            {
+                ["phoneNumber"] = new System.Text.Json.Nodes.JsonArray(phone),
+                [OriginAttribute] = new System.Text.Json.Nodes.JsonArray(OriginCounter),
+                [AddedByAttribute] = new System.Text.Json.Nodes.JsonArray(addedBy),
+                [AddedByNameAttribute] = new System.Text.Json.Nodes.JsonArray(addedByName),
+                [AddedAtAttribute] = new System.Text.Json.Nodes.JsonArray(DateTimeOffset.UtcNow.ToString("O")),
+            },
+        };
+    }
 
     /// <summary>
     /// How new an account made by signing in with Google or Apple must be for

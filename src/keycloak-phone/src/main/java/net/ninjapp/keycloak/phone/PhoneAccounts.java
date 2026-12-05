@@ -25,10 +25,37 @@ final class PhoneAccounts {
         if (own != null) {
             return own;
         }
-        return session.users().searchForUserByUserAttributeStream(realm, Phone.ATTRIBUTE, number)
+        UserModel proved = session.users().searchForUserByUserAttributeStream(realm, Phone.ATTRIBUTE, number)
                 .filter(user -> "true".equals(user.getFirstAttribute(Phone.VERIFIED_ATTRIBUTE)))
                 .findFirst()
                 .orElse(null);
+        if (proved != null) {
+            return proved;
+        }
+        // The account the till made for this number, still no one's: proving
+        // the number is what it waited for, so it is the owner's now, with what gathered on it
+        UserModel waiting = session.users().searchForUserByUserAttributeStream(realm, Phone.ATTRIBUTE, number)
+                .filter(PhoneAccounts::unclaimed)
+                .findFirst()
+                .orElse(null);
+        if (waiting != null) {
+            waiting.setSingleAttribute(Phone.VERIFIED_ATTRIBUTE, "true");
+            waiting.setSingleAttribute(CLAIMED_AT, java.time.Instant.now().toString());
+        }
+        return waiting;
+    }
+
+    /** Identity.API's CounterCustomer: added at the counter, on its stand-in address. */
+    private static final String ORIGIN = "origin";
+    private static final String CLAIMED_AT = "claimedAt";
+    private static final String STAND_IN_DOMAIN = "@counter.invalid";
+
+    private static boolean unclaimed(UserModel user) {
+        String email = user.getEmail();
+        return user.isEnabled()
+                && "counter".equals(user.getFirstAttribute(ORIGIN))
+                && email != null && email.toLowerCase(java.util.Locale.ROOT).endsWith(STAND_IN_DOMAIN)
+                && !"true".equals(user.getFirstAttribute(Phone.VERIFIED_ATTRIBUTE));
     }
 
     /** A new account for a number just proved, with the name its owner gave. */

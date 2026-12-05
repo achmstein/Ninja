@@ -19,6 +19,9 @@ import org.keycloak.Config;
  * NINJA_PHONE_TEST_CODE=482193
  * </pre>
  *
+ * or NINJA_PHONE_SENDER=whatsapp, which sends them by WhatsApp
+ * (WhatsAppSender), with the test numbers still taking their fixed code.
+ *
  * With no sender configured there is none, and the phone is never offered:
  * every sign-in goes on as it did before.
  */
@@ -41,6 +44,9 @@ interface CodeSender {
         String kind = setting(config, "sender", "none");
         if ("test".equals(kind)) {
             return Test.from(config);
+        }
+        if ("whatsapp".equals(kind)) {
+            return WhatsAppSender.from(config);
         }
         if (!"none".equals(kind)) {
             Logger.getLogger(CodeSender.class).warnf("Unknown phone code sender '%s': the phone sign-in is off", kind);
@@ -108,7 +114,7 @@ interface CodeSender {
                 LOG.warnf("The test phone sender needs test-numbers and a %d digit test-code: the phone sign-in is off", Phone.CODE_DIGITS);
                 return new None();
             }
-            LOG.infof("Phone sign-in is in test mode: %d test numbers, no code is sent to any other", numbers.size());
+            LOG.infof("Phone sign-in test numbers: %d, each taking the fixed code and sent nothing", numbers.size());
             return new Test(numbers, code);
         }
 

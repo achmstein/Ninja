@@ -22,6 +22,10 @@ starts and when a realm is created (`PhoneFlowSetup`).
 
 ## The rules (`Phone.java`)
 
+A proved number also takes over the account the till made for it (added at
+the counter, still on its stand-in address and unclaimed), with the orders
+and points gathered on it; it is the number's owner's from then on.
+
 Six digits, good for five minutes, five wrong tries at a code, a minute
 between two sendings, five sendings to a number in an hour. Codes are kept in
 Keycloak's single-use store. An account belongs to a number only when the
@@ -36,6 +40,7 @@ Set on the Keycloak container (`deploy/platform/docker-compose.yml`):
 | --- | --- |
 | `none` (the default) | The phone is never offered; every sign-in is as before. |
 | `test` | Nothing is sent. The numbers in `NINJA_PHONE_TEST_NUMBERS` (comma separated, international form) take the six digit `NINJA_PHONE_TEST_CODE`; no other number is ever given a code. |
+| `whatsapp` | The code goes by WhatsApp, straight from Meta's Cloud API (`WhatsAppSender.java`): an approved authentication template, its body saying the code and its button copying it, in Arabic or English after the customer's language. Settings: `NINJA_PHONE_WHATSAPP_PHONE_NUMBER_ID` (the sending number's id in WhatsApp Manager), `NINJA_PHONE_WHATSAPP_TOKEN` (a system user's permanent token, a GitHub secret), `NINJA_PHONE_WHATSAPP_TEMPLATE` (default `sign_in_code`), `NINJA_PHONE_WHATSAPP_LANGUAGE_AR` / `_EN` (default `ar` / `en`), `NINJA_PHONE_WHATSAPP_API_VERSION` (default `v23.0`). The test numbers, when set, still take the test code and are sent nothing (the app stores' reviewers sign in with one). Register the WhatsApp Business account in Egypt: Meta charges a code to an Egyptian number sent from an account abroad its much higher international rate. |
 
 A real sender (a text message, WhatsApp) is one more implementation of
 `CodeSender`, chosen by the same setting. Before one goes live, delete the

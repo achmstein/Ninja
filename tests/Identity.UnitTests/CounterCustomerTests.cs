@@ -63,4 +63,22 @@ public class CounterCustomerTests
         Assert.IsFalse(CounterCustomer.IsFreshAccount(null, now), "no date to go by");
         Assert.IsFalse(CounterCustomer.IsFreshAccount(now.AddHours(3).ToUnixTimeMilliseconds(), now), "a date from the future");
     }
+
+    [TestMethod]
+    public void A_counter_account_waits_on_its_stand_in_and_is_no_one_s_once_its_number_is_proved()
+    {
+        var made = CounterCustomer.NewAccount("Salma Nabil", "+201012345678", "staff-1", "Mona");
+        var email = (string?)made["email"];
+        var attributes = made["attributes"]!.AsObject()
+            .ToDictionary(p => p.Key, p => p.Value!.AsArray().Select(v => (string)v!).ToArray());
+
+        Assert.AreEqual("201012345678@counter.invalid", email);
+        Assert.AreEqual("Salma", (string?)made["firstName"]);
+        Assert.AreEqual("Nabil", (string?)made["lastName"]);
+        Assert.AreEqual("staff-1", attributes[CounterCustomer.AddedByAttribute][0]);
+        Assert.IsTrue(CounterCustomer.IsClaimable(attributes, email), "still no one's");
+
+        attributes[CounterCustomer.PhoneVerifiedAttribute] = ["true"];
+        Assert.IsFalse(CounterCustomer.IsClaimable(attributes, email), "the number's owner proved it: theirs");
+    }
 }

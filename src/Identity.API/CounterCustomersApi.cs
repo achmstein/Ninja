@@ -110,27 +110,9 @@ public static class CounterCustomersApi
                 return Results.Problem(e.Message, statusCode: 500);
             }
 
-            var parts = name.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             var staffId = http.User.GetUserId() ?? "";
             var email = CounterCustomer.StandInEmail(phone);
-            var payload = new JsonObject
-            {
-                ["username"] = email,
-                ["email"] = email,
-                ["emailVerified"] = false,
-                ["firstName"] = parts[0],
-                ["lastName"] = parts.Length > 1 ? parts[1] : "",
-                ["enabled"] = true,
-                ["requiredActions"] = new JsonArray(),
-                ["attributes"] = new JsonObject
-                {
-                    ["phoneNumber"] = new JsonArray(phone),
-                    [CounterCustomer.OriginAttribute] = new JsonArray(CounterCustomer.OriginCounter),
-                    [CounterCustomer.AddedByAttribute] = new JsonArray(staffId),
-                    [CounterCustomer.AddedByNameAttribute] = new JsonArray(http.User.GetUserName() ?? ""),
-                    [CounterCustomer.AddedAtAttribute] = new JsonArray(DateTimeOffset.UtcNow.ToString("O")),
-                },
-            };
+            var payload = CounterCustomer.NewAccount(name, phone, staffId, http.User.GetUserName() ?? "");
 
             var created = await client.PostAsJsonAsync($"{keycloak.AdminUrl}/users", payload, ct);
             if (created.StatusCode == HttpStatusCode.Conflict)
