@@ -23,7 +23,7 @@ export function WhatPaid({
 }: {
   /** The bill's lines, when the page shows them (wide); null otherwise */
   lines: TicketLineView[] | null
-  online: { paid: number; pending: boolean }
+  online: { paid: number; pending: boolean; pendingPayer: string | null }
   due: number
   /** Rounds named for nobody, asked about on a bill with more than one tab; empty otherwise */
   unnamed: TicketLineView[]
@@ -88,7 +88,7 @@ export function WhatPaid({
           {online.pending && (
             <div className='flex items-center gap-2 rounded-md bg-amber-500/10 px-3 py-2 text-amber-700 dark:text-amber-400'>
               <Loader2 className='size-4 animate-spin' />
-              {t('guestPayingOnline')}
+              {online.pendingPayer ? t('payingOnlineNamed', { name: online.pendingPayer }) : t('payingOnline')}
             </div>
           )}
         </div>
@@ -111,7 +111,7 @@ export function WhatPaid({
                   disabled={naming}
                   onClick={() => onName(toNumber(line.id), holder)}
                 >
-                  {holder.name || t('guest')}
+                  {holder.name || t('customer')}
                 </Button>
               ))}
             </div>

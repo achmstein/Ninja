@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Award, MessageCircle, Phone, QrCode, User, Wallet } from 'lucide-react'
+import { useState } from 'react'
+import { Award, MessageCircle, Phone, User, Wallet } from 'lucide-react'
 import { Badge } from '@ninja/ui/badge'
 import { Button } from '@ninja/ui/button'
 import { useBrand, useFeatures } from '@/lib/brand'
@@ -9,7 +9,6 @@ import { showPhone, whatsAppLink } from '@/lib/phone'
 import { cn } from '@/lib/utils'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
-import { AppLinkDialog } from './app-link-dialog'
 import { useAddedAtCounter } from './counter-customers'
 import { PayTabDialog } from './pay-tab-dialog'
 import { useLoyalty, useTab } from './use-customer-card'
@@ -19,7 +18,7 @@ export type CardCustomer = {
   id: string
   name: string
   phone?: string | null
-  /** Added at the counter and not claimed yet; looked up by phone when not known. */
+  /** Added at the counter by name and phone; looked up by phone when not known. */
   addedAtCounter?: boolean
 }
 
@@ -53,11 +52,7 @@ export function CustomerCard({ customer, onOpenChange, footer }: CustomerCardPro
   const features = useFeatures()
   const country = useBrand()?.locale.country ?? 'EG'
   const [payOpen, setPayOpen] = useState(false)
-  const [linkOpen, setLinkOpen] = useState(false)
   const addedAtCounter = useAddedAtCounter(customer)
-  // A link belongs to the customer it was asked for; the next card starts closed
-  const customerId = customer?.id
-  useEffect(() => setLinkOpen(false), [customerId])
 
   const open = customer !== null
   const loyalty = useLoyalty(customer?.id, open && features.loyalty)
@@ -88,12 +83,12 @@ export function CustomerCard({ customer, onOpenChange, footer }: CustomerCardPro
 
   return (
     <>
-      <Dialog open={open && !payOpen && !linkOpen} onOpenChange={onOpenChange}>
+      <Dialog open={open && !payOpen} onOpenChange={onOpenChange}>
         <DialogContent className='flex flex-col gap-4'>
           <DialogHeader>
             <DialogTitle className='type-title flex items-center gap-2'>
               <User className='size-5 shrink-0' />
-              <span className='truncate'>{customer?.name || t('guest')}</span>
+              <span className='truncate'>{customer?.name || t('customer')}</span>
               {addedAtCounter && (
                 <Badge variant='secondary' className='shrink-0'>
                   {t('addedAtCounter')}
@@ -179,14 +174,6 @@ export function CustomerCard({ customer, onOpenChange, footer }: CustomerCardPro
               )
             )}
 
-          {/* Their points are theirs to see in the app once they claim the account */}
-          {addedAtCounter && (
-            <Button variant='secondary' size='lg' className='h-12 gap-2' onClick={() => setLinkOpen(true)}>
-              <QrCode className='size-5' />
-              {t('sendAppLink')}
-            </Button>
-          )}
-
           {footer}
 
           <Button variant='outline' size='lg' className='h-12' onClick={() => onOpenChange(false)}>
@@ -194,11 +181,6 @@ export function CustomerCard({ customer, onOpenChange, footer }: CustomerCardPro
           </Button>
         </DialogContent>
       </Dialog>
-
-      <AppLinkDialog
-        customer={linkOpen && customer ? customer : null}
-        onOpenChange={(next) => !next && setLinkOpen(false)}
-      />
 
       {features.tabs && customer && (
         <PayTabDialog customer={customer} balance={owed} open={payOpen} onOpenChange={setPayOpen} />

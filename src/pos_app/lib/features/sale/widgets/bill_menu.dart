@@ -98,7 +98,7 @@ class _BillMenuState extends ConsumerState<BillMenu> with SingleTickerProviderSt
     final payer = part.payerName ?? '';
     final sure = await showConfirmDialog(
       context,
-      title: l10n.partGiveBackTitle(amount, bidiIsolate(payer.isEmpty ? l10n.guest : payer)),
+      title: l10n.partGiveBackTitle(amount, bidiIsolate(payer.isEmpty ? l10n.customer : payer)),
       description: l10n.partGiveBackHint,
       cancelLabel: l10n.goBack,
       actionLabel: l10n.partGiveBack(amount),

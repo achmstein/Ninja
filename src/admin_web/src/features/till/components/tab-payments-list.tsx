@@ -39,7 +39,7 @@ function getTabPaymentColumns({ t }: { t: Translate }) {
       header: t('customer'),
       cell: (info) => (
         <div className='flex flex-col leading-tight'>
-          <span className='font-medium'>{info.getValue() || t('guest')}</span>
+          <span className='font-medium'>{info.getValue() || t('customer')}</span>
           <span className='text-muted-foreground text-xs tabular-nums'>
             #{toNumber(info.row.original.number)} · <When value={info.row.original.recordedAt} mode='time' />
           </span>
@@ -64,7 +64,7 @@ function TabPaymentListRow({ row, t }: { row: AppRow<TabPaymentView>; t: Transla
   const slip = row.original
   return (
     <ListRow
-      title={slip.customerName || t('guest')}
+      title={slip.customerName || t('customer')}
       meta={
         <>
           <span className='tabular-nums'>#{toNumber(slip.number)}</span>

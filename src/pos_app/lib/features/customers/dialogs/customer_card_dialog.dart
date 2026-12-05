@@ -12,7 +12,6 @@ import '../../../core/widgets/pos_dialog.dart';
 import '../../../l10n/app_localizations.dart';
 import '../models/customer_card.dart';
 import '../providers/customer_providers.dart';
-import 'app_link_dialog.dart';
 import 'pay_tab_dialog.dart';
 
 import 'package:ninja_app_core/utils/phone.dart';
@@ -23,8 +22,8 @@ import '../../../core/theme/type_roles.dart';
 /// Opened by tapping the customer wherever they already appear; there is no
 /// list of everyone — the back office has that.
 ///
-/// A customer [addedAtCounter] (by name and phone, not yet claimed) is
-/// marked so, and offers the one-time app link that makes the account theirs.
+/// A customer [addedAtCounter] (by name and phone, not yet signed in to the
+/// app themselves) is marked so.
 ///
 /// [action] is one more thing to do with them where the card was opened
 /// (taken out of a room): the card closes, then it is done.
@@ -122,7 +121,7 @@ class _CustomerCard extends ConsumerWidget {
             const Icon(FIcons.user, size: Sizes.icon),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(customer.name.isNotEmpty ? customer.name : l10n.guest,
+              child: Text(customer.name.isNotEmpty ? customer.name : l10n.customer,
                   maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.type.title),
             ),
           ]),
@@ -229,19 +228,6 @@ class _CustomerCard extends ConsumerWidget {
                     ),
             ),
             const SizedBox(height: 12),
-          ],
-          // Their account, theirs: a link to set an email and a password
-          if (addedAtCounter && online) ...[
-            SizedBox(
-              height: Sizes.control,
-              child: FButton(
-                variant: FButtonVariant.outline,
-                onPress: () => sendAppLink(context, ref, id: customer.id, name: customer.name, phone: customer.phone),
-                prefix: const Icon(FIcons.qrCode, size: Sizes.icon),
-                child: Text(l10n.sendAppLink, style: theme.type.button),
-              ),
-            ),
-            const SizedBox(height: 8),
           ],
           if (action case final action?) ...[
             SizedBox(

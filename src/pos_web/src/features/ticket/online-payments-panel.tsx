@@ -85,7 +85,7 @@ export function OnlinePaymentsPanel({
             >
               <div className='min-w-0 flex-1'>
                 <div className='flex items-center gap-2'>
-                  <span className='truncate font-medium'>{payment.payerName || t('onlineGuest')}</span>
+                  <span className='truncate font-medium'>{payment.payerName || t('customer')}</span>
                   <Badge
                     variant={status === 'Paid' ? 'secondary' : status === 'Pending' ? 'outline' : 'destructive'}
                     className='shrink-0'
@@ -165,7 +165,7 @@ export function OnlinePaymentsPanel({
         open={refunding !== null}
         onOpenChange={(open) => !open && setRefunding(null)}
         title={t('onlineRefundTitle', {
-          name: refunding?.payerName || t('onlineGuest'),
+          name: refunding?.payerName || t('customer'),
         })}
         description={
           refunding

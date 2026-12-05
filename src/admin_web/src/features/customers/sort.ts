@@ -12,8 +12,6 @@ export type CustomerRow = {
   /** One way to reach them: the phone, or the email of someone who gave none */
   contact?: string
   addedAtCounter?: boolean
-  /** Someone who ordered without an account */
-  guest?: boolean
   /** Known only from a debt: their account is not in the list read */
   owingOnly?: boolean
   lastOrderAt?: string

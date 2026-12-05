@@ -1,7 +1,7 @@
 // Auto-generated from admin_web/i18n/app_{en,ar}.arb by
 // scripts/generate-i18n.mjs — do not edit by hand; run `npm run generate:i18n`.
 
-type PluralForms = Record<string, string>
+export type PluralForms = Record<string, string>
 
 export type Message =
   | { en: string; ar: string }
@@ -162,7 +162,7 @@ export const messages = {
   deleteRoom: { en: "Delete Room?", ar: "حذف الغرفة؟" },
   startSession: { en: "Start Session", ar: "بدء الوقت" },
   reserve: { en: "Reserve", ar: "حجز" },
-  walkIn: { en: "Walk-in", ar: "زيارة مباشرة" },
+  walkIn: { en: "Walk-in", ar: "زبون عابر" },
   record: { en: "Record", ar: "تسجيل" },
   paymentRecorded: { en: "Payment recorded", ar: "تم تسجيل الدفع" },
   failedToRecordPayment: { en: "Failed to record payment", ar: "فشل تسجيل الدفع" },
@@ -577,11 +577,8 @@ export const messages = {
   arabicStyleLabelHint: { en: "Which Arabic the apps speak to staff and customers.", ar: "أي عربية تستخدمها التطبيقات مع الموظفين والعملاء." },
   arabicStandardOption: { en: "Standard", ar: "الفصحى" },
   arabicEgyptianOption: { en: "Egyptian", ar: "المصرية" },
-  guestOrdering: { en: "Guest ordering", ar: "طلبات الضيوف" },
-  guestOrdersAnywhere: { en: "Guests can order from anywhere", ar: "يمكن للضيوف الطلب من أي مكان" },
-  guestOrdersAnywhereHint: { en: "Without an account and away from a table — from home or on the way, to collect at the counter. Off, a guest orders from the table they scanned.", ar: "دون حساب وبعيدًا عن الطاولة — من البيت أو في الطريق، والاستلام من الكاونتر. عند الإيقاف، يطلب الضيف من الطاولة التي مسح رمزها." },
   noPlacesTitle: { en: "A cloud kitchen has no tables", ar: "المطبخ السحابي بلا طاولات" },
-  noPlacesDescription: { en: "Guests order ahead and collect at the counter, so there are no rooms, tables or QR codes to manage.", ar: "يطلب الضيوف مسبقًا ويستلمون من الكاونتر، فلا توجد غرف أو طاولات أو رموز QR لإدارتها." },
+  noPlacesDescription: { en: "Customers order ahead and collect at the counter, so there are no rooms, tables or QR codes to manage.", ar: "يطلب العملاء مسبقًا ويستلمون من الكاونتر، فلا توجد غرف أو طاولات أو رموز QR لإدارتها." },
   alreadyACustomer: { en: "Already a customer", ar: "عميل موجود بالفعل" },
   openCustomer: { en: "Open customer", ar: "فتح العميل" },
   didYouMean: { en: "Did you mean?", ar: "هل تقصد؟" },
@@ -595,16 +592,11 @@ export const messages = {
   copyLink: { en: "Copy link", ar: "نسخ الرابط" },
   appLinkMessage: { en: "Hi {name}, your points at {business} are waiting. Set up your account here (works for 30 minutes): {url}", ar: "مرحبًا {name}، نقاطك في {business} بانتظارك. أنشئ حسابك من هنا (صالح لمدة 30 دقيقة): {url}" },
   customerAdded: { en: "Customer added", ar: "تمت إضافة العميل" },
-  guests: { en: "Guests", ar: "الزوار" },
   guestBadge: { en: "Guest", ar: "زائر" },
-  noGuestsFound: { en: "No guests found", ar: "لا يوجد زوار" },
-  noGuestsHint: { en: "People who order without an account show up here, one for each phone number they leave.", ar: "يظهر هنا من يطلب دون حساب، زائر لكل رقم هاتف يتركه." },
-  selectGuest: { en: "Pick a guest", ar: "اختر زائرًا" },
   guestOrderCount: { plural: "count", en: {"=1":"{count} order","other":"{count} orders"}, ar: {"=1":"{count} طلب","other":"{count} طلبات"} },
   totalSpent: { en: "Total spent", ar: "إجمالي الإنفاق" },
   firstOrder: { en: "First order", ar: "أول طلب" },
   lastOrder: { en: "Last order", ar: "آخر طلب" },
-  guestNoAccount: { en: "Ordered without an account. If they sign in on the same device, their orders move to their account.", ar: "طلب دون حساب. إذا سجّل الدخول من الجهاز نفسه تنتقل طلباته إلى حسابه." },
   orderedAsGuest: { en: "Ordered before as a guest", ar: "طلب من قبل كزائر" },
   useGuestName: { en: "Use this name", ar: "استخدم هذا الاسم" },
 } as const satisfies Record<string, Message>

@@ -29,7 +29,7 @@ export function BillPeopleRow({ people, onAdd }: { people: BillPeople; onAdd: ()
           {people.all.map((person, at) => (
             <PersonChip
               key={person.id ?? `name:${person.name}`}
-              name={names[at] || t('guest')}
+              name={names[at] || t('walkIn')}
               picked={samePerson(person, people.forWho)}
               onTap={() => people.pick(person)}
               onHold={() => people.card.open(person)}

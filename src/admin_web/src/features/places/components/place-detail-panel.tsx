@@ -120,7 +120,7 @@ export function PlaceDetailPanel(props: PlaceDetailPanelProps) {
                           ) : (
                             <User className='h-3 w-3' />
                           )}
-                          {member.customerName || f.t('guest')}
+                          {member.customerName || f.t('walkIn')}
                           {!isOwner && (
                             <button
                               type='button'
@@ -206,7 +206,7 @@ export function PlaceDetailPanel(props: PlaceDetailPanelProps) {
                 <p className='font-medium'>{f.t('seated')}</p>
                 <p className='text-muted-foreground flex items-center gap-1 text-sm'>
                   <User className='size-4' />
-                  {seated.customerName || f.t('guest')}
+                  {seated.customerName || f.t('walkIn')}
                   {seated.partySize ? ` · ${f.t('partyOf', { count: seated.partySize })}` : ''}
                 </p>
                 {seated.seatedAt && (
@@ -312,7 +312,7 @@ export function PlaceDetailPanel(props: PlaceDetailPanelProps) {
                   {f.features.timeBilling && (
                     <Button onClick={onWalkIn}>
                       <Play className='me-1 h-4 w-4 rtl:rotate-180' />
-                      {f.t('walkIn')}
+                      {f.t('startWalkIn')}
                     </Button>
                   )}
                 </div>

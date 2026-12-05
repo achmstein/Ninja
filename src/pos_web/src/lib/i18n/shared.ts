@@ -7,6 +7,7 @@ export const sharedMessages = {
   openTicketAction: { en: 'Open ticket', ar: 'افتح الفاتورة' },
   orderNumber: { en: 'Order #{id}', ar: 'طلب #\u200F{id}' },
   guest: { en: 'Guest', ar: 'ضيف' },
+  customer: { en: 'Customer', ar: 'العميل' },
   orderCancelled: { en: 'Order cancelled', ar: 'تم إلغاء الطلب' },
   settleWithPendingTitle: { en: 'An order is still waiting', ar: 'ما زال هناك طلب بانتظار التأكيد' },
   settleAnyway: { en: 'Settle anyway', ar: 'أغلق على أي حال' },

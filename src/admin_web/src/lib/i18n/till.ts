@@ -45,7 +45,7 @@ export const tillMessages = {
   channelDelivery: { en: 'Delivery', ar: 'التوصيل' },
   channelPlatform: { en: 'Delivery apps', ar: 'تطبيقات التوصيل' },
   cashierKindPlatform: { en: 'Delivery app', ar: 'تطبيق توصيل' },
-  cashierKindOnline: { en: 'Paid online by guests', ar: 'دفع الضيوف عبر الإنترنت' },
+  cashierKindOnline: { en: 'Paid online by customers', ar: 'دفع العملاء أونلاين' },
   cashierKindRider: { en: 'Rider at the door', ar: 'المندوب عند التسليم' },
   cashierKindAutomatic: { en: 'Automatic', ar: 'تلقائي' },
   deliveryFeesNotItems: { en: 'Delivery fees (not an item)', ar: 'رسوم التوصيل (ليست صنفًا)' },

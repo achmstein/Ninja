@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import 'package:ninja_app_core/widgets/confirm_dialog.dart';
+import '../../core/utils/bidi.dart';
 import '../../core/widgets/pos_toast.dart';
 import '../../l10n/app_localizations.dart';
 import '../floor/widgets/bill_card.dart' show ticketTypeLabel;
@@ -43,7 +44,8 @@ Future<SettleOutcome?> settleBill(
   final l10n = AppLocalizations.of(context)!;
   final online = ref.read(onlinePaymentsProvider(ticket.id)).value ?? const <OnlinePaymentView>[];
   if (online.anyPending) {
-    showPosToast(context, PosToastType.warning, l10n.guestPayingOnline);
+    final payer = online.pendingPayerName;
+    showPosToast(context, PosToastType.warning, payer == null ? l10n.payingOnline : l10n.payingOnlineNamed(bidiIsolate(payer)));
     return null;
   }
   if (activeSession != null) {

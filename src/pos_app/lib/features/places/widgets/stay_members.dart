@@ -67,7 +67,7 @@ class _StayMembersState extends ConsumerState<StayMembers> {
                 const SizedBox(width: 6),
                 FTappable(
                   onPress: () => showCustomerCard(context, id: member.customerId, name: member.customerName ?? ''),
-                  child: Text((member.customerName ?? '').isNotEmpty ? member.customerName! : l10n.guest, style: theme.type.detail),
+                  child: Text((member.customerName ?? '').isNotEmpty ? member.customerName! : l10n.walkIn, style: theme.type.detail),
                 ),
                 if (!member.isOwner) ...[
                   const SizedBox(width: 4),

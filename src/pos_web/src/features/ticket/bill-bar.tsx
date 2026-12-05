@@ -53,7 +53,7 @@ export function BillBar({
   discount: number | string | null
   discountPercent: number | null
   /** What guests paid from their phones, while the bill is open; null otherwise */
-  online: { paid: number; covered: boolean; remaining: number; pending: boolean } | null
+  online: { paid: number; covered: boolean; remaining: number; pending: boolean; pendingPayer: string | null } | null
   runningStay: StayViewModel | undefined
   mode: BillBarMode
 }) {
@@ -81,7 +81,7 @@ export function BillBar({
             {discountPercent != null && ` (${discountPercent}%)`}
           </div>
         )}
-        {/* Guests paid part (or all) of it from their phones: what the till still takes is the rest */}
+        {/* Customers paid part (or all) of it from their phones: what the till still takes is the rest */}
         {online && online.paid > 0 && (
           <div className='type-detail truncate font-medium tabular-nums'>
             {online.covered ? t('paidOnlineClosing') : t('remainingAfterOnline', { amount: money(online.remaining) })}
@@ -90,7 +90,7 @@ export function BillBar({
         {online?.pending && (
           <div className='type-caption flex items-center gap-1 text-amber-600 dark:text-amber-500'>
             <Loader2 className='size-3 animate-spin' />
-            {t('guestPayingOnline')}
+            {online.pendingPayer ? t('payingOnlineNamed', { name: online.pendingPayer }) : t('payingOnline')}
           </div>
         )}
         {runningStay && (

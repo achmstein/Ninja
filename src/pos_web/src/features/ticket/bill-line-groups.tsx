@@ -62,12 +62,12 @@ export function BillLineGroups({
                 onClick={() => onOpenCard({ id: String(group.lines[0].customerId), name: group.name ?? '' })}
               >
                 <User className='size-4 shrink-0' />
-                <span className='truncate'>{group.name ?? t('guest')}</span>
+                <span className='truncate'>{group.name ?? t('customer')}</span>
               </button>
             ) : (
               <span className='type-heading flex min-w-0 items-center gap-2'>
                 <User className='size-4 shrink-0' />
-                <span className='truncate'>{group.name ?? (group.key ? t('guest') : location)}</span>
+                <span className='truncate'>{group.name ?? (group.key ? t('customer') : location)}</span>
               </span>
             )}
             <span className='shrink-0 tabular-nums'>{money(group.total)}</span>

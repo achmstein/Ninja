@@ -2,6 +2,8 @@ import type { Message } from '../i18n.gen'
 
 // The places feature's strings, as the web alone has them (lib/i18n/index.ts)
 export const placesMessages = {
+  // Starts a stay for someone who walked in, as against one who booked
+  startWalkIn: { en: 'Walk-in', ar: 'زيارة مباشرة' },
   // The place form
   chargedByTheHour: { en: 'Charged by the hour', ar: 'يُحاسب بالساعة' },
   takesReservations: { en: 'Takes reservations', ar: 'تقبل الحجز' },
@@ -19,7 +21,7 @@ export const placesMessages = {
   // The party came and went: the table was theirs from Seated until the staff cleared it
   completed: { en: 'Completed', ar: 'اكتمل' },
   seatedSince: { en: 'Since {time}', ar: 'منذ الساعة {time}' },
-  partyLeft: { en: 'Party left', ar: 'غادر الضيوف' },
+  partyLeft: { en: 'Party left', ar: 'غادر العملاء' },
   tableCleared: { en: 'Table cleared', ar: 'تم إخلاء الطاولة' },
   failedToClearTable: { en: 'Failed to clear the table', ar: 'تعذّر إخلاء الطاولة' },
   noShow: { en: 'No-show', ar: 'لم يحضر' },
@@ -36,7 +38,7 @@ export const placesMessages = {
   started: { en: 'Started', ar: 'بدأت' },
   timeAtListPrice: { en: 'Time at list price', ar: 'الوقت بسعر القائمة' },
   clearCustomer: { en: 'Clear customer', ar: 'إزالة العميل' },
-  guestName: { en: 'Guest name', ar: 'اسم الضيف' },
-  guestNamePlaceholder: { en: 'For guests without an account', ar: 'للضيوف الذين ليس لديهم حساب' },
+  holdName: { en: 'Name', ar: 'الاسم' },
+  holdNamePlaceholder: { en: 'For someone without an account', ar: 'لعميل ليس له حساب' },
   noOrdersForTable: { en: 'No orders waiting on this table', ar: 'لا توجد طلبات منتظرة على هذه الطاولة' },
 } satisfies Record<string, Message>

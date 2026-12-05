@@ -224,7 +224,7 @@ function RequestCard({
         <div className='min-w-0'>
           <div className='font-medium'>{meta ? t(meta.key) : String(request.requestType)}</div>
           <div className='text-muted-foreground truncate text-sm'>
-            {request.userName || t('guest')}
+            {request.userName || t('walkIn')}
             {!isPending && ` · ${t('inProgress')}`}
           </div>
         </div>

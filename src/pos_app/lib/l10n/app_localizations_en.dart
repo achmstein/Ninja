@@ -1889,43 +1889,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addedAtCounter => 'Added at the counter';
 
   @override
-  String get sendAppLink => 'Send app link';
-
-  @override
-  String appLinkTitle(String name) {
-    return 'App link for $name';
-  }
-
-  @override
-  String get appLinkHint =>
-      'They scan it with their phone camera to set an email and password. It works once.';
-
-  @override
-  String appLinkUntil(String time) {
-    return 'Works until $time';
-  }
-
-  @override
-  String get sendOnWhatsApp => 'Send on WhatsApp';
-
-  @override
-  String get copyLink => 'Copy link';
-
-  @override
-  String get linkCopied => 'Link copied';
-
-  @override
-  String appLinkMessage(String name, String business, String url) {
-    return 'Hi $name, your points at $business are waiting. Set up your account here (works for 30 minutes): $url';
-  }
-
-  @override
-  String get alreadyHasAccount => 'This customer already has their own account';
-
-  @override
-  String get tooManyLinks => 'Too many links just now, try again in a minute';
-
-  @override
   String get starting => 'Starting…';
 
   @override
@@ -1983,12 +1946,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onlineReleasedToast => 'Released: the share is free to pay again';
 
   @override
-  String get guestPayingOnline =>
-      'A guest is paying online. Settle once they finish.';
+  String get payingOnline => 'Paying online… Settle once they finish.';
+
+  @override
+  String payingOnlineNamed(String name) {
+    return '$name is paying online. Settle once they finish.';
+  }
 
   @override
   String get settleRemainingOnly =>
-      'Guests paid part online; take the rest here.';
+      'Customers paid part online; take the rest here.';
 
   @override
   String get sourceTalabat => 'Talabat';

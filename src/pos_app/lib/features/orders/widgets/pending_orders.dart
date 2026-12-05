@@ -144,7 +144,7 @@ class _PendingOrderCard extends StatelessWidget {
     // Named the way the floor names its tiles: the room or table the order
     // is for, or — for an order with neither — the person who placed it
     final place = order.placeName?.localized(context) ?? '';
-    final who = (order.userName ?? '').isNotEmpty ? order.userName! : l10n.guest;
+    final who = (order.userName ?? '').isNotEmpty ? order.userName! : l10n.customer;
     final title = place.isNotEmpty ? place : who;
     // A delivery is named for whom it goes to, and says where
     final subtitle = order.delivery != null ? order.delivery!.address : place.isNotEmpty ? who : order.guestPhone == null ? null : showPhone(order.guestPhone);

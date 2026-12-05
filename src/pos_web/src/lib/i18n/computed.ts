@@ -16,7 +16,7 @@ export const computedMessages = {
   chooseTable: { en: 'Choose a table', ar: 'اختر الطاولة' },
   noTablesConfigured: { en: 'No tables configured for this branch', ar: 'لا توجد طاولات مضافة لهذا الفرع' },
   noRooms: { en: 'No rooms configured for this branch', ar: 'لا توجد غرف مضافة لهذا الفرع' },
-  walkIn: { en: 'Walk-in', ar: 'زيارة مباشرة' },
+  walkIn: { en: 'Walk-in', ar: 'زبون عابر' },
   reservedFor: { en: 'Reserved for {name}', ar: 'محجوزة لـ {name}' },
   reservedAt: { en: 'Reserved for {time}', ar: 'محجوزة الساعة {time}' },
   sessionRunning: { en: 'Session running', ar: 'الوقت يعمل' },

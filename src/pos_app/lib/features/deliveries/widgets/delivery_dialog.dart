@@ -100,7 +100,7 @@ class _DeliveryDialogState extends ConsumerState<DeliveryDialog> {
     }
   }
 
-  static String _name(AppLocalizations l10n, DeliveryOrder order) => (order.customerName ?? '').isEmpty ? l10n.guest : order.customerName!;
+  static String _name(AppLocalizations l10n, DeliveryOrder order) => (order.customerName ?? '').isEmpty ? l10n.customer : order.customerName!;
 
   @override
   Widget build(BuildContext context) {

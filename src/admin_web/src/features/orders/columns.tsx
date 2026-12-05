@@ -104,7 +104,7 @@ export function getOrdersColumns({ onDelete, isActing, t, localized }: OrdersCol
         const place = localized(info.row.original.placeName)
         return (
           <div className='flex max-w-56 flex-col leading-tight'>
-            <span className='truncate'>{info.getValue() || t('guestBadge')}</span>
+            <span className='truncate'>{info.getValue() || t('walkIn')}</span>
             {place && <span className='text-muted-foreground truncate text-xs'>{place}</span>}
           </div>
         )

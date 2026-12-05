@@ -275,11 +275,11 @@ function SettingsForm({ settings }: { settings: PaymentSettingsView }) {
               {t('payFeeBusiness')}
             </ToggleGroupItem>
             <ToggleGroupItem value={String(FEE_GUEST)} className='px-4'>
-              {t('payFeeGuest')}
+              {t('payFeeCustomer')}
             </ToggleGroupItem>
           </ToggleGroup>
           <p className='text-muted-foreground text-sm'>
-            {form.feeMode === FEE_GUEST ? t('payFeeGuestHint') : t('payFeeBusinessHint')}
+            {form.feeMode === FEE_GUEST ? t('payFeeCustomerHint') : t('payFeeBusinessHint')}
           </p>
         </div>
         <FieldGrid className='px-5 py-4'>

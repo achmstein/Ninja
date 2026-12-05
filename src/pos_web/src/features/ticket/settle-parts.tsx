@@ -50,7 +50,7 @@ function HolderButton({ holder, chosen, onChoose }: { holder: AccountHolder; cho
       className='h-auto min-h-11 justify-between px-3 py-2 text-base'
       onClick={onChoose}
     >
-      <span className='truncate'>{holder.name || t('guest')}</span>
+      <span className='truncate'>{holder.name || t('customer')}</span>
       <span className='flex shrink-0 flex-col items-end text-sm leading-tight'>
         <span className={cn('tabular-nums', !chosen && owed > 0 && 'text-destructive')}>
           {isPending ? '…' : noTab ? t('noTab') : t('owesAmount', { amount: money(Math.max(0, owed)) })}

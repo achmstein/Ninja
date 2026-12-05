@@ -207,7 +207,7 @@ class _OrderRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.theme;
     final l10n = AppLocalizations.of(context)!;
-    final name = (order.customerName ?? '').isEmpty ? l10n.guest : order.customerName!;
+    final name = (order.customerName ?? '').isEmpty ? l10n.customer : order.customerName!;
     return Semantics(
       checked: ticked,
       label: '${l10n.orderNumber(order.orderNumber)}, $name, ${money(context, order.total)}',

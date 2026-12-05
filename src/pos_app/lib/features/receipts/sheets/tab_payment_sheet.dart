@@ -65,7 +65,7 @@ class TabPaymentSheet extends StatelessWidget {
         const SizedBox(height: 12),
         const Dashes(),
         const SizedBox(height: 8),
-        SheetRow(l10n.customer, slip.customerName.isNotEmpty ? slip.customerName : l10n.guest),
+        SheetRow(l10n.customer, slip.customerName.isNotEmpty ? slip.customerName : l10n.walkIn),
         SheetRow(l10n.tabBalanceBefore, money(slip.balanceBefore)),
         SheetRow(tenderLabel(l10n, slip.tender), '−${money(slip.amount)}', size: 30, weight: FontWeight.w700),
         SheetRow(l10n.newBalance, money(slip.balanceAfter < 0 ? 0 : slip.balanceAfter), weight: FontWeight.w600),

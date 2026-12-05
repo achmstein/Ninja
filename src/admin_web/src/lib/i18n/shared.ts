@@ -60,7 +60,6 @@ export const sharedMessages = {
     ar: { one: 'ساعة', two: 'ساعتان', few: '{hours} ساعات', other: '{hours} ساعة' },
   },
   customerAdded: { en: 'Customer added', ar: 'تمت إضافة العميل' },
-  guest: { en: 'Guest', ar: 'ضيف' },
   allTime: { en: 'All time', ar: 'كل الأوقات' },
   last7Days: { en: 'Last 7 days', ar: 'آخر 7 أيام' },
   last30Days: { en: 'Last 30 days', ar: 'آخر 30 يومًا' },

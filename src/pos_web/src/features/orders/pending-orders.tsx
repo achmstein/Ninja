@@ -37,7 +37,7 @@ function PendingOrderCard({
   // Named the way the floor names its tiles: the room or table the order is
   // for, or — for an order with neither — the person who placed it
   const place = localized(order.placeName)
-  const who = order.userName || t('guest')
+  const who = order.userName || t('customer')
   const title = place || who
   // A guest: how many orders this device has had confirmed here before —
   // a first-timer at a table is worth a look before the kitchen starts

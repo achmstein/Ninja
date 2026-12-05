@@ -128,7 +128,7 @@ function Body({
                   {'#\u200F'}
                   {b.orderNumber}
                 </span>
-                <span className='min-w-0 flex-1 truncate font-medium'>{b.order.customerName || t('guest')}</span>
+                <span className='min-w-0 flex-1 truncate font-medium'>{b.order.customerName || t('customer')}</span>
                 <span className='shrink-0 font-semibold tabular-nums'>{money(b.total)}</span>
               </button>
             )

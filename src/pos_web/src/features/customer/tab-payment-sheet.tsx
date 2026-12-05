@@ -62,7 +62,7 @@ export function TabPaymentSheet({ slip }: { slip: TabPaymentSlip }) {
 
       <div style={row}>
         <span>{t('customerCard')}</span>
-        <span>{slip.customerName || t('guest')}</span>
+        <span>{slip.customerName || t('customer')}</span>
       </div>
       <div style={row}>
         <span>{t('tabBalanceBefore')}</span>

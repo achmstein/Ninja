@@ -175,7 +175,7 @@ export function BillMenu({
         onOpenChange={(open) => !open && setGivingBack(null)}
         title={t('partGiveBackTitle', {
           amount: money(givingBack?.amount ?? 0),
-          name: givingBack?.payerName ?? t('guest'),
+          name: givingBack?.payerName ?? t('customer'),
         })}
         description={t('partGiveBackHint')}
         cancelLabel={t('goBack')}

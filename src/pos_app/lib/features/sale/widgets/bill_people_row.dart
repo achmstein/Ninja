@@ -76,7 +76,7 @@ class BillPeopleRow extends StatelessWidget {
                 for (final (index, person) in people.all.indexed) ...[
                   if (index > 0) const SizedBox(width: 8),
                   _PersonChip(
-                    name: names[index].isEmpty ? l10n.guest : names[index],
+                    name: names[index].isEmpty ? l10n.walkIn : names[index],
                     picked: samePerson(person, people.forWho),
                     height: height,
                     onTap: () => people.onForWho(samePerson(person, people.forWho) ? null : person),

@@ -12,7 +12,7 @@ import 'package:ninja_app_core/utils/phone.dart';
 import '../../../core/utils/whatsapp.dart';
 import '../../../core/widgets/pos_dialog.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../customers/dialogs/app_link_dialog.dart' show customerOrigin;
+import '../../../core/brand/customer_origin.dart';
 import '../../customers/models/customer_search.dart' show IdentityUser;
 import '../../sale/models/sale_delivery.dart';
 import '../../sale/models/sale_line.dart';

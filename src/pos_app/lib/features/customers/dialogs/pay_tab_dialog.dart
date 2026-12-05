@@ -222,7 +222,7 @@ class _PayTabDialogState extends ConsumerState<_PayTabDialog> {
                 ],
               ),
               Text(
-                widget.customer.name.isNotEmpty ? widget.customer.name : l10n.guest,
+                widget.customer.name.isNotEmpty ? widget.customer.name : l10n.customer,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.type.detail.copyWith(color: theme.colors.mutedForeground),

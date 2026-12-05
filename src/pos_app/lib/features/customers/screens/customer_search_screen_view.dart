@@ -176,7 +176,7 @@ extension _ViewPart on _CustomerSearchScreenState {
               onPress: () => _pick(SaleCustomer(id: person.id, name: person.name)),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: nameText(person.name.isNotEmpty ? person.name : l10n.guest),
+                child: nameText(person.name.isNotEmpty ? person.name : l10n.customer),
               ),
             ),
         ],

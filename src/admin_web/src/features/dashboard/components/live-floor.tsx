@@ -136,7 +136,7 @@ export function LiveFloor({ stays, places, pending, nowMs, isLoading, error, onR
                       )}
                     </span>
                     <span className='text-muted-foreground block truncate text-xs'>
-                      {order.userName || t('guest')} ·{' '}
+                      {order.userName || t('walkIn')} ·{' '}
                       <span className={urgencyTextClass(urgency)}>{relativeTime(order.date, nowMs, t, locale)}</span>
                     </span>
                   </span>

@@ -3,8 +3,8 @@ import type { Message } from '../i18n.gen'
 // The payments feature's strings, as the web alone has them (lib/i18n/index.ts)
 export const paymentsMessages = {
   paySettingsDescription: {
-    en: 'Guests pay or split their bill from their phone, straight into your own Paymob account.',
-    ar: 'يدفع الضيوف فاتورتهم أو يقسمونها من هواتفهم، مباشرةً إلى حساب Paymob الخاص بك.',
+    en: 'Customers pay or split their bill from their phone, straight into your own Paymob account.',
+    ar: 'يدفع العملاء فاتورتهم أو يقسمونها من موبايلاتهم، مباشرةً إلى حساب Paymob الخاص بك.',
   },
   payReady: { en: 'Ready', ar: 'جاهز' },
   payNotReady: { en: 'Not set up', ar: 'غير مُعد' },
@@ -33,22 +33,22 @@ export const paymentsMessages = {
   payCallbackCopied: { en: 'Callback URL copied', ar: 'تم نسخ رابط الإشعار' },
   payFee: { en: 'Payment fee', ar: 'رسوم الدفع' },
   payFeeBusiness: { en: 'Business absorbs it', ar: 'يتحملها النشاط' },
-  payFeeGuest: { en: 'Guest pays it', ar: 'يدفعها الضيف' },
+  payFeeCustomer: { en: 'Customer pays it', ar: 'يدفعها العميل' },
   payFeeBusinessHint: {
-    en: 'Guests pay their share and nothing more; the fee comes out of what you receive.',
-    ar: 'يدفع الضيف نصيبه فقط، وتُخصم الرسوم مما تستلمه.',
+    en: 'Customers pay their share and nothing more; the fee comes out of what you receive.',
+    ar: 'يدفع العميل نصيبه فقط، وتُخصم الرسوم مما تستلمه.',
   },
-  payFeeGuestHint: {
-    en: "The fee is added on top of each guest's share, shown before they pay.",
-    ar: 'تُضاف الرسوم على نصيب كل ضيف، وتظهر له قبل الدفع.',
+  payFeeCustomerHint: {
+    en: "The fee is added on top of each customer's share, shown before they pay.",
+    ar: 'تُضاف الرسوم على نصيب كل عميل، وتظهر له قبل الدفع.',
   },
   payFeePercent: { en: 'Percent (%)', ar: 'النسبة (%)' },
   payFeeFixed: { en: 'Fixed amount', ar: 'مبلغ ثابت' },
-  paySplitModes: { en: 'How guests can split', ar: 'طرق تقسيم الفاتورة' },
+  paySplitModes: { en: 'How customers can split', ar: 'طرق تقسيم الفاتورة' },
   paySplitModesHint: { en: 'Paying the whole bill is always possible.', ar: 'دفع الفاتورة كاملة متاح دائمًا.' },
   paySplitItems: { en: 'By items: each pays for what they had', ar: 'حسب الأصناف: كلٌّ يدفع ما طلبه' },
   paySplitEqual: { en: 'Equally: split into parts', ar: 'بالتساوي: تقسيم إلى أجزاء' },
-  paySplitCustom: { en: 'Custom amount', ar: 'مبلغ يحدده الضيف' },
+  paySplitCustom: { en: 'Custom amount', ar: 'مبلغ يحدده العميل' },
   payIntegrationCardHold: { en: 'Card that holds (Auth/Capture)', ar: 'بطاقة بحجز المبلغ (Auth/Capture)' },
   payIntegrationCardHoldHint: {
     en: 'A Paymob card integration of the Auth/Capture type. Orders paid ahead only hold the amount on the card, and it is charged when the branch accepts the order; one turned down costs nothing. Leave empty to charge cards at once and refund when needed.',
@@ -97,10 +97,10 @@ export const paymentsMessages = {
     en: 'The fee must be 0 or more, and the percent at most 100',
     ar: 'يجب أن تكون الرسوم صفرًا أو أكثر، والنسبة 100 على الأكثر',
   },
-  // A demo business without its own Paymob account: guests' payments are pretend until the keys are in
+  // A demo business without its own Paymob account: customers' payments are pretend until the keys are in
   payDemoBadge: { en: 'Demo payments', ar: 'مدفوعات تجريبية' },
   payDemoNotice: {
-    en: 'Demo mode: guests can try paying online with pretend payments. Enter your Paymob account to take real payments.',
-    ar: 'وضع التجربة: يمكن للضيوف تجربة الدفع أونلاين بمدفوعات وهمية. أدخل حساب Paymob الخاص بك لاستقبال مدفوعات حقيقية.',
+    en: 'Demo mode: customers can try paying online with pretend payments. Enter your Paymob account to take real payments.',
+    ar: 'وضع التجربة: يمكن للعملاء تجربة الدفع أونلاين بمدفوعات وهمية. أدخل حساب Paymob الخاص بك لاستقبال مدفوعات حقيقية.',
   },
 } satisfies Record<string, Message>

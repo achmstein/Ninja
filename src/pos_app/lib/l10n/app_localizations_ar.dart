@@ -323,7 +323,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get perHour => '/ساعة';
 
   @override
-  String get walkIn => 'زيارة مباشرة';
+  String get walkIn => 'زبون عابر';
 
   @override
   String reservedFor(String name) {
@@ -653,7 +653,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get partyLeft => 'غادر الضيوف';
+  String get partyLeft => 'غادر العملاء';
 
   @override
   String get tableCleared => 'تم إخلاء الطاولة';
@@ -1907,43 +1907,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get addedAtCounter => 'أُضيف من الكاشير';
 
   @override
-  String get sendAppLink => 'إرسال رابط التطبيق';
-
-  @override
-  String appLinkTitle(String name) {
-    return 'رابط التطبيق لـ$name';
-  }
-
-  @override
-  String get appLinkHint =>
-      'يمسحه بكاميرا موبايله ليضيف بريدًا إلكترونيًا وكلمة مرور. يعمل مرة واحدة فقط.';
-
-  @override
-  String appLinkUntil(String time) {
-    return 'صالح حتى $time';
-  }
-
-  @override
-  String get sendOnWhatsApp => 'إرسال عبر واتساب';
-
-  @override
-  String get copyLink => 'نسخ الرابط';
-
-  @override
-  String get linkCopied => 'تم نسخ الرابط';
-
-  @override
-  String appLinkMessage(String name, String business, String url) {
-    return 'مرحبًا $name، نقاطك في $business بانتظارك. فعّل حسابك من هنا (الرابط صالح لمدة ٣٠ دقيقة): $url';
-  }
-
-  @override
-  String get alreadyHasAccount => 'لدى هذا العميل حساب خاص به بالفعل';
-
-  @override
-  String get tooManyLinks => 'روابط كثيرة خلال وقت قصير، حاول بعد دقيقة';
-
-  @override
   String get starting => 'جارٍ التشغيل…';
 
   @override
@@ -2000,12 +1963,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onlineReleasedToast => 'تم إلغاء الحجز: الحصة متاحة للدفع من جديد';
 
   @override
-  String get guestPayingOnline =>
-      'ضيف يدفع أونلاين الآن. أغلق الفاتورة بعد انتهائه.';
+  String get payingOnline => 'جاري الدفع أونلاين… سوّي الحساب بعد ما يخلص.';
+
+  @override
+  String payingOnlineNamed(String name) {
+    return '$name بيدفع أونلاين… سوّي الحساب بعد ما يخلص.';
+  }
 
   @override
   String get settleRemainingOnly =>
-      'دفع الضيوف جزءًا أونلاين؛ حصّل الباقي هنا.';
+      'دفع العملاء جزءًا أونلاين؛ حصّل الباقي هنا.';
 
   @override
   String get sourceTalabat => 'طلبات';

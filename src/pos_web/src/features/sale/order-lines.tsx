@@ -49,7 +49,7 @@ export function NewLineRow({
         {options && <div className='text-muted-foreground type-caption truncate'>{options}</div>}
         {line.who && (
           <div className='text-foreground/70 type-caption truncate font-medium'>
-            <bdi>{line.who.name || t('guest')}</bdi>
+            <bdi>{line.who.name || t('walkIn')}</bdi>
           </div>
         )}
         {line.specialInstructions && (

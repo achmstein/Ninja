@@ -8,6 +8,7 @@ describe('onlineSummary', () => {
     expect(onlineSummary(250, [])).toEqual({
       paid: 0,
       pending: false,
+      pendingPayer: null,
       remaining: 250,
       covered: false,
     })
@@ -28,6 +29,16 @@ describe('onlineSummary', () => {
     expect(s.paid).toBe(0)
     expect(s.remaining).toBe(100)
     expect(s.pending).toBe(true)
+    expect(s.pendingPayer).toBeNull()
+  })
+
+  it('names who is paying when it is one person with a name', () => {
+    expect(onlineSummary(100, [{ amount: 40, status: 'Pending', payerName: ' Omar ' }]).pendingPayer).toBe('Omar')
+    const two = onlineSummary(100, [
+      { amount: 40, status: 'Pending', payerName: 'Omar' },
+      { amount: 30, status: 'Pending', payerName: 'Nadia' },
+    ])
+    expect(two.pendingPayer).toBeNull()
   })
 
   it('is covered once paid online reaches the total, and never goes negative', () => {

@@ -248,7 +248,7 @@ class BillLineGroups extends StatelessWidget {
         for (final (index, group) in groups.indexed) ...[
           if (index > 0) const SizedBox(height: Sizes.gapLg),
           BillGroupHeading(
-            name: group.name ?? (group.unattributed ? location : l10n.guest),
+            name: group.name ?? (group.unattributed ? location : l10n.walkIn),
             total: group.total,
             customerId: group.lines.isNotEmpty ? group.lines.first.customerId : null,
           ),

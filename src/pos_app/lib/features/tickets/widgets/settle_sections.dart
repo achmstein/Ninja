@@ -164,7 +164,7 @@ class WhoseRoundsCard extends StatelessWidget {
                       variant: FButtonVariant.outline,
                       mainAxisSize: MainAxisSize.min,
                       onPress: onName == null ? null : () => onName(line, holder),
-                      child: Text(holder.name.isEmpty ? l10n.guest : holder.name, style: theme.type.buttonSmall),
+                      child: Text(holder.name.isEmpty ? l10n.customer : holder.name, style: theme.type.buttonSmall),
                     ),
                   ),
               ],

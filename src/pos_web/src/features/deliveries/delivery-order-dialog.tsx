@@ -82,7 +82,7 @@ function DeliveryOrderBody({ order, close }: { order: BoardDelivery; close: () =
       <DialogHeader>
         <DialogTitle className='type-title'>{t('orderNumber', { id })}</DialogTitle>
         <DialogDescription className='type-body'>
-          {order.customerName || t('guest')} · {money(order.total)}
+          {order.customerName || t('customer')} · {money(order.total)}
         </DialogDescription>
       </DialogHeader>
       <DeliveryDetails delivery={d} />

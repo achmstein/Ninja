@@ -210,7 +210,7 @@ export function TicketSheet({ ticketId, onOpenChange }: TicketSheetProps) {
                     <div className='bg-muted/50 flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-sm'>
                       <span className='flex min-w-0 items-center gap-2 font-medium'>
                         <User className='h-4 w-4 shrink-0' />
-                        <span className='truncate'>{group.name ?? (group.key ? t('guest') : title)}</span>
+                        <span className='truncate'>{group.name ?? (group.key ? t('customer') : title)}</span>
                       </span>
                       <span className='shrink-0 tabular-nums'>{formatEgp(group.total)}</span>
                     </div>

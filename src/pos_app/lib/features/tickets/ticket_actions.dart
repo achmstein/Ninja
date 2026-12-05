@@ -74,7 +74,7 @@ class TicketActions {
   // while the bill is still open
   Future<void> refundOnline(OnlinePaymentView payment) async {
     final l10n = _l10n;
-    final name = (payment.payerName ?? '').trim().isNotEmpty ? payment.payerName!.trim() : l10n.guest;
+    final name = (payment.payerName ?? '').trim().isNotEmpty ? payment.payerName!.trim() : l10n.customer;
     final sure = await showConfirmDialog(
       context,
       title: l10n.refundOnlineTitle(money(context, payment.amount + payment.fee), name),

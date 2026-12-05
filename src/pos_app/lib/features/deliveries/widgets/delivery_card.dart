@@ -38,7 +38,7 @@ class DeliveryCard extends StatelessWidget {
     final theme = context.theme;
     final l10n = AppLocalizations.of(context)!;
     final lane = order.lane;
-    final name = (order.customerName ?? '').isEmpty ? l10n.guest : order.customerName!;
+    final name = (order.customerName ?? '').isEmpty ? l10n.customer : order.customerName!;
     final amber = AppColors.amber(theme.colors.brightness);
     final (border, icon, color) = switch (lane) {
       DeliveryLane.waiting => (AppColors.amber500.withValues(alpha: 0.7), FIcons.clock, amber),

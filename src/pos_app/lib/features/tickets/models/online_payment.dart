@@ -64,4 +64,13 @@ extension OnlinePaymentsSummary on List<OnlinePaymentView> {
 
   /// A guest is at the provider's checkout: the bill cannot settle meanwhile
   bool get anyPending => any((p) => p.isPending);
+
+  /// Who is paying right now, when it is one person the bill knows by name;
+  /// null when nobody is, the payer left no name, or several are paying at once
+  String? get pendingPayerName {
+    final pending = where((p) => p.isPending).toList();
+    if (pending.length != 1) return null;
+    final name = (pending.single.payerName ?? '').trim();
+    return name.isEmpty ? null : name;
+  }
 }

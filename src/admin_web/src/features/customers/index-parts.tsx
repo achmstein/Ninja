@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
 import { useLocale, useT, type TranslationKey } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { Badge } from '@/components/ui/badge'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Spinner } from '@/components/ui/spinner'
 import { EntityAvatar } from '@/components/entity-avatar'
@@ -21,8 +20,6 @@ export const EVERYONE = 20000
 
 // A search's answers, ranked by the server
 export const MOST_FOUND = 200
-
-export const GUESTS_PAGE = 40
 
 // Rows drawn at first, and added each time the end scrolls into view
 const DRAWN_AT_A_TIME = 60
@@ -75,7 +72,7 @@ export function DrawnRows({
 }
 
 /** The end of the list: asks for more when it scrolls into view */
-export function More({ more, loading, onMore }: { more: boolean; loading: boolean; onMore: () => void }) {
+function More({ more, loading, onMore }: { more: boolean; loading: boolean; onMore: () => void }) {
   const sentinel = useRef<HTMLDivElement>(null)
   const ask = useRef(onMore)
   useEffect(() => {
@@ -106,15 +103,7 @@ export function More({ more, loading, onMore }: { more: boolean; loading: boolea
  * a phone, the name over when they last ordered, with what they owe and
  * their points at the end.
  */
-export function ListRow({
-  row,
-  columns,
-  onOpen,
-}: {
-  row: CustomerRow
-  columns: Column[]
-  onOpen: (id: string) => void
-}) {
+function ListRow({ row, columns, onOpen }: { row: CustomerRow; columns: Column[]; onOpen: (id: string) => void }) {
   const t = useT()
   const locale = useLocale()
   const [nowMs] = useState(() => Date.now())
@@ -147,7 +136,6 @@ export function ListRow({
         <div className='min-w-0 flex-1'>
           <div className='flex items-center gap-2'>
             <span className='truncate font-medium'>{row.name}</span>
-            {row.guest && <Badge variant='outline'>{t('guestBadge')}</Badge>}
             {row.addedAtCounter && <AddedAtCounterBadge />}
           </div>
           <div className='text-muted-foreground truncate text-xs'>
@@ -161,7 +149,7 @@ export function ListRow({
         </div>
       </div>
       {/* Phone: what they owe over their points, at the end of the row */}
-      {(owes || points || (row.guest && row.orderCount > 0)) && (
+      {(owes || points) && (
         <div className='flex shrink-0 flex-col items-end text-xs md:hidden'>
           {owes}
           {points && (
@@ -169,7 +157,6 @@ export function ListRow({
               {points} <span className='text-muted-foreground'>{t('points')}</span>
             </span>
           )}
-          {row.guest && row.orderCount > 0 && <span className='font-medium tabular-nums'>{formatEgp(row.spent)}</span>}
         </div>
       )}
       {columns.map((c) => (

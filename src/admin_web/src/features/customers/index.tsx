@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ArrowUpDown, UserRound, Users } from 'lucide-react'
+import { ArrowUpDown, Users } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,7 +13,6 @@ import { useFeatures } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
 import { showPhone } from '@/lib/phone'
 import { Button } from '@/components/ui/button'
-import { ScrollArea } from '@/components/ui/scroll-area'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EmptyState } from '@/components/empty-state'
 import { ErrorState } from '@/components/error-state'
@@ -25,17 +24,13 @@ import { useLoyaltyAccounts } from '@/features/loyalty/public'
 import { AddCustomerButton } from './components/counter-customer'
 import { CustomerPanel } from './components/customer-panel'
 import { CustomerStats } from './components/customer-stats'
-import { GuestPanel } from './components/guest-panel'
 import { allowedFilter, type CustomerFilter } from './filter'
 import { customersKeys, useCustomerCount } from './hooks/use-customers'
-import { useGuests } from './hooks/use-guests'
 import {
   type Column,
   DrawnRows,
   EVERYONE,
-  ListRow,
   MOST_FOUND,
-  More,
   STAFF_ROLES,
   columnLabels,
   columnWidths,
@@ -51,8 +46,7 @@ import { getCustomerDisplayName } from './types'
  * their own. Each row says what an owner scans for: when they last ordered,
  * how often and how much, what they owe and the points they hold; the list
  * sorts by any of them. The views narrow it to those who owe, the loyalty
- * members, the guests (people who ordered without an account, gathered by
- * Ordering from their orders) and the accounts switched off. A search is
+ * members and the accounts switched off. A search is
  * the server's own, the till's: either script, any spelling.
  */
 export function Customers() {
@@ -63,11 +57,9 @@ export function Customers() {
   const features = useFeatures()
   // A view whose module is off (a /loyalty or /accounts link from before) is the whole list
   const filter = allowedFilter(search.filter, features)
-  const guestsView = filter === 'guests'
   const offView = filter === 'off'
 
   const select = (customer: string | undefined) => navigate({ search: (prev) => ({ ...prev, customer }) })
-  const selectGuest = (guest: string | undefined) => navigate({ search: (prev) => ({ ...prev, guest }) })
   const setFilter = (next: CustomerFilter | undefined) => navigate({ search: (prev) => ({ ...prev, filter: next }) })
   const setSort = (next: CustomerSort) => navigate({ search: (prev) => ({ ...prev, sort: next }) })
 
@@ -93,16 +85,12 @@ export function Customers() {
         excludeRole: STAFF_ROLES,
         enabled: !offView,
       }),
-    enabled: !guestsView,
     placeholderData: keepPreviousData,
   })
   const offCount = useCustomerCount({
     excludeRole: STAFF_ROLES,
     enabled: false,
   })
-
-  // Guests, a page at a time (hooks/use-guests)
-  const { guests, rows: guestRows } = useGuests(query, guestsView)
 
   const everyone = useMemo<CustomerRow[]>(() => {
     const balances = new Map((accounts.data ?? []).map((a) => [a.customerId, a.balance]))
@@ -173,22 +161,17 @@ export function Customers() {
     {
       value: undefined,
       label: t('all'),
-      count: offView || guestsView ? undefined : inDirectory.length,
+      count: offView ? undefined : inDirectory.length,
     },
     {
       value: 'owing',
       label: t('owing'),
-      count: offView || guestsView ? undefined : owing.length,
+      count: offView ? undefined : owing.length,
     },
     {
       value: 'members',
       label: t('members'),
-      count: offView || guestsView ? undefined : inProgram.length,
-    },
-    {
-      value: 'guests',
-      label: t('guests'),
-      count: guests.data?.pages[0]?.totalCount != null ? Number(guests.data.pages[0].totalCount) : undefined,
+      count: offView ? undefined : inProgram.length,
     },
     { value: 'off', label: t('disabled'), count: offCount.data },
   ]
@@ -201,8 +184,8 @@ export function Customers() {
       (f.value !== 'off' || offView || (offCount.data ?? 0) > 0)
   )
 
-  // One customer, or one guest, is the whole page
-  if (!guestsView && search.customer) {
+  // One customer is the whole page
+  if (search.customer) {
     return (
       <Main fixed>
         <CustomerPanel
@@ -214,34 +197,17 @@ export function Customers() {
       </Main>
     )
   }
-  if (guestsView && search.guest) {
-    return (
-      <Main fixed>
-        <div className='bg-card flex min-h-0 flex-1 flex-col rounded-lg border'>
-          <GuestPanel
-            key={search.guest}
-            guestKey={search.guest}
-            guest={guestRows.find((g) => g.key === search.guest)}
-            onBack={() => selectGuest(undefined)}
-          />
-        </div>
-      </Main>
-    )
-  }
-
-  const columns: Column[] = guestsView
-    ? ['lastOrder', 'orders', 'spent']
-    : [
-        'lastOrder',
-        'orders',
-        'spent',
-        ...(features.tabs ? (['owes'] as const) : []),
-        ...(features.loyalty ? (['points'] as const) : []),
-      ]
+  const columns: Column[] = [
+    'lastOrder',
+    'orders',
+    'spent',
+    ...(features.tabs ? (['owes'] as const) : []),
+    ...(features.loyalty ? (['points'] as const) : []),
+  ]
   const sorts = (['lastOrder', 'spent', 'owes', 'points', 'name'] as CustomerSort[]).filter(
     (s) => (s !== 'owes' || features.tabs) && (s !== 'points' || features.loyalty)
   )
-  const listQuery = guestsView ? guests : directory
+  const listQuery = directory
 
   return (
     <Main fixed>
@@ -283,25 +249,23 @@ export function Customers() {
             </Button>
           ))}
         </div>
-        {!guestsView && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant='outline' size='sm'>
-                <ArrowUpDown />
-                {t(sortLabels[sort])}
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align='end'>
-              <DropdownMenuRadioGroup value={sort} onValueChange={(value) => setSort(value as CustomerSort)}>
-                {sorts.map((s) => (
-                  <DropdownMenuRadioItem key={s} value={s}>
-                    {t(sortLabels[s])}
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant='outline' size='sm'>
+              <ArrowUpDown />
+              {t(sortLabels[sort])}
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align='end'>
+            <DropdownMenuRadioGroup value={sort} onValueChange={(value) => setSort(value as CustomerSort)}>
+              {sorts.map((s) => (
+                <DropdownMenuRadioItem key={s} value={s}>
+                  {t(sortLabels[s])}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       <section
@@ -329,42 +293,6 @@ export function Customers() {
               <Skeleton key={i} className='h-12 rounded-md' />
             ))}
           </div>
-        ) : guestsView ? (
-          guestRows.length === 0 ? (
-            <EmptyState
-              compact
-              icon={UserRound}
-              title={t('noGuestsFound')}
-              description={query ? undefined : t('noGuestsHint')}
-            />
-          ) : (
-            <ScrollArea className='min-h-0 flex-1'>
-              {guestRows.map((g) => (
-                <ListRow
-                  key={g.key ?? ''}
-                  columns={columns}
-                  row={{
-                    id: g.key ?? '',
-                    name: g.name || t('guestBadge'),
-                    contact: g.phone ? showPhone(g.phone) : undefined,
-                    lastOrderAt: g.lastOrderAt,
-                    orderCount: Number(g.orderCount ?? 0),
-                    spent: Number(g.totalSpent ?? 0),
-                    balance: 0,
-                    member: false,
-                    points: 0,
-                    guest: true,
-                  }}
-                  onOpen={selectGuest}
-                />
-              ))}
-              <More
-                more={guests.hasNextPage}
-                loading={guests.isFetchingNextPage}
-                onMore={() => guests.fetchNextPage()}
-              />
-            </ScrollArea>
-          )
         ) : rows.length === 0 ? (
           <EmptyState compact icon={Users} title={t('noCustomersFound')} />
         ) : (

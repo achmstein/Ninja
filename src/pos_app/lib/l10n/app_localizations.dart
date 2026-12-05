@@ -3380,66 +3380,6 @@ abstract class AppLocalizations {
   /// **'Added at the counter'**
   String get addedAtCounter;
 
-  /// No description provided for @sendAppLink.
-  ///
-  /// In en, this message translates to:
-  /// **'Send app link'**
-  String get sendAppLink;
-
-  /// No description provided for @appLinkTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'App link for {name}'**
-  String appLinkTitle(String name);
-
-  /// No description provided for @appLinkHint.
-  ///
-  /// In en, this message translates to:
-  /// **'They scan it with their phone camera to set an email and password. It works once.'**
-  String get appLinkHint;
-
-  /// No description provided for @appLinkUntil.
-  ///
-  /// In en, this message translates to:
-  /// **'Works until {time}'**
-  String appLinkUntil(String time);
-
-  /// No description provided for @sendOnWhatsApp.
-  ///
-  /// In en, this message translates to:
-  /// **'Send on WhatsApp'**
-  String get sendOnWhatsApp;
-
-  /// No description provided for @copyLink.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy link'**
-  String get copyLink;
-
-  /// No description provided for @linkCopied.
-  ///
-  /// In en, this message translates to:
-  /// **'Link copied'**
-  String get linkCopied;
-
-  /// No description provided for @appLinkMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Hi {name}, your points at {business} are waiting. Set up your account here (works for 30 minutes): {url}'**
-  String appLinkMessage(String name, String business, String url);
-
-  /// No description provided for @alreadyHasAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'This customer already has their own account'**
-  String get alreadyHasAccount;
-
-  /// No description provided for @tooManyLinks.
-  ///
-  /// In en, this message translates to:
-  /// **'Too many links just now, try again in a minute'**
-  String get tooManyLinks;
-
   /// No description provided for @starting.
   ///
   /// In en, this message translates to:
@@ -3542,16 +3482,22 @@ abstract class AppLocalizations {
   /// **'Released: the share is free to pay again'**
   String get onlineReleasedToast;
 
-  /// No description provided for @guestPayingOnline.
+  /// No description provided for @payingOnline.
   ///
   /// In en, this message translates to:
-  /// **'A guest is paying online. Settle once they finish.'**
-  String get guestPayingOnline;
+  /// **'Paying online… Settle once they finish.'**
+  String get payingOnline;
+
+  /// No description provided for @payingOnlineNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is paying online. Settle once they finish.'**
+  String payingOnlineNamed(String name);
 
   /// No description provided for @settleRemainingOnly.
   ///
   /// In en, this message translates to:
-  /// **'Guests paid part online; take the rest here.'**
+  /// **'Customers paid part online; take the rest here.'**
   String get settleRemainingOnly;
 
   /// No description provided for @sourceTalabat.

@@ -218,7 +218,7 @@ class SaleCustomer {
   /// As the search knew it; shown on the customer card
   final String? phone;
 
-  /// Added at the counter and not yet claimed: their card offers the app link
+  /// Added at the counter by name and phone, not yet signed in to the app themselves: their card says so
   final bool addedAtCounter;
 
   const SaleCustomer({this.id, required this.name, this.phone, this.addedAtCounter = false});

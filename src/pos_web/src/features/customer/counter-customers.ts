@@ -18,7 +18,7 @@ export type IdentityCustomer = {
   firstName?: string | null
   lastName?: string | null
   phoneNumber?: string | null
-  /** Added at the till and not yet claimed: a "Send app link" away from being theirs. */
+  /** Added at the till by name and phone, and not yet signed in to by its owner. */
   addedAtCounter?: boolean
   /** False for an account the owner switched off: shown, greyed, not to be used */
   enabled?: boolean
@@ -33,8 +33,6 @@ export type CustomerLookup = {
   /** Up to three whose names look like the one typed. */
   similar: IdentityCustomer[]
 }
-
-export type ClaimLink = { token: string; expiresAt: string }
 
 export function customerName(customer: IdentityCustomer): string {
   return [customer.firstName, customer.lastName].filter(Boolean).join(' ') || customer.username || ''
@@ -94,18 +92,6 @@ export async function ensureCounterCustomer(name: string, phoneNumber: string): 
     const existing = (error as { response?: { status?: number; data?: { existing?: IdentityCustomer } } }).response
     return existing?.status === 409 ? (existing.data?.existing ?? null) : null
   }
-}
-
-export async function issueClaimLink(customerId: string) {
-  const response = await apiClient.post<ClaimLink>(
-    `/api/identity/customers/${encodeURIComponent(customerId)}/claim-link`
-  )
-  return response.data
-}
-
-/** Where the customer opens the link: the business's customer host. */
-export function claimUrl(customerOrigin: string, token: string): string {
-  return `${customerOrigin.replace(/\/$/, '')}/claim?token=${encodeURIComponent(token)}`
 }
 
 /**

@@ -118,10 +118,10 @@ export function HoldDialog({ place, onOpenChange }: HoldDialogProps) {
 
             {!customer && (
               <div className='space-y-2'>
-                <Label htmlFor='holdName'>{t('guestName')}</Label>
+                <Label htmlFor='holdName'>{t('holdName')}</Label>
                 <Input
                   id='holdName'
-                  placeholder={t('guestNamePlaceholder')}
+                  placeholder={t('holdNamePlaceholder')}
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                 />

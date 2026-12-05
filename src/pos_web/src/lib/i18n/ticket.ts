@@ -44,10 +44,9 @@ export const ticketMessages = {
   talabatTender: { en: 'Talabat', ar: 'طلبات' },
   courierTender: { en: 'Courier company', ar: 'شركة توصيل' },
 
-  // Online payments: what guests paid from their phones
+  // Online payments: what customers paid from their phones
   paidOnlineTitle: { en: 'Paid online', ar: 'مدفوع أونلاين' },
   paidOnlineTotal: { en: 'Paid online', ar: 'مدفوع أونلاين' },
-  onlineGuest: { en: 'Guest', ar: 'زائر' },
   onlinePaid: { en: 'Paid', ar: 'مدفوع' },
   onlinePaying: { en: 'Paying…', ar: 'يدفع الآن…' },
   onlineRefundedBadge: { en: 'Refunded', ar: 'مُسترد' },
@@ -63,7 +62,8 @@ export const ticketMessages = {
   onlineReleased: { en: 'Released: the share is free to pay again', ar: 'تم إلغاء الحجز: يمكن دفع هذا الجزء من جديد' },
   onlineReleaseFailed: { en: "Couldn't release the payment", ar: 'تعذّر إلغاء حجز الدفعة' },
   amountDue: { en: 'Due', ar: 'المستحق' },
-  guestPayingOnline: { en: 'A guest is paying online…', ar: 'زائر يدفع أونلاين الآن…' },
+  payingOnline: { en: 'Paying online…', ar: 'جاري الدفع أونلاين…' },
+  payingOnlineNamed: { en: '{name} is paying online…', ar: '{name} بيدفع أونلاين…' },
   remainingAfterOnline: { en: 'Remaining {amount}', ar: 'المتبقي {amount}' },
   paidOnlineClosing: { en: 'Paid online, closing…', ar: 'مدفوع أونلاين، جارٍ الإغلاق…' },
   whoseAccount: { en: 'Whose account?', ar: 'حساب من؟' },

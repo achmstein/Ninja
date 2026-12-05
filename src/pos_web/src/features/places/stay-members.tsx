@@ -40,10 +40,10 @@ export function StayMembers({ stay }: { stay: StayViewModel }) {
                     })
                   }
                 >
-                  {member.customerName || t('guest')}
+                  {member.customerName || t('walkIn')}
                 </button>
               ) : (
-                member.customerName || t('guest')
+                member.customerName || t('walkIn')
               )}
               {!isOwner && member.customerId && (
                 <button

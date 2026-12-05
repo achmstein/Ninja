@@ -10,6 +10,7 @@ import 'package:ninja_app_core/brand/brand_repository.dart';
 import 'package:ninja_app_core/brand/tenant_brand.dart';
 import 'package:ninja_app_core/providers/branch_provider.dart';
 import 'package:ninja_app_core/theme/app_theme.dart';
+import 'package:pos_app/core/utils/bidi.dart';
 import 'package:pos_app/features/tickets/screens/settle_screen.dart';
 import 'package:pos_app/features/tickets/widgets/online_payments_card.dart';
 import 'package:pos_app/features/tickets/models/enums.dart';
@@ -88,14 +89,14 @@ void main() {
     await tester.pump();
 
     expect(find.text('Sara'), findsOneWidget);
-    expect(find.text('Guest'), findsOneWidget);
+    expect(find.text('Customer'), findsOneWidget);
     expect(find.text('Paying…'), findsOneWidget);
     expect(find.textContaining('fee 1.50 EGP'), findsOneWidget);
     // Paid online is the shares that landed; the pending one still owes
     expect(find.text('Remaining'), findsOneWidget);
     // What is left, in the foot (the Settle button names it too)
     expect(find.text('60.00 EGP'), findsWidgets);
-    expect(find.text('A guest is paying online. Settle once they finish.'), findsOneWidget);
+    expect(find.text('Paying online… Settle once they finish.'), findsOneWidget);
 
     // Only a paid payment on an open bill can go back
     expect(find.byKey(const ValueKey('refund-a')), findsOneWidget);
@@ -103,6 +104,16 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('refund-a')));
     await tester.pump(const Duration(seconds: 2));
     expect(refunded, ['a']);
+  });
+
+  testWidgets('the one paying online is named when the bill knows them', (tester) async {
+    await tester.pumpWidget(_app(OnlinePaymentsCard(
+      ticket: _bill,
+      payments: const [OnlinePaymentView(key: 'c', payerName: 'Omar', amount: 30, status: 'Pending')],
+    )));
+    await tester.pump();
+
+    expect(find.text('${bidiIsolate('Omar')} is paying online. Settle once they finish.'), findsOneWidget);
   });
 
   testWidgets('a payment still in checkout can be released, a paid one cannot', (tester) async {

@@ -47,7 +47,7 @@ export function DeliveryCard({ order, onOpen }: { order: BoardDelivery; onOpen: 
         {/* The name and its number share the room up to the amount; a long name is cut there.
             Each is isolated: a Latin name and "#81" would otherwise run together the wrong way in Arabic */}
         <span className='min-w-0 flex-1 truncate'>
-          <bdi className='type-heading'>{order.customerName || t('guest')}</bdi>
+          <bdi className='type-heading'>{order.customerName || t('customer')}</bdi>
           {/* In the till's direction, not forced left-to-right: Arabic reads the sign before the number */}
           <span className='text-muted-foreground type-detail ms-2 tabular-nums'>
             {'#\u200F'}

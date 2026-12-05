@@ -141,7 +141,7 @@ export function PayTabDialog({ customer, balance, open, onOpenChange }: PayTabDi
                   : t('settledUp')}
             </span>
           </DialogTitle>
-          <p className='text-muted-foreground type-detail truncate'>{customer.name || t('guest')}</p>
+          <p className='text-muted-foreground type-detail truncate'>{customer.name || t('customer')}</p>
         </DialogHeader>
 
         <div className='flex flex-col gap-3 p-4'>

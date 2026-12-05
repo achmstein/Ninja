@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:forui/forui.dart';
 import '../../../core/models/dates.dart';
 import '../../../core/models/money.dart';
+import '../../../core/utils/bidi.dart';
 import 'package:ninja_app_core/theme/app_theme.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
 import '../../../l10n/app_localizations.dart';
@@ -79,7 +80,15 @@ class OnlinePaymentsCard extends StatelessWidget {
             children: [
               Icon(FIcons.clock, size: Sizes.iconSmall, color: AppColors.amber(brightness)),
               const SizedBox(width: 8),
-              Expanded(child: Text(l10n.guestPayingOnline, style: theme.type.detail)),
+              Expanded(
+                child: Text(
+                  switch (payments.pendingPayerName) {
+                    final name? => l10n.payingOnlineNamed(bidiIsolate(name)),
+                    null => l10n.payingOnline,
+                  },
+                  style: theme.type.detail,
+                ),
+              ),
             ],
           ),
         ),
@@ -113,7 +122,7 @@ class _OnlinePaymentRow extends StatelessWidget {
     final theme = context.theme;
     final l10n = AppLocalizations.of(context)!;
     const tabular = [FontFeature.tabularFigures()];
-    final name = (payment.payerName ?? '').trim().isNotEmpty ? payment.payerName!.trim() : l10n.guest;
+    final name = (payment.payerName ?? '').trim().isNotEmpty ? payment.payerName!.trim() : l10n.customer;
     final at = payment.refundedAt ?? payment.paidAt ?? payment.createdAt;
     final meta = [
       if (payment.fee > 0) l10n.onlineFee(money(context, payment.fee)),

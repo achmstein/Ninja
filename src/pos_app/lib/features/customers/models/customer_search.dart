@@ -9,8 +9,8 @@ class IdentityUser {
   final String? lastName;
   final String? phoneNumber;
 
-  /// Added at the till by name and phone and not yet claimed: no email, no
-  /// password, a "Send app link" away from being theirs
+  /// Added at the till by name and phone, and not yet signed in to the app
+  /// by the customer themselves
   final bool addedAtCounter;
 
   /// False for an account the owner switched off: the till still shows the
@@ -94,22 +94,4 @@ class CustomerRefused extends NewCustomerResult {
   final String? field;
   final String? placeholder;
   const CustomerRefused(this.field, this.placeholder);
-}
-
-/// A one-time link a counter customer claims their account with
-class ClaimLink {
-  final String token;
-  final DateTime expiresAt;
-  const ClaimLink(this.token, this.expiresAt);
-
-  /// On the business's customer host, where the claim page lives
-  Uri url(String customerOrigin) => Uri.parse('$customerOrigin/claim?token=${Uri.encodeQueryComponent(token)}');
-}
-
-/// Why a link was not issued
-enum ClaimLinkRefusal { alreadyHasAccount, tooMany, failed }
-
-class ClaimLinkException implements Exception {
-  final ClaimLinkRefusal reason;
-  const ClaimLinkException(this.reason);
 }

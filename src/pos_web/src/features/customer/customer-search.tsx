@@ -286,7 +286,7 @@ function SearchBody({
                   className='hover:bg-muted type-body flex min-h-14 w-full items-center gap-3 border-b px-4 py-2 text-start font-semibold'
                 >
                   <span className='block truncate'>
-                    <bdi>{person.name || t('guest')}</bdi>
+                    <bdi>{person.name || t('customer')}</bdi>
                   </span>
                 </button>
               ))}

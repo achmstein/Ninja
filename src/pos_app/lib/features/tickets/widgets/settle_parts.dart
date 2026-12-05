@@ -55,7 +55,7 @@ class HolderButton extends ConsumerWidget {
         // does it shorten instead of pushing them off the edge
         child: Flexible(
           child: Text(
-            holder.name.isNotEmpty ? holder.name : l10n.guest,
+            holder.name.isNotEmpty ? holder.name : l10n.customer,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.type.button,

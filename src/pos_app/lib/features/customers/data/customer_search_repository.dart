@@ -32,8 +32,7 @@ final customerSearchRepositoryProvider = Provider<CustomerSearchRepository>((ref
   return CustomerSearchRepository(ref.read(identityApiProvider));
 });
 
-/// Customers the till adds by name and phone, and the app link that hands
-/// such an account to its customer
+/// Customers the till adds by name and phone
 class CounterCustomerRepository {
   final ApiClient _apiClient;
 
@@ -64,20 +63,6 @@ class CounterCustomerRepository {
           return CustomerRefused(json['field'] as String?, json['placeholder'] as String?);
       }
       rethrow;
-    }
-  }
-
-  Future<ClaimLink> claimLink(String userId) async {
-    try {
-      final response = await _apiClient.post<Map<String, dynamic>>('customers/$userId/claim-link');
-      final json = response.data!;
-      return ClaimLink(json['token'] as String, DateTime.parse(json['expiresAt'] as String).toLocal());
-    } on DioException catch (e) {
-      throw ClaimLinkException(switch (e.response?.statusCode) {
-        409 => ClaimLinkRefusal.alreadyHasAccount,
-        429 => ClaimLinkRefusal.tooMany,
-        _ => ClaimLinkRefusal.failed,
-      });
     }
   }
 }

@@ -809,11 +809,8 @@
   "arabicStyleLabelHint": "Which Arabic the apps speak to staff and customers.",
   "arabicStandardOption": "Standard",
   "arabicEgyptianOption": "Egyptian",
-  "guestOrdering": "Guest ordering",
-  "guestOrdersAnywhere": "Guests can order from anywhere",
-  "guestOrdersAnywhereHint": "Without an account and away from a table — from home or on the way, to collect at the counter. Off, a guest orders from the table they scanned.",
   "noPlacesTitle": "A cloud kitchen has no tables",
-  "noPlacesDescription": "Guests order ahead and collect at the counter, so there are no rooms, tables or QR codes to manage.",
+  "noPlacesDescription": "Customers order ahead and collect at the counter, so there are no rooms, tables or QR codes to manage.",
   "alreadyACustomer": "Already a customer",
   "openCustomer": "Open customer",
   "didYouMean": "Did you mean?",
@@ -827,11 +824,7 @@
   "copyLink": "Copy link",
   "appLinkMessage": "Hi {name}, your points at {business} are waiting. Set up your account here (works for 30 minutes): {url}",
   "customerAdded": "Customer added",
-  "guests": "Guests",
   "guestBadge": "Guest",
-  "noGuestsFound": "No guests found",
-  "noGuestsHint": "People who order without an account show up here, one for each phone number they leave.",
-  "selectGuest": "Pick a guest",
   "guestOrderCount": "{count} {count, plural, =1{order} other{orders}}",
   "@guestOrderCount": {
     "placeholders": {
@@ -843,7 +836,6 @@
   "totalSpent": "Total spent",
   "firstOrder": "First order",
   "lastOrder": "Last order",
-  "guestNoAccount": "Ordered without an account. If they sign in on the same device, their orders move to their account.",
   "orderedAsGuest": "Ordered before as a guest",
   "useGuestName": "Use this name"
 }

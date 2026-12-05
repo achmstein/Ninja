@@ -13,7 +13,7 @@ export const placesMessages = {
   partySeated: { en: 'Seated', ar: 'جلسوا' },
   // A party seated on their reservation at a plain table: the table is theirs until the till clears it
   seatedSince: { en: 'Since {time}', ar: 'منذ الساعة {time}' },
-  partyLeft: { en: 'Party left', ar: 'غادر الضيوف' },
+  partyLeft: { en: 'Party left', ar: 'غادر العملاء' },
   tableCleared: { en: 'Table cleared', ar: 'تم إخلاء الطاولة' },
   failedToClearTable: { en: 'Failed to clear the table', ar: 'تعذّر إخلاء الطاولة' },
   startsOnConfirm: { en: 'Timer starts on confirm', ar: 'يبدأ الوقت عند التأكيد' },
