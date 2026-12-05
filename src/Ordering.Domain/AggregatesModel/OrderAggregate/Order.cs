@@ -373,23 +373,18 @@ public class Order
             GuestId = !string.IsNullOrWhiteSpace(guestId)
                 ? guestId
                 : throw new OrderingDomainException("A guest order needs a guest id.");
-            GuestName = !string.IsNullOrWhiteSpace(guestName)
-                ? guestName
-                : throw new OrderingDomainException("A guest order needs a name.");
-            GuestPhone = !string.IsNullOrWhiteSpace(guestPhone)
-                ? guestPhone
-                : throw new OrderingDomainException("A guest order needs a phone number.");
+            // Nothing asked of a guest at a table: the table is who they are. A name, where one was
+            // given, rides the kitchen card and the bill
+            GuestName = string.IsNullOrWhiteSpace(guestName) ? null : guestName.Trim();
+            GuestPhone = string.IsNullOrWhiteSpace(guestPhone) ? null : guestPhone.Trim();
 
-            // Where they are sitting is the only thing anchoring a guest order
-            // to someone actually in the building. Without it there is nobody
-            // to carry it to, and ordering ahead — which is what a destination
-            // less order really is — is reserved for account holders who can
-            // be held to it. In practice this always means a table: a room
-            // session belongs to an account. A delivery is anchored too: to an
-            // address, with a phone to call at the door.
+            // Where they are sitting is the only thing anchoring a guest order to someone actually in
+            // the building. Away from one (to collect, or brought to a door) an order needs an account
+            // (a delivery is anchored too, to an address; whether one is taken without an account is the
+            // endpoint's to say, and it says no)
             if (!HasDestination && Delivery is null)
             {
-                throw new OrderingDomainException("A guest order needs a table or room to be delivered to.");
+                throw new OrderingDomainException("A guest orders at a table or room; anywhere else needs an account.");
             }
         }
 

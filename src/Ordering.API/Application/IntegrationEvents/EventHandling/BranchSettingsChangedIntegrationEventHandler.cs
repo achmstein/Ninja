@@ -35,6 +35,7 @@ public class BranchSettingsChangedIntegrationEventHandler(
         row.IsOrderingEnabled = @event.IsOrderingEnabled;
         row.IsReservationsEnabled = @event.IsReservationsEnabled;
         row.IsDeliveryEnabled = @event.IsDeliveryEnabled;
+        row.TakesOrdersToCollect = @event.TakesOrdersToCollect;
         row.Latitude = @event.Latitude;
         row.Longitude = @event.Longitude;
         row.DeliveryRadiusKm = @event.DeliveryRadiusKm;

@@ -21,4 +21,6 @@ public record BranchSettingsChangedIntegrationEvent(
     // Where a courier company collects a delivery from
     LocalizedText Name = null,
     LocalizedText Address = null,
-    string Phone = null) : IntegrationEvent;
+    string Phone = null,
+    // Orders to collect from anywhere; off, the branch takes orders at its tables only
+    bool TakesOrdersToCollect = true) : IntegrationEvent;

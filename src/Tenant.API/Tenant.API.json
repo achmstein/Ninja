@@ -1053,6 +1053,10 @@
                 "format": "double"
               }
             }
+          },
+          "takesOrdersToCollect": {
+            "type": "boolean",
+            "default": true
           }
         }
       },
@@ -2226,6 +2230,12 @@
                 "format": "double"
               }
             }
+          },
+          "takesOrdersToCollect": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -2245,6 +2255,12 @@
             ]
           },
           "isDeliveryEnabled": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "takesOrdersToCollect": {
             "type": [
               "null",
               "boolean"

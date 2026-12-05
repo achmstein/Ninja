@@ -36,13 +36,63 @@ public static partial class OrdersApi
         var signedInUserId = services.IdentityService.GetUserIdentity();
         var isGuest = string.IsNullOrEmpty(signedInUserId);
 
-        // Every customer orders signed in: their phone proved by its code, or Google or Apple. A guest
-        // no longer can; the till still rings up walk-ins and adds customers by name and phone
-        // (CreatePosOrderAsync), and those accounts are the customer's to take over later
+        // Anyone orders at a table or room, signed in or not: the scan is the whole way in. Away from
+        // one (to collect, or brought to a door) an order needs an account: the phone proved by its
+        // code, or Google or Apple. The till still rings up walk-ins and adds customers by name and
+        // phone (CreatePosOrderAsync)
+        string? guestId = null;
+        string? guestPhone = null;
         if (isGuest)
         {
-            services.Logger.LogInformation("Order rejected - not signed in");
-            return OrderingProblems.Of("order.sign_in_required", "Sign in to order.");
+            if (request.PlaceId is null || request.Delivery is not null)
+            {
+                services.Logger.LogInformation("Order rejected - not signed in, and not at a table");
+                return OrderingProblems.Of("order.sign_in_required", "Sign in to order.");
+            }
+
+            // Validated here, not left to the command validator: IdentifiedCommandHandler swallows a
+            // handler's exception into a false 200, and the guest would be told their order went
+            guestId = httpContext.GetGuestId();
+            if (string.IsNullOrEmpty(guestId))
+            {
+                services.Logger.LogWarning("Guest order rejected - {HeaderName} header is missing", GuestHeaderExtensions.HeaderName);
+                return OrderingProblems.Of("order.guest_device_missing", $"Ordering without an account requires the {GuestHeaderExtensions.HeaderName} header.");
+            }
+
+            if (request.PointsToRedeem > 0)
+            {
+                return OrderingProblems.Of("order.points_need_account", "Loyalty points require an account.");
+            }
+
+            // A phone, where one was given, read the way this business's country writes one
+            if (!string.IsNullOrWhiteSpace(request.GuestPhone))
+            {
+                guestPhone = PhoneRules.Normalize(request.GuestPhone, services.Country.Code);
+                if (!PhoneRules.IsValid(guestPhone, services.Country.Code))
+                {
+                    return OrderingProblems.Of("order.guest_phone_invalid", "That phone number does not look right.");
+                }
+            }
+
+            // Turned away by the till today: the answer does not change
+            if (await services.Queries.IsGuestBlockedAsync(guestId, httpContext.GetRequiredBranchId()))
+            {
+                services.Logger.LogWarning("Guest order rejected - guest {GuestId} is blocked at this branch", guestId);
+                return OrderingProblems.Of("order.guest_blocked", "Orders from this device are not being taken here today. Please ask at the counter.");
+            }
+
+            // One order at a time per device per table, until the till has answered it: a stranger
+            // with the link can leave one order on the queue, not a pile
+            if (await services.Queries.HasUnconfirmedGuestOrderAtPlaceAsync(guestId, request.PlaceId.Value))
+            {
+                return OrderingProblems.Of("order.guest_waiting", "Your last order is still waiting for the counter. It will be confirmed shortly.");
+            }
+        }
+        // To collect, from anywhere: a branch that takes orders at its tables only takes none
+        else if (request.PlaceId is null && request.Delivery is null
+            && !await services.BranchSettings.TakesOrdersToCollectAsync(httpContext.GetRequiredBranchId()))
+        {
+            return OrderingProblems.Of("order.tables_only", "Orders here are taken at the tables. Scan the code on yours.");
         }
 
         // The place behind the order, from Spaces' projection. A place taken
@@ -57,13 +107,15 @@ public static partial class OrdersApi
         // Both the command validator and the Buyer aggregate refuse a blank
         // name, and a failure there would be swallowed into a false 200 — so
         // fall back rather than lose the order over a missing display name.
-        var userName = request.UserName is { Length: > 0 } name && !string.IsNullOrWhiteSpace(name)
-            ? name
-            : services.IdentityService.GetUserName() ?? "Customer";
+        var userName = isGuest
+            ? string.Empty
+            : request.UserName is { Length: > 0 } name && !string.IsNullOrWhiteSpace(name)
+                ? name
+                : services.IdentityService.GetUserName() ?? "Customer";
 
         services.Logger.LogInformation(
-            "Creating order for user {UserId}, Place: {PlaceId}",
-            signedInUserId,
+            "Creating order for {Customer}, Place: {PlaceId}",
+            isGuest ? "a guest at a table" : $"user {signedInUserId}",
             request.PlaceId);
 
         var branchId = httpContext.GetRequiredBranchId();
@@ -89,15 +141,15 @@ public static partial class OrdersApi
         {
             var createOrderCommand = new CreateOrderCommand(
                 request.Items,
-                signedInUserId!,
+                isGuest ? string.Empty : signedInUserId!,
                 userName,
                 branchId,
                 request.CustomerNote,
                 // The discount itself is computed server-side from the points.
                 request.PointsToRedeem,
-                guestId: null,
-                guestName: null,
-                guestPhone: null,
+                guestId: guestId,
+                guestName: isGuest && !string.IsNullOrWhiteSpace(request.GuestName) ? request.GuestName.Trim() : null,
+                guestPhone: guestPhone,
                 sessionId: request.SessionId,
                 placeId: request.PlaceId,
                 // What the place is called and what kind it is: Spaces' to say, read from its places

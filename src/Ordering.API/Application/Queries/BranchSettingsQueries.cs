@@ -17,6 +17,14 @@ public class BranchSettingsQueries(OrderingContext context, IMemoryCache? cache 
         return row?.IsOrderingEnabled ?? true;
     }
 
+    public async Task<bool> TakesOrdersToCollectAsync(int branchId)
+    {
+        var row = await context.BranchSettings
+            .AsNoTracking()
+            .FirstOrDefaultAsync(b => b.BranchId == branchId);
+        return row?.TakesOrdersToCollect ?? true;
+    }
+
     public async Task<bool> IsDeliveryOnAsync()
     {
         if (cache?.TryGetValue(DeliveryOnCacheKey, out bool on) == true)

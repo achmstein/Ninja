@@ -30,9 +30,9 @@ public class OrdersWebApiTest
         _identityServiceMock = Substitute.For<IIdentityService>();
         _loggerMock = Substitute.For<ILogger<OrderServices>>();
         _branchSettingsMock = Substitute.For<IBranchSettingsQueries>();
-        // The business takes guests at a table only unless a test says otherwise
-        // The branch is taking orders unless a test says otherwise
+        // The branch is taking orders, to collect too, unless a test says otherwise
         _branchSettingsMock.IsOrderingEnabledAsync(Arg.Any<int>()).Returns(true);
+        _branchSettingsMock.TakesOrdersToCollectAsync(Arg.Any<int>()).Returns(true);
         // No place is known unless a test says otherwise (fail-open, like a fresh deployment)
         _placesMock = Substitute.For<IPlaceQueries>();
         _requestsMock = Substitute.For<IRequestManager>();
@@ -439,12 +439,29 @@ public class OrdersWebApiTest
     }
 
     [TestMethod]
-    public async Task Ordering_needs_an_account_a_guest_is_refused_whatever_they_send()
+    public async Task A_guest_orders_at_a_table_with_nothing_asked_of_them()
     {
-        var result = await CreateGuestOrderAsync(GuestRequest());
+        _mediatorMock.Send(Arg.Any<IdentifiedCommand<CreateOrderCommand, int>>(), default).Returns(Task.FromResult(42));
 
-        var problem = Assert.IsInstanceOfType<ProblemHttpResult>(result.Result);
-        Assert.AreEqual("order.sign_in_required", problem.ProblemDetails.Extensions["code"]?.ToString());
+        var result = await CreateGuestOrderAsync(GuestRequest(guestName: null, guestPhone: null));
+
+        Assert.IsInstanceOfType<Ok<CreatedOrder>>(result.Result);
+    }
+
+    [TestMethod]
+    public async Task Away_from_a_table_a_guest_is_asked_to_sign_in()
+    {
+        var toCollect = await CreateGuestOrderAsync(GuestRequest(placeId: null));
+        var delivered = await CreateGuestOrderAsync(GuestRequest(placeId: null) with
+        {
+            Delivery = new DeliveryRequest(30.06, 31.47, "Tahrir St", "12", null, null, null, "01012345678"),
+        });
+
+        foreach (var result in new[] { toCollect, delivered })
+        {
+            var problem = Assert.IsInstanceOfType<ProblemHttpResult>(result.Result);
+            Assert.AreEqual("order.sign_in_required", problem.ProblemDetails.Extensions["code"]?.ToString());
+        }
         await _mediatorMock.DidNotReceive().Send(Arg.Any<IdentifiedCommand<CreateOrderCommand, int>>(), default);
     }
 
@@ -460,25 +477,29 @@ public class OrdersWebApiTest
     }
 
     [TestMethod]
-    public async Task Create_guest_order_without_a_name_is_rejected()
+    public async Task A_branch_that_takes_orders_at_its_tables_only_takes_none_to_collect()
     {
-        // Act
-        var result = await CreateGuestOrderAsync(GuestRequest(guestName: " "));
+        _branchSettingsMock.TakesOrdersToCollectAsync(Arg.Any<int>()).Returns(false);
+        _identityServiceMock.GetUserIdentity().Returns(Guid.NewGuid().ToString());
+        var httpContext = new DefaultHttpContext();
+        httpContext.Request.Headers[BranchHeaderExtensions.HeaderName] = "1";
+        var orderServices = new OrderServices(_mediatorMock, _orderQueriesMock, _identityServiceMock, _branchSettingsMock, _placesMock, Egypt, _loggerMock, _requestsMock);
 
-        // Assert
-        Assert.IsInstanceOfType<ProblemHttpResult>(result.Result);
+        var result = await OrdersApi.CreateOrderAsync(Guid.NewGuid(), GuestRequest(placeId: null) with { UserName = "Nadia" }, httpContext, orderServices);
+
+        var problem = Assert.IsInstanceOfType<ProblemHttpResult>(result.Result);
+        Assert.AreEqual("order.tables_only", problem.ProblemDetails.Extensions["code"]?.ToString());
         await _mediatorMock.DidNotReceive().Send(Arg.Any<IdentifiedCommand<CreateOrderCommand, int>>(), default);
     }
 
     [TestMethod]
-    [DataRow("")]
     [DataRow("0100")]
     [DataRow("not-a-number")]
     [DataRow("02012345678")]
     public async Task Create_guest_order_with_an_unusable_phone_is_rejected(string phone)
     {
-        // Act â€” the phone is the only way staff can reach a guest, so a bad one
-        // has to fail loudly here rather than inside the swallowed command pipeline
+        // Act â€” a phone given has to be one: it fails loudly here rather than inside the
+        // swallowed command pipeline
         var result = await CreateGuestOrderAsync(GuestRequest(guestPhone: phone));
 
         // Assert

@@ -22,13 +22,13 @@ public class CreateOrderCommandValidatorTest
     }
 
     [TestMethod]
-    public void Guest_order_delivered_to_their_door_is_valid_without_a_place()
+    public void Delivery_needs_an_account()
     {
         var delivery = new DeliveryDraft(30.06, 31.47, "Tahrir St", "12", Phone: "01012345678");
 
         var result = Validator.Validate(GuestCommand(delivery));
 
-        Assert.IsTrue(result.IsValid, string.Join("; ", result.Errors));
+        Assert.IsFalse(result.IsValid);
     }
 
     private static CreateOrderCommand GuestCommand(DeliveryDraft? delivery = null) =>

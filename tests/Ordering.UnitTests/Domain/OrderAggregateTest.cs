@@ -362,12 +362,11 @@ public class OrderAggregateTest
     }
 
     [TestMethod]
-    public void Guest_order_without_contact_details_is_refused()
+    public void A_guest_at_a_table_needs_only_their_device_s_id()
     {
-        Assert.ThrowsExactly<OrderingDomainException>(
-            () => NewGuestOrder(placeId: 3, guestName: null));
-        Assert.ThrowsExactly<OrderingDomainException>(
-            () => NewGuestOrder(placeId: 3, guestPhone: null));
+        var order = NewGuestOrder(placeId: 3, guestName: null, guestPhone: null);
+        Assert.IsTrue(order.IsGuestOrder);
+        Assert.IsNull(order.GuestName);
         Assert.ThrowsExactly<OrderingDomainException>(
             () => NewGuestOrder(placeId: 3, guestId: null));
     }

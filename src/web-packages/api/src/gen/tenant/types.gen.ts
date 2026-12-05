@@ -31,6 +31,7 @@ export type BranchResponse = {
     deliveryFee?: number | string;
     deliveryMinimumOrder?: number | string;
     deliveryArea?: null | Array<Array<number | string>>;
+    takesOrdersToCollect?: boolean;
 };
 
 export type CreateBranchRequest = {
@@ -248,12 +249,14 @@ export type UpdateBranchRequest = {
     deliveryFee?: null | number | string;
     deliveryMinimumOrder?: null | number | string;
     deliveryArea?: null | Array<Array<number | string>>;
+    takesOrdersToCollect?: null | boolean;
 };
 
 export type UpdateBranchSettingsRequest = {
     isOrderingEnabled?: null | boolean;
     isReservationsEnabled?: null | boolean;
     isDeliveryEnabled?: null | boolean;
+    takesOrdersToCollect?: null | boolean;
 };
 
 export type UpdateTenantRequest = {

@@ -217,7 +217,7 @@ public static class BranchApi
 
         // The flags ride the same save; the service announces the change
         await settings.ApplyAsync(branch, request.IsOrderingEnabled, request.IsReservationsEnabled,
-            movedOffDelivery ? false : request.IsDeliveryEnabled);
+            movedOffDelivery ? false : request.IsDeliveryEnabled, request.TakesOrdersToCollect);
 
         var response = BranchResponse.From(branch);
         return TypedResults.Ok(response);
@@ -259,7 +259,7 @@ public static class BranchApi
             });
         }
 
-        var branch = await settings.ApplyAsync(branchId, request.IsOrderingEnabled, request.IsReservationsEnabled, request.IsDeliveryEnabled);
+        var branch = await settings.ApplyAsync(branchId, request.IsOrderingEnabled, request.IsReservationsEnabled, request.IsDeliveryEnabled, request.TakesOrdersToCollect);
         if (branch == null)
             return TypedResults.NotFound();
 
@@ -274,18 +274,19 @@ public static class BranchApi
 /// <param name="IsDeliveryEnabled">The branch delivers with its own riders, within DeliveryRadiusKm of where it is.</param>
 /// <param name="DayEndTime">Always the same as DayStartTime, a whole day: kept for the apps already installed, which read a day from a start and an end and take an end at its start as a full day round.</param>
 /// <param name="DeliveryArea">The area drawn on the map, as [lat, lng] points round it; null for none. When drawn it, not the radius, says where the branch delivers.</param>
-public record BranchResponse(int Id, LocalizedText Name, LocalizedText? Address, string? Phone, string? TaxNumber, LocalizedText? ReceiptFooter, bool IsActive, int DisplayOrder, string DayStartTime, string DayEndTime, bool IsOrderingEnabled, bool IsReservationsEnabled, double? Latitude = null, double? Longitude = null, bool IsDeliveryEnabled = false, decimal? DeliveryRadiusKm = null, decimal DeliveryFee = 0, decimal DeliveryMinimumOrder = 0, double[][]? DeliveryArea = null)
+/// <param name="TakesOrdersToCollect">Signed-in customers may order to collect from anywhere; off, the branch takes orders at its tables only.</param>
+public record BranchResponse(int Id, LocalizedText Name, LocalizedText? Address, string? Phone, string? TaxNumber, LocalizedText? ReceiptFooter, bool IsActive, int DisplayOrder, string DayStartTime, string DayEndTime, bool IsOrderingEnabled, bool IsReservationsEnabled, double? Latitude = null, double? Longitude = null, bool IsDeliveryEnabled = false, decimal? DeliveryRadiusKm = null, decimal DeliveryFee = 0, decimal DeliveryMinimumOrder = 0, double[][]? DeliveryArea = null, bool TakesOrdersToCollect = true)
 {
     public static BranchResponse From(Model.Branch b) => new(
         b.Id, b.Name, b.Address, b.Phone, b.TaxNumber, b.ReceiptFooter, b.IsActive, b.DisplayOrder,
         b.DayStartTime.ToString("HH:mm"), b.DayStartTime.ToString("HH:mm"),
         b.IsOrderingEnabled, b.IsReservationsEnabled, b.Latitude, b.Longitude,
-        b.IsDeliveryEnabled, b.DeliveryRadiusKm, b.DeliveryFee, b.DeliveryMinimumOrder, b.DeliveryArea);
+        b.IsDeliveryEnabled, b.DeliveryRadiusKm, b.DeliveryFee, b.DeliveryMinimumOrder, b.DeliveryArea, b.TakesOrdersToCollect);
 }
 
 public record CreateBranchRequest(LocalizedText Name, LocalizedText? Address, string? Phone, int DisplayOrder = 0, string? TaxNumber = null, LocalizedText? ReceiptFooter = null, string? DayStartTime = null, bool IsOrderingEnabled = true, bool IsReservationsEnabled = true, string? Location = null, decimal? DeliveryRadiusKm = null, decimal DeliveryFee = 0, decimal DeliveryMinimumOrder = 0, double[][]? DeliveryArea = null);
 
-public record UpdateBranchRequest(LocalizedText Name, LocalizedText? Address, string? Phone, bool IsActive, int DisplayOrder, string? TaxNumber = null, LocalizedText? ReceiptFooter = null, string? DayStartTime = null, bool? IsOrderingEnabled = null, bool? IsReservationsEnabled = null, string? Location = null, bool? IsDeliveryEnabled = null, decimal? DeliveryRadiusKm = null, decimal? DeliveryFee = null, decimal? DeliveryMinimumOrder = null, double[][]? DeliveryArea = null);
+public record UpdateBranchRequest(LocalizedText Name, LocalizedText? Address, string? Phone, bool IsActive, int DisplayOrder, string? TaxNumber = null, LocalizedText? ReceiptFooter = null, string? DayStartTime = null, bool? IsOrderingEnabled = null, bool? IsReservationsEnabled = null, string? Location = null, bool? IsDeliveryEnabled = null, decimal? DeliveryRadiusKm = null, decimal? DeliveryFee = null, decimal? DeliveryMinimumOrder = null, double[][]? DeliveryArea = null, bool? TakesOrdersToCollect = null);
 
-public record UpdateBranchSettingsRequest(bool? IsOrderingEnabled = null, bool? IsReservationsEnabled = null, bool? IsDeliveryEnabled = null);
+public record UpdateBranchSettingsRequest(bool? IsOrderingEnabled = null, bool? IsReservationsEnabled = null, bool? IsDeliveryEnabled = null, bool? TakesOrdersToCollect = null);
 

@@ -24,23 +24,22 @@ public class CreateOrderCommandValidator : AbstractValidator<CreateOrderCommand>
         When(command => command.IsGuestOrder, () =>
         {
             RuleFor(command => command.GuestId).NotEmpty();
-            RuleFor(command => command.GuestName).NotEmpty();
+            // Nothing else asked of a guest at a table; a phone given is one of this business's country
             RuleFor(command => command.GuestPhone)
-                .NotEmpty()
-                // A mobile of this business's country, however it was typed
                 .Must(phone => PhoneRules.IsValid(phone, country.Code))
-                .WithMessage("A valid phone number is required to order as a guest.");
+                .When(command => !string.IsNullOrWhiteSpace(command.GuestPhone))
+                .WithMessage("A valid phone number is required.");
 
             // Loyalty is account-only: there is nothing to redeem against
             RuleFor(command => command.PointsToRedeem).Equal(0)
                 .WithMessage("Loyalty points cannot be redeemed on a guest order.");
 
-            // A guest order has to be going somewhere: a table or room in the
-            // building, or a door the rider takes it to. Ordering ahead to
-            // collect is for account holders, who can be held to it.
+            // A guest orders at a table or room in the building; to collect or brought to a door
+            // needs an account, which can be held to it
             RuleFor(command => command.HasDestination).Equal(true)
-                .Unless(command => command.Delivery is not null)
-                .WithMessage("A table or room is required to order as a guest.");
+                .WithMessage("A table or room is required to order without an account.");
+            RuleFor(command => command.Delivery).Null()
+                .WithMessage("Delivery needs an account.");
         });
 
         // Negative points would become a negative discount — a surcharge

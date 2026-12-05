@@ -24,6 +24,12 @@ public class BranchSettings
     public bool IsReservationsEnabled { get; set; }
 
     /// <summary>
+    /// Signed-in customers may order to collect from anywhere. Off, the branch takes orders at its
+    /// tables (and rooms) only. Fail-open: a branch never heard of takes them
+    /// </summary>
+    public bool TakesOrdersToCollect { get; set; } = true;
+
+    /// <summary>
     /// The branch delivers with its own riders, within
     /// <see cref="DeliveryRadiusKm"/> of where it is. Unlike ordering, delivery
     /// fails closed: a branch never heard of does not deliver.

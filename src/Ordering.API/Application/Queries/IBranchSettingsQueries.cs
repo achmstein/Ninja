@@ -14,6 +14,12 @@ public interface IBranchSettingsQueries
     Task<bool> IsOrderingEnabledAsync(int branchId);
 
     /// <summary>
+    /// Whether the branch takes orders to collect, placed from anywhere. Off, it takes orders at its
+    /// tables and rooms only. Fail-open: a branch with no projection row takes them.
+    /// </summary>
+    Task<bool> TakesOrdersToCollectAsync(int branchId);
+
+    /// <summary>
     /// How the branch delivers, or null when it does not right now: delivery
     /// off, ordering paused, or a branch never heard of (fails closed).
     /// <paramref name="evenWhilePaused"/> is the till's: pausing the customers'

@@ -25,6 +25,12 @@ public class Branch
     public bool IsReservationsEnabled { get; set; } = true;
 
     /// <summary>
+    /// The branch takes orders to collect, placed from anywhere by a signed-in customer. Off, it takes
+    /// orders at its tables (and rooms) only; delivery is its own switch. On by default
+    /// </summary>
+    public bool TakesOrdersToCollect { get; set; } = true;
+
+    /// <summary>
     /// Where the branch is, for a customer's nearest branch and the way there;
     /// set from its Google Maps link. Both or neither.
     /// </summary>
