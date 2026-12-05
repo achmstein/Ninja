@@ -3,39 +3,17 @@ import type { OrderDestination } from '@/features/delivery/public'
 import type { CartLine } from './cart'
 
 /**
- * The order a cart becomes, and what stands between a guest and sending it.
+ * The order a cart becomes, and what stands between the customer and sending it.
  * Pure, so every surface that places an order (the cart page, the Counter's
  * tray) sends the same body under the same rules: see use-place-order.
  */
 
-/** What checkout needs first, if anything: a table scanned, or an account. */
-export type CheckoutBlock = 'table' | 'account' | null
+/** What checkout needs first, if anything: an account. Nobody orders as a guest */
+export type CheckoutBlock = 'account' | null
 
-export function checkoutBlock({
-  isGuest,
-  destination,
-  guestOrdersAnywhere,
-  requireSignInForTableOrders,
-  delivering = false,
-  requireSignInForDelivery = false,
-}: {
-  isGuest: boolean
-  destination: OrderDestination
-  guestOrdersAnywhere: boolean
-  requireSignInForTableOrders: boolean
-  /** It is to be brought to an address: that, and the phone at the door, anchor it as a table would */
-  delivering?: boolean
-  /** The branch brings orders to signed-in customers only */
-  requireSignInForDelivery?: boolean
-}): CheckoutBlock {
-  if (!isGuest) return null
-  // The branch delivers to accounts only: a guest signs in first
-  if (delivering && requireSignInForDelivery) return 'account'
-  // A guest orders against the table they sit at, unless the business takes guests' orders from anywhere, to collect
-  if (!destination && !guestOrdersAnywhere && !delivering) return 'table'
-  // The branch wants a name it can hold to on a table order
-  if (destination?.kind === 'place' && requireSignInForTableOrders) return 'account'
-  return null
+/** Every order is placed signed in: by phone and its code, or Google or Apple */
+export function checkoutBlock({ isGuest }: { isGuest: boolean }): CheckoutBlock {
+  return isGuest ? 'account' : null
 }
 
 export type OrderExtras = {

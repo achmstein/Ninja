@@ -73,17 +73,6 @@ public class TenantSettingsTest
     }
 
     [TestMethod]
-    public async Task A_guest_without_a_place_is_taken_at_a_branch_ordering_has_never_heard_of()
-    {
-        await using var context = NewContext();
-        await HandleAsync(context, guestOrdersAnywhere: true, Noon);
-
-        var result = await CreateGuestOrderAwayAsync(context, branchId: 9);
-
-        Assert.IsInstanceOfType<Ok<CreatedOrder>>(result.Result, "a branch opened after the switch takes guests' orders too");
-    }
-
-    [TestMethod]
     public async Task A_guest_without_a_place_is_refused_when_the_business_says_no_whatever_the_branch_row()
     {
         await using var context = NewContext();

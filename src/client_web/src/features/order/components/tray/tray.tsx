@@ -5,7 +5,6 @@ import { usePrice, useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { DOCK_INSET, TABS_H } from '@/components/ninja/shell/chrome'
 import { showDeliveryNote } from '@/features/delivery/public'
-import { ScanTableButton } from '@/features/places/public'
 import { HintBubble } from '../../../../components/ninja/gestures/hint-bubble'
 import { useHint, useTimeout } from '../../../../components/ninja/gestures/use-hint'
 import { Odometer } from '../../../../components/ninja/odometer'
@@ -112,7 +111,6 @@ export function Tray({
 
   const action = (() => {
     if (!canOrder || empty) return null
-    if (order.block === 'table' && !cloudKitchen) return <ScanTableButton className='h-12 rounded-full px-5' />
     if (order.block) {
       return (
         <button

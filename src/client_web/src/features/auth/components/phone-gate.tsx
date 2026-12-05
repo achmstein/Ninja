@@ -23,6 +23,9 @@ export function accountPreview(): boolean {
   return asked('preview-account', 'nj_preview_account')
 }
 
+/** The cache key of the business's answer, by its sign-in's address */
+const phoneSignInKey = (authority: string) => ['phone-sign-in', authority] as const
+
 /** What the business's sign-in last said: whether a code can go out now */
 let phoneLive = false
 
@@ -35,7 +38,7 @@ let phoneLive = false
  */
 export function usePhoneSignIn(): boolean {
   const status = useQuery({
-    queryKey: ['phone-sign-in', getAuthority()],
+    queryKey: phoneSignInKey(getAuthority()),
     queryFn: async () => {
       const response = await fetch(`${getAuthority()}/phone-sign-in`)
       if (!response.ok) return false

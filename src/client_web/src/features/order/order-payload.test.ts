@@ -22,28 +22,12 @@ const line: CartLine = {
 }
 
 describe('checkoutBlock', () => {
-  const base = { isGuest: true, destination: null, guestOrdersAnywhere: false, requireSignInForTableOrders: false }
-
   it('lets a signed-in customer through wherever they are', () => {
-    expect(checkoutBlock({ ...base, isGuest: false })).toBeNull()
+    expect(checkoutBlock({ isGuest: false })).toBeNull()
   })
 
-  it('asks a guest with no table to scan one, unless the business takes guest orders anywhere', () => {
-    expect(checkoutBlock(base)).toBe('table')
-    expect(checkoutBlock({ ...base, guestOrdersAnywhere: true })).toBeNull()
-  })
-
-  it('asks a guest at a table to sign in where the branch wants a name', () => {
-    expect(checkoutBlock({ ...base, destination: table })).toBeNull()
-    expect(checkoutBlock({ ...base, destination: table, requireSignInForTableOrders: true })).toBe('account')
-  })
-
-  it('asks a guest to sign in for delivery where the branch delivers to accounts only', () => {
-    expect(checkoutBlock({ ...base, delivering: true })).toBeNull()
-    expect(checkoutBlock({ ...base, delivering: true, requireSignInForDelivery: true })).toBe('account')
-    // Collecting it, or a signed-in customer, is not held to it
-    expect(checkoutBlock({ ...base, guestOrdersAnywhere: true, requireSignInForDelivery: true })).toBeNull()
-    expect(checkoutBlock({ ...base, isGuest: false, delivering: true, requireSignInForDelivery: true })).toBeNull()
+  it('asks anyone not signed in to sign in, at a table, for delivery or to collect', () => {
+    expect(checkoutBlock({ isGuest: true })).toBe('account')
   })
 })
 
@@ -155,11 +139,6 @@ describe('a delivery', () => {
     directions: 'Blue gate',
     phone: null,
   }
-
-  it('lets a guest order without a table: the address anchors it', () => {
-    const base = { isGuest: true, destination: null, guestOrdersAnywhere: false, requireSignInForTableOrders: false }
-    expect(checkoutBlock({ ...base, delivering: true })).toBeNull()
-  })
 
   it('goes with the address, and the guest phone for the door when the address has none', () => {
     const body = orderBody({

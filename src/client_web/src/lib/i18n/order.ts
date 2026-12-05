@@ -7,31 +7,13 @@ export const orderMessages = {
     en: { '=1': '1 item', other: '{count} items' },
     ar: { '=1': 'صنف واحد', '=2': 'صنفين', other: '{count} أصناف' },
   },
-  // Shown when a guest has no table: ordering without one means ordering
-  // ahead, which needs an account
-  tableOrdersNeedAccount: {
-    en: 'Ordering to a table here needs an account. Sign in to order.',
-    ar: 'الطلب على الترابيزة هنا محتاج حساب. سجل دخول عشان تطلب.',
-  },
-  scanTableToOrder: {
-    en: 'Scan the QR code on your table to order',
-    ar: 'امسح الكود اللي على الترابيزة عشان تطلب',
-  },
-  // A business that takes guests' orders from anywhere: one without a table is
-  // collected at the counter
-  guestOrderToCollect: {
-    en: "You'll collect your order at the counter",
-    ar: 'هتستلم طلبك من الكاشير',
-  },
+  // Nobody orders as a guest: the tray asks for a sign-in first
+  signInToOrder: { en: 'Sign in to order', ar: 'سجّل دخولك عشان تطلب' },
   // A cloud kitchen: no table to scan, so the order is collected, and a
   // guest the kitchen does not take signs in to order ahead
   orderToCollect: {
     en: "You'll collect your order at the counter",
     ar: 'هتستلم طلبك من الكاشير',
-  },
-  signInToOrderPickup: {
-    en: 'Sign in to order ahead and collect it at the counter',
-    ar: 'سجل دخول عشان تطلب وتستلم من الكاشير',
   },
   confirmTableFirst: {
     en: 'Tell us if you are still at the table first',

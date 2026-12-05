@@ -144,7 +144,7 @@ export function useDelivery(destination: OrderDestination, subtotal: number): De
     branches.some((b) => b.isActive !== false && b.isDeliveryEnabled === true && b.isOrderingEnabled !== false)
   const active = offered && store.wanted
   // Delivery for signed-in customers only here: a guest is asked to sign in, and nothing is quoted
-  const needsSignIn = active && !auth.isAuthenticated && branch?.requireSignInForDelivery === true
+  const needsSignIn = active && !auth.isAuthenticated
   const address = needsSignIn ? null : ownersAddress
 
   const quoteQuery = useQuery({

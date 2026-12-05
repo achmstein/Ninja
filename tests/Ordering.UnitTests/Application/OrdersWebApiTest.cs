@@ -441,6 +441,16 @@ public class OrdersWebApiTest
     }
 
     [TestMethod]
+    public async Task Ordering_needs_an_account_a_guest_is_refused_whatever_they_send()
+    {
+        var result = await CreateGuestOrderAsync(GuestRequest());
+
+        var problem = Assert.IsInstanceOfType<ProblemHttpResult>(result.Result);
+        Assert.AreEqual("order.sign_in_required", problem.ProblemDetails.Extensions["code"]?.ToString());
+        await _mediatorMock.DidNotReceive().Send(Arg.Any<IdentifiedCommand<CreateOrderCommand, int>>(), default);
+    }
+
+    [TestMethod]
     public async Task Create_guest_order_without_a_guest_id_is_rejected()
     {
         // Act
@@ -502,26 +512,6 @@ public class OrdersWebApiTest
     }
 
     [TestMethod]
-    public async Task Create_guest_order_without_a_destination_is_taken_where_the_business_allows_it()
-    {
-        // Arrange - the business takes guests' orders from anywhere, to collect;
-        // the setting is Ordering's projection of Tenant.API's business settings
-        _tenantSettingsMock.AllowsGuestOrdersAnywhereAsync().Returns(true);
-        _mediatorMock.Send(Arg.Any<IdentifiedCommand<CreateOrderCommand, int>>(), default)
-            .Returns(Task.FromResult(42));
-
-        // Act
-        var result = await CreateGuestOrderAsync(GuestRequest(placeId: null));
-
-        // Assert
-        Assert.IsInstanceOfType<Ok<CreatedOrder>>(result.Result);
-        await _mediatorMock.Received().Send(
-            Arg.Is<IdentifiedCommand<CreateOrderCommand, int>>(c =>
-                c.Command.IsGuestOrder && c.Command.PlaceId == null && c.Command.GuestOrdersAnywhere),
-            default);
-    }
-
-    [TestMethod]
     public async Task Create_order_sent_again_is_answered_as_placed_before_the_one_at_a_time_rule()
     {
         // Arrange - the guest's first answer was lost; that order is the one "still waiting"
@@ -550,23 +540,6 @@ public class OrdersWebApiTest
         // Assert
         Assert.IsInstanceOfType<ProblemHttpResult>(result.Result);
         await _mediatorMock.DidNotReceive().Send(Arg.Any<IdentifiedCommand<CreateOrderCommand, int>>(), default);
-    }
-
-    [TestMethod]
-    public async Task Create_guest_order_from_away_is_not_a_table_order()
-    {
-        // Arrange - a branch that wants an account on a table order has
-        // nothing to say about one with no table
-        _tenantSettingsMock.AllowsGuestOrdersAnywhereAsync().Returns(true);
-        _branchSettingsMock.RequiresSignInForTableOrdersAsync(1).Returns(true);
-        _mediatorMock.Send(Arg.Any<IdentifiedCommand<CreateOrderCommand, int>>(), default)
-            .Returns(Task.FromResult(42));
-
-        // Act
-        var result = await CreateGuestOrderAsync(GuestRequest(placeId: null));
-
-        // Assert
-        Assert.IsInstanceOfType<Ok<CreatedOrder>>(result.Result);
     }
 
     [TestMethod]
@@ -604,26 +577,6 @@ public class OrdersWebApiTest
         // Assert
         Assert.IsInstanceOfType<ProblemHttpResult>(result.Result);
         await _mediatorMock.DidNotReceive().Send(Arg.Any<IdentifiedCommand<CreateOrderCommand, int>>(), default);
-    }
-
-    [TestMethod]
-    public async Task Create_guest_order_success()
-    {
-        // Arrange
-        _mediatorMock.Send(Arg.Any<IdentifiedCommand<CreateOrderCommand, int>>(), default)
-            .Returns(Task.FromResult(42));
-
-        // Act
-        var result = await CreateGuestOrderAsync(GuestRequest());
-
-        // Assert
-        Assert.IsInstanceOfType<Ok<CreatedOrder>>(result.Result);
-        await _mediatorMock.Received().Send(
-            Arg.Is<IdentifiedCommand<CreateOrderCommand, int>>(c =>
-                c.Command.IsGuestOrder
-                && c.Command.GuestName == "Nadia"
-                && c.Command.GuestPhone == "+201012345678"),
-            default);
     }
 
     [TestMethod]
@@ -673,40 +626,6 @@ public class OrdersWebApiTest
             PlaceId: placeId);
 
     /// <summary>A business in Saudi Arabia takes the numbers its customers have.</summary>
-    [TestMethod]
-    public async Task A_guest_phone_is_read_the_way_the_business_country_writes_one()
-    {
-        _identityServiceMock.GetUserIdentity().Returns((string)null);
-        var httpContext = new DefaultHttpContext();
-        httpContext.Request.Headers[BranchHeaderExtensions.HeaderName] = "1";
-        httpContext.Request.Headers[GuestHeaderExtensions.HeaderName] = "11111111-1111-1111-1111-111111111111";
-        _mediatorMock.Send(Arg.Any<IdentifiedCommand<CreateOrderCommand, int>>(), default)
-            .Returns(Task.FromResult(42));
-        var riyadh = new OrderServices(
-            _mediatorMock, _orderQueriesMock, _identityServiceMock, _branchSettingsMock, _tenantSettingsMock, _placesMock, SaudiArabia, _loggerMock, _requestsMock);
-
-        // The shape Saudi Arabia writes is taken
-        var saudi = await OrdersApi.CreateOrderAsync(
-            Guid.NewGuid(), GuestRequest(guestPhone: "0512345678"), httpContext, riyadh);
-        Assert.IsInstanceOfType<Ok<CreatedOrder>>(saudi.Result);
-
-        // Egypt's is not, there
-        var egyptian = await OrdersApi.CreateOrderAsync(
-            Guid.NewGuid(), GuestRequest(guestPhone: "01012345678"), httpContext, riyadh);
-        Assert.IsInstanceOfType<ProblemHttpResult>(egyptian.Result);
-    }
-
-    /// <summary>The same number, judged by the business it is given to.</summary>
-    [TestMethod]
-    public async Task An_egyptian_business_still_takes_an_egyptian_number()
-    {
-        var result = await CreateGuestOrderAsync(GuestRequest(guestPhone: "01012345678"));
-        Assert.IsInstanceOfType<Ok<CreatedOrder>>(result.Result);
-
-        var saudiNumber = await CreateGuestOrderAsync(GuestRequest(guestPhone: "0512345678"));
-        Assert.IsInstanceOfType<ProblemHttpResult>(saudiNumber.Result);
-    }
-
     private Task<Results<Ok<CreatedOrder>, ProblemHttpResult>> CreateGuestOrderAsync(
         CreateOrderRequest request,
         string? guestId = "11111111-1111-1111-1111-111111111111")

@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState } from 'react'
-import { Check, CreditCard, Loader2, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react'
+import { Check, CreditCard, Loader2, Minus, Plus, Trash2 } from 'lucide-react'
 import {
   animate,
   AnimatePresence,
@@ -111,10 +111,6 @@ export function OrderSheet({
           ) : order.delivery.offered ? (
             <>
               <DeliveryChoice delivery={order.delivery} cloudKitchen={cloudKitchen} />
-              {/* The delivery's own card already asks a guest to sign in: not said twice */}
-              {order.block === 'table' && order.delivery.problem !== 'signIn' && (
-                <p className='opacity-80'>{t(cloudKitchen ? 'signInToOrderPickup' : 'scanTableToOrder')}</p>
-              )}
               {!order.block && order.payAhead.offered && (
                 <PayChoice
                   payAhead={order.payAhead}
@@ -123,20 +119,12 @@ export function OrderSheet({
                 />
               )}
             </>
-          ) : order.block === 'table' ? (
-            <p className='opacity-80'>{t(cloudKitchen ? 'signInToOrderPickup' : 'scanTableToOrder')}</p>
           ) : order.block === 'account' ? (
-            <p className='opacity-80'>{t('tableOrdersNeedAccount')}</p>
+            <p className='opacity-80'>{t('signInToOrder')}</p>
           ) : (
             <>
               {/* No delivery, more than one branch: which one it is collected from, a tap from choosing another */}
               <PickupFrom onlyWithChoice />
-              {order.isGuest && (
-                <div className='flex items-center gap-2 opacity-70'>
-                  <ShoppingBag className='size-4' />
-                  {t(cloudKitchen ? 'orderToCollect' : 'guestOrderToCollect')}
-                </div>
-              )}
               {order.payAhead.offered && (
                 <PayChoice payAhead={order.payAhead} delivering={false} fee={order.payAhead.feeFor(extras.total)} />
               )}

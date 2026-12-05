@@ -24,9 +24,7 @@ vi.mock('@/lib/branch', () => ({ useSelectedBranch: () => undefined }))
 vi.mock('@/features/auth/components/profile-gate', () => ({
   useProfileGate: () => ({ ensureProfileComplete: async () => true, profileGateDialog: null }),
 }))
-vi.mock('@/features/auth/components/guest-gate', () => ({
-  useGuestGate: () => ({ ensureGuestDetails: async () => null, guestGateDialog: null }),
-}))
+vi.mock('@/features/auth/components/guest-gate', () => ({}))
 vi.mock('@/features/auth/components/phone-gate', () => ({
   phoneAccountOn: () => false,
   usePhoneGate: () => ({ signInByPhone: vi.fn(), phoneGateDialog: null }),

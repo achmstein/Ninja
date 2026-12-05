@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Ninja.ServiceDefaults;
 
 /// <summary>
-/// Placing an order: the customer's (signed in or a guest) and the till's.
+/// Placing an order: the signed-in customer's and the till's.
 /// Every refusal is a coded problem (<see cref="OrderingProblems"/>); a delivery's
 /// rules are the handler's (<see cref="IDeliveryPolicy"/>), the same for both.
 /// </summary>
@@ -33,92 +33,16 @@ public static partial class OrdersApi
 
         // The identity comes from the token, never from the body: a signed-in
         // customer must not be able to place an order in someone else's name.
-        // Only a caller with no token at all is treated as a guest.
         var signedInUserId = services.IdentityService.GetUserIdentity();
         var isGuest = string.IsNullOrEmpty(signedInUserId);
 
-        string? guestId = null;
-        string? guestPhone = null;
-        var guestOrdersAnywhere = false;
-
+        // Every customer orders signed in: their phone proved by its code, or Google or Apple. A guest
+        // no longer can; the till still rings up walk-ins and adds customers by name and phone
+        // (CreatePosOrderAsync), and those accounts are the customer's to take over later
         if (isGuest)
         {
-            // Validate here rather than leaning on the command validator:
-            // IdentifiedCommandHandler swallows handler exceptions and returns
-            // false, which this endpoint reports as a 200 — so a rejected guest
-            // would be told their order was placed. Fail before dispatching.
-            guestId = httpContext.GetGuestId();
-
-            if (string.IsNullOrEmpty(guestId))
-            {
-                services.Logger.LogWarning("Guest order rejected - {HeaderName} header is missing", GuestHeaderExtensions.HeaderName);
-                return OrderingProblems.Of("order.guest_device_missing", $"Ordering as a guest requires the {GuestHeaderExtensions.HeaderName} header.");
-            }
-
-            if (string.IsNullOrWhiteSpace(request.GuestName))
-            {
-                return OrderingProblems.Of("order.guest_name_required", "A name is required to order as a guest.");
-            }
-
-            // Read the way this business's country writes a number (+20 10â€¦, 10â€¦ â†’ 010â€¦), then held to the
-            // same rule the realm and the apps use
-            guestPhone = PhoneRules.Normalize(request.GuestPhone, services.Country.Code);
-            if (!PhoneRules.IsValid(guestPhone, services.Country.Code))
-            {
-                return OrderingProblems.Of("order.guest_phone_invalid", "A valid phone number is required to order as a guest.");
-            }
-
-            if (request.PointsToRedeem > 0)
-            {
-                return OrderingProblems.Of("order.points_need_account", "Loyalty points require an account.");
-            }
-
-            // Ordering without saying where to bring it is ordering ahead, and
-            // that is for account holders — there is nobody to hand a guest's
-            // order to and nothing tying it to a visit. Unless the business takes
-            // guests' orders from anywhere: then it is theirs to collect, and
-            // the phone they left is how the counter reaches them. A delivery
-            // says where to bring it: the address and the phone at the door.
-            if (request.PlaceId is null)
-            {
-                if (request.Delivery is null)
-                {
-                    guestOrdersAnywhere = await services.TenantSettings.AllowsGuestOrdersAnywhereAsync();
-                    if (!guestOrdersAnywhere)
-                    {
-                        return OrderingProblems.Of("order.guest_needs_place", "A table or room is required to order as a guest.");
-                    }
-                }
-
-                // One order at a time from away too, until the till answers it
-                if (await services.Queries.HasUnconfirmedGuestOrderAwayAsync(guestId))
-                {
-                    return OrderingProblems.Of("order.guest_waiting", "Your last order is still waiting for the counter. It will be confirmed shortly.");
-                }
-            }
-
-            // Turned away by the till today: the answer does not change
-            if (await services.Queries.IsGuestBlockedAsync(guestId, httpContext.GetRequiredBranchId()))
-            {
-                services.Logger.LogWarning("Guest order rejected - guest {GuestId} is blocked at this branch", guestId);
-                return OrderingProblems.Of("order.guest_blocked", "Orders from this device are not being taken here today. Please ask at the counter.");
-            }
-
-            // The branch wants a name it can hold to on a table order
-            if (request.PlaceId is not null
-                && await services.BranchSettings.RequiresSignInForTableOrdersAsync(httpContext.GetRequiredBranchId()))
-            {
-                return OrderingProblems.Of("order.sign_in_required", "Ordering to a table here needs an account. Please sign in.");
-            }
-
-            // One order at a time per device per table, until the till has
-            // answered it: a stranger with the link can leave one order on the
-            // queue, not a pile
-            if (request.PlaceId is int guestPlaceId
-                && await services.Queries.HasUnconfirmedGuestOrderAtPlaceAsync(guestId, guestPlaceId))
-            {
-                return OrderingProblems.Of("order.guest_waiting", "Your last order is still waiting for the counter. It will be confirmed shortly.");
-            }
+            services.Logger.LogInformation("Order rejected - not signed in");
+            return OrderingProblems.Of("order.sign_in_required", "Sign in to order.");
         }
 
         // The place behind the order, from Spaces' projection. A place taken
@@ -133,15 +57,13 @@ public static partial class OrdersApi
         // Both the command validator and the Buyer aggregate refuse a blank
         // name, and a failure there would be swallowed into a false 200 — so
         // fall back rather than lose the order over a missing display name.
-        var userName = isGuest
-            ? string.Empty
-            : request.UserName is { Length: > 0 } name && !string.IsNullOrWhiteSpace(name)
-                ? name
-                : services.IdentityService.GetUserName() ?? "Customer";
+        var userName = request.UserName is { Length: > 0 } name && !string.IsNullOrWhiteSpace(name)
+            ? name
+            : services.IdentityService.GetUserName() ?? "Customer";
 
         services.Logger.LogInformation(
-            "Creating order for {Customer}, Place: {PlaceId}",
-            isGuest ? "a guest" : $"user {signedInUserId}",
+            "Creating order for user {UserId}, Place: {PlaceId}",
+            signedInUserId,
             request.PlaceId);
 
         var branchId = httpContext.GetRequiredBranchId();
@@ -167,24 +89,21 @@ public static partial class OrdersApi
         {
             var createOrderCommand = new CreateOrderCommand(
                 request.Items,
-                isGuest ? string.Empty : signedInUserId!,
+                signedInUserId!,
                 userName,
                 branchId,
                 request.CustomerNote,
-                // Loyalty is account-only; the validator rejects a guest that
-                // tries to redeem, rather than silently discounting the order.
                 // The discount itself is computed server-side from the points.
                 request.PointsToRedeem,
-                guestId,
-                isGuest ? request.GuestName : null,
-                isGuest ? guestPhone : null,
+                guestId: null,
+                guestName: null,
+                guestPhone: null,
                 sessionId: request.SessionId,
                 placeId: request.PlaceId,
                 // What the place is called and what kind it is: Spaces' to say, read from its places
                 placeKind: place?.Kind,
                 placeName: place?.Name,
                 promoCode: request.PromoCode,
-                guestOrdersAnywhere: guestOrdersAnywhere,
                 // Held to the branch's terms by the handler: one rule for the app and the till
                 delivery: request.Delivery is { } wanted
                     ? new DeliveryDraft(wanted.Latitude, wanted.Longitude, wanted.Address, wanted.Building, wanted.Floor, wanted.Apartment, wanted.Directions, wanted.Phone)

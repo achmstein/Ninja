@@ -5,12 +5,11 @@ import { useNavigate } from '@tanstack/react-router'
 import { useAuth } from 'react-oidc-context'
 import { useGuestStore } from '@/stores/guest-store'
 import { useActivePlace, useActivePlaceConfirmed } from '@/stores/place-store'
-import { useSelectedBranch } from '@/lib/branch'
-import { brandQueryKey, useBrand } from '@/lib/brand'
+import { brandQueryKey } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
 import { isModuleOff, problemMessage } from '@/lib/problem'
 import { toast } from '@/lib/toast'
-import { useGuestGate, phoneAccountOn, usePhoneGate, useProfileGate } from '@/features/auth/public'
+import { phoneAccountOn, usePhoneGate, useProfileGate } from '@/features/auth/public'
 import { useDelivery, useOrderDestination } from '@/features/delivery/public'
 import { usePayAhead } from '@/features/pay/public'
 import { useOrderFollowsAddress } from '@/features/places/public'
@@ -39,15 +38,11 @@ export function usePlaceOrder({
   const auth = useAuth()
   const queryClient = useQueryClient()
   const destination = useOrderDestination()
-  const branch = useSelectedBranch()
-  const guestOrdersAnywhere = useBrand()?.guestOrdersAnywhere ?? false
   const activePlace = useActivePlace()
   const placeConfirmed = useActivePlaceConfirmed()
   const tableUnconfirmed = destination?.kind === 'place' && activePlace != null && !placeConfirmed
   const { ensureProfileComplete, profileGateDialog } = useProfileGate()
-  const { ensureGuestDetails, guestGateDialog } = useGuestGate()
   const { signInByPhone, phoneGateDialog } = usePhoneGate()
-  const ensureGuestId = useGuestStore((s) => s.ensureGuestId)
   const isGuest = !auth.isAuthenticated
   const { lines, clear } = useCart()
   // Brought by the branch's rider, when it delivers and the order is not for a table or a room
@@ -58,14 +53,7 @@ export function usePlaceOrder({
   const payAhead = usePayAhead(destination)
   const navigate = useNavigate()
 
-  const block = checkoutBlock({
-    isGuest,
-    destination,
-    guestOrdersAnywhere,
-    requireSignInForTableOrders: branch?.requireSignInForTableOrders ?? false,
-    delivering: delivery.active,
-    requireSignInForDelivery: branch?.requireSignInForDelivery ?? false,
-  })
+  const block = checkoutBlock({ isGuest })
 
   const savePreferences = useMutation({
     ...saveUserPreferencesMutation(),
@@ -126,6 +114,15 @@ export function usePlaceOrder({
 
   /** Sends the order; resolves false when a gate stopped it before anything was sent. */
   const submit = async (extras: OrderExtras = NO_EXTRAS): Promise<boolean> => {
+    // Not signed in: the phone and its code where the platform can send one (components/auth/phone-gate),
+    // back signed in with the order open as they left it; otherwise the tray's sign-in, Google or Apple
+    if (isGuest) {
+      if (phoneAccountOn()) {
+        const phone = (delivery.active && delivery.address?.phone) || undefined
+        signInByPhone({ phone, name: useGuestStore.getState().contact?.name || undefined })
+      }
+      return false
+    }
     if (block) return false
     if (tableUnconfirmed) {
       toast.info(t('confirmTableFirst'))
@@ -133,26 +130,11 @@ export function usePlaceOrder({
     }
     // The tray says what stands in the way and holds the button; this is the last word
     if (delivery.active && !delivery.ready) return false
-    // A delivery already carries the number to call: the guest is not asked for it twice
-    const orderKnows = { phone: (delivery.active && delivery.address?.phone) || undefined }
-    // The account by phone, where a visit has it on (components/auth/phone-gate): the customer goes to
-    // prove their number and comes back signed in, their order open as they left it. Nothing is sent now
-    if (isGuest && phoneAccountOn()) {
-      signInByPhone({
-        ...orderKnows,
-        name: useGuestStore.getState().contact?.name || undefined,
-      })
-      return false
-    }
-    const guestContact = !isGuest ? null : await ensureGuestDetails(orderKnows)
-    if (isGuest && !guestContact) return false
-    if (!isGuest && !(await ensureProfileComplete())) return false
+    if (!(await ensureProfileComplete())) return false
 
-    // Minted on the first order that needs it; set before the request so the interceptor sends it
-    const guestId = isGuest ? ensureGuestId() : null
     const deliverTo = delivery.active ? delivery.address : null
     const payOnline = payAhead.online
-    const signature = orderSignature(lines, extras, guestId, destination, deliverTo, payOnline)
+    const signature = orderSignature(lines, extras, null, destination, deliverTo, payOnline)
     if (!requestIdRef.current || requestIdRef.current.signature !== signature) {
       requestIdRef.current = { signature, id: crypto.randomUUID() }
       writePending(requestIdRef.current)
@@ -161,9 +143,9 @@ export function usePlaceOrder({
       body: orderBody({
         lines,
         extras,
-        isGuest,
+        isGuest: false,
         profile: auth.user?.profile,
-        guestContact,
+        guestContact: null,
         destination,
         delivery: deliverTo,
         payOnline,
@@ -188,7 +170,6 @@ export function usePlaceOrder({
     dialogs: (
       <>
         {profileGateDialog}
-        {guestGateDialog}
         {phoneGateDialog}
       </>
     ),
