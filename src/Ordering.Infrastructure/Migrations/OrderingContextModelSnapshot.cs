@@ -1113,12 +1113,6 @@ namespace Ordering.Infrastructure.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)");
 
-                    b.Property<bool>("RequireSignInForDelivery")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("RequireSignInForTableOrders")
-                        .HasColumnType("boolean");
-
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -1279,22 +1273,6 @@ namespace Ordering.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("tenantfeatures", "ordering");
-                });
-
-            modelBuilder.Entity("Ninja.Ordering.Infrastructure.Projections.TenantSettings", b =>
-                {
-                    b.Property<int>("Id")
-                        .HasColumnType("integer");
-
-                    b.Property<bool>("GuestOrdersAnywhere")
-                        .HasColumnType("boolean");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("tenantsettings", "ordering");
                 });
 
             modelBuilder.Entity("Ninja.Ordering.Infrastructure.Projections.TicketPlace", b =>

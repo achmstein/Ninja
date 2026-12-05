@@ -396,10 +396,9 @@ public sealed class OperationsReadTools(TenantContext tenant, NinjaApiClient api
                 businessDayEndsAt = b.DayEndTime,
                 onlineOrdering = b.IsOrderingEnabled ? "on" : "paused",
                 reservations = b.IsReservationsEnabled ? "on" : "off",
-                tableOrdersNeedSignIn = b.RequireSignInForTableOrders,
                 delivery = b.IsDeliveryEnabled
-                    ? new { on = true, radiusKm = b.DeliveryRadiusKm, areaDrawn = (bool?)(b.DeliveryArea is { Length: >= 3 }), fee = (decimal?)b.DeliveryFee, minimumOrder = (decimal?)b.DeliveryMinimumOrder, needsSignIn = (bool?)b.RequireSignInForDelivery }
-                    : new { on = false, radiusKm = (decimal?)null, areaDrawn = (bool?)null, fee = (decimal?)null, minimumOrder = (decimal?)null, needsSignIn = (bool?)null },
+                    ? new { on = true, radiusKm = b.DeliveryRadiusKm, areaDrawn = (bool?)(b.DeliveryArea is { Length: >= 3 }), fee = (decimal?)b.DeliveryFee, minimumOrder = (decimal?)b.DeliveryMinimumOrder }
+                    : new { on = false, radiusKm = (decimal?)null, areaDrawn = (bool?)null, fee = (decimal?)null, minimumOrder = (decimal?)null },
                 // Null when the branch lists none: its own fee then holds everywhere it delivers
                 deliveryAreas = areas.GetValueOrDefault(b.Id)?.Select(z => new
                 {

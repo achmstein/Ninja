@@ -24,14 +24,12 @@ export type BranchResponse = {
     dayEndTime: string;
     isOrderingEnabled: boolean;
     isReservationsEnabled: boolean;
-    requireSignInForTableOrders?: boolean;
     latitude?: null | number | string;
     longitude?: null | number | string;
     isDeliveryEnabled?: boolean;
     deliveryRadiusKm?: null | number | string;
     deliveryFee?: number | string;
     deliveryMinimumOrder?: number | string;
-    requireSignInForDelivery?: boolean;
     deliveryArea?: null | Array<Array<number | string>>;
 };
 
@@ -188,7 +186,6 @@ export type TenantResponse = {
     locale: TenantLocaleDto;
     version: number | string;
     businessType?: null | string;
-    guestOrdersAnywhere?: boolean;
     cover?: null | TenantWordmark;
     assistant?: null | AssistantDto;
     maps?: null | TenantMaps;
@@ -245,22 +242,18 @@ export type UpdateBranchRequest = {
     dayStartTime?: null | string;
     isOrderingEnabled?: null | boolean;
     isReservationsEnabled?: null | boolean;
-    requireSignInForTableOrders?: null | boolean;
     location?: null | string;
     isDeliveryEnabled?: null | boolean;
     deliveryRadiusKm?: null | number | string;
     deliveryFee?: null | number | string;
     deliveryMinimumOrder?: null | number | string;
-    requireSignInForDelivery?: null | boolean;
     deliveryArea?: null | Array<Array<number | string>>;
 };
 
 export type UpdateBranchSettingsRequest = {
     isOrderingEnabled?: null | boolean;
     isReservationsEnabled?: null | boolean;
-    requireSignInForTableOrders?: null | boolean;
     isDeliveryEnabled?: null | boolean;
-    requireSignInForDelivery?: null | boolean;
 };
 
 export type UpdateTenantRequest = {
@@ -271,7 +264,6 @@ export type UpdateTenantRequest = {
     theme?: null | TenantThemeDto;
     locale?: null | TenantLocaleDto;
     businessType?: null | string;
-    guestOrdersAnywhere?: null | boolean;
     tillItems?: null | string;
     hideSoldOutItems?: null | boolean;
 };

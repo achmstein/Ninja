@@ -6,6 +6,7 @@ export const brandMessages = {
   brandLogo: { en: 'Logo', ar: 'الشعار' },
   removeLogo: { en: 'Remove', ar: 'إزالة' },
   customerUrl: { en: 'Customer app URL', ar: 'رابط تطبيق العملاء' },
+  customerOrdering: { en: 'Customer ordering', ar: 'طلبات العملاء' },
   features: { en: 'Features', ar: 'الميزات' },
   featureReservations: { en: 'Reservations', ar: 'الحجوزات' },
   featureTimeBilling: { en: 'Time billing', ar: 'المحاسبة بالوقت' },

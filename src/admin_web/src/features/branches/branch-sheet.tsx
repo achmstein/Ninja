@@ -15,11 +15,10 @@ import {
   Receipt,
   Navigation,
   Ruler,
-  UserCheck,
 } from 'lucide-react'
 import { type BranchResponse } from '@ninja/api/tenant'
 import { Switch } from '@ninja/ui/switch'
-import { useFeatures, useIsCloudKitchen } from '@/lib/brand'
+import { useFeatures } from '@/lib/brand'
 import { useLocalized, useT } from '@/lib/i18n'
 import { formatEgp } from '@/lib/money'
 import { showPhone } from '@/lib/phone'
@@ -31,12 +30,7 @@ import { InfoTip } from '@/components/info-tip'
 import { StatusChip } from '@/components/status-chip'
 import { getKitchenStationsOptions, getBranchPricingOptions, getDeliveryZonesOptions } from './api/queries'
 
-export type BranchSetting =
-  | 'isOrderingEnabled'
-  | 'isReservationsEnabled'
-  | 'requireSignInForTableOrders'
-  | 'isDeliveryEnabled'
-  | 'requireSignInForDelivery'
+export type BranchSetting = 'isOrderingEnabled' | 'isReservationsEnabled' | 'isDeliveryEnabled'
 
 const percent = (rate: number | string | undefined) => String(Math.round(Number(rate ?? 0) * 10000) / 100)
 
@@ -75,7 +69,6 @@ export function BranchSheet({
   const t = useT()
   const localized = useLocalized()
   const features = useFeatures()
-  const cloudKitchen = useIsCloudKitchen()
   const branchId = Number(branch?.id ?? 0)
 
   // The same queries the kitchen and pricing dialogs make, so opening them
@@ -168,16 +161,6 @@ export function BranchSheet({
             onChange={(v) => onToggle('isReservationsEnabled', v)}
           />
         )}
-        {!cloudKitchen && (
-          <ToggleRow
-            icon={UserCheck}
-            title={t('requireSignInForTableOrders')}
-            hint={t('branchSignInHint')}
-            checked={branch.requireSignInForTableOrders ?? false}
-            disabled={savingSettings}
-            onChange={(v) => onToggle('requireSignInForTableOrders', v)}
-          />
-        )}
       </Group>
 
       {/* Delivery is an add-on: a business that has not bought it (or
@@ -191,16 +174,6 @@ export function BranchSheet({
             checked={branch.isDeliveryEnabled ?? false}
             disabled={savingSettings || !located || !reaches}
             onChange={(v) => onToggle('isDeliveryEnabled', v)}
-          />
-          {/* Who may have it brought: everyone, or signed-in customers only.
-              The till's phone orders are not held to it */}
-          <ToggleRow
-            icon={UserCheck}
-            title={t('requireSignInForDelivery')}
-            hint={t('requireSignInForDeliveryHint')}
-            checked={branch.requireSignInForDelivery ?? false}
-            disabled={savingSettings}
-            onChange={(v) => onToggle('requireSignInForDelivery', v)}
           />
           <OpenRow
             icon={Ruler}

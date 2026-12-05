@@ -24,19 +24,6 @@ public class BranchSettings
     public bool IsReservationsEnabled { get; set; }
 
     /// <summary>
-    /// Ordering to a table needs an account at this branch: a guest may still
-    /// browse, but only a signed-in customer can put an order on a table.
-    /// Tenant.API's flag, projected here where CreateOrder can read it.
-    /// </summary>
-    public bool RequireSignInForTableOrders { get; set; }
-
-    /// <summary>
-    /// Ordering delivery needs an account at this branch; the till's phone
-    /// orders are not held to it. Tenant.API's flag, projected here.
-    /// </summary>
-    public bool RequireSignInForDelivery { get; set; }
-
-    /// <summary>
     /// The branch delivers with its own riders, within
     /// <see cref="DeliveryRadiusKm"/> of where it is. Unlike ordering, delivery
     /// fails closed: a branch never heard of does not deliver.

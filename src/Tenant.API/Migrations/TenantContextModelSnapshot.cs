@@ -101,12 +101,6 @@ namespace Ninja.Tenant.API.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
-                    b.Property<bool>("RequireSignInForDelivery")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("RequireSignInForTableOrders")
-                        .HasColumnType("boolean");
-
                     b.Property<string>("TaxNumber")
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)");
@@ -219,9 +213,6 @@ namespace Ninja.Tenant.API.Migrations
                         .HasColumnType("boolean");
 
                     b.Property<bool>("FinanceEntitled")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("GuestOrdersAnywhere")
                         .HasColumnType("boolean");
 
                     b.Property<bool>("HideSoldOutItems")

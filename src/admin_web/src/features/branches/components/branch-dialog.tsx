@@ -5,7 +5,6 @@ import { MapPin } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { type BranchResponse } from '@ninja/api/tenant'
 import { Input } from '@ninja/ui/input'
-import { useIsCloudKitchen } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
 import { locationText, pointOfText } from '@/lib/maps'
 import { editablePhone } from '@/lib/phone'
@@ -56,7 +55,6 @@ function BranchForm({
   fillSlot: HTMLElement | null
 }) {
   const t = useT()
-  const cloudKitchen = useIsCloudKitchen()
   const queryClient = useQueryClient()
   const isEditing = !!branch
 
@@ -70,7 +68,6 @@ function BranchForm({
     // When the day turns over, not when the branch opens: early morning, when nothing is sold
     dayStartTime: branch?.dayStartTime?.slice(0, 5) ?? '06:00',
     isActive: branch?.isActive ?? true,
-    requireSignInForTableOrders: branch?.requireSignInForTableOrders ?? false,
     // A pasted Maps link; empty keeps where the branch is
     location: '',
     clearLocation: false,
@@ -159,7 +156,6 @@ function BranchForm({
           dayStartTime,
           isOrderingEnabled: branch.isOrderingEnabled,
           isReservationsEnabled: branch.isReservationsEnabled,
-          requireSignInForTableOrders: form.requireSignInForTableOrders,
           location,
         },
       })
@@ -339,16 +335,6 @@ function BranchForm({
             checked={form.isActive}
             onCheckedChange={(checked) => setForm({ ...form, isActive: checked })}
           />
-          {/* Off by default; on when strangers with a table's link become a
-              problem — a guest may still browse, but a table order needs an
-              account the branch can hold to. A cloud kitchen has no tables */}
-          {!cloudKitchen && (
-            <SwitchRow
-              title={t('requireSignInForTableOrders')}
-              checked={form.requireSignInForTableOrders}
-              onCheckedChange={(checked) => setForm({ ...form, requireSignInForTableOrders: checked })}
-            />
-          )}
         </SwitchGroup>
       )}
 

@@ -57,7 +57,7 @@ public static class Extensions
             .ConfigureJsonOptions(options =>
                 options.TypeInfoResolverChain.Add(TenantIntegrationEventContext.Default));
 
-        // The business's own settings once at every start, after the migration
+        // The business's switches once at every start, after the migration
         // above has made sure the tenant row is there
         builder.Services.AddHostedService<TenantSettingsAnnouncer>();
     }
@@ -66,7 +66,6 @@ public static class Extensions
 [JsonSerializable(typeof(BranchSettingsChangedIntegrationEvent))]
 [JsonSerializable(typeof(BranchDeliveryZonesChangedIntegrationEvent))]
 [JsonSerializable(typeof(TenantFeaturesChangedIntegrationEvent))]
-[JsonSerializable(typeof(TenantSettingsChangedIntegrationEvent))]
 [JsonSerializable(typeof(ShiftOpenedIntegrationEvent))]
 [JsonSerializable(typeof(ShiftClosedIntegrationEvent))]
 public partial class TenantIntegrationEventContext : JsonSerializerContext

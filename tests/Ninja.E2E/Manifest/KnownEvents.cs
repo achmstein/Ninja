@@ -67,7 +67,6 @@ public static class KnownEvents
         new("StockLow", "Inventory", ["Notification"]),
         new("TabPaymentRecorded", "Sales", ["Accounts"]),
         new("TenantFeaturesChanged", "Tenant", ["Spaces", "Sales"]),
-        new("TenantSettingsChanged", "Tenant", ["Ordering"]),
         new("TicketRefunded", "Sales", ["Finance", "Loyalty", "Accounts"]),
         new("TicketDiscarded", "Sales", ["Ordering"]),
         new("TicketOpened", "Sales", ["Ordering"]),

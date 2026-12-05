@@ -2,13 +2,6 @@ import type { Message } from '../i18n.gen'
 
 // The branches feature's strings, as the web alone has them (lib/i18n/index.ts)
 export const branchesMessages = {
-  requireSignInForTableOrders: { en: 'Table orders need an account', ar: 'طلبات الطاولة تتطلب حسابًا' },
-  requireSignInForDelivery: { en: 'Customers must sign in to order delivery', ar: 'طلبات التوصيل تتطلب تسجيل الدخول' },
-  requireSignInForDeliveryHint: {
-    en: 'A guest can still order to a table or for pickup; delivery to a door needs an account. Phone orders taken at the till are not affected.',
-    ar: 'يمكن للضيف الطلب على الطاولة أو للاستلام؛ لكن التوصيل للعنوان يحتاج حسابًا. الطلبات الهاتفية التي يسجّلها الكاشير لا تتأثر.',
-  },
-
   // Receipt pricing (Sales-owned: VAT and service charge per branch)
   receiptPricing: { en: 'Receipt pricing', ar: 'تسعير الإيصال' },
   vatRatePercent: { en: 'VAT %', ar: 'الضريبة %' },
@@ -192,7 +185,6 @@ export const branchesMessages = {
   noBranchesYetHint: { en: 'Add your first branch to start selling there.', ar: 'أضف أول فرع لتبدأ البيع فيه.' },
   branchTakingOrders: { en: 'Taking orders', ar: 'يستقبل الطلبات' },
   branchOrdersPaused: { en: 'QR orders off', ar: 'طلبات QR متوقفة' },
-  branchSignInForTables: { en: 'Sign-in for tables', ar: 'تسجيل دخول للطاولات' },
   branchDayStartsAt: { en: 'Day starts {time}', ar: 'اليوم يبدأ {time}' },
   branchStationsCount: {
     plural: 'count',
@@ -203,10 +195,6 @@ export const branchesMessages = {
   branchSectionOrdering: { en: 'Ordering', ar: 'الطلبات' },
   branchSectionKitchen: { en: 'Kitchen', ar: 'المطبخ' },
   branchSectionReceipts: { en: 'Receipts and pricing', ar: 'الإيصالات والتسعير' },
-  branchSignInHint: {
-    en: 'A guest can still look at the menu; ordering from a table needs an account.',
-    ar: 'يمكن للضيف تصفح المنيو؛ لكن الطلب من الطاولة يحتاج حسابًا.',
-  },
   activateBranch: { en: 'Activate', ar: 'تفعيل' },
   deactivateBranch: { en: 'Deactivate', ar: 'إيقاف' },
   deactivateBranchConfirm: { en: 'Deactivate {name}?', ar: 'إيقاف {name}؟' },

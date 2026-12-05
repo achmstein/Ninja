@@ -988,10 +988,6 @@
           "isReservationsEnabled": {
             "type": "boolean"
           },
-          "requireSignInForTableOrders": {
-            "type": "boolean",
-            "default": false
-          },
           "latitude": {
             "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
             "type": [
@@ -1040,10 +1036,6 @@
             ],
             "format": "double",
             "default": 0
-          },
-          "requireSignInForDelivery": {
-            "type": "boolean",
-            "default": false
           },
           "deliveryArea": {
             "type": [
@@ -1855,10 +1847,6 @@
               "string"
             ]
           },
-          "guestOrdersAnywhere": {
-            "type": "boolean",
-            "default": false
-          },
           "cover": {
             "oneOf": [
               {
@@ -2183,12 +2171,6 @@
               "boolean"
             ]
           },
-          "requireSignInForTableOrders": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
           "location": {
             "type": [
               "null",
@@ -2228,12 +2210,6 @@
             ],
             "format": "double"
           },
-          "requireSignInForDelivery": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
           "deliveryArea": {
             "type": [
               "null",
@@ -2268,19 +2244,7 @@
               "boolean"
             ]
           },
-          "requireSignInForTableOrders": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
           "isDeliveryEnabled": {
-            "type": [
-              "null",
-              "boolean"
-            ]
-          },
-          "requireSignInForDelivery": {
             "type": [
               "null",
               "boolean"
@@ -2346,12 +2310,6 @@
             "type": [
               "null",
               "string"
-            ]
-          },
-          "guestOrdersAnywhere": {
-            "type": [
-              "null",
-              "boolean"
             ]
           },
           "tillItems": {

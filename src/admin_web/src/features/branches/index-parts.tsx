@@ -1,6 +1,6 @@
-import { Building2, CalendarCheck, ChevronRight, Clock, QrCode, UserCheck } from 'lucide-react'
+import { Building2, CalendarCheck, ChevronRight, Clock, QrCode } from 'lucide-react'
 import { type BranchResponse } from '@ninja/api/tenant'
-import { useFeatures, useIsCloudKitchen } from '@/lib/brand'
+import { useFeatures } from '@/lib/brand'
 import { useLocalized, useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -23,7 +23,6 @@ export function BranchRow({
   const t = useT()
   const localized = useLocalized()
   const features = useFeatures()
-  const cloudKitchen = useIsCloudKitchen()
   const where = [localized(branch.address), branch.phone].filter(Boolean).join(' · ')
 
   return (
@@ -63,9 +62,6 @@ export function BranchRow({
             {branch.isOrderingEnabled && <Fact icon={QrCode}>{t('branchTakingOrders')}</Fact>}
             {features.reservations && branch.isReservationsEnabled && (
               <Fact icon={CalendarCheck}>{t('reservationsEnabled')}</Fact>
-            )}
-            {!cloudKitchen && branch.requireSignInForTableOrders && (
-              <Fact icon={UserCheck}>{t('branchSignInForTables')}</Fact>
             )}
             <Fact icon={Clock}>
               {t('branchDayStartsAt', {

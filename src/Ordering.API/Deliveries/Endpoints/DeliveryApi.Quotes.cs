@@ -28,7 +28,7 @@ public static partial class DeliveryApi
         // In one of the branch's named areas, the fee and the minimum are that area's
         var zone = terms.ZoneAt(latitude, longitude);
         return TypedResults.Ok(new DeliveryQuote(
-            true, terms.Covers(latitude, longitude), distance, terms.FeeIn(zone), terms.MinimumIn(zone), terms.RadiusKm, terms.SignInRequired, terms.HasArea,
+            true, terms.Covers(latitude, longitude), distance, terms.FeeIn(zone), terms.MinimumIn(zone), terms.RadiusKm, terms.HasArea,
             zone?.Id, zone?.Name, zone?.EtaMinutes, zone is { IsOn: false }));
     }
 
@@ -51,7 +51,7 @@ public static partial class DeliveryApi
             .OrderBy(b => b.Zone is { IsOn: false })
             .ThenBy(b => b.Distance)
             .ThenBy(b => b.BranchId)
-            .Select(b => new DeliveringBranch(b.BranchId, b.Distance, b.Terms.FeeIn(b.Zone), b.Terms.MinimumIn(b.Zone), b.Terms.SignInRequired,
+            .Select(b => new DeliveringBranch(b.BranchId, b.Distance, b.Terms.FeeIn(b.Zone), b.Terms.MinimumIn(b.Zone),
                 b.Zone?.Id, b.Zone?.Name, b.Zone?.EtaMinutes, b.Zone is { IsOn: false }))
             .ToList();
 

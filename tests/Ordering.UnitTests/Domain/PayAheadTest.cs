@@ -16,11 +16,16 @@ public class PayAheadTest
 
     private static Delivery ToTahrir() => new(30.0444, 31.2357, "Tahrir St", "12", null, null, null, "01001234567", 20, 1800);
 
-    /// <summary>A guest's delivery of two lattes (2 × 50 + 20 fee = 120), paid ahead, checked and priced</summary>
+    /// <summary>
+    /// A guest's delivery of two lattes (2 × 50 + 20 fee = 120), paid ahead, checked and priced; without
+    /// the delivery, a customer's to collect, since a guest's order needs a table or a door to go to
+    /// </summary>
     private static Order AwaitingPayment(bool delivery = true)
     {
-        var order = new Order(string.Empty, string.Empty, 1, guestId: "device-1", guestName: "Mona", guestPhone: "01001234567",
-            guestOrdersAnywhere: true, delivery: delivery ? ToTahrir() : null, paysOnline: true);
+        var order = delivery
+            ? new Order(string.Empty, string.Empty, 1, guestId: "device-1", guestName: "Mona", guestPhone: "01001234567",
+                delivery: ToTahrir(), paysOnline: true)
+            : new Order("user-1", "Mona", 1, paysOnline: true);
         order.AddOrderItem(1, new() { En = "Latte" }, 50, 0, null, units: 2);
         order.SetValidatedStatus();
         return order;

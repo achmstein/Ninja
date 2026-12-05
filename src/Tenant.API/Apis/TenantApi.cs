@@ -130,8 +130,6 @@ public static partial class TenantApi
         tenant.CustomerUrl = string.IsNullOrEmpty(customerUrl) ? null : customerUrl;
         tenant.Theme = theme;
         if (request.BusinessType is { Length: > 0 } business) tenant.BusinessType = business.Trim().ToLowerInvariant();
-        var guestsChanged = request.GuestOrdersAnywhere is { } anywhere && anywhere != tenant.GuestOrdersAnywhere;
-        if (guestsChanged) tenant.GuestOrdersAnywhere = request.GuestOrdersAnywhere!.Value;
         if (tillItems is not null) tenant.TillItems = tillItems;
         if (request.HideSoldOutItems is { } hideSoldOut) tenant.HideSoldOutItems = hideSoldOut;
         if (locale is { } l)
@@ -148,12 +146,8 @@ public static partial class TenantApi
         // An owner may switch an entitled module off, never an unentitled one on
         tenant.ApplyFeatures(request.Features);
         tenant.UpdatedAt = DateTimeOffset.UtcNow;
-        // The services that own a module keep their own copy of the switches, and the business's
-        // own settings travel on their own (Ordering keeps its copy): saved with the change, then sent
-        IntegrationEvent[] changed = guestsChanged
-            ? [TenantFeaturesChangedIntegrationEvent.From(tenant), TenantSettingsChangedIntegrationEvent.From(tenant)]
-            : [TenantFeaturesChangedIntegrationEvent.From(tenant)];
-        await events.SaveAndPublishAsync(changed);
+        // The services that own a module keep their own copy of the switches: saved with the change, then sent
+        await events.SaveAndPublishAsync(TenantFeaturesChangedIntegrationEvent.From(tenant));
 
         return TypedResults.Ok(TenantResponse.From(tenant, configuration));
     }
@@ -639,7 +633,6 @@ public record TenantResponse(
     TenantLocaleDto Locale,
     long Version,
     string? BusinessType = null,
-    bool GuestOrdersAnywhere = false,
     TenantWordmark? Cover = null,
     AssistantDto? Assistant = null,
     TenantMaps? Maps = null,
@@ -676,7 +669,6 @@ public record TenantResponse(
             TenantLocaleDto.From(t),
             v,
             t.BusinessType,
-            t.GuestOrdersAnywhere,
             TenantWordmark.From(t, TenantImageSlots.Cover),
             AssistantDto.From(t.Assistant),
             TillItems: t.TillItems,
@@ -685,11 +677,10 @@ public record TenantResponse(
 }
 
 /// <param name="BusinessType">What kind of place it is; the control plane says so, null leaves it.</param>
-/// <param name="GuestOrdersAnywhere">Whether a guest may order without being at a table; null leaves it.</param>
 /// <param name="Features">The switches the owner sets; one left out stays as it is.</param>
 /// <param name="TillItems">How the till shows the items, photos or compact; null leaves it.</param>
 /// <param name="HideSoldOutItems">Whether the customer's menu leaves out an item that is off or sold out, rather than showing it greyed; null leaves it.</param>
-public record UpdateTenantRequest(LocalizedText Name, string? PrimaryColor, string? CustomerUrl, FeatureSwitches? Features, TenantThemeDto? Theme = null, TenantLocaleDto? Locale = null, string? BusinessType = null, bool? GuestOrdersAnywhere = null, string? TillItems = null, bool? HideSoldOutItems = null);
+public record UpdateTenantRequest(LocalizedText Name, string? PrimaryColor, string? CustomerUrl, FeatureSwitches? Features, TenantThemeDto? Theme = null, TenantLocaleDto? Locale = null, string? BusinessType = null, string? TillItems = null, bool? HideSoldOutItems = null);
 
 public record WebManifestIcon(string Src, string Sizes, string Type, string Purpose);
 

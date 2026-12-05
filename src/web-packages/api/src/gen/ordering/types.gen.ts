@@ -212,7 +212,6 @@ export type DeliveringBranch = {
     distanceMeters: number | string;
     fee: number | string;
     minimumOrder: number | string;
-    signInRequired: boolean;
     zoneId?: null | number | string;
     zoneName?: null | LocalizedText;
     etaMinutes?: null | number | string;
@@ -277,7 +276,6 @@ export type DeliveryQuote = {
     fee: number | string;
     minimumOrder: number | string;
     radiusKm: number | string;
-    signInRequired?: boolean;
     hasArea?: boolean;
     zoneId?: null | number | string;
     zoneName?: null | LocalizedText;

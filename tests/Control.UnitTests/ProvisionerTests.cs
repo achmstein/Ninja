@@ -173,18 +173,16 @@ public sealed class ProvisionerTests
     }
 
     /// <summary>
-    /// Whether a guest may order away from a table starts from the kind of
-    /// place: a cloud kitchen has no tables, so its guests order from anywhere;
-    /// a business seats them and starts with orders from the table. The stack is
-    /// told the kind too, so its apps can leave the tables out.
+    /// The stack is told the kind of place it is, so its apps can leave the
+    /// tables out of a cloud kitchen.
     /// </summary>
     [TestMethod]
-    [DataRow(BusinessType.CloudKitchen, "cloud_kitchen", true)]
-    [DataRow(BusinessType.CoffeeShop, "coffee_shop", false)]
-    [DataRow(BusinessType.Restaurant, "restaurant", false)]
-    [DataRow(BusinessType.GameStation, "game_station", false)]
-    [DataRow(BusinessType.Other, "other", false)]
-    public async Task A_fresh_stack_starts_with_the_guest_ordering_its_kind_of_place_needs(BusinessType business, string key, bool anywhere)
+    [DataRow(BusinessType.CloudKitchen, "cloud_kitchen")]
+    [DataRow(BusinessType.CoffeeShop, "coffee_shop")]
+    [DataRow(BusinessType.Restaurant, "restaurant")]
+    [DataRow(BusinessType.GameStation, "game_station")]
+    [DataRow(BusinessType.Other, "other")]
+    public async Task A_fresh_stack_starts_knowing_its_kind_of_place(BusinessType business, string key)
     {
         _tenant.Status = TenantStatus.Requested;
         _tenant.BusinessType = business;
@@ -196,7 +194,7 @@ public sealed class ProvisionerTests
         await _provisioner.ProvisionAsync(_tenant.Id, CancellationToken.None);
 
         Assert.IsNotNull(_stack.SeededBrand, string.Join(", ", Steps()));
-        Assert.AreEqual(anywhere, _stack.SeededBrand["guestOrdersAnywhere"]!.GetValue<bool>());
+        Assert.IsNull(_stack.SeededBrand["guestOrdersAnywhere"], "every customer orders signed in: there is no guest ordering to set");
         Assert.AreEqual(key, _stack.SeededBrand["businessType"]!.GetValue<string>());
         // Every new business starts in Ninja, the platform's signature style
         Assert.AreEqual("ninja", _stack.SeededBrand["theme"]!["style"]!.GetValue<string>());

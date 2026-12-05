@@ -290,8 +290,8 @@ function BrandForm(props: { brand: Brand }) {
             </div>
           </SettingsCard>
 
-          {/* Where and how guests order. The business's, not a branch's: every branch takes guests' orders the same way, and it changes live */}
-          <SettingsCard title={f.t('guestOrdering')}>
+          {/* Where and how customers order. The business's, not a branch's: every branch takes orders the same way, and it changes live */}
+          <SettingsCard title={f.t('customerOrdering')}>
             <div className='px-5 py-4'>
               <Field label={f.t('customerUrl')} htmlFor='brand-customer-url'>
                 <Input
@@ -304,13 +304,6 @@ function BrandForm(props: { brand: Brand }) {
                 />
               </Field>
             </div>
-            <SwitchRow
-              className='px-5 py-4'
-              title={f.t('guestOrdersAnywhere')}
-              description={f.t('guestOrdersAnywhereHint')}
-              checked={f.guestOrdersAnywhere}
-              onCheckedChange={f.setGuestOrdersAnywhere}
-            />
             {/* The customer's menu only: the till and this back office keep showing every item */}
             <SwitchRow
               className='px-5 py-4'

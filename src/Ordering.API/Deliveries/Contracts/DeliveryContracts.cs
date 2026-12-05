@@ -5,12 +5,11 @@ namespace Ninja.Ordering.API.Deliveries;
 /// <param name="Delivers">The branch delivers right now (delivery on, taking orders).</param>
 /// <param name="InRange">The point is inside the branch's drawn area when it has one, otherwise within its radius.</param>
 /// <param name="RadiusKm">How far the branch delivers, straight-line; 0 when it has only a drawn area.</param>
-/// <param name="SignInRequired">The branch delivers to signed-in customers only: a guest is asked to sign in first.</param>
 /// <param name="HasArea">The branch delivers to an area drawn on the map, not a circle: "outside the area" rather than "beyond so many km".</param>
 /// <param name="ZoneId">The branch's named area the point is in, when it is in one: Fee and MinimumOrder are then that area's.</param>
 /// <param name="EtaMinutes">About how many minutes the area says a delivery there takes; null when unsaid or in no area.</param>
 /// <param name="ZoneOff">The area is switched off for a while: the branch is not delivering there right now.</param>
-public record DeliveryQuote(bool Delivers, bool InRange, int? DistanceMeters, decimal Fee, decimal MinimumOrder, decimal RadiusKm, bool SignInRequired = false, bool HasArea = false,
+public record DeliveryQuote(bool Delivers, bool InRange, int? DistanceMeters, decimal Fee, decimal MinimumOrder, decimal RadiusKm, bool HasArea = false,
     int? ZoneId = null, LocalizedText? ZoneName = null, int? EtaMinutes = null, bool ZoneOff = false);
 
 /// <summary>Which of the business's branches deliver to a point.</summary>
@@ -18,9 +17,8 @@ public record DeliveryQuote(bool Delivers, bool InRange, int? DistanceMeters, de
 /// <param name="Branches">The branches whose area (drawn, or the radius) takes the point in, nearest first; empty when none goes that far.</param>
 public record DeliveryResolution(bool Delivers, IReadOnlyList<DeliveringBranch> Branches);
 
-/// <param name="SignInRequired">The branch delivers to signed-in customers only.</param>
 /// <param name="ZoneId">The branch's named area the point is in, when it is in one; Fee and MinimumOrder are then that area's.</param>
-public record DeliveringBranch(int BranchId, int DistanceMeters, decimal Fee, decimal MinimumOrder, bool SignInRequired,
+public record DeliveringBranch(int BranchId, int DistanceMeters, decimal Fee, decimal MinimumOrder,
     int? ZoneId = null, LocalizedText? ZoneName = null, int? EtaMinutes = null, bool ZoneOff = false);
 
 /// <summary>The branch's answer for a delivery the till takes over the phone.</summary>

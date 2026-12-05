@@ -115,14 +115,12 @@ public sealed class StackSettingsTests
     {
         var brand = _stack.BrandOf(_tenant);
         brand["features"]!["reservations"] = true;
-        brand["guestOrdersAnywhere"] = false;
 
         await SaveAsync(Record(business: BusinessType.CloudKitchen));
 
         brand = _stack.BrandOf(_tenant);
         Assert.AreEqual("cloud_kitchen", brand["businessType"]!.GetValue<string>());
         Assert.IsTrue(brand["features"]!["reservations"]!.GetValue<bool>(), "the switches are the owner's");
-        Assert.IsFalse(brand["guestOrdersAnywhere"]!.GetValue<bool>(), "guest ordering is the owner's");
         Assert.AreEqual(BusinessType.CloudKitchen, _tenant.BusinessType);
     }
 

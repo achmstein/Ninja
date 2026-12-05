@@ -35,7 +35,7 @@ public class CourierTest
     private static Order ConfirmedDelivery(bool paysOnline = false)
     {
         var order = new Order(string.Empty, string.Empty, Branch, guestId: "device-1", guestName: "Mona", guestPhone: "01001234567",
-            guestOrdersAnywhere: paysOnline, delivery: ToTahrir(), paysOnline: paysOnline);
+            delivery: ToTahrir(), paysOnline: paysOnline);
         order.AddOrderItem(1, new() { En = "Latte" }, 50, 0, null, units: 2);
         order.SetValidatedStatus();
         if (paysOnline)

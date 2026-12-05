@@ -60,14 +60,6 @@ public static class BusinessProfiles
     public static IReadOnlyList<Module> SuggestedAddons(BusinessType type, TenantPlan plan) =>
         Suggested[type].Except(PlanCatalog.Included(plan)).Order().ToList();
 
-    /// <summary>
-    /// Whether a fresh stack lets a guest order without being at a table. A
-    /// cloud kitchen has no tables, so every guest orders from somewhere
-    /// else; anywhere else a guest orders from the table they scanned. The
-    /// owner switches it in admin afterwards.
-    /// </summary>
-    public static bool GuestOrdersAnywhere(BusinessType type) => type == BusinessType.CloudKitchen;
-
     /// <summary>How the stack spells it.</summary>
     public static string Key(BusinessType type) => type switch
     {

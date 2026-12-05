@@ -5,10 +5,9 @@ using Ninja.EventBus.Abstractions;
 namespace Ninja.Tenant.API.Services;
 
 /// <summary>
-/// Says the business's own settings and its switches once each time the service starts, so a
-/// consumer that has never heard them — a stack upgraded from when they rode
-/// on every branch's event, a service whose copy was lost — has them without
-/// the owner touching a switch. Saying the same thing again changes nothing
+/// Says the business's switches once each time the service starts, so a
+/// consumer that has never heard them — a service whose copy is new or was
+/// lost — has them without the owner touching a switch. Saying the same thing again changes nothing
 /// on the other side. Registered after the migration, so the tenant row is
 /// there; the bus connects on its own thread, so the first tries may find it
 /// not yet open and wait.
@@ -33,7 +32,7 @@ public class TenantSettingsAnnouncer(
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                logger.LogWarning(ex, "Could not say the business's settings yet; trying again in {Wait}", wait);
+                logger.LogWarning(ex, "Could not say the business's switches yet; trying again in {Wait}", wait);
             }
 
             await Task.Delay(wait, stoppingToken);
@@ -47,10 +46,9 @@ public class TenantSettingsAnnouncer(
         var context = scope.ServiceProvider.GetRequiredService<TenantContext>();
         var tenant = await context.Tenants.AsNoTracking().SingleAsync(t => t.Id == Model.Tenant.SingletonId, ct);
 
-        await eventBus.PublishAsync(TenantSettingsChangedIntegrationEvent.From(tenant));
-        // The switches too: a service whose copy is new (Ordering's delivery switch) gets its row
+        // A service whose copy is new (Ordering's delivery switch) gets its row
         await eventBus.PublishAsync(TenantFeaturesChangedIntegrationEvent.From(tenant));
 
-        logger.LogInformation("Said the business's settings: guest orders anywhere {GuestOrdersAnywhere}", tenant.GuestOrdersAnywhere);
+        logger.LogInformation("Said the business's switches");
     }
 }

@@ -159,7 +159,7 @@ public sealed class WriteTools(TenantContext tenant, NinjaApiClient api, AuditLo
             return ToolResults.Ok(new { preview, requestId, nextStep = NextStep });
 
         var result = await api.SendAsync<BranchResponse>(HttpMethod.Patch, "tenant-api", $"/api/branches/{target.Id}/settings", target.Id,
-            new UpdateBranchSettingsRequest(!paused, null, null), null, ct);
+            new UpdateBranchSettingsRequest(!paused, null), null, ct);
         audit.Write(User, "pause_online_ordering", new { paused, branch = target.Id, requestId },
             result.IsOk ? $"ordering={(result.Value!.IsOrderingEnabled ? "on" : "paused")}" : result.Error!);
         if (!result.IsOk) return ToolResults.Fail(result.Error!);

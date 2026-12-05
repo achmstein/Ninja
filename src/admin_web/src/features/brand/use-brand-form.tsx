@@ -28,7 +28,6 @@ export function useBrandForm({ brand }: { brand: Brand }) {
   const [customerUrl, setCustomerUrl] = useState(brand.customerUrl ?? '')
   const [features, setFeatures] = useState<TenantFeatures>(brand.features)
   const cloudKitchen = useIsCloudKitchen()
-  const [guestOrdersAnywhere, setGuestOrdersAnywhere] = useState(brand.guestOrdersAnywhere ?? false)
   const [tillItems, setTillItems] = useState<TillItems>(tillItemsOf(brand.tillItems))
   const [hideSoldOutItems, setHideSoldOutItems] = useState(brand.hideSoldOutItems ?? false)
   const [error, setError] = useState<string | null>(null)
@@ -104,7 +103,6 @@ export function useBrandForm({ brand }: { brand: Brand }) {
         primaryColor: color.trim() || null,
         customerUrl: customerUrl.trim() || null,
         features,
-        guestOrdersAnywhere,
         tillItems,
         hideSoldOutItems,
         theme: fromThemeForm(theme),
@@ -159,8 +157,6 @@ export function useBrandForm({ brand }: { brand: Brand }) {
     features,
     setFeatures,
     cloudKitchen,
-    guestOrdersAnywhere,
-    setGuestOrdersAnywhere,
     tillItems,
     setTillItems,
     hideSoldOutItems,

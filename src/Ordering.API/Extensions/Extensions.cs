@@ -57,7 +57,6 @@ internal static class Extensions
         services.AddSingleton<TenantCountry>();
         services.AddScoped<IOrderQueries, OrderQueries>();
         services.AddScoped<IBranchSettingsQueries, BranchSettingsQueries>();
-        services.AddScoped<ITenantSettingsQueries, TenantSettingsQueries>();
         services.AddScoped<IPlaceQueries, PlaceQueries>();
         services.AddScoped<ITicketPlaces, TicketPlaces>();
         services.AddScoped<IBuyerRepository, BuyerRepository>();
@@ -105,9 +104,6 @@ internal static class Extensions
         eventBus.AddSubscription<BranchSettingsChangedIntegrationEvent, BranchSettingsChangedIntegrationEventHandler>();
         // And its named delivery areas, each with its own fee, on an event of their own
         eventBus.AddSubscription<BranchDeliveryZonesChangedIntegrationEvent, BranchDeliveryZonesChangedIntegrationEventHandler>();
-
-        // The business's own settings, the same way: one row that every branch reads
-        eventBus.AddSubscription<TenantSettingsChangedIntegrationEvent, TenantSettingsChangedIntegrationEventHandler>();
 
         // The business's switches: whether it delivers at all (bought, and on)
         eventBus.AddSubscription<TenantFeaturesChangedIntegrationEvent, TenantFeaturesChangedIntegrationEventHandler>();

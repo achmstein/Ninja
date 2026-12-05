@@ -34,7 +34,6 @@ public class BranchSettingsChangedIntegrationEventHandler(
         row.IsActive = @event.IsActive;
         row.IsOrderingEnabled = @event.IsOrderingEnabled;
         row.IsReservationsEnabled = @event.IsReservationsEnabled;
-        row.RequireSignInForTableOrders = @event.RequireSignInForTableOrders;
         row.IsDeliveryEnabled = @event.IsDeliveryEnabled;
         row.Latitude = @event.Latitude;
         row.Longitude = @event.Longitude;
@@ -42,7 +41,6 @@ public class BranchSettingsChangedIntegrationEventHandler(
         row.DeliveryArea = @event.DeliveryArea is { Length: > 0 } area ? area : null;
         row.DeliveryFee = @event.DeliveryFee;
         row.DeliveryMinimumOrder = @event.DeliveryMinimumOrder;
-        row.RequireSignInForDelivery = @event.RequireSignInForDelivery;
         // An event from before Tenant sent them leaves what is known
         if (@event.Name is { } name && !name.IsEmpty)
         {

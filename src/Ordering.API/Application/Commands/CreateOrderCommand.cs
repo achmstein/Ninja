@@ -117,13 +117,6 @@ public class CreateOrderCommand : IRequest<int>
     [DataMember]
     public string? PromoCode { get; private set; }
 
-    /// <summary>
-    /// The business takes a guest's order without a place, to collect. Read from
-    /// the branch's projected settings by the endpoint, never from a body.
-    /// </summary>
-    [DataMember]
-    public bool GuestOrdersAnywhere { get; private set; }
-
     /// <summary>What a delivery platform said about the order it dispatched; null for every other source.</summary>
     [DataMember]
     public PlatformOrder? Platform { get; private set; }
@@ -180,7 +173,6 @@ public class CreateOrderCommand : IRequest<int>
         string? placeKind = null,
         LocalizedText? placeName = null,
         string? promoCode = null,
-        bool guestOrdersAnywhere = false,
         PlatformOrder? platform = null,
         DeliveryDraft? delivery = null,
         bool payOnline = false,
@@ -193,7 +185,6 @@ public class CreateOrderCommand : IRequest<int>
         Platform = platform;
         Delivery = delivery;
         PayOnline = payOnline;
-        GuestOrdersAnywhere = guestOrdersAnywhere;
         PromoCode = string.IsNullOrWhiteSpace(promoCode) ? null : promoCode.Trim();
         PlaceId = placeId;
         PlaceKind = placeKind;

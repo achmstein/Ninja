@@ -123,13 +123,11 @@ public sealed record UpdateBranchRequest(
     string? DayStartTime = null,
     bool? IsOrderingEnabled = null,
     bool? IsReservationsEnabled = null,
-    bool? RequireSignInForTableOrders = null,
     string? Location = null,
     bool? IsDeliveryEnabled = null,
     decimal? DeliveryRadiusKm = null,
     decimal? DeliveryFee = null,
-    decimal? DeliveryMinimumOrder = null,
-    bool? RequireSignInForDelivery = null);
+    decimal? DeliveryMinimumOrder = null);
 
 // --- Sales -------------------------------------------------------------------
 

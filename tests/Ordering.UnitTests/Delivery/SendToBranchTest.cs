@@ -244,7 +244,7 @@ public class SendToBranchTest
         var identity = Substitute.For<IIdentityService>();
         identity.GetUserIdentity().Returns("cashier-1");
         return new OrderServices(_mediator, Substitute.For<IOrderQueries>(), identity, _branchSettings,
-            Substitute.For<ITenantSettingsQueries>(), Substitute.For<IPlaceQueries>(), Egypt,
+            Substitute.For<IPlaceQueries>(), Egypt,
             Substitute.For<ILogger<OrderServices>>(), Substitute.For<IRequestManager>());
     }
 

@@ -42,15 +42,13 @@ public enum DeliveryTaker
 public interface IDeliveryPolicy
 {
     /// <param name="itemsSubtotal">What the items come to as sent; the minimum is checked again at the menu's prices.</param>
-    /// <param name="isGuest">The customer ordering has no account: refused where the branch delivers to signed-in customers only.</param>
     /// <exception cref="OrderingDomainException">With a <see cref="DeliveryErrors"/> code, when a rule is broken.</exception>
     Task<Ninja.Ordering.Domain.AggregatesModel.OrderAggregate.Delivery> BuildAsync(
         DeliveryDraft draft,
         int branchId,
         DeliveryTaker taker,
         string? fallbackPhone,
-        decimal itemsSubtotal,
-        bool isGuest = false);
+        decimal itemsSubtotal);
 }
 
 public class DeliveryPolicy(IBranchSettingsQueries branchSettings, TenantCountry country, OrderingContext? context = null) : IDeliveryPolicy
@@ -77,8 +75,7 @@ public class DeliveryPolicy(IBranchSettingsQueries branchSettings, TenantCountry
         int branchId,
         DeliveryTaker taker,
         string? fallbackPhone,
-        decimal itemsSubtotal,
-        bool isGuest = false)
+        decimal itemsSubtotal)
     {
         var terms = await branchSettings.GetDeliveryTermsAsync(branchId, evenWhilePaused: taker == DeliveryTaker.Till)
             ?? throw new OrderingDomainException("This branch isn't delivering right now.", DeliveryErrors.NotDelivering);
@@ -87,12 +84,6 @@ public class DeliveryPolicy(IBranchSettingsQueries branchSettings, TenantCountry
         draft = taker == DeliveryTaker.Customer
             ? draft with { PinSource = DeliveryPinSource.Customer, LocationShareToken = null }
             : await WithSharedPinAsync(draft, branchId);
-
-        // The branch brings orders to the door of signed-in customers only; the till's phone orders are its own
-        if (taker == DeliveryTaker.Customer && isGuest && terms.SignInRequired)
-        {
-            throw new OrderingDomainException("Sign in to order delivery from this branch.", DeliveryErrors.SignInRequired);
-        }
 
         var pin = draft is { Latitude: { } lat, Longitude: { } lng } && IsOnTheMap(lat, lng)
             ? (Latitude: lat, Longitude: lng)

@@ -143,8 +143,7 @@ public static class TalabatApi
 public record BranchSettingsChangedIntegrationEvent(
     int BranchId,
     bool IsOrderingEnabled,
-    bool IsReservationsEnabled,
-    bool RequireSignInForTableOrders = false) : IntegrationEvent;
+    bool IsReservationsEnabled) : IntegrationEvent;
 
 public class BranchSettingsChangedIntegrationEventHandler(CatalogContext context, ILogger<BranchSettingsChangedIntegrationEventHandler> logger)
     : IIntegrationEventHandler<BranchSettingsChangedIntegrationEvent>

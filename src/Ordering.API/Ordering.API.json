@@ -5984,8 +5984,7 @@
           "branchId",
           "distanceMeters",
           "fee",
-          "minimumOrder",
-          "signInRequired"
+          "minimumOrder"
         ],
         "type": "object",
         "properties": {
@@ -6020,9 +6019,6 @@
               "string"
             ],
             "format": "double"
-          },
-          "signInRequired": {
-            "type": "boolean"
           },
           "zoneId": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -6389,10 +6385,6 @@
               "string"
             ],
             "format": "double"
-          },
-          "signInRequired": {
-            "type": "boolean",
-            "default": false
           },
           "hasArea": {
             "type": "boolean",

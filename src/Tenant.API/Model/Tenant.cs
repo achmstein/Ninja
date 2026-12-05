@@ -74,14 +74,6 @@ public class Tenant
     public string? BusinessType { get; set; }
 
     /// <summary>
-    /// A guest may order without being at a table: from home, on the way, to
-    /// collect at the counter. Off, a guest's order has to name the place it
-    /// is carried to, and ordering ahead is for account holders. The kind of
-    /// place starts it (on for a cloud kitchen); the owner switches it in admin.
-    /// </summary>
-    public bool GuestOrdersAnywhere { get; set; }
-
-    /// <summary>
     /// How the till's sale pad shows the items, one of <see cref="TillItemStyles"/>:
     /// "photos", a tile with the item's picture (what every till showed before
     /// it was a choice), or "compact", a text tile, so a restaurant with a long

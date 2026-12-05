@@ -62,7 +62,7 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
         }
 
         var policy = _deliveryPolicy ?? throw new InvalidOperationException("No delivery policy to hold a delivery to.");
-        return await policy.BuildAsync(draft, message.BranchId, taker, message.GuestPhone, itemsTotal, isGuest: message.IsGuestOrder);
+        return await policy.BuildAsync(draft, message.BranchId, taker, message.GuestPhone, itemsTotal);
     }
 
     public async Task<int> Handle(CreateOrderCommand message, CancellationToken cancellationToken)
@@ -111,7 +111,6 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, int
             placeKind: placeKind,
             placeName: placeName,
             promoCode: message.PromoCode,
-            guestOrdersAnywhere: message.GuestOrdersAnywhere,
             platform: message.Platform,
             delivery: delivery,
             paysOnline: message.PayOnline,

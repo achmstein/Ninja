@@ -1,7 +1,5 @@
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
-using Ninja.Tenant.API.Apis;
 using Ninja.Tenant.API.Infrastructure;
 using Ninja.Tenant.API.IntegrationEvents;
 using Ninja.Tenant.API.Model;
@@ -16,15 +14,13 @@ using Ninja.IntegrationEventLogEF.Services;
 namespace Ninja.Tenant.UnitTests;
 
 /// <summary>
-/// Whether a guest may order from anywhere is the business's, not a branch's: it
-/// goes out on its own event when the owner changes it and once at every
-/// start, and never on a branch's.
+/// What the business says of itself: its switches once at every start, and a
+/// branch's flags on the branch's own event. Every customer orders signed in,
+/// so neither carries a guest setting any more.
 /// </summary>
 [TestClass]
 public sealed class TenantSettingsEventTests
 {
-    private static readonly FeatureSwitches AllOn = new(true, true, true, true, true, true, true, true);
-
     private static (ServiceProvider Services, RecordingBus Bus) AStack()
     {
         var bus = new RecordingBus();
@@ -47,55 +43,17 @@ public sealed class TenantSettingsEventTests
         return (services, bus);
     }
 
-    private static async Task UpdateAsync(ServiceProvider services, RecordingBus bus, bool? guestOrdersAnywhere)
-    {
-        using var scope = services.CreateScope();
-        await TenantApi.UpdateTenant(
-            scope.ServiceProvider.GetRequiredService<TenantContext>(),
-            new ConfigurationBuilder().Build(),
-            scope.ServiceProvider.GetRequiredService<TenantEvents>(),
-            new UpdateTenantRequest(new LocalizedText("Chillax", null), null, null, AllOn, GuestOrdersAnywhere: guestOrdersAnywhere));
-    }
-
     [TestMethod]
-    public async Task Turning_guest_orders_anywhere_on_says_so_once_for_the_business()
+    public async Task Every_start_says_the_business_switches_as_they_stand()
     {
         var (services, bus) = AStack();
-
-        await UpdateAsync(services, bus, guestOrdersAnywhere: true);
-
-        var said = bus.Published.OfType<TenantSettingsChangedIntegrationEvent>().ToList();
-        Assert.HasCount(1, said);
-        Assert.IsTrue(said[0].GuestOrdersAnywhere);
-        Assert.IsEmpty(bus.Published.OfType<BranchSettingsChangedIntegrationEvent>(), "no branch has anything new to say");
-    }
-
-    [TestMethod]
-    public async Task Saving_the_brand_without_touching_the_setting_says_nothing_about_it()
-    {
-        var (services, bus) = AStack();
-
-        await UpdateAsync(services, bus, guestOrdersAnywhere: null);
-        await UpdateAsync(services, bus, guestOrdersAnywhere: false);
-
-        Assert.IsEmpty(bus.Published.OfType<TenantSettingsChangedIntegrationEvent>());
-    }
-
-    [TestMethod]
-    public async Task Every_start_says_the_business_settings_as_they_stand()
-    {
-        var (services, bus) = AStack();
-        await UpdateAsync(services, bus, guestOrdersAnywhere: true);
-        bus.Published.Clear();
 
         var announcer = new TenantSettingsAnnouncer(services.GetRequiredService<IServiceScopeFactory>(), bus, NullLogger<TenantSettingsAnnouncer>.Instance);
         await announcer.AnnounceAsync();
         await announcer.AnnounceAsync();
 
-        var said = bus.Published.OfType<TenantSettingsChangedIntegrationEvent>().ToList();
-        Assert.HasCount(2, said, "saying it again is harmless: the other side keeps the newest");
-        Assert.IsTrue(said.All(e => e.GuestOrdersAnywhere));
-        Assert.HasCount(2, bus.Published.OfType<TenantFeaturesChangedIntegrationEvent>(), "the switches too, so a new copy (Ordering's delivery) gets its row");
+        Assert.HasCount(2, bus.Published.OfType<TenantFeaturesChangedIntegrationEvent>(), "saying it again is harmless: a new copy (Ordering's delivery) gets its row");
+        Assert.HasCount(2, bus.Published, "nothing else is said: there is no guest setting left to say");
     }
 
     [TestMethod]
@@ -110,21 +68,9 @@ public sealed class TenantSettingsEventTests
         var said = bus.Published.OfType<BranchSettingsChangedIntegrationEvent>().Single();
         Assert.AreEqual(1, said.BranchId);
         Assert.IsFalse(said.IsOrderingEnabled);
-        Assert.IsNull(typeof(BranchSettingsChangedIntegrationEvent).GetProperty("GuestOrdersAnywhere"), "the business's setting has its own event");
-    }
-
-    [TestMethod]
-    public async Task Delivery_for_accounts_only_rides_the_branch_event()
-    {
-        var (services, bus) = AStack();
-        using var scope = services.CreateScope();
-        var settings = new BranchSettingsService(scope.ServiceProvider.GetRequiredService<TenantContext>(), scope.ServiceProvider.GetRequiredService<TenantEvents>(), NullLogger<BranchSettingsService>.Instance);
-
-        await settings.ApplyAsync(1, isOrderingEnabled: null, isReservationsEnabled: null, requireSignInForDelivery: true);
-
-        var said = bus.Published.OfType<BranchSettingsChangedIntegrationEvent>().Single();
-        Assert.IsTrue(said.RequireSignInForDelivery, "Ordering learns it from the event, never by asking");
-        Assert.IsTrue(said.IsOrderingEnabled, "the switches left out stay as they were");
+        Assert.IsTrue(said.IsReservationsEnabled, "the switches left out stay as they were");
+        Assert.IsNull(typeof(BranchSettingsChangedIntegrationEvent).GetProperty("RequireSignInForDelivery"), "every customer orders signed in: a branch has no sign-in rule of its own");
+        Assert.IsNull(typeof(BranchSettingsChangedIntegrationEvent).GetProperty("RequireSignInForTableOrders"));
     }
 
     /// <summary>The outbox, as far as these tests go: nothing kept, everything sent straight away.</summary>

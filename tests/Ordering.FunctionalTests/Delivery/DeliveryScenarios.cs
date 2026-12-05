@@ -9,7 +9,6 @@ using Ninja.Testing;
 namespace Ninja.Ordering.FunctionalTests;
 
 public record DeliveryQuoteView(bool Delivers, bool InRange, int? DistanceMeters, decimal Fee, decimal MinimumOrder, decimal RadiusKm);
-public record QuoteWithSignIn(bool Delivers, bool SignInRequired);
 public record AddressView(int Id, string? Label, double Latitude, double Longitude, string Address, string? Building, string? Phone);
 
 /// <summary>
@@ -39,7 +38,7 @@ public sealed class DeliveryScenarios
         using var scope = Suite.Ordering.Services.CreateScope();
         var handler = ActivatorUtilities.CreateInstance<BranchSettingsChangedIntegrationEventHandler>(scope.ServiceProvider);
         await handler.Handle(new BranchSettingsChangedIntegrationEvent(
-            Delivering, IsOrderingEnabled: true, IsReservationsEnabled: true, RequireSignInForTableOrders: false,
+            Delivering, IsOrderingEnabled: true, IsReservationsEnabled: true,
             IsDeliveryEnabled: true, Latitude: Lat, Longitude: Lng, DeliveryRadiusKm: 5, DeliveryFee: 20, DeliveryMinimumOrder: 100));
     }
 
@@ -74,23 +73,19 @@ public sealed class DeliveryScenarios
         return (response.StatusCode, await response.Content.ReadAsStringAsync());
     }
 
-    /// <summary>A branch of its own that delivers to signed-in customers only</summary>
+    /// <summary>A branch of its own that delivers</summary>
     private const int AccountsOnly = 10;
 
     [TestMethod]
-    public async Task A_branch_that_delivers_to_accounts_only_refuses_a_guest_and_takes_a_customer_and_the_till()
+    public async Task A_delivery_is_refused_to_a_guest_and_taken_from_a_customer_and_the_till()
     {
         using (var scope = Suite.Ordering.Services.CreateScope())
         {
             var handler = ActivatorUtilities.CreateInstance<BranchSettingsChangedIntegrationEventHandler>(scope.ServiceProvider);
             await handler.Handle(new BranchSettingsChangedIntegrationEvent(
                 AccountsOnly, IsOrderingEnabled: true, IsReservationsEnabled: true, IsDeliveryEnabled: true,
-                Latitude: Lat, Longitude: Lng, DeliveryRadiusKm: 5, DeliveryFee: 20, RequireSignInForDelivery: true));
+                Latitude: Lat, Longitude: Lng, DeliveryRadiusKm: 5, DeliveryFee: 20));
         }
-
-        var quote = await Customer($"customer-{Guid.NewGuid():N}", AccountsOnly)
-            .GetAsync<QuoteWithSignIn>($"{Orders}/delivery/quote?latitude={NearLat}&longitude={NearLng}&{Version}");
-        Assert.IsTrue(quote.SignInRequired, "the quote says so before the guest fills in an address");
 
         var guestOrder = new
         {
@@ -100,8 +95,9 @@ public sealed class DeliveryScenarios
             delivery = new { latitude = NearLat, longitude = NearLng, address = "Qasr El Nil St", phone = "01001234567" },
         };
         var (guest, guestBody) = await PlaceAsync(Suite.Ordering.AsAnonymous(), guestOrder, guestBranch: AccountsOnly);
+        // Every customer orders signed in, wherever the order goes
         Assert.AreEqual(HttpStatusCode.BadRequest, guest, guestBody);
-        Assert.Contains("delivery.sign_in_required", guestBody);
+        Assert.Contains("order.sign_in_required", guestBody);
 
         var (customer, customerBody) = await PlaceAsync(Customer($"customer-{Guid.NewGuid():N}", AccountsOnly), Order(NearLat, NearLng, 150));
         Assert.AreEqual(HttpStatusCode.OK, customer, customerBody);
@@ -305,7 +301,7 @@ public sealed class DeliveryScenarios
         {
             var settings = ActivatorUtilities.CreateInstance<BranchSettingsChangedIntegrationEventHandler>(scope.ServiceProvider);
             await settings.Handle(new BranchSettingsChangedIntegrationEvent(
-                PhoneOrders, IsOrderingEnabled: true, IsReservationsEnabled: true, RequireSignInForTableOrders: false,
+                PhoneOrders, IsOrderingEnabled: true, IsReservationsEnabled: true,
                 IsDeliveryEnabled: true, Latitude: Lat, Longitude: Lng, DeliveryRadiusKm: 5, DeliveryFee: 20, DeliveryMinimumOrder: 100));
             var zones = ActivatorUtilities.CreateInstance<BranchDeliveryZonesChangedIntegrationEventHandler>(scope.ServiceProvider);
             await zones.Handle(new BranchDeliveryZonesChangedIntegrationEvent(PhoneOrders,
@@ -347,7 +343,7 @@ public sealed class DeliveryScenarios
         {
             var handler = ActivatorUtilities.CreateInstance<BranchSettingsChangedIntegrationEventHandler>(scope.ServiceProvider);
             await handler.Handle(new BranchSettingsChangedIntegrationEvent(
-                PhoneOrders, IsOrderingEnabled: false, IsReservationsEnabled: true, RequireSignInForTableOrders: false,
+                PhoneOrders, IsOrderingEnabled: false, IsReservationsEnabled: true,
                 IsDeliveryEnabled: true, Latitude: Lat, Longitude: Lng, DeliveryRadiusKm: 5, DeliveryFee: 20, DeliveryMinimumOrder: 100));
         }
         var till = Suite.Ordering.As(Persona.Cashier(PhoneOrders), PhoneOrders);
@@ -385,7 +381,7 @@ public sealed class DeliveryScenarios
         {
             var handler = ActivatorUtilities.CreateInstance<BranchSettingsChangedIntegrationEventHandler>(scope.ServiceProvider);
             await handler.Handle(new BranchSettingsChangedIntegrationEvent(
-                PhoneOrders, IsOrderingEnabled: false, IsReservationsEnabled: true, RequireSignInForTableOrders: false,
+                PhoneOrders, IsOrderingEnabled: false, IsReservationsEnabled: true,
                 IsDeliveryEnabled: true, Latitude: Lat, Longitude: Lng, DeliveryRadiusKm: 5, DeliveryFee: 20, DeliveryMinimumOrder: 100));
         }
         var till = Suite.Ordering.As(Persona.Cashier(PhoneOrders), PhoneOrders);

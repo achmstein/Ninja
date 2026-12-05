@@ -17,14 +17,6 @@ public class BranchSettingsQueries(OrderingContext context, IMemoryCache? cache 
         return row?.IsOrderingEnabled ?? true;
     }
 
-    public async Task<bool> RequiresSignInForTableOrdersAsync(int branchId)
-    {
-        var row = await context.BranchSettings
-            .AsNoTracking()
-            .FirstOrDefaultAsync(b => b.BranchId == branchId);
-        return row?.RequireSignInForTableOrders ?? false;
-    }
-
     public async Task<bool> IsDeliveryOnAsync()
     {
         if (cache?.TryGetValue(DeliveryOnCacheKey, out bool on) == true)
@@ -113,7 +105,7 @@ public class BranchSettingsQueries(OrderingContext context, IMemoryCache? cache 
 
     private static DeliveryTerms Terms(BranchSettings row, double latitude, double longitude, ILookup<int, DeliveryZoneTerms> zones) => new(
         latitude, longitude, row.DeliveryRadiusKm > 0 ? row.DeliveryRadiusKm.Value : 0,
-        row.DeliveryFee, row.DeliveryMinimumOrder, row.RequireSignInForDelivery,
+        row.DeliveryFee, row.DeliveryMinimumOrder,
         row.DeliveryArea is { Length: >= 3 } area ? area : null,
         zones[row.BranchId].ToList() is { Count: > 0 } named ? named : null);
 }

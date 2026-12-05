@@ -282,4 +282,4 @@ public sealed record SetAvailabilityRequest(bool IsAvailable);
 
 // --- Branch settings ---------------------------------------------------------
 
-public sealed record UpdateBranchSettingsRequest(bool? IsOrderingEnabled, bool? IsReservationsEnabled, bool? RequireSignInForTableOrders);
+public sealed record UpdateBranchSettingsRequest(bool? IsOrderingEnabled, bool? IsReservationsEnabled);

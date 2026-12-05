@@ -97,7 +97,6 @@ export function BranchesManagement() {
         dayStartTime: branch.dayStartTime,
         isOrderingEnabled: branch.isOrderingEnabled,
         isReservationsEnabled: branch.isReservationsEnabled,
-        requireSignInForTableOrders: branch.requireSignInForTableOrders,
       },
     })
 

@@ -37,10 +37,9 @@ public class CreateOrderCommandValidator : AbstractValidator<CreateOrderCommand>
 
             // A guest order has to be going somewhere: a table or room in the
             // building, or a door the rider takes it to. Ordering ahead to
-            // collect is for account holders, who can be held to it — unless
-            // the business takes guests' orders from anywhere.
+            // collect is for account holders, who can be held to it.
             RuleFor(command => command.HasDestination).Equal(true)
-                .Unless(command => command.GuestOrdersAnywhere || command.Delivery is not null)
+                .Unless(command => command.Delivery is not null)
                 .WithMessage("A table or room is required to order as a guest.");
         });
 

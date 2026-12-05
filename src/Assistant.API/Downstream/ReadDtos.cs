@@ -274,14 +274,12 @@ public sealed record BranchSettingsView(
     string? DayEndTime,
     bool IsOrderingEnabled,
     bool IsReservationsEnabled,
-    bool RequireSignInForTableOrders,
     double? Latitude,
     double? Longitude,
     bool IsDeliveryEnabled,
     decimal? DeliveryRadiusKm,
     decimal DeliveryFee,
     decimal DeliveryMinimumOrder,
-    bool RequireSignInForDelivery,
     double[][]? DeliveryArea = null);
 
 /// <summary>One of a branch's named delivery areas, as Tenant.API's list gives it.</summary>

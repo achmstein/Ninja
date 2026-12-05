@@ -128,7 +128,7 @@ public sealed class DryRunStackProxy(IOptions<PlatformOptions> options) : IStack
             {
                 // What the stack would keep of the request; the images and icons are its own
                 var update = await content.ReadFromJsonAsync<JsonObject>(ct);
-                foreach (var key in new[] { "name", "primaryColor", "customerUrl", "features", "theme", "locale", "businessType", "guestOrdersAnywhere" })
+                foreach (var key in new[] { "name", "primaryColor", "customerUrl", "features", "theme", "locale", "businessType" })
                 {
                     if (update?[key] is { } value)
                         brand[key] = value.DeepClone();
@@ -236,7 +236,6 @@ public sealed class DryRunStackProxy(IOptions<PlatformOptions> options) : IStack
             ["arabicStyle"] = tenant.ArabicStyle, ["contentLanguages"] = tenant.ContentLanguages,
         },
         ["businessType"] = BusinessProfiles.Key(tenant.BusinessType),
-        ["guestOrdersAnywhere"] = BusinessProfiles.GuestOrdersAnywhere(tenant.BusinessType),
         ["version"] = 0,
     };
 }

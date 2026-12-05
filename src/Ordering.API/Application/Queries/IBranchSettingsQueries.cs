@@ -14,12 +14,6 @@ public interface IBranchSettingsQueries
     Task<bool> IsOrderingEnabledAsync(int branchId);
 
     /// <summary>
-    /// Whether an order to a table at this branch needs an account. Fail-open:
-    /// a branch with no projection row takes guest table orders.
-    /// </summary>
-    Task<bool> RequiresSignInForTableOrdersAsync(int branchId);
-
-    /// <summary>
     /// How the branch delivers, or null when it does not right now: delivery
     /// off, ordering paused, or a branch never heard of (fails closed).
     /// <paramref name="evenWhilePaused"/> is the till's: pausing the customers'
@@ -60,10 +54,9 @@ public interface IBranchSettingsQueries
 
 /// <summary>Where a branch delivers from, how far, and what it asks.</summary>
 /// <param name="RadiusKm">How far the riders go, straight-line; 0 when the branch has only a drawn area.</param>
-/// <param name="SignInRequired">A customer must be signed in to order delivery here (the till's phone orders are not held to it).</param>
 /// <param name="Area">The area drawn on the map, as [lat, lng] points; when there is one it, not the radius, says where the branch delivers.</param>
 /// <param name="Zones">The branch's named areas, in the owner's order: each says what is different there. None is the usual case.</param>
-public record DeliveryTerms(double Latitude, double Longitude, decimal RadiusKm, decimal Fee, decimal MinimumOrder, bool SignInRequired = false, IReadOnlyList<double[]>? Area = null, IReadOnlyList<DeliveryZoneTerms>? Zones = null)
+public record DeliveryTerms(double Latitude, double Longitude, decimal RadiusKm, decimal Fee, decimal MinimumOrder, IReadOnlyList<double[]>? Area = null, IReadOnlyList<DeliveryZoneTerms>? Zones = null)
 {
     /// <summary>The named areas, never null.</summary>
     public IReadOnlyList<DeliveryZoneTerms> NamedZones => Zones ?? [];

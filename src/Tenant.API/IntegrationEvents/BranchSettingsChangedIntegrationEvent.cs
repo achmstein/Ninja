@@ -10,7 +10,6 @@ public record BranchSettingsChangedIntegrationEvent(
     int BranchId,
     bool IsOrderingEnabled,
     bool IsReservationsEnabled,
-    bool RequireSignInForTableOrders = false,
     bool IsDeliveryEnabled = false,
     double? Latitude = null,
     double? Longitude = null,
@@ -19,8 +18,6 @@ public record BranchSettingsChangedIntegrationEvent(
     decimal DeliveryMinimumOrder = 0,
     // When the branch's settings were saved (ticks, UTC): a consumer keeps the newest it has seen
     long Version = 0,
-    // Customers must be signed in to order delivery here (the till's phone orders are not)
-    bool RequireSignInForDelivery = false,
     // Still one of the business's branches: one switched off delivers nothing and is offered to nobody
     bool IsActive = true,
     // The area drawn on the map, [lat, lng] points round it; null for none. When there is one it, not the radius, says where the branch delivers

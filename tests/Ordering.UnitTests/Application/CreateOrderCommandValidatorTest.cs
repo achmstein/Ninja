@@ -16,17 +16,9 @@ public class CreateOrderCommandValidatorTest
     [TestMethod]
     public void Guest_order_without_a_place_is_invalid()
     {
-        var result = Validator.Validate(GuestCommand(guestOrdersAnywhere: false));
+        var result = Validator.Validate(GuestCommand());
 
         Assert.IsFalse(result.IsValid);
-    }
-
-    [TestMethod]
-    public void Guest_order_without_a_place_is_valid_where_the_business_takes_them_from_anywhere()
-    {
-        var result = Validator.Validate(GuestCommand(guestOrdersAnywhere: true));
-
-        Assert.IsTrue(result.IsValid, string.Join("; ", result.Errors));
     }
 
     [TestMethod]
@@ -34,12 +26,12 @@ public class CreateOrderCommandValidatorTest
     {
         var delivery = new DeliveryDraft(30.06, 31.47, "Tahrir St", "12", Phone: "01012345678");
 
-        var result = Validator.Validate(GuestCommand(guestOrdersAnywhere: false, delivery));
+        var result = Validator.Validate(GuestCommand(delivery));
 
         Assert.IsTrue(result.IsValid, string.Join("; ", result.Errors));
     }
 
-    private static CreateOrderCommand GuestCommand(bool guestOrdersAnywhere, DeliveryDraft? delivery = null) =>
+    private static CreateOrderCommand GuestCommand(DeliveryDraft? delivery = null) =>
         new(
             [new BasketItem { Id = "1", ProductId = 1, ProductName = new("Latte", null), UnitPrice = 50, Quantity = 1 }],
             userId: string.Empty,
@@ -48,6 +40,5 @@ public class CreateOrderCommandValidatorTest
             guestId: "guest-1",
             guestName: "Nadia",
             guestPhone: "01012345678",
-            guestOrdersAnywhere: guestOrdersAnywhere,
             delivery: delivery);
 }
