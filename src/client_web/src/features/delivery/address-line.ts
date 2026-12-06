@@ -54,3 +54,12 @@ export function formatAddressLine(parts: AddressParts, words: AddressWords, loca
 export function addressRow(parts: AddressParts, words: AddressWords, locale: string): { title: string; line: string } {
   return { title: parts.address?.trim() ?? '', line: formatAddressLine({ ...parts, address: '' }, words, locale) }
 }
+
+/** The same place: the same saved address, or the same pin and street */
+export function sameAddress(a: SameAddressParts, b: SameAddressParts) {
+  return a.id != null
+    ? a.id === b.id
+    : a.latitude === b.latitude && a.longitude === b.longitude && a.address === b.address
+}
+
+type SameAddressParts = { id?: number; latitude: number; longitude: number; address: string }

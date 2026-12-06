@@ -1,38 +1,63 @@
 import { useState } from 'react'
-import type { CheckoutBlock } from './order-payload'
 
-/** What the order still needs before it goes: the customer signed in, the door it is brought to, then sending it */
-export type OrderStep = 'order' | 'signIn' | 'address' | 'send'
+/**
+ * The pages of the open order, one after the other in the one card: the order itself, signing in where
+ * the customer has to, and where it is brought for a delivery. The last page's button sends it.
+ */
+export type OrderPage = 'order' | 'signIn' | 'address'
 
-/** The step the order is at now: the first thing still missing, else sending it */
-export function currentStep(s: { block: CheckoutBlock; delivering: boolean; addressMissing: boolean }): OrderStep {
-  if (s.block === 'account') return 'signIn'
-  if (s.delivering && s.addressMissing) return 'address'
-  return 'send'
+/** The pages this order goes through, in order: signing in (needed now, or already passed through), then the door */
+export function pagesOf(needs: { signIn: boolean; address: boolean }, seen: ReadonlySet<OrderPage>): OrderPage[] {
+  return [
+    'order',
+    ...(needs.signIn || seen.has('signIn') ? (['signIn'] as const) : []),
+    ...(needs.address ? (['address'] as const) : []),
+  ]
+}
+
+/** The page after this one, or null where this one sends the order */
+export function nextPage(pages: readonly OrderPage[], page: OrderPage): Exclude<OrderPage, 'order'> | null {
+  const at = pages.indexOf(page)
+  const next = at < 0 ? undefined : pages[at + 1]
+  // The order is always the first page: never the one after another
+  return next && next !== 'order' ? next : null
 }
 
 /**
- * The steps of this opening of the order, in order: the order itself, each step it needed at any point
- * since it opened (a step done stays on the track, so the bar fills rather than shrinks), and sending it.
+ * The open order's pages: which one shows, the track and how far along it is (1-based), what comes next,
+ * and going forward or back (`dir`, for which way the pages slide). Opened again, it starts on the order.
  */
-export function stepTrack(seen: ReadonlySet<OrderStep>): OrderStep[] {
-  return ['order', ...(['signIn', 'address'] as const).filter((step) => seen.has(step)), 'send']
-}
-
-/**
- * The order's steps while its sheet is open: which it is at, the track it is on and how far along it
- * is (1-based: the order itself is the first step and done once open, so sending is the last).
- */
-export function useOrderSteps(open: boolean, current: OrderStep) {
-  const [seen, setSeen] = useState<ReadonlySet<OrderStep>>(() => new Set([current]))
+export function useOrderPages(open: boolean, needs: { signIn: boolean; address: boolean }) {
+  const [path, setPath] = useState<OrderPage[]>(['order'])
+  const [dir, setDir] = useState(1)
   const [wasOpen, setWasOpen] = useState(open)
-  // Opened again, the track starts again from what is missing now
   if (open !== wasOpen) {
     setWasOpen(open)
-    if (open) setSeen(new Set([current]))
-  } else if (!seen.has(current)) {
-    setSeen(new Set([...seen, current]))
+    if (open) {
+      setPath(['order'])
+      setDir(1)
+    }
   }
-  const steps = stepTrack(seen.has(current) ? seen : new Set([...seen, current]))
-  return { current, steps, at: steps.indexOf(current) + 1, of: steps.length }
+  const pages = pagesOf(needs, new Set(path))
+  // A page the order no longer goes through (switched to collecting) gives way to the order
+  const page = pages.includes(path[path.length - 1]) ? path[path.length - 1] : 'order'
+  const at = pages.indexOf(page) + 1
+  return {
+    page,
+    pages,
+    at,
+    of: pages.length,
+    next: nextPage(pages, page),
+    dir,
+    go: (to: OrderPage) => {
+      setDir(1)
+      setPath((p) => [...p, to])
+    },
+    back: () => {
+      setDir(-1)
+      setPath((p) => (p.length > 1 ? p.slice(0, -1) : p))
+    },
+  }
 }
+
+export type OrderPages = ReturnType<typeof useOrderPages>

@@ -3,4 +3,4 @@ export { DeliveryChoice, PickupFrom, showDeliveryNote } from './components/deliv
 export { useDelivery, type DeliveryState } from './delivery'
 export { useOrderDestination, type OrderDestination } from './order-destination'
 export { AddressSheet } from './components/address-sheet'
-export { openAddressSheet } from './address-sheet-store'
+export { DeliveryAddressPage } from './components/address-page'

@@ -7,7 +7,7 @@ import { useLanguage, useT } from '@/lib/i18n'
 import { nudgeOrder } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { addressRow } from '../address-line'
+import { addressRow, sameAddress } from '../address-line'
 import { fromSaved, useMyAddresses } from '../delivery'
 import { AddressForm } from './address-form'
 
@@ -150,10 +150,4 @@ export function AddressSheet({
       </SheetContent>
     </Sheet>
   )
-}
-
-function sameAddress(a: DeliveryAddress, b: DeliveryAddress) {
-  return a.id != null
-    ? a.id === b.id
-    : a.latitude === b.latitude && a.longitude === b.longitude && a.address === b.address
 }

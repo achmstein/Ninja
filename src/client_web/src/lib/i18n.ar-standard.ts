@@ -310,6 +310,8 @@ export const arStandard: Record<string, string | Record<string, string>> = {
   orderStepOf: 'الخطوة {n} من {m}',
   orderSendNote: 'عند الضغط يُرسل طلبك إلى المتجر مباشرة',
   orderStepSignIn: 'سجّل الدخول لتطلب',
+  orderPageSignIn: 'تسجيل الدخول',
+  orderPageAddress: 'إلى أين يصل الطلب؟',
   orderStepAddress: 'اختر عنوان التوصيل',
   orderStepSend: 'أرسل الطلب',
   dockNewsComing: 'أحدهم في الطريق إليك',
