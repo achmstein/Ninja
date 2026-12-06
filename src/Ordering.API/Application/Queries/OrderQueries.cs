@@ -146,7 +146,21 @@ public class OrderQueries(OrderingContext context) : IOrderQueries
                 PlaceKind = o.PlaceKind,
                 PlaceName = o.PlaceName,
                 SessionId = o.SessionId,
-                RatingValue = o.Rating != null ? (int?)o.Rating.RatingValue : null
+                RatingValue = o.Rating != null ? (int?)o.Rating.RatingValue : null,
+                // Brought to their door: where it has got to, as their own order's page says it
+                Delivery = DeliveryView.From(o.Delivery),
+                // What was in it: the customer's app follows it by what it is, and can have it again
+                Items = o.OrderItems.Select(oi => new Orderitem
+                {
+                    ProductName = oi.ProductName,
+                    Units = oi.Units,
+                    UnitPrice = (double)oi.UnitPrice,
+                    PictureUrl = oi.PictureUrl,
+                    CustomizationsDescription = oi.CustomizationsDescription,
+                    SpecialInstructions = oi.SpecialInstructions,
+                    ProductId = oi.ProductId,
+                    OptionIds = oi.OptionIds
+                }).ToList()
             })
             .WithOrderTotals()
             .ToListAsync();
