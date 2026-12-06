@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ComponentType } from 'react'
 import { Link, useRouterState } from '@tanstack/react-router'
-import { motion } from 'motion/react'
+import { motion, useReducedMotion, type TargetAndTransition } from 'motion/react'
 import { formatClock, useSecondTick } from '@/lib/clock'
 import { useT } from '@/lib/i18n'
 import { ease, spring } from '@/lib/motion'
@@ -15,6 +15,13 @@ import { useVisitTab, type VisitLive } from '@/features/places/public'
 import { DockBill } from './dock-bill'
 import { isTabActive, NAV_TABS } from './nav-tabs'
 import { useDockRowShown } from './use-dock-row'
+
+/** Each tab's own small move as it is picked: the cup tips, the controller wiggles, the person hops */
+const TAB_MOVES: Record<string, TargetAndTransition> = {
+  menu: { rotate: [0, -16, 12, 0], y: [0, -3, 0] },
+  rooms: { rotate: [0, 10, -10, 6, 0], scale: [1, 1.15, 1] },
+  youTab: { y: [0, -4, 0, -2, 0] },
+}
 
 /**
  * The app's tabs as the Ninja style draws them: a row inside the dark dock, the
@@ -35,6 +42,7 @@ function NinjaNav({ className }: { className?: string }) {
   const row = useRef<HTMLDivElement>(null)
   const items = useRef<Array<HTMLAnchorElement | null>>([])
   const edges = useLiquidEdges(active, items, row, tabs.map((tab) => tab.key).join(), 'app-tabs')
+  const reduced = useReducedMotion()
 
   return (
     <nav className={className}>
@@ -73,7 +81,15 @@ function NinjaNav({ className }: { className?: string }) {
                     animate={on ? { y: -1, scale: 1.12 } : { y: 0, scale: 1 }}
                     transition={spring}
                   >
-                    <Icon className='size-[18px]' />
+                    {/* Arriving, the icon does its own small move once */}
+                    <motion.span
+                      className='grid place-items-center'
+                      initial={false}
+                      animate={on && !reduced ? (TAB_MOVES[tab.key] ?? {}) : { rotate: 0, y: 0, scale: 1 }}
+                      transition={{ duration: 0.55, ease: 'easeOut' }}
+                    >
+                      <Icon className='size-[18px]' />
+                    </motion.span>
                   </motion.span>
                   {/* A place's name can be long; the tab keeps its width */}
                   <span className='truncate'>{isVisit ? visitTab.label : t(tab.key)}</span>

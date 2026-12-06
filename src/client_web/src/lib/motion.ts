@@ -71,6 +71,20 @@ export function blurSwap(reduced: boolean | null) {
 }
 
 /**
+ * One row turning into the next (the dock's row): the new one rises in from below out of a blur as the
+ * old one leaves upward. Use with AnimatePresence mode='popLayout'.
+ */
+export function rowFlow(reduced: boolean | null) {
+  if (reduced) return blurSwap(reduced)
+  return {
+    initial: { opacity: 0, y: 16, filter: 'blur(6px)' },
+    animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
+    exit: { opacity: 0, y: -16, filter: 'blur(6px)' },
+    transition: spring,
+  }
+}
+
+/**
  * A view opening out of the card it came from, sharing its layout id: a
  * item into its options (components/menu/tune.tsx), a place into its
  * reservation. Quick and firm, so the card seems to become the view.

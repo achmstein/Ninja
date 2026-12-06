@@ -1,0 +1,137 @@
+import { describe, expect, it } from 'vitest'
+import { dockRowsOf, type DockRowInputs } from './dock-row'
+
+const t = (key: string, values?: Record<string, string | number>) =>
+  values ? `${key}(${Object.values(values).join(',')})` : key
+
+const base: DockRowInputs = {
+  stage: null,
+  stageLabel: null,
+  payNowLabel: 'payNow',
+  orderNumber: null,
+  minutes: null,
+  riderName: null,
+  riderPhone: null,
+  progress: null,
+  nearby: false,
+  asking: false,
+  place: '',
+  placeKind: null,
+  inStay: false,
+  atTable: false,
+  tableConfirmed: false,
+  total: 0,
+  clock: null,
+  t,
+}
+
+const rows = (input: Partial<DockRowInputs>) => dockRowsOf({ ...base, ...input })
+const only = (input: Partial<DockRowInputs>) => {
+  const list = rows(input)
+  expect(list).toHaveLength(1)
+  return list[0]
+}
+
+describe('dockRowsOf', () => {
+  it('an order waiting for its payment ahead is paid from the row', () => {
+    const row = only({ stage: 'awaitingPayment', stageLabel: 'Waiting', orderNumber: 128 })
+    expect(row.status.tone).toBe('wait')
+    expect(row.caption).toBe('#128')
+    expect(row.action).toMatchObject({ key: 'payOrder', label: 'payNow', filled: true })
+  })
+
+  it('a sent order waits with the order number under it and only opens the bill', () => {
+    const row = only({ stage: 'sent', stageLabel: 'Sent', orderNumber: 7, total: 310 })
+    expect(row.status.waiting).toBe(true)
+    expect(row.title).toBe('Sent')
+    expect(row.total).toBe(310)
+    expect(row.action).toMatchObject({ key: 'open', filled: false })
+  })
+
+  it('says about how long is left when the server knows', () => {
+    expect(only({ stage: 'preparing', stageLabel: 'Being made', minutes: 15 }).title).toBe(
+      'Being made · dockAboutMinutes(15)'
+    )
+  })
+
+  it('a delivery on its way names its rider, rings them, and greets them coming near', () => {
+    const far = only({
+      stage: 'onTheWay',
+      stageLabel: 'On its way',
+      riderName: 'Mohamed',
+      riderPhone: '010',
+      progress: 0,
+    })
+    expect(far.caption).toBe('Mohamed')
+    expect(far.action.key).toBe('callRider')
+    expect(far.status.progress).toBeCloseTo(0.55)
+    const near = only({ stage: 'onTheWay', stageLabel: 'On its way', riderName: 'Mohamed', nearby: true })
+    expect(near.key).toBe('onTheWay-near')
+    expect(near.action.key).toBe('open')
+  })
+
+  it('a delivered order with a bill is paid next', () => {
+    expect(only({ stage: 'delivered', stageLabel: 'Delivered', total: 310 }).action.key).toBe('pay')
+  })
+
+  it('a cancelled or undelivered order says so in red', () => {
+    expect(only({ stage: 'cancelled', stageLabel: 'Cancelled', orderNumber: 3 }).captionTone).toBe('red')
+    expect(only({ stage: 'notDelivered', stageLabel: 'Not delivered' }).status.tone).toBe('bad')
+  })
+
+  it('a table not confirmed yet waits for the waiter', () => {
+    const row = only({ atTable: true, place: 'Table 5', placeKind: 1 })
+    expect(row.title).toBe('Table 5')
+    expect(row.caption).toBe('dockTableUnconfirmed')
+    expect(row.status.waiting).toBe(true)
+  })
+
+  it('a confirmed table with nothing ordered calls the waiter', () => {
+    const row = only({ atTable: true, tableConfirmed: true, place: 'Table 5', placeKind: 1 })
+    expect(row.caption).toBe('dockOrderHere')
+    expect(row.action).toMatchObject({ key: 'callWaiter', filled: true })
+  })
+
+  it('the waiter asked for rings, in amber, and the waiter is not called twice', () => {
+    const row = only({ atTable: true, tableConfirmed: true, place: 'Table 5', asking: true })
+    expect(row.status.act).toBe('ring')
+    expect(row.caption).toBe('dockWaiterComing')
+    expect(row.captionTone).toBe('amber')
+    expect(row.action.key).toBe('open')
+  })
+
+  it('a table with a bill pays it', () => {
+    const row = only({ atTable: true, tableConfirmed: true, place: 'Table 5', total: 310 })
+    expect(row.total).toBe(310)
+    expect(row.action.key).toBe('pay')
+  })
+
+  it('a bill at the counter says so', () => {
+    const row = only({ total: 185 })
+    expect(row.title).toBe('atTheCounter')
+    expect(row.action.key).toBe('pay')
+  })
+
+  it('a room on the clock puts the clock first and the room under it', () => {
+    const row = only({ inStay: true, place: 'Room 3', placeKind: 2, clock: '1:24:12', total: 120 })
+    expect(row.kind).toBe('room')
+    expect(row.title).toBe('1:24:12')
+    expect(row.caption).toBe('Room 3')
+    expect(row.total).toBe(120)
+  })
+
+  it("an order on its way while at a table is two rows, the bill on the table's", () => {
+    const list = rows({
+      stage: 'onTheWay',
+      stageLabel: 'On its way',
+      atTable: true,
+      tableConfirmed: true,
+      place: 'Table 5',
+      total: 310,
+    })
+    expect(list.map((r) => r.key)).toEqual(['onTheWay', 'place-place-bill'])
+    expect(list[0].total).toBeNull()
+    expect(list[1].total).toBe(310)
+    expect(list[1].action.key).toBe('pay')
+  })
+})

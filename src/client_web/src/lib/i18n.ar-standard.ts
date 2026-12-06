@@ -272,6 +272,8 @@ export const arStandard: Record<string, string | Record<string, string>> = {
   ninjaBillOpen: 'فاتورتك',
   ninjaTableOpen: 'طاولتك',
   ninjaRoomOpen: 'غرفتك',
+  dockTableUnconfirmed: 'بانتظار أن يؤكد النادل الطاولة',
+  dockOrderHere: 'اطلب وسيصلك هنا',
   ninjaRateNow: 'سعرك الآن',
   ninjaThisMonth: 'هذا الشهر',
   ninjaPlayedWith: 'مع',
