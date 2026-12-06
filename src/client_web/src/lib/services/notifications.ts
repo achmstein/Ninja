@@ -84,6 +84,8 @@ export const SERVICE_REQUEST = {
   switchToSingle: 5,
   /** Switch the stay to another rate option; the option travels in optionCode */
   changeOption: 6,
+  /** The customer is here: for an order to collect (orderId, no place) or at the place they held */
+  arrived: 7,
 } as const
 
 export type ServiceRequestType = (typeof SERVICE_REQUEST)[keyof typeof SERVICE_REQUEST]
@@ -99,6 +101,8 @@ export async function createServiceRequest(request: {
   sessionId?: number | null
   /** The rate option wanted, for a changeOption request */
   optionCode?: string
+  /** The order an arrived request is for, at the counter (placeId 0) */
+  orderId?: number
 }): Promise<ServiceRequestView> {
   const response = await apiClient.post<ServiceRequestView>(`${BASE}/service-requests`, request)
   return response.data
@@ -119,6 +123,8 @@ export type ServiceRequestView = {
   requestType: ServiceRequestType
   status: number
   placeId?: number | null
+  /** The order an arrived request is for */
+  orderId?: number | null
   createdAt: string
   /** Who picked it up: the customer's "on the way" names them */
   acknowledgedBy?: string | null

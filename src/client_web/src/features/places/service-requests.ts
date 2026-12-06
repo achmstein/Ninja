@@ -148,3 +148,53 @@ export function useServiceRequests(target: RequestTarget) {
 
   return { stateOf, send, cancel, tap, pending }
 }
+
+/**
+ * "I'm here" for an order ready at the counter: whether it was said (and picked up), and saying it. One
+ * open per order; the counter's Done ends it.
+ */
+export function useOrderArrival(orderId: number | null) {
+  const t = useT()
+  const auth = useAuth()
+  const queryClient = useQueryClient()
+  const ensureGuestId = useGuestStore((s) => s.ensureGuestId)
+  const [sending, setSending] = useState(false)
+  const identified = auth.isAuthenticated || getGuestId() != null
+  const { data: mine = [] } = useQuery({
+    queryKey: MY_REQUESTS_KEY,
+    queryFn: getMyServiceRequests,
+    enabled: identified && orderId != null,
+    staleTime: 5_000,
+    refetchInterval: 30_000,
+  })
+  const open = mine.find((r) => r.requestType === SERVICE_REQUEST.arrived && Number(r.orderId) === orderId && isOpen(r))
+  const state: RequestState = sending
+    ? { phase: 'sending' }
+    : !open
+      ? { phase: 'idle' }
+      : open.status === REQUEST_STATUS.acknowledged
+        ? { phase: 'onTheWay', id: open.id, by: open.acknowledgedBy ?? null }
+        : { phase: 'sent', id: open.id }
+
+  const send = async (): Promise<boolean> => {
+    if (orderId == null || state.phase !== 'idle') return false
+    if (!auth.isAuthenticated) ensureGuestId()
+    setSending(true)
+    try {
+      const created = await createServiceRequest({ requestType: SERVICE_REQUEST.arrived, placeId: 0, orderId })
+      queryClient.setQueryData<ServiceRequestView[]>(MY_REQUESTS_KEY, (prev) => [
+        created,
+        ...(prev ?? []).filter((r) => r.id !== created.id),
+      ])
+      queryClient.invalidateQueries({ queryKey: MY_REQUESTS_KEY })
+      toast.success(t('arrivedSent'))
+      return true
+    } catch {
+      toast.error(t('failedToSendRequest'))
+      return false
+    } finally {
+      setSending(false)
+    }
+  }
+  return { state, send }
+}

@@ -1,5 +1,17 @@
 import { createElement } from 'react'
-import { BellRing, Bike, Check, ChefHat, CircleHelp, CreditCard, House, ReceiptText, Send, X } from 'lucide-react'
+import {
+  BellRing,
+  Bike,
+  Check,
+  ChefHat,
+  CircleHelp,
+  CreditCard,
+  House,
+  ReceiptText,
+  Send,
+  ShoppingBag,
+  X,
+} from 'lucide-react'
 import { type LiveStatus } from '@/components/ninja/live-icon'
 import { type PillStage } from '@/features/order/public'
 import { PlaceIcon } from '@/features/places/public'
@@ -28,7 +40,7 @@ export type DockRowView = {
   action: DockRowAction
 }
 
-type DockActionKey = 'payOrder' | 'pay' | 'callRider' | 'callWaiter' | 'open'
+type DockActionKey = 'payOrder' | 'pay' | 'callRider' | 'callWaiter' | 'arrived' | 'open'
 
 type DockRowAction = {
   key: DockActionKey
@@ -51,6 +63,9 @@ type DockWord =
   | 'dockCallWaiter'
   | 'dockTableUnconfirmed'
   | 'dockOrderHere'
+  | 'dockImHere'
+  | 'dockArrivedSent'
+  | 'dockArrivedComing'
   | 'atTheCounter'
 
 export type DockRowInputs = {
@@ -68,6 +83,8 @@ export type DockRowInputs = {
   nearby: boolean
   /** The waiter, the bill or a controller asked for and not yet done with */
   asking: boolean
+  /** "I'm here" for an order ready at the counter: not said, said, or picked up */
+  arrival?: 'idle' | 'sent' | 'coming'
   /** The place's name, '' when the customer is at none */
   place: string
   placeKind: number | null
@@ -87,6 +104,7 @@ const STAGE_ICONS: Record<PillStage, typeof Send> = {
   confirmed: Check,
   preparing: ChefHat,
   onTheWay: Bike,
+  ready: ShoppingBag,
   delivered: House,
   notDelivered: X,
   paid: ReceiptText,
@@ -100,6 +118,7 @@ const STAGE_LIFE: Record<PillStage, Omit<LiveStatus, 'key' | 'glyph'>> = {
   confirmed: { tone: 'good', act: 'draw', progress: 0.25 },
   preparing: { tone: 'news', act: 'steam', progress: 0.5 },
   onTheWay: { tone: 'news', act: 'ride', progress: 0.78 },
+  ready: { tone: 'good', act: 'pop', progress: 1 },
   delivered: { tone: 'good', act: 'pop', progress: 1 },
   notDelivered: { tone: 'bad', act: 'shake' },
   paid: { tone: 'good', act: 'pop' },
@@ -132,13 +151,19 @@ function orderRow(input: DockRowInputs, besidePlace: boolean): DockRowView {
   const total = besidePlace ? null : input.total
   const payNext = !toPay && !besidePlace && input.total > 0 && stage === 'delivered'
   const title = `${input.stageLabel ?? ''}${input.minutes ? ` · ${t('dockAboutMinutes', { n: input.minutes })}` : ''}`
+  // Ready at the counter: the customer says they are here, and the counter answers
+  const arrival = stage === 'ready' ? (input.arrival ?? 'idle') : null
   const caption = input.asking
     ? t('dockWaiterComing')
-    : stage === 'onTheWay' && input.riderName
-      ? input.riderName
-      : input.orderNumber != null
-        ? `#${input.orderNumber}`
-        : input.place || t('atTheCounter')
+    : arrival === 'sent'
+      ? t('dockArrivedSent')
+      : arrival === 'coming'
+        ? t('dockArrivedComing')
+        : stage === 'onTheWay' && input.riderName
+          ? input.riderName
+          : input.orderNumber != null
+            ? `#${input.orderNumber}`
+            : input.place || t('atTheCounter')
   return {
     // The rider coming near the door is news of its own: the icon greets it as a new status
     key: input.nearby && stage === 'onTheWay' ? `${stage}-near` : stage,
@@ -153,19 +178,22 @@ function orderRow(input: DockRowInputs, besidePlace: boolean): DockRowView {
     dot: input.asking,
     title,
     caption,
-    captionTone: input.asking ? 'amber' : BAD.includes(stage) ? 'red' : undefined,
+    captionTone:
+      input.asking || arrival === 'sent' ? 'amber' : BAD.includes(stage) ? 'red' : arrival ? 'green' : undefined,
     total: total && total > 0 ? total : null,
     action: toPay
       ? { key: 'payOrder', label: input.payNowLabel, filled: true }
-      : callRider
-        ? { key: 'callRider', label: t('dockCallRider'), filled: true }
-        : payNext
-          ? { key: 'pay', label: t('dockPay'), filled: true }
-          : {
-              key: 'open',
-              label: t(input.inStay ? 'ninjaRoomOpen' : input.atTable ? 'ninjaTableOpen' : 'ninjaBillOpen'),
-              filled: false,
-            },
+      : arrival === 'idle'
+        ? { key: 'arrived', label: t('dockImHere'), filled: true }
+        : callRider
+          ? { key: 'callRider', label: t('dockCallRider'), filled: true }
+          : payNext
+            ? { key: 'pay', label: t('dockPay'), filled: true }
+            : {
+                key: 'open',
+                label: t(input.inStay ? 'ninjaRoomOpen' : input.atTable ? 'ninjaTableOpen' : 'ninjaBillOpen'),
+                filled: false,
+              },
   }
 }
 

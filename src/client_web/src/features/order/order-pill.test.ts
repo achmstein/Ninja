@@ -34,6 +34,19 @@ describe('stageOf', () => {
     expect(stageOf({ status: 'Confirmed', paidAt: iso(90_000) })).toBe('paid')
   })
 
+  it('with a kitchen screen, follows an order collected from the counter until it is ready', () => {
+    expect(stageOf({ status: 'Confirmed' }, true)).toBe('preparing')
+    expect(stageOf({ status: 'Confirmed', paidAt: iso(1) }, true)).toBe('preparing')
+    expect(stageOf({ status: 'Confirmed', paidAt: iso(1), readyAt: iso(2) }, true)).toBe('ready')
+    expect(stageOf({ status: 'Confirmed', readyAt: iso(2) }, true)).toBe('ready')
+  })
+
+  it('never says ready without a kitchen screen, nor for a table or a delivery', () => {
+    expect(stageOf({ status: 'Confirmed', readyAt: iso(2) })).toBe('confirmed')
+    expect(stageOf({ status: 'Confirmed', placeId: 4, readyAt: iso(2) }, true)).toBe('confirmed')
+    expect(stageOf({ status: 'Confirmed', delivery: { stage: 'Assigned' }, readyAt: iso(2) }, true)).toBe('preparing')
+  })
+
   it('is cancelled when turned down or when its bill was voided', () => {
     expect(stageOf({ status: 'Cancelled' })).toBe('cancelled')
     expect(stageOf({ status: 'Confirmed', voidedAt: iso(1) })).toBe('cancelled')

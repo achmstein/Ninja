@@ -134,4 +134,21 @@ describe('dockRowsOf', () => {
     expect(list[1].total).toBe(310)
     expect(list[1].action.key).toBe('pay')
   })
+
+  it("ready at the counter: I'm here, then the counter's answer", () => {
+    const ready = only({ stage: 'ready', stageLabel: 'Ready', orderNumber: 42 })
+    expect(ready.status.tone).toBe('good')
+    expect(ready.caption).toBe('#42')
+    expect(ready.captionTone).toBe('green')
+    expect(ready.action).toMatchObject({ key: 'arrived', label: 'dockImHere', filled: true })
+
+    const sent = only({ stage: 'ready', stageLabel: 'Ready', orderNumber: 42, arrival: 'sent' })
+    expect(sent.caption).toBe('dockArrivedSent')
+    expect(sent.captionTone).toBe('amber')
+    expect(sent.action.key).toBe('open')
+
+    const coming = only({ stage: 'ready', stageLabel: 'Ready', orderNumber: 42, arrival: 'coming' })
+    expect(coming.caption).toBe('dockArrivedComing')
+    expect(coming.captionTone).toBe('green')
+  })
 })

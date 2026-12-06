@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
-import { Bike, Check, ChefHat, CreditCard, House, ReceiptText, Send, X } from 'lucide-react'
+import { Bike, Check, ChefHat, CreditCard, House, ReceiptText, Send, ShoppingBag, X } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
 import { type OrderSummary } from '@ninja/api/ordering'
 import { partOf } from '@ninja/web-core/query-keys'
-import { useBrandName } from '@/lib/brand'
+import { useBrandName, useFeatures } from '@/lib/brand'
 import { useArabicStyle, useLanguage, useLocalized, usePrice } from '@/lib/i18n'
 import { island, type IslandFace } from '@/lib/island'
 import { getOrderQueryKey, getOrdersByUserOptions } from '../api/queries'
@@ -31,6 +31,7 @@ const ICONS: Record<PillStage, typeof Send> = {
   confirmed: Check,
   preparing: ChefHat,
   onTheWay: Bike,
+  ready: ShoppingBag,
   delivered: House,
   notDelivered: X,
   paid: ReceiptText,
@@ -43,6 +44,7 @@ const NOTES = {
   confirmed: PILL_WORDS.confirmedNote,
   preparing: PILL_WORDS.preparingNote,
   onTheWay: PILL_WORDS.onTheWayNote,
+  ready: PILL_WORDS.readyNote,
   delivered: PILL_WORDS.deliveredNote,
   notDelivered: PILL_WORDS.notDeliveredNote,
   paid: PILL_WORDS.paidNote,
@@ -53,7 +55,7 @@ const NOTES = {
 const ANNOUNCE_MS = 4200
 
 /** The stages worth interrupting for (turned down, or a delivery at the door); the others only change the dock quietly */
-const LOUD: PillStage[] = ['cancelled', 'onTheWay', 'delivered', 'notDelivered']
+const LOUD: PillStage[] = ['cancelled', 'onTheWay', 'ready', 'delivered', 'notDelivered']
 
 /** A stage in the island's colours: waiting on the business, done, or turned down */
 const TYPES: Record<PillStage, IslandFace['type']> = {
@@ -62,6 +64,7 @@ const TYPES: Record<PillStage, IslandFace['type']> = {
   confirmed: 'success',
   preparing: 'loading',
   onTheWay: 'loading',
+  ready: 'success',
   delivered: 'success',
   notDelivered: 'error',
   paid: 'success',
@@ -74,9 +77,9 @@ const RESUME_WITHIN_MS = 2 * 60 * 60_000
 const UNDERWAY: PillStage[] = ['sent', 'awaitingPayment', 'preparing', 'onTheWay']
 
 /** When the newest order still under way was placed (what following it starts from); null for none */
-function resumable(orders: readonly OrderSummary[]): number | null {
+function resumable(orders: readonly OrderSummary[], kitchen: boolean): number | null {
   const newest = [...orders]
-    .filter((o) => UNDERWAY.includes(stageOf(o)))
+    .filter((o) => UNDERWAY.includes(stageOf(o, kitchen)) || stageOf(o, kitchen) === 'ready')
     .map((o) => Date.parse(o.date ?? ''))
     .filter((t) => !Number.isNaN(t))
     .sort((a, b) => b - a)[0]
@@ -101,6 +104,8 @@ export function OrderPill() {
   const businessName = useBrandName()
   const price = usePrice()
   const navigate = useNavigate()
+  // With a kitchen screen, an order collected from the counter is followed until it is ready
+  const kitchen = useFeatures().kds
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const [now, setNow] = useState(() => Date.now())
 
@@ -116,7 +121,7 @@ export function OrderPill() {
     enabled: resume,
     staleTime: Infinity,
   })
-  const underway = resume ? resumable(recentQuery.data?.items ?? []) : null
+  const underway = resume ? resumable(recentQuery.data?.items ?? [], kitchen) : null
   const follow = useOrderPill((s) => s.follow)
   useEffect(() => {
     if (underway != null) follow(underway)
@@ -137,7 +142,7 @@ export function OrderPill() {
     refetchInterval: following ? 8_000 : false,
   })
   const order = following ? pickOrder(ordersQuery.data?.items ?? [], placedAt) : null
-  const stage: PillStage = order ? stageOf(order) : 'sent'
+  const stage: PillStage = order ? stageOf(order, kitchen) : 'sent'
   const orderNumber = order?.orderNumber != null ? Number(order.orderNumber) : null
 
   // When each stage was first seen (the fetch that brought it), which is what its linger counts from
@@ -150,6 +155,7 @@ export function OrderPill() {
     stageSince: since.at,
     dismissed: dismissed || placedAt == null,
     now,
+    kitchen,
   }
   const visible = following && pillVisible(visibility) && !pathname.startsWith('/pay')
 

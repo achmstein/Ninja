@@ -18,6 +18,7 @@ import {
   TableView,
   placeKindOf,
   stayTakesControllerRequests,
+  useOrderArrival,
   useServiceRequests,
   useActiveStay,
 } from '@/features/places/public'
@@ -81,6 +82,8 @@ export function DockBill({ live, trayEmpty, className }: { live: LiveBills; tray
   const asking =
     (preview.on && preview.waiter) ||
     ((table != null || stay != null) && ASKED.some((type) => requests.stateOf(type).phase !== 'idle'))
+  // Ready at the counter: "I'm here" tells the counter
+  const arrival = useOrderArrival(order.stage === 'ready' ? (order.orderNumber ?? null) : null)
   const shown = useDockRowShown(live)
   // The room's clock ticks in the row
   const now = useSecondTick(stay?.startedAt != null)
@@ -109,6 +112,7 @@ export function DockBill({ live, trayEmpty, className }: { live: LiveBills; tray
     progress: order.progress ?? null,
     nearby: !!order.nearby,
     asking,
+    arrival: arrival.state.phase === 'onTheWay' ? 'coming' : arrival.state.phase === 'idle' ? 'idle' : 'sent',
     place,
     placeKind,
     inStay: stay != null,
@@ -138,6 +142,9 @@ export function DockBill({ live, trayEmpty, className }: { live: LiveBills; tray
         return
       case 'callWaiter':
         void requests.send(SERVICE_REQUEST.callWaiter)
+        return
+      case 'arrived':
+        void arrival.send()
         return
       default:
         setOpen(true)

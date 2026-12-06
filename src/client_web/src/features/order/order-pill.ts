@@ -5,9 +5,10 @@ import { createJSONStorage, persist } from 'zustand/middleware'
  * The order being followed: after Place order, the order that was just sent
  * shows on the dock beside the bill (sent, then confirmed by the till, or
  * turned down) until it is done with. The customer app says only what the
- * till has said: that it has the order, and that it confirmed it. Whether
- * the kitchen has finished it is not the customer's to be told, since not
- * every business has a kitchen screen to say so. A delivery is followed to
+ * till has said: that it has the order, and that it confirmed it. Where the
+ * business has a kitchen screen, an order collected from the counter is
+ * followed until the kitchen marks it ready, and then says to come for it;
+ * without one nobody says it is ready, so it is not followed that far. A delivery is followed to
  * the door: being made, on its way with its rider, delivered, since the
  * rider says each one. This file is the pure logic
  * (which order, what it says, when it goes) and the little store that
@@ -20,6 +21,8 @@ export type PillStage =
   | 'confirmed'
   | 'preparing'
   | 'onTheWay'
+  /** Collected from the counter, and the kitchen screen marked it ready */
+  | 'ready'
   | 'delivered'
   | 'notDelivered'
   | 'paid'
@@ -38,6 +41,10 @@ export type PillOrder = {
   paysOnline?: boolean
   /** When its payment ahead came in; none while it waits for it */
   paidOnlineAt?: string | null
+  /** The table or room it is brought to; none for an order collected from the counter or delivered */
+  placeId?: number | string | null
+  /** When the kitchen screen marked it ready */
+  readyAt?: string | null
   /** By when it must be paid ahead, while it waits */
   paymentDueBy?: string | null
 }
@@ -61,6 +68,8 @@ export const LINGER_MS: Record<PillStage, number | null> = {
   // A delivery stays on the dock while it is made and on its way, and says it arrived for a moment
   preparing: null,
   onTheWay: null,
+  // Ready at the counter: said until it is collected, as long as it is followed
+  ready: 20 * 60_000,
   delivered: 10_000,
   // The rider couldn't find the door, or nobody answered: said, and held long enough to be read
   notDelivered: 30_000,
@@ -74,8 +83,16 @@ function time(value: string | null | undefined): number | null {
   return Number.isNaN(t) ? null : t
 }
 
-/** Where an order is, as the customer would say it */
-export function stageOf(order: PillOrder): PillStage {
+/** An order the customer collects from the counter: not delivered, not brought to a table or a room */
+export function collected(order: PillOrder): boolean {
+  return !order.delivery && order.placeId == null
+}
+
+/**
+ * Where an order is, as the customer would say it. `kitchen`: the business has a kitchen screen, so an order
+ * collected from the counter is being made until the kitchen marks it ready, paid or not
+ */
+export function stageOf(order: PillOrder, kitchen = false): PillStage {
   const status = order.status?.toLowerCase()
   if (status === 'cancelled' || order.voidedAt) return 'cancelled'
   if (status === 'awaitingpayment') return 'awaitingPayment'
@@ -86,6 +103,9 @@ export function stageOf(order: PillOrder): PillStage {
     if (stage === 'Failed' || stage === 'Returned') return 'notDelivered'
     if (stage === 'OnTheWay') return 'onTheWay'
     return 'preparing'
+  }
+  if (kitchen && collected(order) && (status === 'confirmed' || order.paidAt)) {
+    return order.readyAt ? 'ready' : 'preparing'
   }
   if (order.paidAt) return 'paid'
   if (status === 'confirmed') return 'confirmed'
@@ -120,14 +140,16 @@ export type PillVisibility = {
   stageSince: number
   dismissed: boolean
   now: number
+  /** The business has a kitchen screen (stageOf) */
+  kitchen?: boolean
 }
 
 /** Whether the pill is still worth showing */
-export function pillVisible({ placedAt, order, stageSince, dismissed, now }: PillVisibility): boolean {
+export function pillVisible({ placedAt, order, stageSince, dismissed, now, kitchen }: PillVisibility): boolean {
   if (dismissed) return false
   if (now - placedAt > followFor(order)) return false
   if (!order) return now - placedAt < NOT_FOUND_AFTER_MS
-  const linger = LINGER_MS[stageOf(order)]
+  const linger = LINGER_MS[stageOf(order, kitchen)]
   return linger == null || now - stageSince < linger
 }
 
@@ -141,7 +163,7 @@ export function nextCheck(v: PillVisibility): number | null {
   const times = [v.placedAt + followFor(v.order)]
   if (!v.order) times.push(v.placedAt + NOT_FOUND_AFTER_MS)
   else {
-    const linger = LINGER_MS[stageOf(v.order)]
+    const linger = LINGER_MS[stageOf(v.order, v.kitchen)]
     if (linger != null) times.push(v.stageSince + linger)
   }
   const next = Math.min(...times.filter((t) => t > v.now))
@@ -149,12 +171,16 @@ export function nextCheck(v: PillVisibility): number | null {
 }
 
 /** Icon for a stage, by lucide name, resolved by the component */
-export const STAGE_ICON: Record<PillStage, 'card' | 'send' | 'check' | 'chef' | 'bike' | 'home' | 'receipt' | 'x'> = {
+export const STAGE_ICON: Record<
+  PillStage,
+  'card' | 'send' | 'check' | 'chef' | 'bike' | 'bag' | 'home' | 'receipt' | 'x'
+> = {
   awaitingPayment: 'card',
   sent: 'send',
   confirmed: 'check',
   preparing: 'chef',
   onTheWay: 'bike',
+  ready: 'bag',
   delivered: 'home',
   notDelivered: 'x',
   paid: 'receipt',
@@ -170,6 +196,7 @@ export const STAGE_LABEL: Record<PillStage, Words> = {
   confirmed: { en: 'Confirmed', ar: 'اتأكد', arStandard: 'تم التأكيد' },
   preparing: { en: 'Being made', ar: 'بيتجهز', arStandard: 'قيد التحضير' },
   onTheWay: { en: 'On its way', ar: 'في الطريق', arStandard: 'في الطريق' },
+  ready: { en: 'Ready, come and get it', ar: 'جاهز، استلمه', arStandard: 'جاهز للاستلام' },
   delivered: { en: 'Delivered', ar: 'وصل', arStandard: 'تم التوصيل' },
   notDelivered: { en: "Couldn't be delivered", ar: 'موصلش', arStandard: 'تعذّر التوصيل' },
   paid: { en: 'Paid', ar: 'اتدفع', arStandard: 'مدفوع' },
@@ -241,6 +268,17 @@ export const PILL_WORDS = {
     ar: '{rider} في الطريق ليك. ادفع له عند الباب.',
     arStandard: '{rider} في الطريق إليك. ادفع له عند الباب.',
   },
+  /** Collected from the counter: made in the kitchen, and then ready there */
+  preparingCollectNote: {
+    en: 'Confirmed. {name} is making it; we will tell you when it is ready.',
+    ar: 'اتأكد و{name} بيجهزه، هنقولك أول ما يجهز.',
+    arStandard: 'تم التأكيد ويُحضّره {name}، وسنخبرك فور جاهزيته.',
+  },
+  readyNote: {
+    en: 'Ready at the counter. Tap "I\'m here" when you get there.',
+    ar: 'جاهز عند الكاشير. دوس "أنا هنا" لما توصل.',
+    arStandard: 'جاهز عند الكاشير. اضغط "أنا هنا" عند وصولك.',
+  },
   deliveredNote: { en: 'Delivered. Enjoy!', ar: 'وصل. بالهنا والشفا!', arStandard: 'تم التوصيل. بالهناء والشفاء!' },
   notDeliveredNote: {
     en: "The rider couldn't deliver it. {name} will be in touch.",
@@ -264,6 +302,7 @@ export function noteFor(
   // Paid ahead online: nothing to pay at the door, and money that goes back if it is not made
   const paid = order?.paysOnline === true && !!order.paidOnlineAt
   if (stage === 'notDelivered') return { words: PILL_WORDS.notDeliveredNote, rider: null }
+  if (stage === 'preparing' && order && collected(order)) return { words: PILL_WORDS.preparingCollectNote, rider: null }
   if (order?.paysOnline && stage === 'cancelled')
     return { words: paid ? PILL_WORDS.paidCancelledNote : PILL_WORDS.unpaidCancelledNote, rider: null }
   if (paid && stage === 'sent') return { words: PILL_WORDS.paidSentNote, rider: null }
