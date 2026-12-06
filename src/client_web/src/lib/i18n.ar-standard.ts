@@ -283,6 +283,8 @@ export const arStandard: Record<string, string | Record<string, string>> = {
   dockSeeHold: 'حجزك',
   dockSomeonePaying: 'أحدهم يدفع إلكترونيًا…',
   dockNamePaying: '{name} يدفع إلكترونيًا…',
+  dockEarned: '+{n} نقطة · رصيدك {total}',
+  dockNewsEarned: 'حصلت على {n} نقطة ⭐',
   dockOrderHere: 'اطلب وسيصلك هنا',
   dockNow: 'الآن',
   payAllLeft: 'كل المتبقي',

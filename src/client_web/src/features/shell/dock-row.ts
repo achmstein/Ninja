@@ -71,6 +71,7 @@ type DockWord =
   | 'dockHoldEnding'
   | 'dockSeeHold'
   | 'dockSomeonePaying'
+  | 'dockEarned'
   | 'dockNamePaying'
   | 'atTheCounter'
 
@@ -93,6 +94,8 @@ export type DockRowInputs = {
   arrival?: 'idle' | 'sent' | 'coming'
   /** A place held for the customer, not yet sat at: its name, its kind, the time left on it (m:ss) */
   hold?: { place: string; placeKind: number; left: string | null; ending: boolean } | null
+  /** The points the paid order earned, and the balance now */
+  earned?: { points: number; balance: number } | null
   /** Someone else on the bill paying their share online right now: their name when they gave one */
   payingNow?: { name: string | null } | null
   /** "I've arrived" at the held place: not said, said, or picked up */
@@ -169,15 +172,17 @@ function orderRow(input: DockRowInputs, besidePlace: boolean): DockRowView {
   const arrival = stage === 'ready' ? (input.arrival ?? 'idle') : null
   const caption = input.asking
     ? t('dockWaiterComing')
-    : arrival === 'sent'
-      ? t('dockArrivedSent')
-      : arrival === 'coming'
-        ? t('dockArrivedComing')
-        : stage === 'onTheWay' && input.riderName
-          ? input.riderName
-          : input.orderNumber != null
-            ? `#${input.orderNumber}`
-            : input.place || t('atTheCounter')
+    : stage === 'paid' && input.earned
+      ? t('dockEarned', { n: input.earned.points, total: input.earned.balance })
+      : arrival === 'sent'
+        ? t('dockArrivedSent')
+        : arrival === 'coming'
+          ? t('dockArrivedComing')
+          : stage === 'onTheWay' && input.riderName
+            ? input.riderName
+            : input.orderNumber != null
+              ? `#${input.orderNumber}`
+              : input.place || t('atTheCounter')
   return {
     // The rider coming near the door is news of its own: the icon greets it as a new status
     key: input.nearby && stage === 'onTheWay' ? `${stage}-near` : stage,
@@ -193,7 +198,13 @@ function orderRow(input: DockRowInputs, besidePlace: boolean): DockRowView {
     title,
     caption,
     captionTone:
-      input.asking || arrival === 'sent' ? 'amber' : BAD.includes(stage) ? 'red' : arrival ? 'green' : undefined,
+      input.asking || arrival === 'sent'
+        ? 'amber'
+        : BAD.includes(stage)
+          ? 'red'
+          : arrival || (stage === 'paid' && input.earned)
+            ? 'green'
+            : undefined,
     total: total && total > 0 ? total : null,
     action: toPay
       ? { key: 'payOrder', label: input.payNowLabel, filled: true }

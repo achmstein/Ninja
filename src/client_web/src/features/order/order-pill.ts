@@ -73,7 +73,8 @@ export const LINGER_MS: Record<PillStage, number | null> = {
   delivered: 10_000,
   // The rider couldn't find the door, or nobody answered: said, and held long enough to be read
   notDelivered: 30_000,
-  paid: 4_000,
+  // Paid: long enough for the points it earned to be read
+  paid: 8_000,
   cancelled: 8_000,
 }
 

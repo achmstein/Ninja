@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { DOCK_H } from '@/components/ninja/shell/chrome'
 import { hasLiveBill, OpenBills, type LiveBills } from '@/features/bills/public'
+import { useOrderPoints } from '@/features/loyalty/public'
 import { trayOpensAfterDrag, payOrderLink, useDockOrder, PILL_WORDS, STAGE_LABEL, words } from '@/features/order/public'
 import { useSomeonePaying } from '@/features/pay/public'
 import {
@@ -94,6 +95,9 @@ export function DockBill({ live, trayEmpty, className }: { live: LiveBills; tray
     ((table != null || stay != null) && ASKED.some((type) => requests.stateOf(type).phase !== 'idle'))
   // Ready at the counter: "I'm here" tells the counter
   const arrival = useOrderArrival(order.stage === 'ready' ? (order.orderNumber ?? null) : null)
+  // Paid: the points the order earned, said as news once and kept on the row
+  const earned = useOrderPoints(order.stage === 'paid' ? (order.orderNumber ?? null) : null)
+  useEarnedNews(order.orderNumber ?? null, earned?.points ?? null)
   const shown = useDockRowShown(live) || hold != null
   // The room's clock ticks in the row, and so does the time left on a hold
   const now = useSecondTick(stay?.startedAt != null || hold?.expiresAt != null)
@@ -135,6 +139,7 @@ export function DockBill({ live, trayEmpty, className }: { live: LiveBills; tray
           ending: holdLeft != null && holdLeft < HOLD_ENDING_S,
         }
       : null,
+    earned,
     payingNow: payingNow.paying ? { name: payingNow.name } : null,
     holdArrival: holdArrived === 'onTheWay' ? 'coming' : holdArrived === 'idle' ? 'idle' : 'sent',
     place,
@@ -330,4 +335,16 @@ function useComingNews(coming: { id: number; by: string | null } | null) {
     last.current = id
     say(by ? t('dockNewsComingBy', { name: by }) : t('dockNewsComing'))
   }, [id, by, say, t])
+}
+
+/** Points earned by a paid order: said once for the order, as they are known */
+function useEarnedNews(orderNumber: number | null, points: number | null) {
+  const t = useT()
+  const say = useDockNews((s) => s.say)
+  const told = useRef<number | null>(null)
+  useEffect(() => {
+    if (orderNumber == null || points == null || told.current === orderNumber) return
+    told.current = orderNumber
+    say(t('dockNewsEarned', { n: points }))
+  }, [orderNumber, points, say, t])
 }

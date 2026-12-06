@@ -184,4 +184,11 @@ describe('dockRowsOf', () => {
     const unnamed = only({ total: 300, payingNow: { name: null } })
     expect(unnamed.caption).toBe('dockSomeonePaying')
   })
+
+  it('a paid order says the points it earned and the balance, in green', () => {
+    const row = only({ stage: 'paid', stageLabel: 'Paid', orderNumber: 9, earned: { points: 25, balance: 340 } })
+    expect(row.caption).toBe('dockEarned(25,340)')
+    expect(row.captionTone).toBe('green')
+    expect(only({ stage: 'paid', stageLabel: 'Paid', orderNumber: 9 }).caption).toBe('#9')
+  })
 })
