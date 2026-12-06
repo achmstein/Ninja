@@ -83,7 +83,7 @@ if (missingAr.length > 0) {
 const output = `// Auto-generated from admin_web/i18n/app_{en,ar}.arb by
 // scripts/generate-i18n.mjs — do not edit by hand; run \`npm run generate:i18n\`.
 
-export type PluralForms = Record<string, string>
+type PluralForms = Record<string, string>
 
 export type Message =
   | { en: string; ar: string }
