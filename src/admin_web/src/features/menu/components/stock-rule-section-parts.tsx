@@ -17,6 +17,7 @@ import {
   formatQuantity,
   choiceDeltas,
   standardBreakdown,
+  standardUncosted,
   standardChoiceNames,
   standardCost,
   fromApi,
@@ -121,12 +122,12 @@ export function CostAndMargin({ item }: { item: CatalogItemDto }) {
   const margin = price - standard
   const foodCost = price > 0 ? Math.round((standard / price) * 100) : null
   const over = foodCost !== null && foodCost > FOOD_COST_TARGET
-  const incomplete = cost.uncosted.length > 0
+  // Only what the standard sale takes: an ingredient just an extra uses cannot make this figure low
+  const missing = standardUncosted(cost, item)
+  const incomplete = missing.length > 0
   // The ingredients priced at nothing, by name, so the owner knows what to receive
   const uncostedNames = Array.from(
-    new Set(
-      cost.uncosted.map((id) => localized(cost.lines.find((l) => toNumber(l.stockItemId) === toNumber(id))?.name))
-    )
+    new Set(missing.map((id) => localized(cost.lines.find((l) => toNumber(l.stockItemId) === toNumber(id))?.name)))
   ).filter(Boolean)
   const choices = standardChoiceNames(item, localized)
   const breakdown = standardBreakdown(cost, item)
@@ -148,10 +149,7 @@ export function CostAndMargin({ item }: { item: CatalogItemDto }) {
           <dd className='text-lg font-semibold tabular-nums'>
             {formatEgp(standard)}
             {incomplete && (
-              <span
-                className='text-warning ms-0.5 text-sm'
-                title={t('costIncomplete', { count: cost.uncosted.length })}
-              >
+              <span className='text-warning ms-0.5 text-sm' title={t('costIncomplete', { count: missing.length })}>
                 +
               </span>
             )}
@@ -208,7 +206,7 @@ export function CostAndMargin({ item }: { item: CatalogItemDto }) {
       {incomplete && (
         <div className='text-warning flex items-start gap-1.5 border-t px-3 py-1.5 text-xs'>
           <AlertTriangle className='mt-0.5 size-3 shrink-0' aria-hidden />
-          <span className='min-w-0 flex-1'>{t('costIncompleteHint', { count: cost.uncosted.length })}</span>
+          <span className='min-w-0 flex-1'>{t('costIncompleteHint', { count: missing.length })}</span>
           {uncostedNames.length > 0 && (
             // The names behind an icon: the drawer is crowded enough
             <Popover>

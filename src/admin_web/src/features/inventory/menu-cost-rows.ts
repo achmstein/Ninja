@@ -2,7 +2,7 @@ import { type CatalogItemDto } from '@ninja/api/catalog'
 import { type RecipeCostView } from '@ninja/api/inventory'
 import { toNumber } from '@/lib/money'
 import { primaryText } from '@/components/localized-input'
-import { standardCost } from './recipe-cost'
+import { standardCost, standardUncosted } from './recipe-cost'
 
 /** Food cost above this share of the price is flagged unless the page says otherwise */
 export const DEFAULT_FOOD_COST_TARGET = 35
@@ -40,8 +40,9 @@ export function toMenuCostRows(costs: RecipeCostView[], items: CatalogItemDto[],
     // What the standard choice costs: base lines plus what the defaults trigger
     const cost = standardCost(c, item)
     const foodCost = price > 0 ? Math.round((cost / price) * 100) : null
-    const uncosted = c.uncosted.length
-    const uncostedNames = c.uncosted.flatMap((id) => {
+    const missing = standardUncosted(c, item)
+    const uncosted = missing.length
+    const uncostedNames = missing.flatMap((id) => {
       const line = c.lines.find((l) => toNumber(l.stockItemId) === toNumber(id))
       return line ? [line.name] : []
     })

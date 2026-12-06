@@ -71,6 +71,17 @@ export function standardBreakdown(cost: RecipeCostView, item: CatalogItemDto): C
   return lines
 }
 
+/**
+ * The ingredients the standard sale takes that have never been received, so are priced at nothing. An
+ * ingredient only an option uses (an extra shot, whipped cream) is left out: the standard sale does not
+ * take it, so it cannot make that figure low
+ */
+export function standardUncosted(cost: RecipeCostView, item: CatalogItemDto): string[] {
+  return standardBreakdown(cost, item)
+    .filter((line) => line.uncosted)
+    .map((line) => line.stockItemId)
+}
+
 type ChoiceDelta = {
   id: string
   name: LocalizedText | undefined

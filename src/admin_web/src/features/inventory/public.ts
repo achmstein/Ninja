@@ -2,7 +2,7 @@
 export { domainMessage, formatQuantity, unitLabel } from './format'
 export { DEFAULT_FOOD_COST_TARGET } from './menu-cost-rows'
 export { stockItemsQueryOptions, stockLevelsQueryOptions } from './queries'
-export { choiceDeltas, standardBreakdown, standardChoiceNames, standardCost } from './recipe-cost'
+export { choiceDeltas, standardBreakdown, standardChoiceNames, standardCost, standardUncosted } from './recipe-cost'
 export {
   draftKey,
   draftLines,
