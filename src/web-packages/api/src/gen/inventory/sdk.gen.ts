@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { AdviseMenuData, AdviseMenuErrors, AdviseMenuResponses, CreateStockItemData, CreateStockItemErrors, CreateStockItemResponses, GetKitchenRecipeData, GetKitchenRecipeErrors, GetKitchenRecipeItemsData, GetKitchenRecipeItemsErrors, GetKitchenRecipeItemsResponses, GetKitchenRecipeResponses, GetPurchaseData, GetPurchaseErrors, GetPurchaseResponses, GetPurchasesData, GetPurchasesErrors, GetPurchasesResponses, GetRecipeCostsData, GetRecipeCostsErrors, GetRecipeCostsResponses, GetRecipeData, GetRecipeErrors, GetRecipeResponses, GetRecipesData, GetRecipesErrors, GetRecipesResponses, GetStockCountData, GetStockCountErrors, GetStockCountResponses, GetStockCountsData, GetStockCountsErrors, GetStockCountsResponses, GetStockItemCostsData, GetStockItemCostsErrors, GetStockItemCostsResponses, GetStockItemData, GetStockItemErrors, GetStockItemResponses, GetStockItemsData, GetStockItemsErrors, GetStockItemsResponses, GetStockLevelsData, GetStockLevelsErrors, GetStockLevelsResponses, GetStockMovementsData, GetStockMovementsErrors, GetStockMovementsResponses, GetTransferData, GetTransferErrors, GetTransferResponses, GetTransfersData, GetTransfersErrors, GetTransfersResponses, GetUsageReportData, GetUsageReportErrors, GetUsageReportResponses, GetVarianceReportData, GetVarianceReportErrors, GetVarianceReportResponses, PostStockAdjustmentData, PostStockAdjustmentErrors, PostStockAdjustmentResponses, PostStockCountData, PostStockCountErrors, PostStockCountResponses, ProposeRecipesData, ProposeRecipesErrors, ProposeRecipesResponses, RebuildStockLevelsData, RebuildStockLevelsErrors, RebuildStockLevelsResponses, ReceivePurchaseData, ReceivePurchaseErrors, ReceivePurchaseResponses, RemoveRecipeData, RemoveRecipeErrors, RemoveRecipeResponses, ScanReceiptData, ScanReceiptErrors, ScanReceiptResponses, SetRecipeData, SetRecipeErrors, SetRecipeResponses, SetReorderLevelData, SetReorderLevelErrors, SetReorderLevelResponses, TrackByUnitData, TrackByUnitErrors, TrackByUnitResponses, TransferStockData, TransferStockErrors, TransferStockResponses, UpdateStockItemData, UpdateStockItemErrors, UpdateStockItemResponses } from './types.gen';
+import type { AdviseMenuData, AdviseMenuErrors, AdviseMenuResponses, CreateStockItemData, CreateStockItemErrors, CreateStockItemResponses, GetKitchenRecipeData, GetKitchenRecipeErrors, GetKitchenRecipeItemsData, GetKitchenRecipeItemsErrors, GetKitchenRecipeItemsResponses, GetKitchenRecipeResponses, GetPurchaseData, GetPurchaseErrors, GetPurchaseResponses, GetPurchasesData, GetPurchasesErrors, GetPurchasesResponses, GetRecipeCostsData, GetRecipeCostsErrors, GetRecipeCostsResponses, GetRecipeData, GetRecipeErrors, GetRecipeResponses, GetRecipesData, GetRecipesErrors, GetRecipesResponses, GetStockCountData, GetStockCountErrors, GetStockCountResponses, GetStockCountsData, GetStockCountsErrors, GetStockCountsResponses, GetStockItemCostsData, GetStockItemCostsErrors, GetStockItemCostsResponses, GetStockItemData, GetStockItemErrors, GetStockItemResponses, GetStockItemsData, GetStockItemsErrors, GetStockItemsResponses, GetStockLevelsData, GetStockLevelsErrors, GetStockLevelsResponses, GetStockMovementsData, GetStockMovementsErrors, GetStockMovementsResponses, GetTransferData, GetTransferErrors, GetTransferResponses, GetTransfersData, GetTransfersErrors, GetTransfersResponses, GetUsageReportData, GetUsageReportErrors, GetUsageReportResponses, GetVarianceReportData, GetVarianceReportErrors, GetVarianceReportResponses, PostStockAdjustmentData, PostStockAdjustmentErrors, PostStockAdjustmentResponses, PostStockCountData, PostStockCountErrors, PostStockCountResponses, ProposeRecipesData, ProposeRecipesErrors, ProposeRecipesResponses, RebuildStockLevelsData, RebuildStockLevelsErrors, RebuildStockLevelsResponses, ReceivePurchaseData, ReceivePurchaseErrors, ReceivePurchaseResponses, RemoveRecipeData, RemoveRecipeErrors, RemoveRecipeResponses, ReplaceStockItemData, ReplaceStockItemErrors, ReplaceStockItemResponses, ScanReceiptData, ScanReceiptErrors, ScanReceiptResponses, SetRecipeData, SetRecipeErrors, SetRecipeResponses, SetReorderLevelData, SetReorderLevelErrors, SetReorderLevelResponses, TrackByUnitData, TrackByUnitErrors, TrackByUnitResponses, TransferStockData, TransferStockErrors, TransferStockResponses, UpdateStockItemData, UpdateStockItemErrors, UpdateStockItemResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -51,6 +51,21 @@ export const getStockItem = <ThrowOnError extends boolean = false>(options: Opti
  */
 export const updateStockItem = <ThrowOnError extends boolean = false>(options: Options<UpdateStockItemData, ThrowOnError>): RequestResult<UpdateStockItemResponses, UpdateStockItemErrors, ThrowOnError> => (options.client ?? client).put<UpdateStockItemResponses, UpdateStockItemErrors, ThrowOnError>({
     url: '/api/inventory/items/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Use another stock item instead of this one in every recipe, optionally retiring this one
+ *
+ * Each recipe line keeps its slot, amount and choices; both items must be counted in the same unit. A recipe that already takes the replacement for the same choice is left as it was and listed in skipped.
+ */
+export const replaceStockItem = <ThrowOnError extends boolean = false>(options: Options<ReplaceStockItemData, ThrowOnError>): RequestResult<ReplaceStockItemResponses, ReplaceStockItemErrors, ThrowOnError> => (options.client ?? client).post<ReplaceStockItemResponses, ReplaceStockItemErrors, ThrowOnError>({
+    responseType: 'json',
+    url: '/api/inventory/items/{id}/replace',
     ...options,
     headers: {
         'Content-Type': 'application/json',

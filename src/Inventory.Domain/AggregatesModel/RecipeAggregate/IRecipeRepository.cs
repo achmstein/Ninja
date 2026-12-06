@@ -13,4 +13,7 @@ public interface IRecipeRepository : IRepository<Recipe>
 
     /// <summary>Every recipe with a line, default or override, that uses any of these stock items.</summary>
     Task<List<Recipe>> GetUsingAsync(IEnumerable<int> stockItemIds);
+
+    /// <summary>Every recipe with any line naming this stock item, a none override's included.</summary>
+    Task<List<Recipe>> GetNamingAsync(int stockItemId);
 }

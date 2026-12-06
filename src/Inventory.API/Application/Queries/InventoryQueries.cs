@@ -70,6 +70,22 @@ public class InventoryQueries(InventoryContext context) : IInventoryQueries
         var lastCosts = await GetLastCostsAsync(branchId);
         var dailyUse = await GetDailyUseAsync(branchId, DateTime.UtcNow);
 
+        // How many menu items take each one, and which ever came in at the branch
+        var usedIn = (await context.RecipeLines.AsNoTracking()
+                .Where(l => !l.IsNone)
+                .Select(l => new { l.StockItemId, CatalogItemId = EF.Property<int>(l, "CatalogItemId") })
+                .Distinct()
+                .ToListAsync())
+            .GroupBy(x => x.StockItemId)
+            .ToDictionary(g => g.Key, g => g.Count());
+        MovementType[] stockingIn = [MovementType.Purchase, MovementType.Count, MovementType.Adjustment, MovementType.TransferIn];
+        var stocked = (await context.StockMovements.AsNoTracking()
+                .Where(m => m.BranchId == branchId && stockingIn.Contains(m.Type))
+                .Select(m => m.StockItemId)
+                .Distinct()
+                .ToListAsync())
+            .ToHashSet();
+
         var views = items.Select(s =>
         {
             levels.TryGetValue(s.Id, out var level);
@@ -84,7 +100,9 @@ public class InventoryQueries(InventoryContext context) : IInventoryQueries
                 Value: StockValue(onHand, avg),
                 LastCost: last?.UnitCost,
                 LastCostAt: last?.At,
-                DailyUse: dailyUse.TryGetValue(s.Id, out var use) ? use : null);
+                DailyUse: dailyUse.TryGetValue(s.Id, out var use) ? use : null,
+                UsedInRecipes: usedIn.GetValueOrDefault(s.Id),
+                NeverStocked: !stocked.Contains(s.Id));
         });
 
         return (lowOnly ? views.Where(v => v.IsLow) : views).ToList();

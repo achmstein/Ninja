@@ -155,4 +155,47 @@ public sealed class MenuStockScenarios
         await SetRecipeAsync(menuItem, new { stockItemId = milk, quantity = 1m });
         Assert.IsTrue(await OptionInStockAsync(caramelOption), "the recipe no longer names the choice, so nothing keeps it off");
     }
+
+    private sealed record LevelUse(int StockItemId, int UsedInRecipes, bool NeverStocked);
+    private sealed record LineUse(int StockItemId, decimal Quantity, IReadOnlyList<int> OptionIds);
+    private sealed record RecipeUse(int CatalogItemId, IReadOnlyList<LineUse> Lines);
+    private sealed record Replaced(int Recipes, int Lines, IReadOnlyList<int> Skipped, bool Retired);
+
+    [TestMethod]
+    public async Task Another_item_takes_an_old_ones_place_in_every_recipe_it_can()
+    {
+        var beans = await AnItemAsync("Beans");
+        var lavazza = await AnItemAsync("Lavazza");
+        var latte = AMenuItem();
+        var mocha = AMenuItem();
+        const int extraShot = 4242;
+
+        await ReceiveAsync(lavazza, 500);
+        await SetRecipeAsync(latte, new { stockItemId = beans, quantity = 18m, slot = 1 }, new { stockItemId = beans, quantity = 7.5m, slot = 2, optionIds = new[] { extraShot } });
+        // The mocha already takes Lavazza beside the old beans: moving it would take Lavazza twice
+        await SetRecipeAsync(mocha, new { stockItemId = beans, quantity = 18m, slot = 1 }, new { stockItemId = lavazza, quantity = 7m, slot = 2 });
+
+        var levels = await BackOffice.GetAsync<List<LevelUse>>(Url("/levels"));
+        var old = levels.Single(l => l.StockItemId == beans);
+        Assert.AreEqual(2, old.UsedInRecipes);
+        Assert.IsTrue(old.NeverStocked, "used by two recipes, never received: the warning the list shows");
+        Assert.IsFalse(levels.Single(l => l.StockItemId == lavazza).NeverStocked);
+
+        var replaced = await BackOffice.PostAsync<Replaced>(Url($"/items/{beans}/replace"), new { replacementId = lavazza, retire = true });
+        Assert.AreEqual(1, replaced.Recipes);
+        Assert.AreEqual(2, replaced.Lines);
+        CollectionAssert.AreEqual(new[] { mocha }, replaced.Skipped.ToArray());
+        Assert.IsFalse(replaced.Retired, "the mocha still takes the old beans, so they stay");
+
+        var moved = await BackOffice.GetAsync<RecipeUse>(Url($"/recipes/{latte}"));
+        Assert.IsTrue(moved.Lines.All(l => l.StockItemId == lavazza));
+        Assert.AreEqual(7.5m, moved.Lines.Single(l => l.OptionIds.Count == 1).Quantity, "the extra shot keeps its amount and its choice");
+        var untouched = await BackOffice.GetAsync<RecipeUse>(Url($"/recipes/{mocha}"));
+        Assert.IsTrue(untouched.Lines.Any(l => l.StockItemId == beans));
+
+        // Counted in another unit: the amounts would not mean the same, so it is refused
+        var grams = (await BackOffice.PostAsync<CreatedView>(Url("/items"), new { name = new { en = $"Sugar {Guid.NewGuid():N}"[..12], ar = "سكر" }, unit = "g", autoSoldOut = false })).Id;
+        var (status, _) = await BackOffice.RefusedAsync(HttpMethod.Post, Url($"/items/{beans}/replace"), new { replacementId = grams, retire = true });
+        Assert.AreEqual(HttpStatusCode.BadRequest, status);
+    }
 }

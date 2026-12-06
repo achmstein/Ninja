@@ -45,6 +45,17 @@ public class RecipeRepository(InventoryContext context) : IRecipeRepository
 
         return await context.Recipes.Where(r => catalogItemIds.Contains(r.CatalogItemId)).ToListAsync();
     }
+
+    public async Task<List<Recipe>> GetNamingAsync(int stockItemId)
+    {
+        var catalogItemIds = await context.RecipeLines
+            .Where(l => l.StockItemId == stockItemId)
+            .Select(l => EF.Property<int>(l, "CatalogItemId"))
+            .Distinct()
+            .ToListAsync();
+
+        return await context.Recipes.Where(r => catalogItemIds.Contains(r.CatalogItemId)).ToListAsync();
+    }
 }
 
 public class PurchaseRepository(InventoryContext context) : IPurchaseRepository

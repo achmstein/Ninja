@@ -29,7 +29,11 @@ public record StockLevelView(
     decimal? LastCost = null,
     DateTime? LastCostAt = null,
     /// <summary>What the branch uses of it in a day (sold and wasted, over the last two weeks); null when none went out.</summary>
-    decimal? DailyUse = null);
+    decimal? DailyUse = null,
+    /// <summary>How many menu items' recipes take it.</summary>
+    int UsedInRecipes = 0,
+    /// <summary>Never received, counted, adjusted in or transferred in at the branch: whatever sells it only takes it below zero.</summary>
+    bool NeverStocked = false);
 
 /// <summary>One receipt of an item at the branch, for the cost history.</summary>
 public record CostHistoryView(DateTime At, int? PurchaseId, string? Supplier, decimal Quantity, decimal UnitCost);

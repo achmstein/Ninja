@@ -20,6 +20,7 @@ import {
   rebuildStockLevelsMutation,
   receivePurchaseMutation,
   removeRecipeMutation,
+  replaceStockItemMutation,
   setRecipeMutation,
   setReorderLevelMutation,
   trackByUnitMutation,
@@ -136,6 +137,18 @@ export function useInventoryActions() {
     onError: (error) => toast.error(domainMessage(error, t('failedToSaveStockItem'))),
   })
 
+  const replaceItem = useMutation({
+    ...replaceStockItemMutation(),
+    onSuccess: (result) => {
+      invalidateItems()
+      invalidateRecipes()
+      const skipped = result.skipped.length
+      if (skipped > 0) toast.warning(t('replacedSomeSkipped', { count: toNumber(result.recipes), skipped }))
+      else toast.success(t('replacedStockItem', { count: toNumber(result.recipes) }))
+    },
+    onError: (error) => toast.error(domainMessage(error, t('failedToReplaceStockItem'))),
+  })
+
   const setRecipe = useMutation({
     ...setRecipeMutation(),
     onSuccess: () => {
@@ -202,6 +215,12 @@ export function useInventoryActions() {
         path: { id },
         body,
       }),
+    /** Every recipe takes `replacementId` instead; the old item retires once nothing uses it */
+    replaceItem: (id: number, replacementId: number) =>
+      replaceItem.mutateAsync({
+        path: { id },
+        body: { replacementId, retire: true },
+      }),
     setRecipe: (catalogItemId: number, body: RecipeRequest) =>
       setRecipe.mutateAsync({
         path: { catalogItemId },
@@ -225,6 +244,7 @@ export function useInventoryActions() {
       setReorderLevel.isPending ||
       createItem.isPending ||
       updateItem.isPending ||
+      replaceItem.isPending ||
       setRecipe.isPending ||
       removeRecipe.isPending ||
       trackByUnit.isPending,

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeftRight, Boxes } from 'lucide-react'
+import { ArrowLeftRight, Boxes, TriangleAlert } from 'lucide-react'
 import { type StockLevelView } from '@ninja/api/inventory'
 import { Input } from '@ninja/ui/input'
 import { useLocalized, useT } from '@/lib/i18n'
@@ -25,6 +25,28 @@ import { useInventoryActions } from './use-inventory-actions'
  * One item of the list. Wide: a row of columns. On a phone: the name with
  * how long it lasts and its reorder level under it, what is on hand at the end.
  */
+/**
+ * A recipe takes it but nothing ever came in, or it has gone below zero: whatever sells it is
+ * taking stock that is not there (often a duplicate of an item that is received under another name).
+ */
+export function StockAlert({ level }: { level: StockLevelView }) {
+  const t = useT()
+  const used = toNumber(level.usedInRecipes ?? 0)
+  if (!level.isActive || used === 0) return null
+  const text = level.neverStocked
+    ? t('usedInRecipesNeverReceived', { count: used })
+    : toNumber(level.onHand) < 0
+      ? t('belowZeroCountOrReceive')
+      : null
+  if (!text) return null
+  return (
+    <div className='flex items-center gap-1 truncate text-xs font-medium text-amber-600 dark:text-amber-500'>
+      <TriangleAlert className='size-3.5 shrink-0' />
+      <span className='truncate'>{text}</span>
+    </div>
+  )
+}
+
 export function StockRow({ level, onOpen }: { level: StockLevelView; onOpen: (id: number) => void }) {
   const t = useT()
   const localized = useLocalized()
@@ -45,6 +67,7 @@ export function StockRow({ level, onOpen }: { level: StockLevelView; onOpen: (id
     >
       <div className='min-w-0 flex-1'>
         <div className='truncate font-medium'>{localized(level.name)}</div>
+        <StockAlert level={level} />
         {!level.isActive ? (
           <div className='text-muted-foreground text-xs'>{t('retired')}</div>
         ) : (

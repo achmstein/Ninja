@@ -196,4 +196,51 @@ public class RecipeTest
         Assert.ThrowsExactly<InventoryDomainException>(() => new RecipeLine(Milk, 0));
         Assert.ThrowsExactly<InventoryDomainException>(() => new RecipeLine(Milk, -1));
     }
+
+    private const int Lavazza = 4;
+    private const int ExtraShot = 88;
+    private const int NoMilk = 99;
+
+    [TestMethod]
+    public void Replacing_a_stock_item_moves_every_line_with_its_slot_amount_and_choices()
+    {
+        var recipe = new Recipe(Latte,
+        [
+            new RecipeLine(Beans, 18, slot: 1),
+            new RecipeLine(Beans, 7.5m, [ExtraShot], slot: 2),
+            new RecipeLine(Milk, 200, slot: 3),
+            RecipeLine.None(3, Milk, [NoMilk]),
+        ]);
+
+        Assert.AreEqual(2, recipe.ReplaceStockItem(Beans, Lavazza));
+        Assert.AreEqual(0, recipe.ReplaceStockItem(OatMilk, Lavazza), "an item the recipe does not take changes nothing");
+
+        Assert.IsFalse(recipe.Lines.Any(l => l.StockItemId == Beans));
+        var shot = recipe.Lines.Single(l => l.OptionIds.SequenceEqual([ExtraShot]));
+        Assert.AreEqual(Lavazza, shot.StockItemId);
+        Assert.AreEqual(7.5m, shot.Quantity);
+        Assert.AreEqual(18m, recipe.Explode(1).ToDictionary(x => x.StockItemId, x => x.Quantity)[Lavazza]);
+        Assert.AreEqual(25.5m, recipe.Explode(1, [ExtraShot]).Sum(x => x.StockItemId == Lavazza ? x.Quantity : 0));
+
+        // A none override keeps naming its slot's item, and still deducts nothing
+        Assert.AreEqual(2, recipe.ReplaceStockItem(Milk, OatMilk));
+        Assert.IsFalse(recipe.Explode(1, [NoMilk]).Any(x => x.StockItemId == OatMilk));
+    }
+
+    [TestMethod]
+    public void Replacing_refuses_a_recipe_that_already_takes_the_replacement_for_the_same_choice()
+    {
+        var recipe = new Recipe(Latte,
+        [
+            new RecipeLine(Beans, 18, slot: 1),
+            new RecipeLine(Lavazza, 7, slot: 2),
+        ]);
+
+        Assert.ThrowsExactly<InventoryDomainException>(() => recipe.ReplaceStockItem(Beans, Lavazza));
+        Assert.AreEqual(Beans, recipe.Lines.Single(l => l.Slot == 1).StockItemId, "the recipe is left as it was");
+    }
+
+    [TestMethod]
+    public void A_stock_item_cannot_replace_itself()
+        => Assert.ThrowsExactly<InventoryDomainException>(() => LatteRecipe().ReplaceStockItem(Milk, Milk));
 }

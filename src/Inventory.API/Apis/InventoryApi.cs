@@ -42,6 +42,11 @@ public static class InventoryApi
             .WithName("UpdateStockItem")
             .WithSummary("Edit a stock item, including retiring it");
 
+        api.MapPost("/items/{id:int}/replace", ReplaceStockItem)
+            .WithName("ReplaceStockItem")
+            .WithSummary("Use another stock item instead of this one in every recipe, optionally retiring this one")
+            .WithDescription("Each recipe line keeps its slot, amount and choices; both items must be counted in the same unit. A recipe that already takes the replacement for the same choice is left as it was and listed in skipped.");
+
         api.MapPut("/items/{id:int}/reorder-level", SetReorderLevel)
             .WithName("SetReorderLevel")
             .WithSummary("Set where the low-stock warning fires for this item at the branch (null clears it)");
@@ -220,6 +225,21 @@ public static class InventoryApi
                 id, request.Name, request.Unit, request.PackSize, request.PackName, request.AutoSoldOut, request.IsActive ?? true));
 
             return TypedResults.Ok();
+        }
+        catch (InventoryDomainException ex)
+        {
+            return TypedResults.BadRequest(ex.Message);
+        }
+    }
+
+    public static async Task<Results<Ok<ReplaceStockItemResult>, BadRequest<string>>> ReplaceStockItem(
+        int id,
+        ReplaceStockItemRequest request,
+        [FromServices] IMediator mediator)
+    {
+        try
+        {
+            return TypedResults.Ok(await mediator.Send(new ReplaceStockItemCommand(id, request.ReplacementId, request.Retire)));
         }
         catch (InventoryDomainException ex)
         {
@@ -635,6 +655,10 @@ public record CreatedResponse(int Id);
 public record StockItemRequest(LocalizedText Name, string Unit, decimal? PackSize, LocalizedText? PackName, bool AutoSoldOut, bool? IsActive = null);
 
 public record ReorderLevelRequest(decimal? ReorderLevel);
+
+/// <param name="ReplacementId">The stock item every recipe takes instead.</param>
+/// <param name="Retire">Retire this one once nothing uses it.</param>
+public record ReplaceStockItemRequest(int ReplacementId, bool Retire = true);
 
 public record AdjustmentRequest(int StockItemId, MovementType Type, decimal Quantity, string Reason, decimal? UnitCost = null);
 

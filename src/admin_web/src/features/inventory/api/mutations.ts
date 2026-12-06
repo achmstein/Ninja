@@ -9,6 +9,7 @@ export {
   rebuildStockLevelsMutation,
   receivePurchaseMutation,
   removeRecipeMutation,
+  replaceStockItemMutation,
   scanReceiptMutation,
   setRecipeMutation,
   setReorderLevelMutation,

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Archive, ArchiveRestore, ArrowLeft, MoreHorizontal, PackagePlus, Pencil } from 'lucide-react'
+import { Archive, ArchiveRestore, ArrowLeft, ArrowLeftRight, MoreHorizontal, PackagePlus, Pencil } from 'lucide-react'
 import { type StockItemView, type StockLevelView } from '@ninja/api/inventory'
 import {
   DropdownMenu,
@@ -16,10 +16,12 @@ import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { formatQuantity, packsOf, unitLabel } from '../format'
+import { StockAlert } from '../stock-parts'
 import { daysLeft } from '../stock-sort'
 import { useInventoryActions } from '../use-inventory-actions'
 import { DaysLeft } from './days-left'
 import { ReorderLevelPopover } from './reorder-level-popover'
+import { ReplaceStockItemDialog } from './replace-stock-item-dialog'
 import { StockItemDialog } from './stock-item-dialog'
 import { CostHistory, Movements, QuickFix, UsedBy } from './stock-item-panel-parts'
 
@@ -42,6 +44,7 @@ export function StockItemPanel({ level, onBack, onReceive }: StockItemPanelProps
   const { updateItem, isPending } = useInventoryActions()
   const [editOpen, setEditOpen] = useState(false)
   const [retireOpen, setRetireOpen] = useState(false)
+  const [replaceOpen, setReplaceOpen] = useState(false)
 
   const packs = packsOf(level.onHand, level.packSize)
   const stockItemId = toNumber(level.stockItemId)
@@ -121,6 +124,10 @@ export function StockItemPanel({ level, onBack, onReceive }: StockItemPanelProps
               </DropdownMenuItem>
               {level.isActive && (
                 <>
+                  <DropdownMenuItem onClick={() => setReplaceOpen(true)}>
+                    <ArrowLeftRight className='h-4 w-4' />
+                    {t('useAnotherItem')}
+                  </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem variant='destructive' onClick={() => setRetireOpen(true)}>
                     <Archive className='h-4 w-4' />
@@ -173,6 +180,7 @@ export function StockItemPanel({ level, onBack, onReceive }: StockItemPanelProps
             </span>
           </div>
         )}
+        <StockAlert level={level} />
         <UsedBy stockItemId={stockItemId} />
       </section>
 
@@ -186,6 +194,7 @@ export function StockItemPanel({ level, onBack, onReceive }: StockItemPanelProps
       </div>
 
       <StockItemDialog open={editOpen} onOpenChange={setEditOpen} item={asItem} />
+      <ReplaceStockItemDialog level={level} open={replaceOpen} onOpenChange={setReplaceOpen} />
 
       <ConfirmDialog
         open={retireOpen}

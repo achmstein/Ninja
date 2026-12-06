@@ -58,6 +58,42 @@ export const inventoryMessages = {
   print: { en: 'Print', ar: 'طباعة' },
   addLine: { en: 'Add line', ar: 'أضف سطرًا' },
   restoreItem: { en: 'Restore item', ar: 'استعادة الصنف' },
+  useAnotherItem: { en: 'Use another item instead', ar: 'استخدم صنفًا آخر بدلًا منه' },
+  useAnotherItemQuestion: { en: 'Use another item instead of {name}?', ar: 'استخدام صنف آخر بدل {name}؟' },
+  useAnotherItemDescription: {
+    en: 'Every recipe that takes it takes the one you pick instead, with the same amounts and choices. Then it is retired; its history stays.',
+    ar: 'كل وصفة تستخدمه ستستخدم الصنف الذي تختاره بنفس الكميات والاختيارات، ثم يُوقَف هذا الصنف ويبقى سجله محفوظًا.',
+  },
+  useInstead: { en: 'Use instead', ar: 'استخدمه بدلًا منه' },
+  pickItemCountedIn: { en: 'Pick an item counted in {unit}', ar: 'اختر صنفًا يُحسب بـ{unit}' },
+  noOtherItemCountedIn: { en: 'No other item is counted in {unit}.', ar: 'لا يوجد صنف آخر يُحسب بـ{unit}.' },
+  replacedStockItem: {
+    plural: 'count',
+    en: { '=0': 'No recipe used it; retired', '=1': 'Changed in 1 recipe', other: 'Changed in {count} recipes' },
+    ar: {
+      zero: 'لا توجد وصفة تستخدمه؛ تم إيقافه',
+      one: 'تم التغيير في وصفة واحدة',
+      two: 'تم التغيير في وصفتين',
+      few: 'تم التغيير في {count} وصفات',
+      other: 'تم التغيير في {count} وصفة',
+    },
+  },
+  replacedSomeSkipped: {
+    en: 'Changed in {count}; {skipped} left as they were because they already take the new item. Fix those by hand.',
+    ar: 'تم التغيير في {count}، وبقي {skipped} كما هي لأنها تستخدم الصنف الجديد بالفعل. عدّلها يدويًا.',
+  },
+  failedToReplaceStockItem: { en: 'Could not change the recipes', ar: 'تعذّر تغيير الوصفات' },
+  usedInRecipesNeverReceived: {
+    plural: 'count',
+    en: { '=1': 'In 1 recipe, never received', other: 'In {count} recipes, never received' },
+    ar: {
+      one: 'في وصفة واحدة ولم يُستلم أبدًا',
+      two: 'في وصفتين ولم يُستلم أبدًا',
+      few: 'في {count} وصفات ولم يُستلم أبدًا',
+      other: 'في {count} وصفة ولم يُستلم أبدًا',
+    },
+  },
+  belowZeroCountOrReceive: { en: 'Below zero: count it or receive it', ar: 'بالسالب: اجرده أو استلمه' },
   retireItem: { en: 'Retire item', ar: 'إيقاف الصنف' },
   retireItemQuestion: { en: 'Retire {name}?', ar: 'إيقاف {name}؟' },
   retireItemDescription: {

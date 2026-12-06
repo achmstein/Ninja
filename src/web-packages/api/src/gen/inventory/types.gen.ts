@@ -285,6 +285,18 @@ export type ReorderLevelRequest = {
     reorderLevel: null | number | string;
 };
 
+export type ReplaceStockItemRequest = {
+    replacementId: number | string;
+    retire?: boolean;
+};
+
+export type ReplaceStockItemResult = {
+    recipes: number | string;
+    lines: number | string;
+    skipped: Array<number | string>;
+    retired: boolean;
+};
+
 export type StockCountLineInput = {
     stockItemId: number | string;
     counted: number | string;
@@ -351,6 +363,8 @@ export type StockLevelView = {
     lastCost?: null | number | string;
     lastCostAt?: null | string;
     dailyUse?: null | number | string;
+    usedInRecipes?: number | string;
+    neverStocked?: boolean;
 };
 
 export type TrackByUnitRequest = {
@@ -583,6 +597,41 @@ export type UpdateStockItemResponses = {
      */
     200: unknown;
 };
+
+export type ReplaceStockItemData = {
+    body: ReplaceStockItemRequest;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/inventory/items/{id}/replace';
+};
+
+export type ReplaceStockItemErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type ReplaceStockItemError = ReplaceStockItemErrors[keyof ReplaceStockItemErrors];
+
+export type ReplaceStockItemResponses = {
+    /**
+     * OK
+     */
+    200: ReplaceStockItemResult;
+};
+
+export type ReplaceStockItemResponse = ReplaceStockItemResponses[keyof ReplaceStockItemResponses];
 
 export type SetReorderLevelData = {
     body: ReorderLevelRequest;

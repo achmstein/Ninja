@@ -71,6 +71,25 @@ public class Recipe : IAggregateRoot
         _lines.AddRange(list);
     }
 
+    /// <summary>
+    /// Every line that takes <paramref name="stockItemId"/> takes <paramref name="replacementId"/>
+    /// instead: same slot, amount and options (the shop switched brand or supplier). Returns how many
+    /// lines changed. Throws when the recipe already takes the replacement for one of the same choices,
+    /// which would deduct it twice: the owner merges that line by hand.
+    /// </summary>
+    public int ReplaceStockItem(int stockItemId, int replacementId)
+    {
+        if (stockItemId == replacementId)
+            throw new InventoryDomainException("A stock item cannot replace itself.");
+
+        var changed = _lines.Count(l => l.StockItemId == stockItemId);
+        if (changed == 0)
+            return 0;
+
+        SetLines(_lines.Select(l => l.StockItemId == stockItemId ? l.WithStockItem(replacementId) : l.Copy()).ToList());
+        return changed;
+    }
+
     /// <summary>Base ingredients: the defaults, what a sale takes when nothing is chosen.</summary>
     public IEnumerable<RecipeLine> BaseLines => _lines.Where(l => l.IsBase);
 

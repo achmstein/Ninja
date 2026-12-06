@@ -45,6 +45,13 @@ public class RecipeLine : Entity
         Slot = slot;
     }
 
+    /// <summary>The same line taking another stock item: same slot, amount and options.</summary>
+    public RecipeLine WithStockItem(int stockItemId)
+        => IsNone ? None(Slot, stockItemId, OptionIds) : new RecipeLine(stockItemId, Quantity, OptionIds, Slot);
+
+    /// <summary>A fresh copy, for a recipe that rebuilds its lines.</summary>
+    public RecipeLine Copy() => WithStockItem(StockItemId);
+
     /// <summary>For these options the slot deducts nothing; the stock item names the slot it belongs to.</summary>
     public static RecipeLine None(int slot, int stockItemId, IEnumerable<int> optionIds)
     {
