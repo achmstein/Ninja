@@ -190,6 +190,8 @@
   "failedToReserveRoom": "تعذّر حجز الغرفة",
   "serviceRequests": "الطلبات",
   "requestCallWaiter": "استدعاء الويتر",
+  "requestArrived": "وصل للاستلام",
+  "requestForOrder": "طلب #{orderId}",
   "requestControllerChange": "تغيير ذراع التحكم",
   "requestReceiptToPay": "طلب الفاتورة",
   "acknowledgeRequest": "تم الاستلام",

@@ -135,6 +135,8 @@ mixin PlaceRequests<T extends ConsumerStatefulWidget> on ConsumerState<T> {
         return l10n.billRequestSent;
       case ServiceRequestType.changeOption:
         return l10n.switchRequestSent;
+      case ServiceRequestType.arrived:
+        return l10n.sent;
     }
   }
 }

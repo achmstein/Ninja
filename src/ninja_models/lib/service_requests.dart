@@ -12,7 +12,10 @@ enum ServiceRequestType {
   receiptToPay(3, 'Receipt to Pay'),
 
   /// Switch the stay to another rate option; the option's code travels in optionCode
-  changeOption(6, 'Change rate');
+  changeOption(6, 'Change rate'),
+
+  /// The customer is here: for an order to collect (orderId, no place) or at the place they held
+  arrived(7, 'Arrived');
 
   final int value;
   final String label;
@@ -59,6 +62,8 @@ abstract class ServiceRequest with _$ServiceRequest {
     PlaceKind? placeKind,
     /// The rate option a changeOption request asks for
     String? optionCode,
+    /// The order an arrived request is for, collected from the counter
+    int? orderId,
     required ServiceRequestType requestType,
     required ServiceRequestStatus status,
     required DateTime createdAt,
@@ -76,6 +81,7 @@ abstract class ServiceRequest with _$ServiceRequest {
         placeName: LocalizedText.parseNullable(json['placeName']),
         placeKind: PlaceKind.fromWireName(json['placeKind'] as String?),
         optionCode: json['optionCode'] as String?,
+        orderId: json['orderId'] as int?,
         requestType: ServiceRequestType.fromValue(json['requestType'] as int),
         status: ServiceRequestStatus.fromValue(json['status'] as int),
         createdAt: DateTime.parse(json['createdAt'] as String),

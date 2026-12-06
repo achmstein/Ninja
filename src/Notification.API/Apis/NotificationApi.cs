@@ -763,6 +763,11 @@ public static class NotificationApi
         // What a place can take follows from what it is: a waiter and the
         // bill anywhere, a controller in a room, a rate change where the
         // tariff has options and a clock is running.
+        // Here for an order to collect: the counter, not a place
+        if (request.RequestType == ServiceRequestType.Arrived && request.OrderId is > 0 && request.PlaceId <= 0)
+        {
+            return await CreateArrivedForOrderAsync(context, eventBus, userId, userName, branchId, request.OrderId.Value);
+        }
         if (request.PlaceId <= 0)
         {
             return TypedResults.BadRequest("A request names the place it comes from.");
@@ -779,7 +784,7 @@ public static class NotificationApi
         var placeKind = place.Kind;
         var allowed = request.RequestType switch
         {
-            ServiceRequestType.CallWaiter or ServiceRequestType.ReceiptToPay => true,
+            ServiceRequestType.CallWaiter or ServiceRequestType.ReceiptToPay or ServiceRequestType.Arrived => true,
             ServiceRequestType.ControllerChange => place.TakesControllerRequests,
             _ => place.HasOptions && request.SessionId is not null,
         };
@@ -846,6 +851,58 @@ public static class NotificationApi
             ToResponse(serviceRequest));
     }
 
+    /// <summary>
+    /// "I'm here" for an order the kitchen made ready: the counter is told who came for which order.
+    /// One open per customer and order, as at a place.
+    /// </summary>
+    private static async Task<Results<Created<ServiceRequestResponse>, BadRequest<string>, UnauthorizedHttpResult>> CreateArrivedForOrderAsync(
+        NotificationContext context,
+        IEventBus eventBus,
+        string userId,
+        string userName,
+        int branchId,
+        int orderId)
+    {
+        var alreadyOpen = await context.ServiceRequests
+            .AnyAsync(r => r.UserId == userId
+                && r.OrderId == orderId
+                && r.RequestType == ServiceRequestType.Arrived
+                && r.Status == ServiceRequestStatus.Pending);
+        if (alreadyOpen)
+        {
+            return TypedResults.BadRequest("You already have this request waiting. The counter will see it shortly.");
+        }
+
+        var serviceRequest = new ServiceRequest
+        {
+            UserId = userId,
+            UserName = userName,
+            OrderId = orderId,
+            PlaceName = new LocalizedText(),
+            BranchId = branchId,
+            RequestType = ServiceRequestType.Arrived,
+            Status = ServiceRequestStatus.Pending,
+            CreatedAt = DateTime.UtcNow
+        };
+        context.ServiceRequests.Add(serviceRequest);
+        await context.SaveChangesAsync();
+
+        await eventBus.PublishAsync(new ServiceRequestCreatedIntegrationEvent(
+            serviceRequest.Id,
+            serviceRequest.UserName,
+            0,
+            string.Empty,
+            serviceRequest.PlaceName,
+            serviceRequest.RequestType,
+            serviceRequest.CreatedAt,
+            branchId,
+            OrderId: orderId));
+
+        return TypedResults.Created(
+            $"/api/notifications/service-requests/{serviceRequest.Id}",
+            ToResponse(serviceRequest));
+    }
+
     public static async Task<Ok<List<ServiceRequestResponse>>> GetPendingServiceRequests(
         NotificationContext context,
         HttpContext httpContext)
@@ -868,7 +925,8 @@ public static class NotificationApi
                 r.PlaceName,
                 r.OptionCode,
                 r.AcknowledgedBy,
-                r.AcknowledgedAt))
+                r.AcknowledgedAt,
+                r.OrderId))
             .ToListAsync();
 
         return TypedResults.Ok(requests);
@@ -896,7 +954,8 @@ public static class NotificationApi
         r.PlaceName,
         r.OptionCode,
         r.AcknowledgedBy,
-        r.AcknowledgedAt);
+        r.AcknowledgedAt,
+        r.OrderId);
 
     /// <summary>
     /// Tells the customer (and every till) that a request of theirs moved:
@@ -1091,7 +1150,8 @@ public record CreateServiceRequestDto(
     [property: Description("The type of request")] ServiceRequestType RequestType,
     [property: Description("The Spaces place the request comes from, by its id alone: what it is called and what kind it is are read from Spaces' places")] int PlaceId,
     [property: Description("The stay the request comes from, when a clock runs at the place")] int? SessionId = null,
-    [property: Description("The rate option wanted, for a ChangeOption request")] string? OptionCode = null
+    [property: Description("The rate option wanted, for a ChangeOption request")] string? OptionCode = null,
+    [property: Description("The order an Arrived request is for, when the customer is at the counter for it (PlaceId 0)")] int? OrderId = null
 );
 
 public record ServiceRequestResponse(
@@ -1105,7 +1165,8 @@ public record ServiceRequestResponse(
     LocalizedText PlaceName,
     string? OptionCode = null,
     [property: Description("Who picked the request up, for the customer's 'on the way'")] string? AcknowledgedBy = null,
-    DateTime? AcknowledgedAt = null
+    DateTime? AcknowledgedAt = null,
+    [property: Description("The order an Arrived request is for, collected from the counter")] int? OrderId = null
 );
 
 public record NotificationPreferencesResponse(

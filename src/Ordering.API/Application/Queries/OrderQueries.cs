@@ -122,6 +122,7 @@ public class OrderQueries(OrderingContext context) : IOrderQueries
             {
                 OrderNumber = o.Id,
                 Date = o.OrderDate,
+                ReadyAt = o.ReadyAt,
                 Status = o.OrderStatus.ToString(),
                 Total = (double)OrderTotals.Of(o),
                 PointsToRedeem = o.PointsToRedeem,
@@ -250,6 +251,7 @@ public class OrderQueries(OrderingContext context) : IOrderQueries
             {
                 OrderNumber = o.Id,
                 Date = o.OrderDate,
+                ReadyAt = o.ReadyAt,
                 Status = o.OrderStatus.ToString(),
                 Total = (double)OrderTotals.Of(o),
                 PointsToRedeem = o.PointsToRedeem,
@@ -356,6 +358,7 @@ public class OrderQueries(OrderingContext context) : IOrderQueries
             {
                 OrderNumber = o.Id,
                 Date = o.OrderDate,
+                ReadyAt = o.ReadyAt,
                 Status = o.OrderStatus.ToString(),
                 Total = (double)OrderTotals.Of(o),
                 PointsToRedeem = o.PointsToRedeem,
@@ -475,6 +478,7 @@ public class OrderQueries(OrderingContext context) : IOrderQueries
             {
                 OrderNumber = o.Id,
                 Date = o.OrderDate,
+                ReadyAt = o.ReadyAt,
                 Status = o.OrderStatus.ToString(),
                 Total = (double)OrderTotals.Of(o),
                 PointsToRedeem = o.PointsToRedeem,

@@ -30,6 +30,7 @@ public class ServiceRequestCreatedIntegrationEventHandler(
             placeId = @event.PlaceId,
             placeKind = @event.PlaceKind,
             optionCode = @event.OptionCode,
+            orderId = @event.OrderId,
             branchId = @event.BranchId
         });
 
@@ -67,7 +68,8 @@ public class ServiceRequestCreatedIntegrationEventHandler(
                     { "placeId", @event.PlaceId.ToString() },
                     { "placeKind", @event.PlaceKind },
                     { "placeName", @event.PlaceName.Get(lang) },
-                    { "optionCode", @event.OptionCode ?? string.Empty }
+                    { "optionCode", @event.OptionCode ?? string.Empty },
+                    { "orderId", @event.OrderId?.ToString() ?? string.Empty }
                 });
 
             totalSuccess += result.SuccessCount;
@@ -114,6 +116,12 @@ public class ServiceRequestCreatedIntegrationEventHandler(
             ServiceRequestType.ChangeOption when @event.OptionCode == "single" => (
                 NotificationMessages.SwitchToSingleTitle.Get(lang),
                 NotificationMessages.SwitchToSingleBody(@event.PlaceName, @event.UserName).Get(lang)),
+            ServiceRequestType.Arrived when @event.OrderId is { } orderId => (
+                NotificationMessages.ArrivedTitle.Get(lang),
+                NotificationMessages.ArrivedForOrderBody(orderId, @event.UserName).Get(lang)),
+            ServiceRequestType.Arrived => (
+                NotificationMessages.ArrivedTitle.Get(lang),
+                NotificationMessages.ArrivedAtPlaceBody(@event.PlaceName, @event.UserName).Get(lang)),
             ServiceRequestType.ChangeOption => (
                 NotificationMessages.ChangeOptionTitle.Get(lang),
                 NotificationMessages.ChangeOptionBody(@event.PlaceName, @event.UserName, @event.OptionCode ?? "?").Get(lang)),

@@ -8352,6 +8352,13 @@
             ],
             "format": "date-time"
           },
+          "readyAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
           "paidAt": {
             "type": [
               "null",

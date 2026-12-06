@@ -124,7 +124,11 @@ class _RequestCard extends StatelessWidget {
     // the bill the same way a room does
     final atTable = request.placeKind != PlaceKind.room;
     final placeName = request.placeName?.localized(context) ?? '';
-    final room = placeName.isNotEmpty
+    // Here for an order to collect: the order is the headline, at the counter
+    final forOrder = request.orderId != null && request.placeId == null;
+    final room = forOrder
+        ? l10n.requestForOrder(request.orderId!)
+        : placeName.isNotEmpty
         ? placeName
         : atTable
             ? '${l10n.table} ${request.placeId ?? ''}'
@@ -135,6 +139,7 @@ class _RequestCard extends StatelessWidget {
       ServiceRequestType.controllerChange => (FIcons.gamepad2, l10n.requestControllerChange),
       ServiceRequestType.receiptToPay => (FIcons.receipt, l10n.requestReceiptToPay),
       ServiceRequestType.changeOption => (FIcons.refreshCw, l10n.requestChangeOption(request.optionCode ?? '')),
+      ServiceRequestType.arrived => (FIcons.hand, l10n.requestArrived),
     };
 
     return Container(

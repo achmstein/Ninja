@@ -59,6 +59,12 @@ public static class NotificationMessages
         new($"{placeName.Get("en")} - {userName} wants to switch to {option}",
             $"{placeName.Get("ar")} - {userName} يريد التحويل إلى {option}");
 
+    public static readonly LocalizedText ArrivedTitle = new("Customer arrived", "وصل العميل");
+    public static LocalizedText ArrivedForOrderBody(int orderId, string userName) =>
+        new($"{userName} is here for order #{orderId}", $"{userName} وصل لاستلام الطلب #{orderId}");
+    public static LocalizedText ArrivedAtPlaceBody(LocalizedText placeName, string userName) =>
+        new($"{userName} arrived for {placeName.Get("en")}", $"{userName} وصل إلى {placeName.Get("ar")}");
+
     public static readonly LocalizedText ServiceRequestTitle = new("Service Request", "طلب مساعدة");
     public static LocalizedText ServiceRequestBody(LocalizedText placeName, string userName) =>
         new($"{placeName.Get("en")} - {userName} needs assistance",
@@ -159,6 +165,13 @@ public static class NotificationMessages
         new($"{placeName.Get("en")} is now available. Book now!",
             $"{placeName.Get("ar")} فاضية دلوقتي. احجز دلوقتي!",
             $"{placeName.Get("ar")} متاحة الآن. احجز الآن!");
+
+    public static readonly CustomerText OrderReadyTitle =
+        new("Your order is ready", "طلبك جاهز", "طلبك جاهز");
+    public static CustomerText OrderReadyBody(int orderId) =>
+        new($"Order #{orderId} is ready to collect from the counter",
+            $"طلب #{orderId} جاهز، تعالى خده من الكاشير",
+            $"الطلب #{orderId} جاهز للاستلام من الكاشير");
 
     public static readonly CustomerText OrderConfirmedTitle =
         new("Order Confirmed", "الأوردر اتأكد", "تم تأكيد الطلب");

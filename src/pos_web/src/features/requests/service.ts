@@ -10,6 +10,8 @@ export const REQUEST_CONTROLLER_CHANGE = 2
 export const REQUEST_RECEIPT_TO_PAY = 3
 /** Switch the stay to another rate option; the option's code travels in optionCode */
 export const REQUEST_CHANGE_OPTION = 6
+/** The customer is here: for an order to collect (orderId, no place) or at the place they held */
+export const REQUEST_ARRIVED = 7
 
 export const REQUEST_STATUS_ACKNOWLEDGED = 2
 
@@ -22,6 +24,8 @@ export type ServiceRequest = {
   placeName?: { en?: string | null; ar?: string | null } | null
   /** The rate option a ChangeOption request asks for */
   optionCode?: string | null
+  /** The order an Arrived request is for, collected from the counter */
+  orderId?: number | null
   requestType: number
   status: number
   createdAt: string

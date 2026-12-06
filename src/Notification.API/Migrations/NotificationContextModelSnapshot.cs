@@ -230,6 +230,9 @@ namespace Ninja.Notification.API.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)");
 
+                    b.Property<int?>("OrderId")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("PlaceId")
                         .HasColumnType("integer");
 

@@ -11,4 +11,5 @@ public record ServiceRequestCreatedIntegrationEvent(
     ServiceRequestType RequestType,
     DateTime CreatedAt,
     int BranchId,
-    string? OptionCode = null) : IntegrationEvent;
+    string? OptionCode = null,
+    int? OrderId = null) : IntegrationEvent;

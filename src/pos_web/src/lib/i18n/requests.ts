@@ -5,6 +5,8 @@ export const requestsMessages = {
   requestCallWaiter: { en: 'Call waiter', ar: 'نداء الويتر' },
   requestControllerChange: { en: 'Change controller', ar: 'تغيير ذراع التحكم' },
   requestReceiptToPay: { en: 'Bring the bill', ar: 'أحضر الفاتورة' },
+  requestArrived: { en: 'Here to collect', ar: 'وصل للاستلام' },
+  requestForOrder: { en: 'Order #{orderId}', ar: 'طلب #{orderId}' },
   requestChangeOption: { en: 'Switch to {option}', ar: 'يريد التحويل إلى {option}' },
   acknowledgeRequest: { en: 'Acknowledge', ar: 'تم الاستلام' },
   failedToUpdateRequest: { en: 'Could not update the request', ar: 'تعذّر تحديث الطلب' },

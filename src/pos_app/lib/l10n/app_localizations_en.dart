@@ -352,6 +352,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get requestCallWaiter => 'Call waiter';
 
   @override
+  String get requestArrived => 'Here to collect';
+
+  @override
+  String requestForOrder(int orderId) {
+    return 'Order #$orderId';
+  }
+
+  @override
   String get requestControllerChange => 'Change controller';
 
   @override

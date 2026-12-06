@@ -680,6 +680,18 @@ abstract class AppLocalizations {
   /// **'Call waiter'**
   String get requestCallWaiter;
 
+  /// No description provided for @requestArrived.
+  ///
+  /// In en, this message translates to:
+  /// **'Here to collect'**
+  String get requestArrived;
+
+  /// No description provided for @requestForOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Order #{orderId}'**
+  String requestForOrder(int orderId);
+
   /// No description provided for @requestControllerChange.
   ///
   /// In en, this message translates to:

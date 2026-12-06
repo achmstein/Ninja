@@ -5,6 +5,8 @@ import {
   Check,
   DoorOpen,
   Gamepad2,
+  Hand,
+  ShoppingBag,
   Loader2,
   Receipt,
   User,
@@ -21,6 +23,7 @@ import {
   REQUEST_RECEIPT_TO_PAY,
   REQUEST_STATUS_ACKNOWLEDGED,
   REQUEST_CHANGE_OPTION,
+  REQUEST_ARRIVED,
 } from './service'
 import { useServiceRequests } from './use-service-requests'
 
@@ -29,12 +32,14 @@ const requestIcon: Record<number, LucideIcon> = {
   [REQUEST_CONTROLLER_CHANGE]: Gamepad2,
   [REQUEST_RECEIPT_TO_PAY]: Receipt,
   [REQUEST_CHANGE_OPTION]: RefreshCw,
+  [REQUEST_ARRIVED]: Hand,
 }
 
 const requestLabelKey: Record<number, TranslationKey> = {
   [REQUEST_CALL_WAITER]: 'requestCallWaiter',
   [REQUEST_CONTROLLER_CHANGE]: 'requestControllerChange',
   [REQUEST_RECEIPT_TO_PAY]: 'requestReceiptToPay',
+  [REQUEST_ARRIVED]: 'requestArrived',
 }
 
 /**
@@ -69,8 +74,12 @@ export function ServiceRequestsStrip() {
           // The place is what the request names; a table asks for a waiter
           // or the bill the same way a room does
           const atTable = request.placeKind !== 'Room'
-          const PlaceIcon = atTable ? Armchair : DoorOpen
-          const room = localized(request.placeName) || `${atTable ? t('table') : t('room')} ${request.placeId ?? ''}`
+          // Here for an order to collect: the order is the headline, at the counter
+          const forOrder = request.orderId != null && !request.placeId
+          const PlaceIcon = forOrder ? ShoppingBag : atTable ? Armchair : DoorOpen
+          const room = forOrder
+            ? t('requestForOrder', { orderId: request.orderId ?? '' })
+            : localized(request.placeName) || `${atTable ? t('table') : t('room')} ${request.placeId ?? ''}`
           // A rate change names the option wanted
           const requestText =
             request.requestType === REQUEST_CHANGE_OPTION

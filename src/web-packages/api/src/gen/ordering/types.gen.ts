@@ -638,6 +638,7 @@ export type OrderSummary = {
     paysOnline?: boolean;
     paymentDueBy?: null | string;
     paidOnlineAt?: null | string;
+    readyAt?: null | string;
     paidAt?: null | string;
     receiptNumber?: null | number | string;
     paidWith?: null | string;

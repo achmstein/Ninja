@@ -204,6 +204,15 @@
   "failedToReserveRoom": "Could not reserve the room",
   "serviceRequests": "Requests",
   "requestCallWaiter": "Call waiter",
+  "requestArrived": "Here to collect",
+  "requestForOrder": "Order #{orderId}",
+  "@requestForOrder": {
+    "placeholders": {
+      "orderId": {
+        "type": "int"
+      }
+    }
+  },
   "requestControllerChange": "Change controller",
   "requestReceiptToPay": "Bring the bill",
   "acknowledgeRequest": "Acknowledge",

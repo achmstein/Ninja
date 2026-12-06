@@ -367,6 +367,8 @@ public record OrderSummary
     public DateTime? PaymentDueBy { get; init; }
     /// <summary>When the customer's online payment for it came in.</summary>
     public DateTime? PaidOnlineAt { get; init; }
+    /// <summary>When the kitchen screen marked it ready; null while being made, and always for a business without one.</summary>
+    public DateTime? ReadyAt { get; init; }
     /// <summary>When the till settled the bill this order was on; null while unpaid.</summary>
     public DateTime? PaidAt { get; init; }
     /// <summary>The receipt that covered it — the number the tab and the till show.</summary>

@@ -360,6 +360,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get requestCallWaiter => 'استدعاء الويتر';
 
   @override
+  String get requestArrived => 'وصل للاستلام';
+
+  @override
+  String requestForOrder(int orderId) {
+    return 'طلب #$orderId';
+  }
+
+  @override
   String get requestControllerChange => 'تغيير ذراع التحكم';
 
   @override

@@ -64,7 +64,8 @@ public sealed class DeliveryNoticeTests
         _fcm.ReceivedCalls().Count(c => c.GetMethodInfo().Name == nameof(IFcmService.SendNotificationAsync) && (string)c.GetArguments()[0]! == token);
 
     private OrderReadyChangedIntegrationEventHandler ReadyHandler() =>
-        new(_context, _fcm, _hub, NullLogger<OrderReadyChangedIntegrationEventHandler>.Instance);
+        new(_context, _fcm, _hub, new TenantArabic(new ConfigurationBuilder().Build()),
+            NullLogger<OrderReadyChangedIntegrationEventHandler>.Instance);
 
     [TestMethod]
     public async Task The_kitchen_marking_a_delivery_ready_rings_the_rider_waiting_for_it()
@@ -74,7 +75,48 @@ public sealed class DeliveryNoticeTests
         Assert.AreEqual(1, PushesTo("phone-r1"));
         Assert.HasCount(1, _sent["user:rider-1"], "their list moves");
         Assert.HasCount(1, _sent["admin"], "the kitchen screens are nudged as before");
-        Assert.AreEqual(0, PushesTo("phone-c1"), "the customer is never told about the kitchen");
+        Assert.AreEqual(0, PushesTo("phone-c1"), "a delivery's customer hears from the rider, not the kitchen");
+    }
+
+    [TestMethod]
+    public async Task An_order_to_collect_made_ready_tells_its_customer_to_come_for_it()
+    {
+        await ReadyHandler().Handle(new OrderReadyChangedIntegrationEvent(42, 1, true, CollectorIdentityGuid: "customer-1"));
+
+        Assert.AreEqual(1, PushesTo("phone-c1"));
+        await _fcm.Received().SendNotificationAsync("phone-c1", Arg.Any<string>(), Arg.Any<string>(),
+            Arg.Is<Dictionary<string, string>>(d => d["type"] == "order_ready"));
+        Assert.HasCount(1, _sent["user:customer-1"], "their page moves the order on");
+    }
+
+    [TestMethod]
+    public async Task An_order_to_collect_brought_back_moves_the_page_and_rings_nobody()
+    {
+        await ReadyHandler().Handle(new OrderReadyChangedIntegrationEvent(42, 1, false, CollectorIdentityGuid: "customer-1"));
+
+        Assert.AreEqual(0, PushesTo("phone-c1"));
+        Assert.HasCount(1, _sent["user:customer-1"]);
+    }
+
+    [TestMethod]
+    public async Task A_customer_who_turned_order_updates_off_is_not_rung()
+    {
+        _context.Preferences.Add(new NotificationPreferences { UserId = "customer-1", OrderStatusUpdates = false });
+        await _context.SaveChangesAsync();
+
+        await ReadyHandler().Handle(new OrderReadyChangedIntegrationEvent(42, 1, true, CollectorIdentityGuid: "customer-1"));
+
+        Assert.AreEqual(0, PushesTo("phone-c1"));
+        Assert.HasCount(1, _sent["user:customer-1"], "the page still moves");
+    }
+
+    [TestMethod]
+    public async Task A_guest_collecting_is_told_on_their_page()
+    {
+        await ReadyHandler().Handle(new OrderReadyChangedIntegrationEvent(42, 1, true, CollectorGuestId: "device-9"));
+
+        Assert.HasCount(1, _sent["guest:device-9"]);
+        Assert.AreEqual(0, PushesTo("phone-c1"));
     }
 
     [TestMethod]
