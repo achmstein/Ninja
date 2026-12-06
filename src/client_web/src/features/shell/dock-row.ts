@@ -40,7 +40,7 @@ export type DockRowView = {
   action: DockRowAction
 }
 
-type DockActionKey = 'payOrder' | 'pay' | 'callRider' | 'callWaiter' | 'arrived' | 'open'
+type DockActionKey = 'payOrder' | 'pay' | 'callRider' | 'callWaiter' | 'arrived' | 'arrivedPlace' | 'hold' | 'open'
 
 type DockRowAction = {
   key: DockActionKey
@@ -66,6 +66,10 @@ type DockWord =
   | 'dockImHere'
   | 'dockArrivedSent'
   | 'dockArrivedComing'
+  | 'dockArrivedPlace'
+  | 'dockHeldForYou'
+  | 'dockHoldEnding'
+  | 'dockSeeHold'
   | 'atTheCounter'
 
 export type DockRowInputs = {
@@ -83,8 +87,12 @@ export type DockRowInputs = {
   nearby: boolean
   /** The waiter, the bill or a controller asked for and not yet done with */
   asking: boolean
-  /** "I'm here" for an order ready at the counter: not said, said, or picked up */
+  /** "I'm here" for an order ready at the counter, or "I've arrived" at a held place: not said, said, or picked up */
   arrival?: 'idle' | 'sent' | 'coming'
+  /** A place held for the customer, not yet sat at: its name, its kind, the time left on it (m:ss) */
+  hold?: { place: string; placeKind: number; left: string | null; ending: boolean } | null
+  /** "I've arrived" at the held place: not said, said, or picked up */
+  holdArrival?: 'idle' | 'sent' | 'coming'
   /** The place's name, '' when the customer is at none */
   place: string
   placeKind: number | null
@@ -137,7 +145,9 @@ export function dockRowsOf(input: DockRowInputs): DockRowView[] {
   const atPlace = input.inStay || input.atTable
   const rows: DockRowView[] = []
   if (stage) rows.push(orderRow(input, atPlace))
-  if (!stage || atPlace) rows.push(placeRow(input, stage != null))
+  // Held and on the way to it: the hold is the place row, until they sit
+  if (!atPlace && input.hold) rows.push(holdRow(input, input.hold))
+  else if (!stage || atPlace) rows.push(placeRow(input, stage != null))
   return rows
 }
 
@@ -267,5 +277,40 @@ function placeRow(input: DockRowInputs, orderBeside: boolean): DockRowView {
     captionTone,
     total: total > 0 ? total : null,
     action,
+  }
+}
+
+/** A place held for them: the time left on it, red near its end, and "I've arrived" once they are there */
+function holdRow(input: DockRowInputs, hold: NonNullable<DockRowInputs['hold']>): DockRowView {
+  const { t } = input
+  const arrival = input.holdArrival ?? 'idle'
+  const caption =
+    arrival === 'sent'
+      ? t('dockArrivedSent')
+      : arrival === 'coming'
+        ? t('dockArrivedComing')
+        : hold.ending
+          ? t('dockHoldEnding')
+          : hold.left
+            ? hold.place
+            : t('dockHeldForYou')
+  return {
+    key: hold.ending ? 'hold-ending' : 'hold',
+    kind: 'status',
+    status: {
+      key: hold.ending ? 'hold-ending' : 'hold',
+      glyph: createElement(PlaceIcon, { kind: hold.placeKind }),
+      tone: hold.ending ? 'bad' : 'wait',
+      act: hold.ending ? 'shake' : 'breathe',
+    },
+    title: hold.left ?? hold.place,
+    titleLtr: hold.left != null,
+    caption,
+    captionTone: arrival === 'sent' ? 'amber' : arrival === 'coming' ? 'green' : hold.ending ? 'red' : undefined,
+    total: input.total > 0 ? input.total : null,
+    action:
+      arrival === 'idle'
+        ? { key: 'arrivedPlace', label: t('dockArrivedPlace'), filled: true }
+        : { key: 'hold', label: t('dockSeeHold'), filled: false },
   }
 }

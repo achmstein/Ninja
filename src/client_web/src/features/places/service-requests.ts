@@ -43,6 +43,7 @@ const successKey: Partial<Record<ServiceRequestType, TranslationKey>> = {
   [SERVICE_REQUEST.receiptToPay]: 'billRequestSent',
   [SERVICE_REQUEST.controllerChange]: 'controllerRequestSent',
   [SERVICE_REQUEST.changeOption]: 'switchRequestSent',
+  [SERVICE_REQUEST.arrived]: 'arrivedSent',
 }
 
 const isOpen = (r: ServiceRequestView) =>

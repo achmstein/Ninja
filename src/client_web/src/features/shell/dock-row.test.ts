@@ -151,4 +151,28 @@ describe('dockRowsOf', () => {
     expect(coming.caption).toBe('dockArrivedComing')
     expect(coming.captionTone).toBe('green')
   })
+
+  it("a held place counts down, says when it is about to end, and takes I've arrived", () => {
+    const hold = { place: 'Room 3', placeKind: 1, left: '9:41', ending: false }
+    const row = only({ hold })
+    expect(row.title).toBe('9:41')
+    expect(row.titleLtr).toBe(true)
+    expect(row.caption).toBe('Room 3')
+    expect(row.action).toMatchObject({ key: 'arrivedPlace', label: 'dockArrivedPlace', filled: true })
+
+    const ending = only({ hold: { ...hold, left: '1:30', ending: true } })
+    expect(ending.status.tone).toBe('bad')
+    expect(ending.caption).toBe('dockHoldEnding')
+    expect(ending.captionTone).toBe('red')
+
+    const said = only({ hold, holdArrival: 'sent' })
+    expect(said.caption).toBe('dockArrivedSent')
+    expect(said.action.key).toBe('hold')
+  })
+
+  it('a hold with no end time says it is held', () => {
+    const row = only({ hold: { place: 'Table 2', placeKind: 2, left: null, ending: false } })
+    expect(row.title).toBe('Table 2')
+    expect(row.caption).toBe('dockHeldForYou')
+  })
 })

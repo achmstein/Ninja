@@ -18,6 +18,7 @@ import {
   TableView,
   placeKindOf,
   stayTakesControllerRequests,
+  useMyHold,
   useOrderArrival,
   useServiceRequests,
   useActiveStay,
@@ -35,6 +36,9 @@ const ASKED = [
   SERVICE_REQUEST.controllerChange,
   SERVICE_REQUEST.changeOption,
 ]
+
+/** Under this many seconds left, a hold says it is about to end */
+const HOLD_ENDING_S = 120
 
 /** Two things at once take turns on the row, each this long */
 const TURN_MS = 4000
@@ -69,6 +73,9 @@ export function DockBill({ live, trayEmpty, className }: { live: LiveBills; tray
   const scanned = useActivePlace()
   const table = stay ? null : scanned
   const confirmed = useActivePlaceConfirmed()
+  // A place held for them, while they are at no other
+  const heldPlace = useMyHold()
+  const hold = stay || table ? null : heldPlace
   const requests = useServiceRequests(
     stay
       ? {
@@ -77,16 +84,20 @@ export function DockBill({ live, trayEmpty, className }: { live: LiveBills; tray
           placeName: stay.placeName ?? {},
           sessionId: Number(stay.id),
         }
-      : { placeId: table?.id ?? 0, placeKind: table?.kind ?? 0, placeName: table?.name ?? {} }
+      : hold
+        ? { placeId: Number(hold.placeId), placeKind: Number(hold.placeKind ?? 0), placeName: hold.placeName ?? {} }
+        : { placeId: table?.id ?? 0, placeKind: table?.kind ?? 0, placeName: table?.name ?? {} }
   )
   const asking =
     (preview.on && preview.waiter) ||
     ((table != null || stay != null) && ASKED.some((type) => requests.stateOf(type).phase !== 'idle'))
   // Ready at the counter: "I'm here" tells the counter
   const arrival = useOrderArrival(order.stage === 'ready' ? (order.orderNumber ?? null) : null)
-  const shown = useDockRowShown(live)
-  // The room's clock ticks in the row
-  const now = useSecondTick(stay?.startedAt != null)
+  const shown = useDockRowShown(live) || hold != null
+  // The room's clock ticks in the row, and so does the time left on a hold
+  const now = useSecondTick(stay?.startedAt != null || hold?.expiresAt != null)
+  const holdLeft = hold?.expiresAt ? Math.max(0, (new Date(hold.expiresAt).getTime() - now) / 1000) : null
+  const holdArrived = requests.stateOf(SERVICE_REQUEST.arrived).phase
 
   const first = live.open[0]?.bill ?? live.forming?.bill
   const billed =
@@ -113,6 +124,15 @@ export function DockBill({ live, trayEmpty, className }: { live: LiveBills; tray
     nearby: !!order.nearby,
     asking,
     arrival: arrival.state.phase === 'onTheWay' ? 'coming' : arrival.state.phase === 'idle' ? 'idle' : 'sent',
+    hold: hold
+      ? {
+          place: localized(hold.placeName),
+          placeKind: Number(hold.placeKind ?? 0),
+          left: holdLeft != null ? formatClock(holdLeft) : null,
+          ending: holdLeft != null && holdLeft < HOLD_ENDING_S,
+        }
+      : null,
+    holdArrival: holdArrived === 'onTheWay' ? 'coming' : holdArrived === 'idle' ? 'idle' : 'sent',
     place,
     placeKind,
     inStay: stay != null,
@@ -146,9 +166,22 @@ export function DockBill({ live, trayEmpty, className }: { live: LiveBills; tray
       case 'arrived':
         void arrival.send()
         return
+      case 'arrivedPlace':
+        void requests.send(SERVICE_REQUEST.arrived)
+        return
+      case 'hold':
+        void navigate({ to: '/places' })
+        return
       default:
         setOpen(true)
     }
+  }
+
+  // A tap on the row itself: the order to pay goes to its payment, a hold to the booking, the rest open the sheet
+  const openRow = (r: DockRowView) => {
+    if (r.action.key === 'payOrder') press(r)
+    else if (r.key.startsWith('hold')) void navigate({ to: '/places' })
+    else setOpen(true)
   }
 
   return (
@@ -159,8 +192,8 @@ export function DockBill({ live, trayEmpty, className }: { live: LiveBills; tray
             key='bill'
             role='button'
             tabIndex={0}
-            onClick={() => (row.action.key === 'payOrder' ? press(row) : setOpen(true))}
-            onKeyDown={(event) => (event.key === 'Enter' || event.key === ' ') && setOpen(true)}
+            onClick={() => openRow(row)}
+            onKeyDown={(event) => (event.key === 'Enter' || event.key === ' ') && openRow(row)}
             // Pulled up by its handle, as the tray's row is, it opens too
             onPanEnd={(_, info) => trayOpensAfterDrag(false, info.offset.y, info.velocity.y) && setOpen(true)}
             aria-label={row.title}
