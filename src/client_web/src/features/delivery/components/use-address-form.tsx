@@ -124,8 +124,6 @@ export function useAddressForm({
     if (problem) return
     const address: DeliveryAddress = {
       id: initial?.id,
-      // An address is not named: it is its street
-      label: null,
       latitude: point.lat,
       longitude: point.lng,
       address: street.trim(),

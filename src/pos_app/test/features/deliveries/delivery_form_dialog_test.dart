@@ -16,7 +16,7 @@ import '../../support/phone.dart';
 
 /// A branch that delivers, and a caller with one earlier address
 class _Repository extends Fake implements DeliveryRepository {
-  List<KnownAddress> known = const [KnownAddress(address: 'Tahrir St', building: '12', label: 'Home')];
+  List<KnownAddress> known = const [KnownAddress(address: 'Tahrir St', building: '12')];
 
   @override
   Future<TillDeliveryQuote> tillQuote({String? location, int? zoneId}) async => const TillDeliveryQuote(delivers: true, fee: 20);

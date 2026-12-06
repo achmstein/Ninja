@@ -30,18 +30,11 @@ describe('formatAddressLine', () => {
 describe('addressRow', () => {
   const words = { building: 'Bldg', floor: 'Floor', apartment: 'Apt' }
 
-  it('a named address is its name over the whole address', () => {
-    expect(addressRow({ address: 'Road 9', building: '12' }, 'Home', words, 'en')).toEqual({
-      title: 'Home',
-      line: 'Road 9 · Bldg 12',
-    })
-  })
-
-  it('an address with no name never says its street twice', () => {
-    expect(addressRow({ address: 'Road 9', building: '12', floor: '3' }, '', words, 'en')).toEqual({
+  it('an address never says its street twice', () => {
+    expect(addressRow({ address: 'Road 9', building: '12', floor: '3' }, words, 'en')).toEqual({
       title: 'Road 9',
       line: 'Bldg 12, Floor 3',
     })
-    expect(addressRow({ address: 'Road 9' }, '', words, 'en')).toEqual({ title: 'Road 9', line: '' })
+    expect(addressRow({ address: 'Road 9' }, words, 'en')).toEqual({ title: 'Road 9', line: '' })
   })
 })

@@ -97,7 +97,7 @@ export function AddressSheet({
             ) : (
               list.map((address) => {
                 const on = !manage && chosen != null && sameAddress(chosen, address)
-                const row = addressRow(address, null, words, language)
+                const row = addressRow(address, words, language)
                 return (
                   <button
                     key={address.id ?? `device-${address.latitude},${address.longitude}`}

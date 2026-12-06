@@ -47,7 +47,7 @@ class _FakeRepository extends Fake implements DeliveryRepository {
     if (knownBy.containsKey(phone)) return knownBy[phone]!;
     return const [
       KnownAddress(address: 'Tahrir St', building: '12'),
-      KnownAddress(address: 'tahrir st', building: '12', label: 'Home'),
+      KnownAddress(address: 'tahrir st', building: '12'),
     ];
   }
 }

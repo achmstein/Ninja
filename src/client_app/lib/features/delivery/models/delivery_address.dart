@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart';
 class DeliveryAddress {
   /// The saved address it came from, on the customer's account
   final int? id;
-  final String? label;
   final double latitude;
   final double longitude;
   final String address;
@@ -18,7 +17,6 @@ class DeliveryAddress {
 
   const DeliveryAddress({
     this.id,
-    this.label,
     required this.latitude,
     required this.longitude,
     required this.address,
@@ -39,7 +37,6 @@ class DeliveryAddress {
   /// A saved address as the API answers it (CustomerAddressView), or one kept on the phone
   factory DeliveryAddress.fromJson(Map<String, dynamic> json) => DeliveryAddress(
         id: (json['id'] as num?)?.toInt(),
-        label: _text(json['label']),
         latitude: _num(json['latitude']),
         longitude: _num(json['longitude']),
         address: _text(json['address']) ?? '',
@@ -52,11 +49,10 @@ class DeliveryAddress {
 
   Map<String, dynamic> toJson() => {
         if (id != null) 'id': id,
-        'label': label,
         ...body(),
       };
 
-  /// The body an address is saved with, and the delivery an order is sent with (without the label)
+  /// The body an address is saved with, and the delivery an order is sent with 
   Map<String, dynamic> body() => {
         'latitude': latitude,
         'longitude': longitude,
@@ -84,53 +80,18 @@ class DeliveryAddress {
     return street.isEmpty ? details.join(separator) : '$street · ${details.join(separator)}';
   }
 
-  /// The address as a row shows it: a name over a line. A named address
-  /// (Home, Work, the customer's own word) is that name over the whole
-  /// address. One with no name is its street over the building, floor and
-  /// apartment alone, and over nothing when it has none of them: the street
-  /// was once said on both lines.
+  /// The address as a row shows it: its street over the building, floor and
+  /// apartment, and over nothing when it has none of them (never the street
+  /// on both lines).
   ({String title, String line}) row({
-    required String? name,
     required String building,
     required String floor,
     required String apartment,
     required String separator,
   }) {
     final whole = line(building: building, floor: floor, apartment: apartment, separator: separator);
-    if (name != null && name.trim().isNotEmpty) return (title: name.trim(), line: whole);
     final street = address.trim();
     final rest = whole.startsWith('$street · ') ? whole.substring(street.length + 3) : (whole == street ? '' : whole);
     return (title: street, line: rest);
   }
 }
-
-/// What a saved address is called. Home and Work are kept as the words
-/// "home" and "work" whatever the language, so switching language never
-/// loses which is which; anything else is the customer's own name for it.
-/// Labels saved before (the words themselves, in either language) still read
-/// as theirs (client_web's lib/address-line.ts).
-enum LabelKind { home, work, other }
-
-const _home = {'home', 'البيت', 'المنزل'};
-const _work = {'work', 'الشغل', 'العمل'};
-
-LabelKind labelKind(String? label) {
-  final word = (label ?? '').trim().toLowerCase();
-  if (_home.contains(word)) return LabelKind.home;
-  if (_work.contains(word)) return LabelKind.work;
-  return LabelKind.other;
-}
-
-/// The label as it is stored: the kind's own word, or the customer's text
-String? storedLabel(LabelKind kind, String text) => switch (kind) {
-      LabelKind.home => 'home',
-      LabelKind.work => 'work',
-      LabelKind.other => text.trim().isEmpty ? null : text.trim(),
-    };
-
-/// The label as it reads: Home or Work in the customer's language, or their own text
-String? shownLabel(String? label, {required String home, required String work}) => switch (labelKind(label)) {
-      LabelKind.home => home,
-      LabelKind.work => work,
-      LabelKind.other => (label ?? '').trim().isEmpty ? null : label!.trim(),
-    };

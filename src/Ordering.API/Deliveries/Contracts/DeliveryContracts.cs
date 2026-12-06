@@ -102,12 +102,10 @@ public record CustomerAddressRequest(
     string? Floor = null,
     string? Apartment = null,
     string? Directions = null,
-    string? Phone = null,
-    string? Label = null);
+    string? Phone = null);
 
 public record CustomerAddressView(
     int Id,
-    string? Label,
     double Latitude,
     double Longitude,
     string Address,
@@ -118,14 +116,13 @@ public record CustomerAddressView(
     string? Phone)
 {
     public static CustomerAddressView From(CustomerAddress a) =>
-        new(a.Id, a.Label, a.Latitude, a.Longitude, a.Address, a.Building, a.Floor, a.Apartment, a.Directions, a.Phone);
+        new(a.Id, a.Latitude, a.Longitude, a.Address, a.Building, a.Floor, a.Apartment, a.Directions, a.Phone);
 }
 
-/// <summary>An address a caller had before: one they saved (with its label), or one an earlier delivery here went to (with when).</summary>
+/// <summary>An address a caller had before: one they saved, or one an earlier delivery here went to (with when).</summary>
 /// <param name="Latitude">With <paramref name="Longitude"/>, the pin; null for one the till took over the phone without one.</param>
 /// <param name="PinSource">Where the pin came from: Customer (their own, saved in the app), Rider (where a rider handed an earlier delivery over), Shared, Search, or None.</param>
 public record KnownAddressView(
-    string? Label,
     double? Latitude,
     double? Longitude,
     string Address,

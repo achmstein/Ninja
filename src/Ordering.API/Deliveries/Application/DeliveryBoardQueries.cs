@@ -100,7 +100,7 @@ public class DeliveryBoardQueries(
                 .AsNoTracking()
                 .Where(a => a.UserId == userId)
                 .OrderByDescending(a => a.LastUsedAt)
-                .Select(a => new KnownAddressView(a.Label, a.Latitude, a.Longitude, a.Address, a.Building, a.Floor, a.Apartment, a.Directions, a.Phone, null, nameof(DeliveryPinSource.Customer)))
+                .Select(a => new KnownAddressView(a.Latitude, a.Longitude, a.Address, a.Building, a.Floor, a.Apartment, a.Directions, a.Phone, null, nameof(DeliveryPinSource.Customer)))
                 .ToListAsync();
 
         // Two queries, each on its own index, rather than one OR that reads the whole table
@@ -146,8 +146,8 @@ public class DeliveryBoardQueries(
             .ToListAsync();
 
         return rows.Select(r => FoundDoor(r.DeliveredLatitude, r.DeliveredLongitude, r.PinSource) is { } door
-                ? new KnownAddressView(null, door.Latitude, door.Longitude, r.Address, r.Building, r.Floor, r.Apartment, r.Directions, r.Phone, r.OrderDate, nameof(DeliveryPinSource.Rider))
-                : new KnownAddressView(null, r.Latitude, r.Longitude, r.Address, r.Building, r.Floor, r.Apartment, r.Directions, r.Phone, r.OrderDate,
+                ? new KnownAddressView(door.Latitude, door.Longitude, r.Address, r.Building, r.Floor, r.Apartment, r.Directions, r.Phone, r.OrderDate, nameof(DeliveryPinSource.Rider))
+                : new KnownAddressView(r.Latitude, r.Longitude, r.Address, r.Building, r.Floor, r.Apartment, r.Directions, r.Phone, r.OrderDate,
                     (r.Latitude is null ? DeliveryPinSource.None : r.PinSource).ToString()))
             .ToList();
     }

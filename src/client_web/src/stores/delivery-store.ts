@@ -5,7 +5,6 @@ import { persist } from 'zustand/middleware'
 export type DeliveryAddress = {
   /** The saved address it came from, for a signed-in customer; none for a guest's or a one-off */
   id?: number
-  label?: string | null
   latitude: number
   longitude: number
   address: string

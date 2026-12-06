@@ -76,7 +76,6 @@ public class SaveCustomerAddressCommandHandler(
             }
         }
 
-        address.Label = Tidy(request.Label, DeliveryLimits.Label, "name");
         address.Latitude = request.Latitude;
         address.Longitude = request.Longitude;
         address.Address = Tidy(request.Address, DeliveryLimits.Address, "area and street")!;

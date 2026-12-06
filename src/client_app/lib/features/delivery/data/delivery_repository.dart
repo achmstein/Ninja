@@ -31,12 +31,12 @@ class DeliveryRepository {
   }
 
   Future<DeliveryAddress> add(DeliveryAddress address) async {
-    final response = await _orders.post<Map<String, dynamic>>('addresses', data: {...address.body(), 'label': address.label});
+    final response = await _orders.post<Map<String, dynamic>>('addresses', data: address.body());
     return DeliveryAddress.fromJson(response.data ?? address.toJson());
   }
 
   Future<DeliveryAddress> update(DeliveryAddress address) async {
-    final response = await _orders.put<Map<String, dynamic>>('addresses/${address.id}', data: {...address.body(), 'label': address.label});
+    final response = await _orders.put<Map<String, dynamic>>('addresses/${address.id}', data: address.body());
     return DeliveryAddress.fromJson(response.data ?? address.toJson());
   }
 

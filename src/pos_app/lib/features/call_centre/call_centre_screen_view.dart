@@ -91,7 +91,6 @@ extension _ViewPart on _CallCentreScreenState {
                         Expanded(
                           child: Text(
                             [
-                              if ((a.label ?? '').isNotEmpty) a.label!,
                               a.address,
                               if ((a.building ?? '').isNotEmpty) '${l10n.deliveryBuilding} ${a.building}',
                             ].join(l10n.listSeparator),

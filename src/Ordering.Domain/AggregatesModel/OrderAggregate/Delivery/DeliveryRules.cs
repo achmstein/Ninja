@@ -16,7 +16,6 @@ public static class DeliveryLimits
 
     /// <summary>A location link's token: 32 hex characters, with room.</summary>
     public const int LocationShareToken = 40;
-    public const int Label = 50;
     public const int ZoneName = 80;
     public const int RiderUserId = 100;
     public const int RiderName = 200;

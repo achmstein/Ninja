@@ -9,7 +9,7 @@ using Ninja.Testing;
 namespace Ninja.Ordering.FunctionalTests;
 
 public record DeliveryQuoteView(bool Delivers, bool InRange, int? DistanceMeters, decimal Fee, decimal MinimumOrder, decimal RadiusKm);
-public record AddressView(int Id, string? Label, double Latitude, double Longitude, string Address, string? Building, string? Phone);
+public record AddressView(int Id, double Latitude, double Longitude, string Address, string? Building, string? Phone);
 
 /// <summary>
 /// The branch's own delivery at the door of the API: what a branch answers
@@ -234,13 +234,13 @@ public sealed class DeliveryScenarios
 
         var saved = await customer.PostAsync<AddressView>($"{Orders}/addresses?{Version}", new
         {
-            latitude = NearLat, longitude = NearLng, address = "Qasr El Nil St", building = "12", phone = "01001234567", label = "Home",
+            latitude = NearLat, longitude = NearLng, address = "Qasr El Nil St", building = "12", phone = "01001234567",
         });
-        Assert.AreEqual("Home", saved.Label);
+        Assert.AreEqual("12", saved.Building);
 
         var changed = await customer.PutAsync<AddressView>($"{Orders}/addresses/{saved.Id}?{Version}", new
         {
-            latitude = NearLat, longitude = NearLng, address = "Qasr El Nil St", building = "14", phone = "01001234567", label = "Home",
+            latitude = NearLat, longitude = NearLng, address = "Qasr El Nil St", building = "14", phone = "01001234567",
         });
         Assert.AreEqual("14", changed.Building);
 
@@ -746,4 +746,4 @@ public record StaffResolutionView(bool Delivers, double? Latitude, double? Longi
 
 public record StaffResolutionBranch(int BranchId, int DistanceMeters, decimal Fee, decimal MinimumOrder, bool Paused);
 
-public record KnownAddress(string? Label, double? Latitude, double? Longitude, string Address, string? Building, string? Phone, DateTime? LastDeliveredAt);
+public record KnownAddress(double? Latitude, double? Longitude, string Address, string? Building, string? Phone, DateTime? LastDeliveredAt);

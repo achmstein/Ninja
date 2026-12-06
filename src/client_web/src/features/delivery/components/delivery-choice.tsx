@@ -53,7 +53,7 @@ export function DeliveryChoice({ delivery, cloudKitchen }: { delivery: DeliveryS
   const modes = ['pickup', 'delivery'] as const
   const words = { building: t('deliveryBuilding'), floor: t('deliveryFloor'), apartment: t('deliveryApartment') }
   // The address as its row says it: its name over the whole address, or its street over the rest of it
-  const row = address ? addressRow(address, null, words, language) : null
+  const row = address ? addressRow(address, words, language) : null
   const area = localized(delivery.zoneName)
   const off = delivery.problem === 'areaOff'
   // The area and about how long it takes, whichever the branch said: "Maadi Degla · about 45 min"

@@ -24,12 +24,11 @@ String addressLineOf(BuildContext context, DeliveryAddress address) {
   );
 }
 
-/// The address as a row shows it: its name over the whole address, or its
-/// street over the rest of it, never the street twice ([DeliveryAddress.row])
+/// The address as a row shows it: its street over the rest of it, never the
+/// street twice ([DeliveryAddress.row])
 ({String title, String line}) addressRowOf(BuildContext context, DeliveryAddress address) {
   final l10n = AppLocalizations.of(context)!;
   return address.row(
-    name: shownLabel(address.label, home: l10n.deliveryLabelHome, work: l10n.deliveryLabelWork),
     building: l10n.deliveryBuildingShort,
     floor: l10n.deliveryFloorShort,
     apartment: l10n.deliveryApartmentShort,
@@ -211,11 +210,7 @@ class _AddressRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    final icon = switch (labelKind(address.label)) {
-      LabelKind.home => LucideIcons.house,
-      LabelKind.work => LucideIcons.briefcase,
-      LabelKind.other => LucideIcons.mapPin,
-    };
+    const icon = LucideIcons.mapPin;
     final row = addressRowOf(context, address);
     return Semantics(
       selected: selected,

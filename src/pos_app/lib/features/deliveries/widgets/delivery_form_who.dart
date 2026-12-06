@@ -131,7 +131,6 @@ extension _WhoStep on _DeliveryFormState {
                       children: [
                         Text(
                           [
-                            if ((a.label ?? '').isNotEmpty) a.label!,
                             _addressLine(l10n, a.address, a.building, a.floor, a.apartment),
                           ].join(' · '),
                           style: theme.type.detail.copyWith(fontWeight: FontWeight.w600),

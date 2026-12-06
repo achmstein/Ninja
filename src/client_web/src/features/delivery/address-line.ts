@@ -48,18 +48,9 @@ export function formatAddressLine(parts: AddressParts, words: AddressWords, loca
 }
 
 /**
- * An address as a row shows it: a name over a line. A named address (Home,
- * Work, the customer's own word) is that name over the whole address. One
- * with no name is its street over the building, floor and apartment alone,
- * and over nothing when it has none of them: the street was once said on
- * both lines, the row reading "Abu Dahshan St / Abu Dahshan St".
+ * An address as a row shows it: its street over the building, floor and apartment, and over nothing when
+ * it has none of them (the street is never said on both lines, "Abu Dahshan St / Abu Dahshan St").
  */
-export function addressRow(
-  parts: AddressParts,
-  name: string | null | undefined,
-  words: AddressWords,
-  locale: string
-): { title: string; line: string } {
-  if (name?.trim()) return { title: name.trim(), line: formatAddressLine(parts, words, locale) }
+export function addressRow(parts: AddressParts, words: AddressWords, locale: string): { title: string; line: string } {
   return { title: parts.address?.trim() ?? '', line: formatAddressLine({ ...parts, address: '' }, words, locale) }
 }

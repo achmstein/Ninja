@@ -112,17 +112,6 @@ void main() {
       final body = const DeliveryAddress(latitude: 1, longitude: 2, address: 'X', building: ' ', phone: '0100').body();
       expect(body['building'], isNull);
       expect(body['phone'], '0100');
-      expect(body.containsKey('label'), isFalse, reason: 'an order carries no label');
-    });
-
-    test('Home and Work are kept as their own words, whatever the language', () {
-      expect(labelKind('البيت'), LabelKind.home);
-      expect(labelKind('Work'), LabelKind.work);
-      expect(storedLabel(LabelKind.home, 'ignored'), 'home');
-      expect(storedLabel(LabelKind.other, '  Mum\'s  '), 'Mum\'s');
-      expect(storedLabel(LabelKind.other, ' '), isNull);
-      expect(shownLabel('home', home: 'البيت', work: 'الشغل'), 'البيت');
-      expect(shownLabel(null, home: 'Home', work: 'Work'), isNull);
     });
 
     test('a saved one is the same by its id, a kept one by its pin and street', () {
@@ -132,7 +121,7 @@ void main() {
     });
 
     test('reads from the API', () {
-      final saved = DeliveryAddress.fromJson({'id': 9, 'label': 'work', 'latitude': '30.1', 'longitude': 31.2, 'address': ' Road 9 ', 'building': ''});
+      final saved = DeliveryAddress.fromJson({'id': 9, 'latitude': '30.1', 'longitude': 31.2, 'address': ' Road 9 ', 'building': ''});
       expect(saved.id, 9);
       expect(saved.latitude, 30.1);
       expect(saved.address, 'Road 9');

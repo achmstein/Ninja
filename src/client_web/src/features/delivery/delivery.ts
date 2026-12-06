@@ -225,7 +225,6 @@ export function useMyAddresses() {
 export function fromSaved(saved: CustomerAddressView): DeliveryAddress {
   return {
     id: Number(saved.id),
-    label: saved.label,
     latitude: Number(saved.latitude),
     longitude: Number(saved.longitude),
     address: saved.address,
@@ -240,7 +239,6 @@ export function fromSaved(saved: CustomerAddressView): DeliveryAddress {
 /** The body an address is saved with */
 export function addressBody(address: DeliveryAddress) {
   return {
-    label: address.label || null,
     latitude: address.latitude,
     longitude: address.longitude,
     address: address.address,

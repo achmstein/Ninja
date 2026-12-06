@@ -41,8 +41,6 @@ class _AddressFormStateImpl extends ConsumerState<AddressForm> {
   late final _phone = TextEditingController(
     text: ref.read(brandProvider).locale.editablePhone(_initial?.phone ?? ref.read(authServiceProvider).phoneNumber),
   );
-  late LabelKind _kind = labelKind(_initial?.label);
-  late final _labelText = TextEditingController(text: labelKind(_initial?.label) == LabelKind.other ? (_initial?.label ?? '') : '');
 
   bool _tried = false;
   bool _busy = false;
@@ -60,7 +58,7 @@ class _AddressFormStateImpl extends ConsumerState<AddressForm> {
 
   @override
   void dispose() {
-    for (final c in [_street, _building, _floor, _apartment, _directions, _phone, _labelText]) {
+    for (final c in [_street, _building, _floor, _apartment, _directions, _phone]) {
       c.dispose();
     }
     super.dispose();
@@ -80,7 +78,6 @@ class _AddressFormStateImpl extends ConsumerState<AddressForm> {
     String? text(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
     final address = DeliveryAddress(
       id: _initial?.id,
-      label: storedLabel(_kind, _labelText.text),
       latitude: _point.lat,
       longitude: _point.lng,
       address: _street.text.trim(),
@@ -186,32 +183,6 @@ class _AddressFormStateImpl extends ConsumerState<AddressForm> {
             child: AppText(problem, style: caption.copyWith(color: c.destructive)),
           ),
         const SizedBox(height: 12),
-        // What it is called: Home or Work, as on the web (one named otherwise before keeps its name)
-        Row(
-          children: [
-            for (final kind in const [LabelKind.home, LabelKind.work]) ...[
-              Pressable(
-                onTap: () => setState(() => _kind = _kind == kind ? LabelKind.other : kind),
-                child: Container(
-                  height: 44,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  alignment: Alignment.center,
-                  decoration: ShapeDecoration(color: _kind == kind ? c.primary : c.muted, shape: const StadiumBorder()),
-                  child: AppText(
-                    kind == LabelKind.home ? l10n.deliveryLabelHome : l10n.deliveryLabelWork,
-                    style: context.localeText(
-                      theme.typography.note.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: _kind == kind ? c.primaryForeground : c.foreground,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-            ],
-          ],
-        ),
         const SizedBox(height: 16),
         NinjaButton(
           busy: _busy && !_removing,

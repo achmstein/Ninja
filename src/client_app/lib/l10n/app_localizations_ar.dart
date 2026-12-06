@@ -1796,15 +1796,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deliveryPhone => 'رقم للمندوب';
 
   @override
-  String get deliveryLabel => 'سمّيه';
-
-  @override
-  String get deliveryLabelHome => 'البيت';
-
-  @override
-  String get deliveryLabelWork => 'الشغل';
-
-  @override
   String get deliverySaveAddress => 'وصّل هنا';
 
   @override
@@ -3616,15 +3607,6 @@ class AppLocalizationsAr001 extends AppLocalizationsAr {
 
   @override
   String get deliveryPhone => 'رقم هاتف للمندوب';
-
-  @override
-  String get deliveryLabel => 'سمِّه';
-
-  @override
-  String get deliveryLabelHome => 'المنزل';
-
-  @override
-  String get deliveryLabelWork => 'العمل';
 
   @override
   String get deliverySaveAddress => 'التوصيل إلى هنا';

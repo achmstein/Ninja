@@ -3207,24 +3207,6 @@ abstract class AppLocalizations {
   /// **'Phone for the rider'**
   String get deliveryPhone;
 
-  /// No description provided for @deliveryLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Name it'**
-  String get deliveryLabel;
-
-  /// No description provided for @deliveryLabelHome.
-  ///
-  /// In en, this message translates to:
-  /// **'Home'**
-  String get deliveryLabelHome;
-
-  /// No description provided for @deliveryLabelWork.
-  ///
-  /// In en, this message translates to:
-  /// **'Work'**
-  String get deliveryLabelWork;
-
   /// No description provided for @deliverySaveAddress.
   ///
   /// In en, this message translates to:

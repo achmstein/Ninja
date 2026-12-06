@@ -5,7 +5,6 @@ import '../../orders/models/order.dart';
 /// An address a caller had before: one they saved, or one an earlier
 /// delivery went to (`GET /api/orders/delivery/known-addresses`)
 class KnownAddress {
-  final String? label;
   final double? latitude;
   final double? longitude;
   final String address;
@@ -19,7 +18,6 @@ class KnownAddress {
   final PinSource pinSource;
 
   const KnownAddress({
-    this.label,
     this.latitude,
     this.longitude,
     required this.address,
@@ -39,7 +37,6 @@ class KnownAddress {
   }
 
   factory KnownAddress.fromJson(Map<String, dynamic> json) => KnownAddress(
-        label: _text(json['label']),
         latitude: json['latitude'] == null ? null : toNumber(json['latitude']),
         longitude: json['longitude'] == null ? null : toNumber(json['longitude']),
         address: _text(json['address']) ?? '',

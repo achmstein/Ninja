@@ -177,12 +177,10 @@ export type CustomerAddressRequest = {
     apartment?: null | string;
     directions?: null | string;
     phone?: null | string;
-    label?: null | string;
 };
 
 export type CustomerAddressView = {
     id: number | string;
-    label: null | string;
     latitude: number | string;
     longitude: number | string;
     address: string;
@@ -501,7 +499,6 @@ export type KitchenTicket = {
 };
 
 export type KnownAddressView = {
-    label: null | string;
     latitude: null | number | string;
     longitude: null | number | string;
     address: string;

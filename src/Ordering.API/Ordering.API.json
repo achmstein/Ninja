@@ -5826,19 +5826,12 @@
               "null",
               "string"
             ]
-          },
-          "label": {
-            "type": [
-              "null",
-              "string"
-            ]
           }
         }
       },
       "CustomerAddressView": {
         "required": [
           "id",
-          "label",
           "latitude",
           "longitude",
           "address",
@@ -5857,12 +5850,6 @@
               "string"
             ],
             "format": "int32"
-          },
-          "label": {
-            "type": [
-              "null",
-              "string"
-            ]
           },
           "latitude": {
             "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
@@ -7612,7 +7599,6 @@
       },
       "KnownAddressView": {
         "required": [
-          "label",
           "latitude",
           "longitude",
           "address",
@@ -7625,12 +7611,6 @@
         ],
         "type": "object",
         "properties": {
-          "label": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
           "latitude": {
             "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
             "type": [

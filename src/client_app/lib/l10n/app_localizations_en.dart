@@ -1800,15 +1800,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deliveryPhone => 'Phone for the rider';
 
   @override
-  String get deliveryLabel => 'Name it';
-
-  @override
-  String get deliveryLabelHome => 'Home';
-
-  @override
-  String get deliveryLabelWork => 'Work';
-
-  @override
   String get deliverySaveAddress => 'Deliver here';
 
   @override

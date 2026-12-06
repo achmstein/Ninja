@@ -8,7 +8,6 @@ class CustomerAddressEntityTypeConfiguration : IEntityTypeConfiguration<Customer
 
         builder.HasKey(a => a.Id);
         builder.Property(a => a.UserId).HasMaxLength(100).IsRequired();
-        builder.Property(a => a.Label).HasMaxLength(50);
         builder.Property(a => a.Address).HasMaxLength(300).IsRequired();
         builder.Property(a => a.Building).HasMaxLength(100);
         builder.Property(a => a.Floor).HasMaxLength(50);

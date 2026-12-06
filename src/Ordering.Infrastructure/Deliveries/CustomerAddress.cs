@@ -14,9 +14,6 @@ public class CustomerAddress
     /// <summary>The customer's account (the token's subject).</summary>
     public string UserId { get; set; } = string.Empty;
 
-    /// <summary>What the customer calls it: Home, Work, Mum's.</summary>
-    public string? Label { get; set; }
-
     public double Latitude { get; set; }
 
     public double Longitude { get; set; }
