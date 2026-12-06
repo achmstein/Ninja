@@ -19,7 +19,7 @@ import { RequestTile } from './request-tile'
  * it back while it is only asked). The Book tab and the dock's
  * room sheet both show it.
  */
-export function StayRequests({ stay }: { stay: StayViewModel }) {
+export function StayRequests({ stay, rateFirst = false }: { stay: StayViewModel; rateFirst?: boolean }) {
   const t = useT()
   const requests = useServiceRequests({
     placeId: Number(stay.placeId),
@@ -39,6 +39,8 @@ export function StayRequests({ stay }: { stay: StayViewModel }) {
 
   return (
     <div className='flex flex-col gap-3'>
+      {/* In the room's own sheet the switch comes first, right under the clock it changes */}
+      {rateFirst && hasOptions(stay.tariff) && <RateSwitch stay={stay} requests={requests} rateShown />}
       <div className={cn('grid gap-3', stayTakesControllerRequests(stay) ? 'grid-cols-3' : 'grid-cols-2')}>
         <RequestTile icon={Bell} label={t('callWaiter')} {...tile(SERVICE_REQUEST.callWaiter)} />
         <RequestTile icon={Receipt} label={t('getBill')} {...tile(SERVICE_REQUEST.receiptToPay)} />
@@ -46,12 +48,21 @@ export function StayRequests({ stay }: { stay: StayViewModel }) {
           <RequestTile icon={Gamepad2} label={t('controller')} {...tile(SERVICE_REQUEST.controllerChange)} />
         )}
       </div>
-      {hasOptions(stay.tariff) && <RateSwitch stay={stay} requests={requests} />}
+      {!rateFirst && hasOptions(stay.tariff) && <RateSwitch stay={stay} requests={requests} />}
     </div>
   )
 }
 
-function RateSwitch({ stay, requests }: { stay: StayViewModel; requests: ReturnType<typeof useServiceRequests> }) {
+function RateSwitch({
+  stay,
+  requests,
+  rateShown = false,
+}: {
+  stay: StayViewModel
+  requests: ReturnType<typeof useServiceRequests>
+  /** The clock above already says what it runs at: the switch is only the other options */
+  rateShown?: boolean
+}) {
   const t = useT()
   const localized = useLocalized()
   const price = usePrice()
@@ -67,7 +78,7 @@ function RateSwitch({ stay, requests }: { stay: StayViewModel; requests: ReturnT
   return (
     <div className='bg-muted flex flex-col gap-1 rounded-[1.5rem] p-1'>
       {/* Where the clock stands: said, not a control */}
-      {current && (
+      {current && !rateShown && (
         <div className='flex items-center justify-between gap-3 px-4 pt-3 pb-2'>
           <span className='text-muted-foreground text-caption font-medium'>{t('ninjaRateNow')}</span>
           <span className='text-note font-semibold'>

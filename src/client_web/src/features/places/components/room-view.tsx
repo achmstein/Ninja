@@ -37,7 +37,7 @@ export function RoomView({ stay, live, onLeft }: { stay: StayViewModel; live: Li
   return (
     <div className='flex flex-col gap-5'>
       <StayClock stay={stay} now={now} selfId={auth.user?.profile?.sub} />
-      <StayRequests stay={stay} />
+      <StayRequests stay={stay} rateFirst />
       <OpenBills live={live} />
       {canLeave && <LeaveStay stay={stay} onLeft={onLeft} />}
     </div>

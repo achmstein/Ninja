@@ -1,9 +1,9 @@
 import { type StayViewModel } from '@ninja/api/spaces'
-import { useLocalized, useT } from '@/lib/i18n'
+import { useLocalized, usePrice, useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Odometer } from '@/components/ninja/odometer'
 import { Slab } from '@/components/ninja/page/parts'
-import { hasOptions, PlaceIcon } from '../places'
+import { hasOptions, PlaceIcon, tariffOptions } from '../places'
 
 /** Seconds on the clock since it started */
 function elapsedSeconds(start: string | null | undefined, now: number): number {
@@ -19,9 +19,10 @@ function formatElapsed(seconds: number): string {
 }
 
 /**
- * The running clock as the hero of the tab: the dock's dark slab, the time
- * as the biggest thing on the screen with its digits rolling like the
- * tray's total, and who is in the room. No money here — the bill carries that.
+ * The running clock as the hero of the room: the dock's dark slab, the time
+ * in its middle as the biggest thing on the screen with its digits rolling
+ * like the tray's total, what it runs at under it ("Multi · 60/h"), and who
+ * is in the room.
  */
 export function StayClock({
   stay,
@@ -35,6 +36,10 @@ export function StayClock({
 }) {
   const t = useT()
   const localized = useLocalized()
+  const price = usePrice()
+  const current = hasOptions(stay.tariff)
+    ? tariffOptions(stay.tariff).find((o) => o.code === stay.currentOptionCode)
+    : undefined
   const seconds = elapsedSeconds(stay.startedAt, now)
 
   // The owner first, then in the order they joined
@@ -47,7 +52,7 @@ export function StayClock({
         className='pointer-events-none absolute -end-8 -top-6 -z-10 size-48 rotate-12 opacity-[0.07]'
       />
 
-      <div className='flex items-center justify-between gap-3'>
+      <div className='flex flex-col items-center gap-1.5 py-1 text-center'>
         <span className='text-caption flex items-center gap-2 font-semibold'>
           <span className='relative grid size-2.5 place-items-center'>
             <span className='absolute inset-0 animate-ping rounded-full bg-emerald-400/60 motion-reduce:animate-none' />
@@ -55,23 +60,22 @@ export function StayClock({
           </span>
           {t('bookClockRunning')}
         </span>
-        {hasOptions(stay.tariff) && stay.currentOptionName && (
-          <span className='bg-muted text-caption rounded-full px-3 py-1 font-bold'>
-            {localized(stay.currentOptionName)}
+        {/* A clock reads hours first in either language */}
+        <span dir='ltr' className='text-[3.25rem] leading-none font-extrabold tracking-tight sm:text-6xl'>
+          <Odometer value={formatElapsed(seconds)} />
+        </span>
+        {/* What it runs at now: the option and its rate, said under the time */}
+        {(current || stay.currentOptionName) && (
+          <span className='text-caption opacity-70'>
+            {localized(current?.name ?? stay.currentOptionName)}
+            {current && ` · ${price(Number(current.hourlyRate ?? 0))}${t('perHourShort')}`}
           </span>
         )}
       </div>
 
-      {/* A clock reads hours first in either language */}
-      <div className='text-[3.25rem] leading-none font-extrabold tracking-tight sm:text-6xl'>
-        <span dir='ltr' className='inline-block'>
-          <Odometer value={formatElapsed(seconds)} />
-        </span>
-      </div>
-
       {/* Who is in the room: the owner first, you filled in */}
       {members.length > 0 && (
-        <div className='flex flex-wrap items-center gap-2'>
+        <div className='flex flex-wrap items-center justify-center gap-2'>
           {members.map((member) => {
             const isSelf = member.customerId === selfId
             const name = member.customerName?.trim() || ''
