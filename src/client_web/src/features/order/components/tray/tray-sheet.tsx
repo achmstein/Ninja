@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState } from 'react'
-import { Check, CreditCard, Loader2, Minus, Plus, Trash2 } from 'lucide-react'
+import { CreditCard, Loader2, MapPin, Minus, Plus, Send, Trash2 } from 'lucide-react'
 import {
   animate,
   AnimatePresence,
@@ -22,8 +22,10 @@ import { ItemPhoto } from '../../../menu/components/item-photo'
 import { lineKey, useCart, type CartLine } from '../../cart'
 import { useDockOrder } from '../../live-order'
 import { STAGE_LABEL, words } from '../../order-pill'
+import type { OrderStep } from '../../order-steps'
 import type { CheckoutExtras } from '../../use-checkout-extras'
 import { SeatShown } from './seat-shown'
+import { StepBar } from './step-bar'
 import { TrayExtras } from './tray-extras'
 import { FOLD_MS, SPRING, swipeRemoves, type TrayOrder } from './tray-model'
 import { TrayNudge } from './tray-nudge'
@@ -60,11 +62,13 @@ export function OrderSheet({
   extras,
   cloudKitchen,
   canOrder,
+  steps,
 }: {
   order: TrayOrder
   extras: CheckoutExtras
   cloudKitchen: boolean
   canOrder: boolean
+  steps?: { current: OrderStep; steps: OrderStep[]; at: number; of: number }
 }) {
   const t = useT()
   const localized = useLocalized()
@@ -75,6 +79,7 @@ export function OrderSheet({
       <div className='flex items-baseline justify-between px-5 pb-2'>
         <h2 className='heading text-headline'>{t('ninjaYourOrder')}</h2>
       </div>
+      {steps && canOrder && !order.destination && order.block !== 'table' && <StepBar {...steps} />}
       {/* pb-3: the sheet's own padding already clears the dock it tucks under */}
       <div className='no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3'>
         {/* A line added while the order is open grows into place, and the sheet grows with it, rather than
@@ -284,6 +289,7 @@ export function OrderButton({
   disabled,
   blocked = false,
   onBlocked,
+  step = 'send',
 }: {
   open: boolean
   onOpen: () => void
@@ -300,12 +306,14 @@ export function OrderButton({
    */
   blocked?: boolean
   onBlocked?: () => void
+  /** The step the order is at: the open button names it (the address to choose, or sending it) */
+  step?: OrderStep
 }) {
   const t = useT()
   const reduced = useReducedMotion()
   const swap = blurSwap(reduced)
   // Said once the order is open, in place of Place order; shut, the button only opens it
-  const state = busy ? 'busy' : open ? 'place' : 'order'
+  const state = busy ? 'busy' : open ? (step === 'address' ? 'address' : 'place') : 'order'
   // An address just chosen is not the end of it: once its sheet has gone the button shakes, so the eye finds
   // the one step left (a buzz with it; under reduce motion it only grows a little)
   const nudge = useOrderNudge()
@@ -345,10 +353,15 @@ export function OrderButton({
               <Loader2 className='size-4 animate-spin' />
               {t('ninjaSending')}
             </>
+          ) : state === 'address' ? (
+            <>
+              <MapPin className='size-4' />
+              {t('orderStepAddress')}
+            </>
           ) : state === 'place' ? (
             <>
-              {online ? <CreditCard className='size-4' /> : <Check className='size-4' strokeWidth={3} />}
-              {t(online ? 'payAheadPlace' : 'placeOrder')}
+              {online ? <CreditCard className='size-4' /> : <Send className='size-4' />}
+              {t(online ? 'payAheadPlace' : 'orderStepSend')}
             </>
           ) : (
             t('ninjaOrder')

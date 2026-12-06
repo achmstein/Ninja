@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
 import { SignInOptions } from '@/features/auth/public'
 import { useAtBranch, BranchSheet, useBranchesByDistance, useBranchSwitch } from '@/features/places/public'
 import { addressRow, shownLabel } from '../address-line'
+import { useAddressSheet } from '../address-sheet-store'
 import { type DeliveryState } from '../delivery'
 import { AddressSheet } from './address-sheet'
 
@@ -46,7 +47,8 @@ export function DeliveryChoice({ delivery, cloudKitchen }: { delivery: DeliveryS
   const price = usePrice()
   const localized = useLocalized()
   const language = useLanguage((s) => s.language)
-  const [sheetOpen, setSheetOpen] = useState(false)
+  const sheetOpen = useAddressSheet((s) => s.open)
+  const setSheetOpen = useAddressSheet((s) => s.setOpen)
   const { address } = delivery
   const modes = ['pickup', 'delivery'] as const
   const words = { building: t('deliveryBuilding'), floor: t('deliveryFloor'), apartment: t('deliveryApartment') }

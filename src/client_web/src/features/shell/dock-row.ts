@@ -28,9 +28,9 @@ export type DockRowView = {
   action: DockRowAction
 }
 
-export type DockActionKey = 'payOrder' | 'pay' | 'callRider' | 'callWaiter' | 'open'
+type DockActionKey = 'payOrder' | 'pay' | 'callRider' | 'callWaiter' | 'open'
 
-export type DockRowAction = {
+type DockRowAction = {
   key: DockActionKey
   label: string
   /** Filled: a thing to do now (pay, call); plain with a chevron: it only opens the row's sheet */
@@ -40,7 +40,7 @@ export type DockRowAction = {
 type Translate = (key: DockWord, values?: Record<string, string | number>) => string
 
 /** The shell's own words the row uses (lib/i18n/shell.ts) */
-export type DockWord =
+type DockWord =
   | 'ninjaBillOpen'
   | 'ninjaTableOpen'
   | 'ninjaRoomOpen'

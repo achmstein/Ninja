@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 
 /** How long a piece of news holds the dock's row */
-export const NEWS_MS = 3500
+const NEWS_MS = 3500
 
 /**
  * News for the dock: for a moment the row says what just happened ("Your order is confirmed", "You

@@ -4,12 +4,13 @@ import { AnimatePresence, motion, useReducedMotion, type MotionValue } from 'mot
 import { usePrice, useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { DOCK_INSET, TABS_H } from '@/components/ninja/shell/chrome'
-import { showDeliveryNote } from '@/features/delivery/public'
+import { openAddressSheet, showDeliveryNote } from '@/features/delivery/public'
 import { ScanTableButton } from '@/features/places/public'
 import { HintBubble } from '../../../../components/ninja/gestures/hint-bubble'
 import { useHint, useTimeout } from '../../../../components/ninja/gestures/use-hint'
 import { Odometer } from '../../../../components/ninja/odometer'
 import { useCart } from '../../cart'
+import { currentStep, useOrderSteps } from '../../order-steps'
 import type { CheckoutExtras } from '../../use-checkout-extras'
 import { SeatShown } from './seat-shown'
 import { DOCK_H, SPRING, TUCK, traySummary, type TrayOrder } from './tray-model'
@@ -110,6 +111,16 @@ export function Tray({
     pan,
   } = useTraySheet({ expanded, onExpandedChange, empty, openness, reduced, hint, targetRef, bump })
 
+  // Where the order stands on its way out: signing in, the door, then sending it
+  const steps = useOrderSteps(
+    expanded,
+    currentStep({
+      block: order.block,
+      delivering: order.delivery.active,
+      addressMissing: order.delivery.active && !order.delivery.address,
+    })
+  )
+
   const action = (() => {
     if (!canOrder || empty) return null
     if (order.block === 'table') return <ScanTableButton className='h-12 rounded-full px-5' />
@@ -121,7 +132,7 @@ export function Tray({
           className='bg-primary text-primary-foreground text-note flex h-12 items-center gap-2 rounded-full px-5 font-bold'
         >
           <LogIn className='size-4' />
-          {t('signIn')}
+          {t(expanded ? 'orderStepSignIn' : 'signIn')}
         </button>
       )
     }
@@ -130,12 +141,14 @@ export function Tray({
         open={expanded}
         onOpen={() => onExpandedChange(true)}
         onPlace={() => void order.submit()}
+        step={steps.current}
         busy={order.isPending}
         online={order.payAhead.online}
         disabled={order.tableUnconfirmed}
         // A delivery short of something: the button stays pressable, and a press shows what is missing
         blocked={order.delivery.active && !order.delivery.ready}
-        onBlocked={showDeliveryNote}
+        // The door not chosen yet is the next step, not a note to find: its sheet opens
+        onBlocked={steps.current === 'address' ? openAddressSheet : showDeliveryNote}
       />
     )
   })()
@@ -184,7 +197,7 @@ export function Tray({
               onPanEnd={(info) => pan.end('sheet', info)}
             />
             <SeatShown.Provider value={seatShown}>
-              <OrderSheet order={order} extras={extras} cloudKitchen={cloudKitchen} canOrder={canOrder} />
+              <OrderSheet order={order} extras={extras} cloudKitchen={cloudKitchen} canOrder={canOrder} steps={steps} />
             </SeatShown.Provider>
           </motion.div>
         </div>
