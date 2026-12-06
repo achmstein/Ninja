@@ -37,9 +37,7 @@ export function KnownAddressList({
         >
           <MapPin className='text-muted-foreground size-5 shrink-0' aria-hidden />
           <span className='min-w-0 flex-1'>
-            <span className='block font-medium'>
-              {line(a)}
-            </span>
+            <span className='block font-medium'>{line(a)}</span>
             {a.directions && (
               <span className='text-muted-foreground type-detail block truncate italic'>"{a.directions}"</span>
             )}
