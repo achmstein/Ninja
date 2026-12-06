@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, ChevronRight, Home, Briefcase, Loader2, MapPin, Plus } from 'lucide-react'
+import { Check, ChevronRight, Loader2, MapPin, Plus } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
 import { useDeliveryStore, type DeliveryAddress } from '@/stores/delivery-store'
 import { type LatLng } from '@/lib/geo'
@@ -7,7 +7,7 @@ import { useLanguage, useT } from '@/lib/i18n'
 import { nudgeOrder } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { addressRow, labelKind, shownLabel, type LabelKind } from '../address-line'
+import { addressRow } from '../address-line'
 import { fromSaved, useMyAddresses } from '../delivery'
 import { AddressForm } from './address-form'
 
@@ -42,7 +42,6 @@ export function AddressSheet({
   // The form, for a new address or one being changed; null shows the list
   const [editing, setEditing] = useState<DeliveryAddress | 'new' | null>(null)
   const words = { building: t('deliveryBuilding'), floor: t('deliveryFloor'), apartment: t('deliveryApartment') }
-  const labels = { home: t('deliveryLabelHome'), work: t('deliveryLabelWork') }
 
   // A guest has only the device's one; a customer with none goes straight to adding one
   const list: DeliveryAddress[] = auth.isAuthenticated ? saved.map(fromSaved) : chosen ? [chosen] : []
@@ -98,7 +97,7 @@ export function AddressSheet({
             ) : (
               list.map((address) => {
                 const on = !manage && chosen != null && sameAddress(chosen, address)
-                const row = addressRow(address, shownLabel(address.label, labels), words, language)
+                const row = addressRow(address, null, words, language)
                 return (
                   <button
                     key={address.id ?? `device-${address.latitude},${address.longitude}`}
@@ -119,7 +118,7 @@ export function AddressSheet({
                     )}
                   >
                     <span className='bg-muted grid size-10 shrink-0 place-items-center rounded-full'>
-                      <LabelIcon kind={labelKind(address.label)} />
+                      <MapPin className='size-5' />
                     </span>
                     <span className='flex min-w-0 flex-1 flex-col'>
                       <span className='text-body truncate font-semibold'>{row.title}</span>
@@ -157,10 +156,4 @@ function sameAddress(a: DeliveryAddress, b: DeliveryAddress) {
   return a.id != null
     ? a.id === b.id
     : a.latitude === b.latitude && a.longitude === b.longitude && a.address === b.address
-}
-
-function LabelIcon({ kind }: { kind: LabelKind }) {
-  if (kind === 'home') return <Home className='size-5' />
-  if (kind === 'work') return <Briefcase className='size-5' />
-  return <MapPin className='size-5' />
 }

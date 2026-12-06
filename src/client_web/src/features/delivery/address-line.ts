@@ -63,34 +63,3 @@ export function addressRow(
   if (name?.trim()) return { title: name.trim(), line: formatAddressLine(parts, words, locale) }
   return { title: parts.address?.trim() ?? '', line: formatAddressLine({ ...parts, address: '' }, words, locale) }
 }
-
-/**
- * What a saved address is called. Home and Work are kept as the words "home"
- * and "work", whatever the language, so switching language never loses which
- * is which; anything else is the customer's own name for it. Labels saved
- * before (the words themselves, in either language) still read as theirs.
- */
-export type LabelKind = 'home' | 'work' | 'other'
-
-const HOME = new Set(['home', 'البيت', 'المنزل'])
-const WORK = new Set(['work', 'الشغل', 'العمل'])
-
-export function labelKind(label: string | null | undefined): LabelKind {
-  const word = (label ?? '').trim().toLowerCase()
-  if (HOME.has(word)) return 'home'
-  if (WORK.has(word)) return 'work'
-  return 'other'
-}
-
-/** The label as it is stored: the kind's own word, or the customer's text */
-export function storedLabel(kind: LabelKind, text: string): string | null {
-  if (kind === 'home') return 'home'
-  if (kind === 'work') return 'work'
-  return text.trim() || null
-}
-
-/** The label as it reads: Home or Work in the customer's language, or their own text */
-export function shownLabel(label: string | null | undefined, words: { home: string; work: string }): string | null {
-  const kind = labelKind(label)
-  return kind === 'home' ? words.home : kind === 'work' ? words.work : label?.trim() || null
-}

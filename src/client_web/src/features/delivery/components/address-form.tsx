@@ -33,7 +33,6 @@ export function AddressForm(props: {
   const { initial } = props
   const {
     t,
-    auth,
     branch,
     phonePlaceholder,
     location,
@@ -57,8 +56,6 @@ export function AddressForm(props: {
     directions,
     setDirections,
     setPhone,
-    kind,
-    setKind,
     step,
     setStep,
     pinTried,
@@ -294,25 +291,6 @@ export function AddressForm(props: {
             <p id='address-problem' role='alert' className='text-destructive text-caption px-1'>
               {problem}
             </p>
-          )}
-
-          {auth.isAuthenticated && (
-            <div className='flex flex-wrap items-center gap-2' role='group' aria-label={t('deliveryLabel')}>
-              {(['home', 'work'] as const).map((k) => (
-                <button
-                  key={k}
-                  type='button'
-                  aria-pressed={kind === k}
-                  onClick={() => setKind(kind === k ? 'other' : k)}
-                  className={cn(
-                    'text-note h-11 rounded-full px-4 font-semibold',
-                    kind === k ? 'bg-primary text-primary-foreground' : 'bg-muted'
-                  )}
-                >
-                  {k === 'home' ? t('deliveryLabelHome') : t('deliveryLabelWork')}
-                </button>
-              ))}
-            </div>
           )}
 
           <button type='submit' disabled={busy} className={cn(pillAction, 'mt-1')}>

@@ -11,7 +11,6 @@ import { formatPhone, isValidPhone, normalizePhone } from '@/lib/phone'
 import { problemMessage } from '@/lib/problem'
 import { getMyProfile } from '@/lib/services/identity'
 import { toast } from '@/lib/toast'
-import { labelKind, storedLabel, type LabelKind } from '../address-line'
 import { addMyAddressMutation, deleteMyAddressMutation, updateMyAddressMutation } from '../api/mutations'
 import { getMyAddressesQueryKey } from '../api/queries'
 import { addressBody, fromSaved } from '../delivery'
@@ -71,9 +70,6 @@ export function useAddressForm({
     // Shown the local way; read however it is typed or a phone's autofill hands it over
     return known == null ? null : formatPhone(known, country)
   })
-  const [kind, setKind] = useState<LabelKind>(labelKind(initial?.label))
-  // A name the customer gave it before is kept; only Home and Work are offered now
-  const labelText = labelKind(initial?.label) === 'other' ? (initial?.label ?? '') : ''
   const [step, setStep] = useState<'pin' | 'details'>(initial ? 'details' : 'pin')
   const [pinTried, setPinTried] = useState(false)
   const [editPhone, setEditPhone] = useState(false)
@@ -128,7 +124,8 @@ export function useAddressForm({
     if (problem) return
     const address: DeliveryAddress = {
       id: initial?.id,
-      label: storedLabel(kind, labelText),
+      // An address is not named: it is its street
+      label: null,
       latitude: point.lat,
       longitude: point.lng,
       address: street.trim(),
@@ -198,9 +195,6 @@ export function useAddressForm({
     setDirections,
     typedPhone,
     setPhone,
-    kind,
-    setKind,
-    labelText,
     step,
     setStep,
     pinTried,

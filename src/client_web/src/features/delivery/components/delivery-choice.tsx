@@ -7,7 +7,7 @@ import { useLanguage, useLocalized, usePrice, useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { SignInOptions } from '@/features/auth/public'
 import { useAtBranch, BranchSheet, useBranchesByDistance, useBranchSwitch } from '@/features/places/public'
-import { addressRow, shownLabel } from '../address-line'
+import { addressRow } from '../address-line'
 import { useAddressSheet } from '../address-sheet-store'
 import { type DeliveryState } from '../delivery'
 import { AddressSheet } from './address-sheet'
@@ -53,14 +53,7 @@ export function DeliveryChoice({ delivery, cloudKitchen }: { delivery: DeliveryS
   const modes = ['pickup', 'delivery'] as const
   const words = { building: t('deliveryBuilding'), floor: t('deliveryFloor'), apartment: t('deliveryApartment') }
   // The address as its row says it: its name over the whole address, or its street over the rest of it
-  const row = address
-    ? addressRow(
-        address,
-        shownLabel(address.label, { home: t('deliveryLabelHome'), work: t('deliveryLabelWork') }),
-        words,
-        language
-      )
-    : null
+  const row = address ? addressRow(address, null, words, language) : null
   const area = localized(delivery.zoneName)
   const off = delivery.problem === 'areaOff'
   // The area and about how long it takes, whichever the branch said: "Maadi Degla · about 45 min"
