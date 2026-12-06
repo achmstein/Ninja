@@ -109,12 +109,13 @@ export function EndButton({ row, onPress }: { row: DockRowView; onPress: () => v
       type='button'
       layout
       transition={spring}
+      disabled={action.disabled}
       onClick={(event) => {
         event.stopPropagation()
         onPress()
       }}
       className={cn(
-        'text-note relative z-10 flex h-10 shrink-0 items-center gap-1 overflow-hidden rounded-full ps-4 pe-3 font-semibold transition-colors',
+        'text-note relative z-10 flex h-10 shrink-0 items-center gap-1 overflow-hidden rounded-full ps-4 pe-3 font-semibold transition-colors disabled:opacity-40',
         action.filled ? 'bg-background text-foreground pe-4' : 'bg-background/12'
       )}
     >

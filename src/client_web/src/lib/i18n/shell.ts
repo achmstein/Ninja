@@ -30,6 +30,8 @@ export const shellMessages = {
   usualAdded: { en: 'Your usual is in your order', ar: 'طلبك المعتاد اتحط في الطلب' },
   usualSomeGone: { en: '{n} of its items are not on the menu today', ar: '{n} من أصنافه مش موجودة النهارده' },
   usualNoneToday: { en: 'Nothing from your usual is on the menu today', ar: 'مفيش حاجة من طلبك المعتاد النهارده' },
+  dockPaused: { en: 'Ordering is paused for now', ar: 'الطلب واقف شوية' },
+  dockOrder: { en: 'Order', ar: 'اطلب' },
   dockOrderHere: { en: 'Order and it comes to you here', ar: 'اطلب وهيوصلك هنا' },
   dockNow: { en: 'Just now', ar: 'دلوقتي' },
   dockNewsComing: { en: 'Someone is on the way to you', ar: 'حد جايلك' },

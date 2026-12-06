@@ -4,6 +4,7 @@ import {
   Bike,
   Check,
   ChefHat,
+  CirclePause,
   CircleHelp,
   CreditCard,
   House,
@@ -40,13 +41,16 @@ export type DockRowView = {
   action: DockRowAction
 }
 
-type DockActionKey = 'payOrder' | 'pay' | 'callRider' | 'callWaiter' | 'arrived' | 'arrivedPlace' | 'hold' | 'open'
+type DockActionKey =
+  'order' | 'payOrder' | 'pay' | 'callRider' | 'callWaiter' | 'arrived' | 'arrivedPlace' | 'hold' | 'open'
 
 type DockRowAction = {
   key: DockActionKey
   label: string
   /** Filled: a thing to do now (pay, call); plain with a chevron: it only opens the row's sheet */
   filled: boolean
+  /** Shown but not to be pressed: ordering while the business has paused it */
+  disabled?: boolean
 }
 
 type Translate = (key: DockWord, values?: Record<string, string | number>) => string
@@ -74,6 +78,9 @@ type DockWord =
   | 'dockEarned'
   | 'dockNamePaying'
   | 'atTheCounter'
+  | 'dockPaused'
+  | 'dockOrder'
+  | 'orderingPausedTitle'
 
 export type DockRowInputs = {
   stage: PillStage | null
@@ -108,6 +115,8 @@ export type DockRowInputs = {
   tableConfirmed: boolean
   /** The open bills together */
   total: number
+  /** The business is not taking orders here for now (the menu's dock says so when nothing else is on it) */
+  paused?: boolean
   /** The room's clock, m:ss or h:mm:ss, while it runs */
   clock: string | null
   t: Translate
@@ -151,6 +160,8 @@ export function dockRowsOf(input: DockRowInputs): DockRowView[] {
   const { stage } = input
   const atPlace = input.inStay || input.atTable
   const rows: DockRowView[] = []
+  // Nothing going on and ordering paused: the dock says it rather than offering an order it cannot take
+  if (input.paused && !stage && !atPlace && !input.hold && input.total === 0) return [pausedRow(input)]
   if (stage) rows.push(orderRow(input, atPlace))
   // Held and on the way to it: the hold is the place row, until they sit
   if (!atPlace && input.hold) rows.push(holdRow(input, input.hold))
@@ -339,5 +350,17 @@ function holdRow(input: DockRowInputs, hold: NonNullable<DockRowInputs['hold']>)
       arrival === 'idle'
         ? { key: 'arrivedPlace', label: t('dockArrivedPlace'), filled: true }
         : { key: 'hold', label: t('dockSeeHold'), filled: false },
+  }
+}
+
+/** Ordering paused: said where the order would be, its button there but not to be pressed */
+function pausedRow({ t }: DockRowInputs): DockRowView {
+  return {
+    key: 'paused',
+    kind: 'status',
+    status: { key: 'paused', glyph: createElement(CirclePause), tone: 'wait', act: 'breathe' },
+    title: t('dockPaused'),
+    caption: t('orderingPausedTitle'),
+    action: { key: 'order', label: t('dockOrder'), filled: true, disabled: true },
   }
 }

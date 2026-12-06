@@ -56,7 +56,18 @@ const TURN_MS = 4000
  * (lib/dock-sheet.ts): the Book tab's "you're in" card opens it too. Nothing at all while there is no
  * bill, no order and no place.
  */
-export function DockBill({ live, trayEmpty, className }: { live: LiveBills; trayEmpty: boolean; className?: string }) {
+export function DockBill({
+  live,
+  trayEmpty,
+  paused = false,
+  className,
+}: {
+  live: LiveBills
+  trayEmpty: boolean
+  /** On the menu: the business is not taking orders here for now */
+  paused?: boolean
+  className?: string
+}) {
   const t = useT()
   const localized = useLocalized()
   const language = useLanguage((s) => s.language)
@@ -100,7 +111,7 @@ export function DockBill({ live, trayEmpty, className }: { live: LiveBills; tray
   // Paid: the points the order earned, said as news once and kept on the row
   const earned = useOrderPoints(order.stage === 'paid' ? (order.orderNumber ?? null) : null)
   useEarnedNews(order.orderNumber ?? null, earned?.points ?? null)
-  const shown = useDockRowShown(live) || hold != null || previewHold
+  const shown = useDockRowShown(live) || hold != null || previewHold || paused
   // The room's clock ticks in the row, and so does the time left on a hold
   const now = useSecondTick(stay?.startedAt != null || hold?.expiresAt != null || previewHold)
   const holdUntil = hold?.expiresAt ? new Date(hold.expiresAt).getTime() : previewHold ? preview.holdUntil : null
@@ -152,6 +163,7 @@ export function DockBill({ live, trayEmpty, className }: { live: LiveBills; tray
     atTable: table != null,
     tableConfirmed: confirmed,
     total,
+    paused,
     clock: stay?.startedAt ? formatClock((now - new Date(stay.startedAt).getTime()) / 1000) : null,
     t,
   })
@@ -193,6 +205,7 @@ export function DockBill({ live, trayEmpty, className }: { live: LiveBills; tray
   // A tap on the row itself: the order to pay goes to its payment, a hold to the booking, the rest open the sheet
   const openRow = (r: DockRowView) => {
     if (r.action.key === 'payOrder') press(r)
+    else if (r.key === 'paused') return
     else if (r.key.startsWith('hold')) void navigate({ to: '/places' })
     else setOpen(true)
   }

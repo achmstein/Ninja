@@ -293,6 +293,8 @@ export const arStandard: Record<string, string | Record<string, string>> = {
   usualAdded: 'أُضيف طلبك المعتاد إلى الطلب',
   usualSomeGone: '{n} من أصنافه غير متوفرة اليوم',
   usualNoneToday: 'لا شيء من طلبك المعتاد متوفر اليوم',
+  dockPaused: 'الطلب متوقف مؤقتًا',
+  dockOrder: 'اطلب',
   dockOrderHere: 'اطلب وسيصلك هنا',
   dockNow: 'الآن',
   payAllLeft: 'كل المتبقي',

@@ -191,4 +191,13 @@ describe('dockRowsOf', () => {
     expect(row.captionTone).toBe('green')
     expect(only({ stage: 'paid', stageLabel: 'Paid', orderNumber: 9 }).caption).toBe('#9')
   })
+
+  it('ordering paused is the row when nothing else is going on, its order button not to be pressed', () => {
+    const row = only({ paused: true })
+    expect(row.key).toBe('paused')
+    expect(row.action).toMatchObject({ key: 'order', disabled: true })
+    // A bill or an order on its way still comes first
+    expect(only({ paused: true, total: 120 }).key).not.toBe('paused')
+    expect(only({ paused: true, stage: 'sent', stageLabel: 'Sent' }).key).toBe('sent')
+  })
 })

@@ -38,7 +38,8 @@ export const MenuDock = memo(function MenuDock({
   const trayEmpty = useCart((s) => s.lines.length === 0)
   const live = useLiveBills()
   // An empty tray with nothing to show in its place (no bill, order, table or room) takes no row until an item is on its way
-  const dockRow = useDockRowShown(live)
+  // Ordering paused says so in the tray's row
+  const dockRow = useDockRowShown(live) || !canOrder
   const inFlight = useStore(store, (s) => s.flights.length > 0)
   const bare = trayEmpty && !dockRow && !inFlight
   const bump = useStore(store, (s) => s.bump)
@@ -105,7 +106,7 @@ export const MenuDock = memo(function MenuDock({
           }}
         />
         {/* The bill running now, in the tray's row while the tray is empty */}
-        <DockBill live={live} trayEmpty={trayEmpty} />
+        <DockBill live={live} trayEmpty={trayEmpty} paused={!canOrder} />
       </DockFrame>
 
       {order.dialogs}
