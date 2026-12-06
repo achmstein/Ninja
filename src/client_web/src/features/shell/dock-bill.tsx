@@ -207,14 +207,11 @@ export function DockBill({ live, trayEmpty, className }: { live: LiveBills; tray
 function useTurn(count: number) {
   const [turn, setTurn] = useState(0)
   useEffect(() => {
-    if (count < 2) {
-      setTurn(0)
-      return
-    }
+    if (count < 2) return
     const id = window.setInterval(() => setTurn((n) => n + 1), TURN_MS)
     return () => window.clearInterval(id)
   }, [count])
-  return turn
+  return count < 2 ? 0 : turn
 }
 
 const CAPTION_TONE = {

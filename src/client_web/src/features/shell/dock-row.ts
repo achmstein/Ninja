@@ -1,3 +1,4 @@
+import { createElement } from 'react'
 import { BellRing, Bike, Check, ChefHat, CircleHelp, CreditCard, House, ReceiptText, Send, X } from 'lucide-react'
 import { type LiveStatus } from '@/components/ninja/live-icon'
 import { type PillStage } from '@/features/order/public'
@@ -144,7 +145,7 @@ function orderRow(input: DockRowInputs, besidePlace: boolean): DockRowView {
     kind: 'status',
     status: {
       key: input.nearby && stage === 'onTheWay' ? `${stage}-near` : stage,
-      glyph: <Icon />,
+      glyph: createElement(Icon),
       ...STAGE_LIFE[stage],
       // On the way, the ring follows the rider: the last stretch of the journey, as far as they have come
       ...(stage === 'onTheWay' && input.progress != null ? { progress: 0.55 + 0.45 * input.progress } : {}),
@@ -201,7 +202,12 @@ function placeRow(input: DockRowInputs, orderBeside: boolean): DockRowView {
     return {
       key: 'room',
       kind: 'room',
-      status: { key: 'room', glyph: <PlaceIcon kind={input.placeKind ?? 0} />, tone: 'quiet', act: 'none' },
+      status: {
+        key: 'room',
+        glyph: createElement(PlaceIcon, { kind: input.placeKind ?? 0 }),
+        tone: 'quiet',
+        act: 'none',
+      },
       dot: input.asking,
       title: input.clock,
       titleLtr: true,
@@ -213,13 +219,14 @@ function placeRow(input: DockRowInputs, orderBeside: boolean): DockRowView {
   }
 
   const status: LiveStatus = input.asking
-    ? { key: 'asking', glyph: <BellRing />, tone: 'wait', act: 'ring' }
+    ? { key: 'asking', glyph: createElement(BellRing), tone: 'wait', act: 'ring' }
     : unconfirmed
       ? // A table from an earlier session shows as a question until answered
-        { key: 'unconfirmed', glyph: <CircleHelp />, tone: 'quiet', act: 'none', waiting: true }
+        { key: 'unconfirmed', glyph: createElement(CircleHelp), tone: 'quiet', act: 'none', waiting: true }
       : {
           key: `place-${input.placeKind ?? 'bill'}`,
-          glyph: input.placeKind != null ? <PlaceIcon kind={input.placeKind} /> : <ReceiptText />,
+          glyph:
+            input.placeKind != null ? createElement(PlaceIcon, { kind: input.placeKind }) : createElement(ReceiptText),
           tone: 'quiet',
           act: 'none',
         }
