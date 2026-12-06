@@ -6,15 +6,6 @@ import { springSoft } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { num } from './pay-sheet'
 
-export function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <div className='text-muted-foreground flex items-baseline justify-between gap-2'>
-      <span>{label}</span>
-      <span>{value}</span>
-    </div>
-  )
-}
-
 /** The bill's lines to tick, each a card whose mark fills when picked.
  *  Lines someone else has paid for, or is paying for right now, are shown
  *  but cannot be picked. */

@@ -123,4 +123,9 @@ export const payMessages = {
   payModeItems: { en: 'My items', ar: 'حاجاتي' },
   payModeEqual: { en: 'Equally', ar: 'بالتساوي' },
   payModeCustom: { en: 'Amount', ar: 'مبلغ' },
+  payAllLeft: { en: 'All of what is left', ar: 'الباقي كله' },
+  payPartOfIt: { en: 'Part of it', ar: 'جزء منه' },
+  payBillTotal: { en: 'Bill {amount}', ar: 'الحساب {amount}' },
+  payPaidAlready: { en: '{amount} paid', ar: '{amount} اتدفع' },
+  payFeeIncluded: { en: 'Includes {fee} online payment fee', ar: 'فيه {fee} رسوم دفع أونلاين' },
 } satisfies Record<string, Message>

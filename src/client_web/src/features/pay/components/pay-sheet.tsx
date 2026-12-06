@@ -8,11 +8,11 @@ import { type PayView } from '@ninja/api/sales'
 import { useGuestStore } from '@/stores/guest-store'
 import { useLocalized, usePrice, useT, type TranslationKey } from '@/lib/i18n'
 import { blurSwap, springSoft } from '@/lib/motion'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
 import { MorphButton } from '@/components/motion/morph-button'
-import { Odometer } from '@/components/ninja/odometer'
 import { Segment, Slab } from '@/components/ninja/page/parts'
 import { startOnlinePaymentMutation } from '../api/mutations'
 import {
@@ -28,8 +28,9 @@ import {
   type SplitKind,
 } from '../pay'
 import { usePayView, type PaySource } from '../use-pay'
-import { PaidSoFar, PayWhy, SharesList } from './pay-progress'
-import { ItemsPicker, Methods, Row } from './pay-sheet-parts'
+import { PayHero } from './pay-hero'
+import { PayWhy, SharesList } from './pay-progress'
+import { ItemsPicker, Methods } from './pay-sheet-parts'
 import { AmountPicker, SeatsTable } from './split-pickers'
 
 /** 'full' pays what is left, 'split' offers the business's ways to split, and
@@ -132,6 +133,9 @@ function PayForm({ view, start, onRefetch }: { view: PayView; start: PayStart; o
   const modes = modesFor(view, start)
   const [chosen, setMode] = useState<SplitKind>(modes[0])
   const mode = modes.includes(chosen) ? chosen : modes[0]
+  // The ways to pay a part of it, after "All of what is left"
+  const splits = modes.filter((m) => m !== 'full')
+  const [lastSplit, setLastSplit] = useState<SplitKind>(splits[0] ?? 'full')
 
   // Items: the guest's own rounds are picked to start with
   const [picked, setPicked] = useState<Set<string>>(
@@ -214,7 +218,7 @@ function PayForm({ view, start, onRefetch }: { view: PayView; start: PayStart; o
       <div className='flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-5 pt-4 pb-5 *:shrink-0'>
         {/* The bill as it stands, and everyone paying it */}
         <Slab className='flex flex-col gap-4'>
-          <PaidSoFar view={view} hero />
+          <PayHero view={view} share={view.canPay ? share : 0} />
           <SharesList shares={view.shares} simulated={!!view.options.simulated} />
         </Slab>
 
@@ -222,16 +226,39 @@ function PayForm({ view, start, onRefetch }: { view: PayView; start: PayStart; o
           <PayWhy why={view.why} />
         ) : (
           <>
-            {modes.length > 1 && (
+            {/* All of what is left, or a part of it; a part says which way it is worked out */}
+            {modes.includes('full') && splits.length > 0 && (
               <Segment
-                value={mode}
-                onChange={setMode}
-                options={modes.map((m) => ({
-                  value: m,
-                  label: <span className='truncate'>{t(MODE_SHORT[m])}</span>,
-                  ariaLabel: t(MODE_LABEL[m]),
-                }))}
+                value={mode === 'full' ? 'all' : 'part'}
+                onChange={(value) => setMode(value === 'all' ? 'full' : lastSplit)}
+                options={[
+                  { value: 'all', label: <span className='truncate'>{t('payAllLeft')}</span> },
+                  { value: 'part', label: <span className='truncate'>{t('payPartOfIt')}</span> },
+                ]}
               />
+            )}
+            {mode !== 'full' && splits.length > 1 && (
+              <div className='flex flex-wrap gap-2' role='radiogroup'>
+                {splits.map((m) => (
+                  <button
+                    key={m}
+                    type='button'
+                    role='radio'
+                    aria-checked={mode === m}
+                    aria-label={t(MODE_LABEL[m])}
+                    onClick={() => {
+                      setMode(m)
+                      setLastSplit(m)
+                    }}
+                    className={cn(
+                      'text-note h-9 rounded-full px-4 font-semibold transition-colors',
+                      mode === m ? 'bg-foreground text-background' : 'bg-muted'
+                    )}
+                  >
+                    {t(MODE_SHORT[m])}
+                  </button>
+                ))}
+              </div>
             )}
 
             {/* One way at a time, each sharpening in where the last one was */}
@@ -303,19 +330,6 @@ function PayForm({ view, start, onRefetch }: { view: PayView; start: PayStart; o
 
       {view.canPay && (
         <div className='bg-background shrink-0 border-t px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]'>
-          <div className='text-note flex flex-col gap-1 tabular-nums'>
-            {guestPaysFee && summary.fee > 0 && (
-              <>
-                <Row label={t('yourShare')} value={price(summary.share)} />
-                <Row label={t('onlinePaymentFee')} value={price(summary.fee)} />
-              </>
-            )}
-            <div className='flex items-baseline justify-between gap-2'>
-              <span className='font-bold'>{t('youPay')}</span>
-              <Odometer value={price(summary.total)} className='text-headline font-extrabold' />
-            </div>
-          </div>
-
           <AnimatePresence initial={false}>
             {problem && (
               <motion.div
@@ -347,6 +361,12 @@ function PayForm({ view, start, onRefetch }: { view: PayView; start: PayStart; o
               {t('payAmount', { amount: price(summary.total) })}
             </MorphButton>
           </div>
+          {/* The fee is said once, under the button whose sum already carries it */}
+          {guestPaysFee && summary.fee > 0 && (
+            <p className='text-muted-foreground text-caption mt-2 text-center tabular-nums'>
+              {t('payFeeIncluded', { fee: price(summary.fee) })}
+            </p>
+          )}
           <Methods view={view} />
         </div>
       )}
