@@ -86,7 +86,7 @@ describe('the pay sheet', () => {
 
     await waitFor(() => expect(assign).toHaveBeenCalledWith('https://pay.test/k1'))
     expect(sent).toEqual([
-      { mode: 0, lineIds: null, parts: null, of: null, amount: null, payerName: null, payerPhone: null },
+      { mode: 0, lineIds: null, parts: null, of: null, amount: null, payerName: null, payerPhone: null, method: null },
     ])
   })
 
@@ -107,6 +107,7 @@ describe('the pay sheet', () => {
       amount: null,
       payerName: 'Mona',
       payerPhone: null,
+      method: null,
     })
   })
 

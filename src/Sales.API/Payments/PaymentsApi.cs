@@ -16,7 +16,8 @@ namespace Ninja.Sales.API.Payments;
 /// <summary>Who pays an order ahead, for the provider's checkout; left out, the name the order was placed under.</summary>
 public sealed record StartOrderPaymentRequest(string? PayerName = null, string? PayerPhone = null);
 
-public sealed record StartPaymentRequest(SplitMode Mode, IReadOnlyList<int>? LineIds, int? Parts, int? Of, decimal? Amount, string? PayerName, string? PayerPhone);
+/// <param name="Method">The way to pay chosen on the bill: "card", "wallet" or "applepay"; none for the provider's page to ask.</param>
+public sealed record StartPaymentRequest(SplitMode Mode, IReadOnlyList<int>? LineIds, int? Parts, int? Of, decimal? Amount, string? PayerName, string? PayerPhone, string? Method = null);
 
 /// <param name="SecretKey">Null leaves the stored key; an empty string removes it.</param>
 /// <param name="HmacSecret">Likewise.</param>
@@ -187,7 +188,8 @@ public static class PaymentsApi
                 new ShareRequest(request.Mode, request.LineIds, request.Parts, request.Of, request.Amount),
                 payer,
                 name,
-                request.PayerPhone));
+                request.PayerPhone,
+                request.Method));
             return TypedResults.Ok(started);
         }
         catch (SalesDomainException ex)

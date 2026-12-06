@@ -20,7 +20,8 @@ public sealed record StartedPayment(Guid Key, string CheckoutUrl, decimal Amount
 /// this one's hold), held, and the provider's checkout opened for it. A
 /// provider that refuses leaves nothing behind: the transaction rolls back.
 /// </summary>
-public sealed record StartOnlinePaymentCommand(int TicketId, ShareRequest Share, string PayerId, string? PayerName, string? PayerPhone)
+/// <param name="Method">The way to pay the guest chose on the bill ("card", "wallet", "applepay"); null for the provider's page to ask.</param>
+public sealed record StartOnlinePaymentCommand(int TicketId, ShareRequest Share, string PayerId, string? PayerName, string? PayerPhone, string? Method = null)
     : IRequest<StartedPayment>;
 
 public class StartOnlinePaymentCommandHandler(
@@ -76,7 +77,7 @@ public class StartOnlinePaymentCommandHandler(
         if (fee > 0) items.Add(new("Online payment fee", fee));
 
         var session = await provider.StartCheckoutAsync(
-            provider is SimulatedPaymentProvider ? PayRules.NoAccount : PayRules.Account(settings, sealer),
+            provider is SimulatedPaymentProvider ? PayRules.NoAccount : PayRules.Account(settings, sealer, method: command.Method),
             new CheckoutRequest(
                 payment.Key.ToString("N"),
                 payment.Charged,
@@ -368,7 +369,8 @@ public static class PayRules
     public static readonly ProviderAccount NoAccount = new("", null, null, []);
 
     /// <param name="hold">For a checkout that asks to hold the card (an order paid ahead): the card integration that holds.</param>
-    public static ProviderAccount Account(PaymentSettings settings, SecretSealer sealer, bool hold = false)
+    /// <param name="method">The way to pay the guest chose, to open the checkout on it alone (PaymentSettings.IntegrationIdsFor).</param>
+    public static ProviderAccount Account(PaymentSettings settings, SecretSealer sealer, bool hold = false, string? method = null)
     {
         if (settings.SealedSecretKey is null)
             throw new SalesDomainException("Online payments are not set up here yet.");
@@ -376,7 +378,7 @@ public static class PayRules
             sealer.Open(settings.SealedSecretKey),
             settings.PublicKey,
             settings.SealedHmacSecret is null ? null : sealer.Open(settings.SealedHmacSecret),
-            settings.IntegrationIdsFor(hold),
+            hold || method is null ? settings.IntegrationIdsFor(hold) : settings.IntegrationIdsFor(method),
             settings.SealedApiKey is null ? null : sealer.Open(settings.SealedApiKey));
     }
 }

@@ -810,6 +810,7 @@ export type StartPaymentRequest = {
     amount: null | number | string;
     payerName: null | string;
     payerPhone: null | string;
+    method?: null | string;
 };
 
 export type TabPaymentRequest = {

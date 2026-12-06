@@ -99,6 +99,23 @@ public class PaymentSettings : Entity, IAggregateRoot
     public IReadOnlyList<int> IntegrationIdsFor(bool hold)
         => new[] { hold && HoldsCards ? CardHoldIntegrationId : CardIntegrationId, WalletIntegrationId, ApplePayIntegrationId }.OfType<int>().ToList();
 
+    /// <summary>
+    /// The ways to pay a guest's checkout offers, when they chose one on the bill ("card", "wallet",
+    /// "applepay"): that one alone, so the provider's page opens on it; every way when they chose none,
+    /// or one the business does not take.
+    /// </summary>
+    public IReadOnlyList<int> IntegrationIdsFor(string? method)
+    {
+        int? chosen = method?.ToLowerInvariant() switch
+        {
+            "card" => CardIntegrationId,
+            "wallet" => WalletIntegrationId,
+            "applepay" => ApplePayIntegrationId,
+            _ => null,
+        };
+        return chosen is { } id ? [id] : IntegrationIds;
+    }
+
     public PaymentSettings()
     {
         Id = SingletonId;

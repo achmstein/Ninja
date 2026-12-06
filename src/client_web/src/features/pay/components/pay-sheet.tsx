@@ -27,8 +27,10 @@ import {
   startSeats,
   type SplitKind,
 } from '../pay'
+import { methodsOf, startMethod, type PayMethod } from '../pay-methods'
 import { usePayView, type PaySource } from '../use-pay'
 import { PayHero } from './pay-hero'
+import { MethodRow } from './pay-method'
 import { PayWhy, SharesList } from './pay-progress'
 import { ItemsPicker, Methods } from './pay-sheet-parts'
 import { AmountPicker, SeatsTable } from './split-pickers'
@@ -177,6 +179,9 @@ function PayForm({ view, start, onRefetch }: { view: PayView; start: PayStart; o
   const guestPaysFee = view.options.feeMode === 'Guest'
 
   const [problem, setProblem] = useState<string | null>(null)
+  // How to pay: the way chosen last time, where this business still takes it
+  const [method, setMethod] = useState<PayMethod>(() => startMethod(methodsOf(view.options)))
+  const choosesMethod = methodsOf(view.options).length > 1
   const pay = useMutation({
     ...startOnlinePaymentMutation(),
     // The provider's hosted checkout: the guest comes back to /pay/{key}
@@ -206,6 +211,7 @@ function PayForm({ view, start, onRefetch }: { view: PayView; start: PayStart; o
         amount: mode === 'custom' ? typed : null,
         payerName: knownName || name.trim() || null,
         payerPhone: null,
+        method: choosesMethod ? method : null,
       },
     })
   }
@@ -326,6 +332,8 @@ function PayForm({ view, start, onRefetch }: { view: PayView; start: PayStart; o
             )}
           </>
         )}
+        {/* How to pay, where there is more than one way */}
+        {view.canPay && <MethodRow options={view.options} method={method} onChange={setMethod} />}
       </div>
 
       {view.canPay && (
