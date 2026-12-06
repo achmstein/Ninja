@@ -21,7 +21,7 @@ export const shellMessages = {
   dockSomeonePaying: { en: 'Someone is paying online…', ar: 'حد بيدفع أونلاين…' },
   dockNamePaying: { en: '{name} is paying online…', ar: '{name} بيدفع أونلاين…' },
   dockEarned: { en: '+{n} points · {total} in all', ar: '+{n} نقطة · بقى معاك {total}' },
-  dockNewsEarned: { en: 'You earned {n} points ⭐', ar: 'كسبت {n} نقطة ⭐' },
+  dockNewsEarned: { en: 'You earned {n} points', ar: 'كسبت {n} نقطة' },
   shortcutUsual: { en: 'Your usual', ar: 'طلبك المعتاد' },
   shortcutUsualNote: { en: 'The same as you always order', ar: 'نفس اللي بتطلبه دايمًا' },
   shortcutWaiter: { en: 'Call the waiter', ar: 'نادي الويتر' },
@@ -40,5 +40,5 @@ export const shellMessages = {
   dockNewsRiderNear: { en: '{name} is almost there', ar: '{name} قرّب منك' },
   dockNewsNear: { en: 'Your order is almost there', ar: 'طلبك قرّب يوصل' },
   dockNewsDelivered: { en: 'Your order has arrived', ar: 'طلبك وصل' },
-  dockNewsReady: { en: 'Your order is ready, come and collect it 🛍️', ar: 'طلبك جاهز، تعالى خده 🛍️' },
+  dockNewsReady: { en: 'Your order is ready, come and collect it', ar: 'طلبك جاهز، تعالى خده' },
 } satisfies Record<string, Message>
