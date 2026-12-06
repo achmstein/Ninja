@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { ChevronUp, Phone } from 'lucide-react'
+import { ChevronUp, Phone, Sparkles } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useActivePlace, useActivePlaceConfirmed } from '@/stores/place-store'
 import { formatClock, useSecondTick } from '@/lib/clock'
+import { useDockNews } from '@/lib/dock-news'
 import { useDockSheet } from '@/lib/dock-sheet'
 import { useArabicStyle, useLanguage, useLocalized, usePrice, useT } from '@/lib/i18n'
 import { blurSwap, rowFlow, spring } from '@/lib/motion'
@@ -112,6 +113,11 @@ export function DockBill({ live, trayEmpty, className }: { live: LiveBills; tray
     t,
   })
   const turn = useTurn(rows.length)
+  useRowNews(rows, order.riderName ?? null)
+  // Someone picking up what was asked for at the place is news too
+  const coming = ASKED.map((type) => requests.stateOf(type)).find((state) => state.phase === 'onTheWay')
+  useComingNews(coming?.phase === 'onTheWay' ? { id: coming.id, by: coming.by } : null)
+  const news = useDockNews((s) => s.news)
   if (!shown || rows.length === 0) return null
   const row = rows[turn % rows.length]
 
@@ -158,9 +164,25 @@ export function DockBill({ live, trayEmpty, className }: { live: LiveBills; tray
               aria-hidden
               className='bg-background/30 absolute top-1.5 left-1/2 h-1 w-9 -translate-x-1/2 rounded-full'
             />
+            {/* News glows round the dock for a moment as it takes the row */}
+            {news && !reduced && (
+              <motion.span
+                key={news.id}
+                aria-hidden
+                className='ring-primary pointer-events-none absolute inset-0 rounded-t-[1.75rem] shadow-[inset_0_0_18px_var(--primary)] ring-2 ring-inset'
+                initial={{ opacity: 0 }}
+                animate={{ opacity: [0, 1, 0.2, 1, 0] }}
+                transition={{ duration: 1.6, ease: 'easeInOut' }}
+              />
+            )}
             <AnimatePresence mode='popLayout' initial={false}>
-              <motion.span key={row.key} {...rowFlow(reduced)} className='flex min-w-0 flex-1 items-center gap-3'>
-                <RowBody row={row} count={rows.length} />
+              <motion.span
+                key={news ? `news-${news.id}` : row.key}
+                {...rowFlow(reduced)}
+                className='flex min-w-0 flex-1 items-center gap-3'
+                aria-live='polite'
+              >
+                {news ? <NewsBody text={news.text} /> : <RowBody row={row} count={rows.length} />}
               </motion.span>
             </AnimatePresence>
             <EndButton row={row} onPress={() => press(row)} />
@@ -212,6 +234,69 @@ function useTurn(count: number) {
     return () => window.clearInterval(id)
   }, [count])
   return count < 2 ? 0 : turn
+}
+
+/** What the row's arriving says as news, by the row's key; the rest arrive quietly */
+function useRowNews(rows: DockRowView[], riderName: string | null) {
+  const t = useT()
+  const say = useDockNews((s) => s.say)
+  const key = rows.length === 1 ? rows[0].key : null
+  const last = useRef<string | null | undefined>(undefined)
+  useEffect(() => {
+    const before = last.current
+    last.current = key
+    // Nothing is news on arriving at the page, nor while two things take turns
+    if (before === undefined || key == null || key === before) return
+    const text =
+      key === 'confirmed'
+        ? t('dockNewsConfirmed')
+        : key === 'onTheWay-near'
+          ? riderName
+            ? t('dockNewsRiderNear', { name: riderName })
+            : t('dockNewsNear')
+          : key === 'delivered'
+            ? t('dockNewsDelivered')
+            : key === 'ready'
+              ? t('dockNewsReady')
+              : null
+    if (text) say(text)
+  }, [key, riderName, say, t])
+}
+
+/** A request at the place picked up by someone: said once as it is picked up */
+function useComingNews(coming: { id: number; by: string | null } | null) {
+  const t = useT()
+  const say = useDockNews((s) => s.say)
+  const id = coming?.id ?? null
+  const by = coming?.by ?? null
+  const last = useRef<number | null>(null)
+  useEffect(() => {
+    if (id == null || id === last.current) return
+    last.current = id
+    say(by ? t('dockNewsComingBy', { name: by }) : t('dockNewsComing'))
+  }, [id, by, say, t])
+}
+
+/** News in the row: a bright disc that bounces in, "Just now" over the news in up to two lines */
+function NewsBody({ text }: { text: string }) {
+  const t = useT()
+  const reduced = useReducedMotion()
+  return (
+    <>
+      <motion.span
+        className='bg-primary text-primary-foreground grid size-11 shrink-0 place-items-center rounded-full'
+        initial={reduced ? false : { scale: 0.4, rotate: -30 }}
+        animate={{ scale: [0.4, 1.18, 1], rotate: [-30, 12, 0] }}
+        transition={{ duration: 0.6, ease: 'easeOut' }}
+      >
+        <Sparkles className='size-5' />
+      </motion.span>
+      <span className='flex min-w-0 flex-1 flex-col'>
+        <span className='text-micro font-semibold opacity-70'>{t('dockNow')}</span>
+        <span className='text-note line-clamp-2 leading-tight font-bold'>{text}</span>
+      </span>
+    </>
+  )
 }
 
 const CAPTION_TONE = {
