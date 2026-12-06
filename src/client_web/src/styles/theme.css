@@ -57,6 +57,9 @@
      brand's theme gives it a deep shade of its own colour (lib/brand-theme.ts) */
   --slab: oklch(0.129 0.042 264.695);
   --slab-ink: oklch(1 0 0);
+  /* The accent on the slab: the brand's colour where it stands out there (lib/brand-theme.ts), else its ink */
+  --slab-primary: var(--slab-ink);
+  --slab-primary-foreground: var(--slab);
 }
 
 /* A short screen (components/ninja/shell/chrome.ts) draws the bar a size down */
@@ -93,6 +96,8 @@
   /* On a dark page the slab is a raised dark surface, not the page turned inside out */
   --slab: oklch(0.235 0.035 262);
   --slab-ink: oklch(0.984 0.003 247.858);
+  --slab-primary: var(--slab-ink);
+  --slab-primary-foreground: var(--slab);
 }
 
 @theme inline {

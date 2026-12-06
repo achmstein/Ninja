@@ -134,8 +134,8 @@ body[data-scroll-locked][data-scroll-locked] {
      scheme, where --slab and --primary would resolve to the dark page's own (components/ui/ninja-sheet) */
   --dock-slab: var(--slab);
   --dock-slab-ink: var(--slab-ink);
-  --dock-primary: var(--primary);
-  --dock-primary-foreground: var(--primary-foreground);
+  --dock-primary: var(--slab-primary);
+  --dock-primary-foreground: var(--slab-primary-foreground);
 }
 
 /* Shadows vanish on dark: surfaces take a hairline there instead */
@@ -151,6 +151,9 @@ body[data-scroll-locked][data-scroll-locked] {
 @utility slab {
   --foreground: var(--slab);
   --background: var(--slab-ink);
+  /* The accent that stands out on it (styles/theme.css --slab-primary) */
+  --primary: var(--slab-primary);
+  --primary-foreground: var(--slab-primary-foreground);
   background-color: var(--slab);
   color: var(--slab-ink);
 }

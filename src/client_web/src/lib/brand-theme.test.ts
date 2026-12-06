@@ -36,4 +36,14 @@ describe('brand theme fonts', () => {
     expect(tokens.light['--font-latin']).toBeUndefined()
     expect(tokens.light['--font-arabic']).toBe("'Readex Pro'")
   })
+
+  it('keeps the brand colour on the slab only where it stands out there', () => {
+    // A yellow stands out on the near-black slab
+    const yellow = brandColors({ primaryColor: '#f5c518', theme: { slab: 'neutral' } })
+    expect(yellow.light.slabPrimary).toEqual(yellow.light.primary)
+    // A dark brown on its own deep shade does not: the slab's ink stands in
+    const brown = brandColors({ primaryColor: '#3b2416' })
+    expect(brown.light.slabPrimary).toEqual(brown.light.slabInk)
+    expect(brandTokens({ primaryColor: '#3b2416' }).light['--slab-primary']).toBeDefined()
+  })
 })

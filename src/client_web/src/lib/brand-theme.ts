@@ -18,7 +18,17 @@
  * seeds.
  */
 import { ARABIC_FONTS, fontStylesheetUrl, knownFont, LATIN_FONTS } from '@ninja/web-core/brand-fonts'
-import { clamp, hexToOklch, oklch, oklchToHex, textOn, WHITE, type Oklch, type Scheme } from '@ninja/web-core/oklch'
+import {
+  clamp,
+  contrastRatio,
+  hexToOklch,
+  oklch,
+  oklchToHex,
+  textOn,
+  WHITE,
+  type Oklch,
+  type Scheme,
+} from '@ninja/web-core/oklch'
 import { NINJA, withStyleDefaults } from './styles'
 
 const STYLE_ID = 'brand-theme'
@@ -91,10 +101,18 @@ export type SchemeColors = Partial<
     | 'accent'
     | 'accentForeground'
     | 'slab'
-    | 'slabInk',
+    | 'slabInk'
+    | 'slabPrimary'
+    | 'slabPrimaryForeground',
     Oklch
   >
 >
+
+/** The neutral slab of each scheme (styles/theme.css), for a brand that keeps it */
+const DEFAULT_SLAB = {
+  light: { l: 0.129, c: 0.042, h: 264.695 },
+  dark: { l: 0.235, c: 0.035, h: 262 },
+} as const
 
 const seed = (value: string | null | undefined): Oklch | null => (value ? hexToOklch(value) : null)
 
@@ -167,6 +185,15 @@ export function brandColors(input: BrandThemeInput | null | undefined): { light:
       dark.slab = slabDark
       dark.slabInk = textOn(slabDark)
     }
+    // On the slab the brand's colour is the accent only where it stands out (a yellow on near-black);
+    // a dark one would vanish there, so the slab's own ink stands in for it
+    const onSlab = (fill: Oklch, slab: Oklch, ink: Oklch): Oklch => (contrastRatio(fill, slab) >= 3 ? fill : ink)
+    const lightSlab = light.slab ?? DEFAULT_SLAB.light
+    const darkSlab = dark.slab ?? DEFAULT_SLAB.dark
+    light.slabPrimary = onSlab(l, lightSlab, light.slabInk ?? WHITE)
+    light.slabPrimaryForeground = textOn(light.slabPrimary)
+    dark.slabPrimary = onSlab(d, darkSlab, dark.slabInk ?? WHITE)
+    dark.slabPrimaryForeground = textOn(dark.slabPrimary)
   }
 
   const accent = seed(theme?.accent)
@@ -208,6 +235,8 @@ const VAR_OF: Record<keyof SchemeColors, string> = {
   accentForeground: '--accent-foreground',
   slab: '--slab',
   slabInk: '--slab-ink',
+  slabPrimary: '--slab-primary',
+  slabPrimaryForeground: '--slab-primary-foreground',
 }
 
 export type BrandTokens = {
