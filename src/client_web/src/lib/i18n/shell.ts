@@ -18,6 +18,8 @@ export const shellMessages = {
   dockHeldForYou: { en: 'Held for you', ar: 'محجوز ليك' },
   dockHoldEnding: { en: 'Your hold is about to end', ar: 'الحجز قرّب يخلص' },
   dockSeeHold: { en: 'Your booking', ar: 'حجزك' },
+  dockSomeonePaying: { en: 'Someone is paying online…', ar: 'حد بيدفع أونلاين…' },
+  dockNamePaying: { en: '{name} is paying online…', ar: '{name} بيدفع أونلاين…' },
   dockOrderHere: { en: 'Order and it comes to you here', ar: 'اطلب وهيوصلك هنا' },
   dockNow: { en: 'Just now', ar: 'دلوقتي' },
   dockNewsComing: { en: 'Someone is on the way to you', ar: 'حد جايلك' },

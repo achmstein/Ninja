@@ -70,6 +70,8 @@ type DockWord =
   | 'dockHeldForYou'
   | 'dockHoldEnding'
   | 'dockSeeHold'
+  | 'dockSomeonePaying'
+  | 'dockNamePaying'
   | 'atTheCounter'
 
 export type DockRowInputs = {
@@ -91,6 +93,8 @@ export type DockRowInputs = {
   arrival?: 'idle' | 'sent' | 'coming'
   /** A place held for the customer, not yet sat at: its name, its kind, the time left on it (m:ss) */
   hold?: { place: string; placeKind: number; left: string | null; ending: boolean } | null
+  /** Someone else on the bill paying their share online right now: their name when they gave one */
+  payingNow?: { name: string | null } | null
   /** "I've arrived" at the held place: not said, said, or picked up */
   holdArrival?: 'idle' | 'sent' | 'coming'
   /** The place's name, '' when the customer is at none */
@@ -224,16 +228,24 @@ function placeRow(input: DockRowInputs, orderBeside: boolean): DockRowView {
           label: t(input.inStay ? 'ninjaRoomOpen' : input.atTable ? 'ninjaTableOpen' : 'ninjaBillOpen'),
           filled: false,
         }
+  // Someone else paying their share online: said in their name while their checkout is open
+  const paying = input.payingNow
+    ? input.payingNow.name
+      ? t('dockNamePaying', { name: input.payingNow.name })
+      : t('dockSomeonePaying')
+    : null
   const caption = input.asking
     ? t('dockWaiterComing')
-    : unconfirmed
-      ? t('dockTableUnconfirmed')
-      : total > 0
-        ? null
-        : input.atTable && !input.inStay
-          ? t('dockOrderHere')
-          : null
-  const captionTone = input.asking ? 'amber' : undefined
+    : paying
+      ? paying
+      : unconfirmed
+        ? t('dockTableUnconfirmed')
+        : total > 0
+          ? null
+          : input.atTable && !input.inStay
+            ? t('dockOrderHere')
+            : null
+  const captionTone = input.asking || paying ? 'amber' : undefined
 
   // A room on the clock: the clock is the headline, the room and the bill so far under it
   if (input.inStay && input.clock) {
@@ -249,7 +261,7 @@ function placeRow(input: DockRowInputs, orderBeside: boolean): DockRowView {
       dot: input.asking,
       title: input.clock,
       titleLtr: true,
-      caption: input.asking ? t('dockWaiterComing') : place,
+      caption: input.asking ? t('dockWaiterComing') : (paying ?? place),
       captionTone,
       total: total > 0 ? total : null,
       action,
@@ -258,16 +270,20 @@ function placeRow(input: DockRowInputs, orderBeside: boolean): DockRowView {
 
   const status: LiveStatus = input.asking
     ? { key: 'asking', glyph: createElement(BellRing), tone: 'wait', act: 'ring' }
-    : unconfirmed
-      ? // A table from an earlier session shows as a question until answered
-        { key: 'unconfirmed', glyph: createElement(CircleHelp), tone: 'quiet', act: 'none', waiting: true }
-      : {
-          key: `place-${input.placeKind ?? 'bill'}`,
-          glyph:
-            input.placeKind != null ? createElement(PlaceIcon, { kind: input.placeKind }) : createElement(ReceiptText),
-          tone: 'quiet',
-          act: 'none',
-        }
+    : paying
+      ? { key: 'paying', glyph: createElement(CreditCard), tone: 'wait', act: 'breathe', waiting: true }
+      : unconfirmed
+        ? // A table from an earlier session shows as a question until answered
+          { key: 'unconfirmed', glyph: createElement(CircleHelp), tone: 'quiet', act: 'none', waiting: true }
+        : {
+            key: `place-${input.placeKind ?? 'bill'}`,
+            glyph:
+              input.placeKind != null
+                ? createElement(PlaceIcon, { kind: input.placeKind })
+                : createElement(ReceiptText),
+            tone: 'quiet',
+            act: 'none',
+          }
   return {
     key: `place-${status.key}`,
     kind: 'status',

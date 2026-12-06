@@ -13,6 +13,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { DOCK_H } from '@/components/ninja/shell/chrome'
 import { hasLiveBill, OpenBills, type LiveBills } from '@/features/bills/public'
 import { trayOpensAfterDrag, payOrderLink, useDockOrder, PILL_WORDS, STAGE_LABEL, words } from '@/features/order/public'
+import { useSomeonePaying } from '@/features/pay/public'
 import {
   RoomView,
   TableView,
@@ -100,6 +101,8 @@ export function DockBill({ live, trayEmpty, className }: { live: LiveBills; tray
   const holdArrived = requests.stateOf(SERVICE_REQUEST.arrived).phase
 
   const first = live.open[0]?.bill ?? live.forming?.bill
+  // Someone else on the open bill paying their share online
+  const payingNow = useSomeonePaying(live.open[0]?.bill.id != null ? Number(live.open[0].bill.id) : null)
   const billed =
     live.open.reduce((sum, { bill }) => sum + Number(bill.total ?? 0), 0) + Number(live.forming?.bill.total ?? 0)
   // The previewed order comes to something, as a real one would
@@ -132,6 +135,7 @@ export function DockBill({ live, trayEmpty, className }: { live: LiveBills; tray
           ending: holdLeft != null && holdLeft < HOLD_ENDING_S,
         }
       : null,
+    payingNow: payingNow.paying ? { name: payingNow.name } : null,
     holdArrival: holdArrived === 'onTheWay' ? 'coming' : holdArrived === 'idle' ? 'idle' : 'sent',
     place,
     placeKind,

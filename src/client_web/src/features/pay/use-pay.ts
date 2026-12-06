@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { type PayView } from '@ninja/api/sales'
+import { useFeatures } from '@/lib/brand'
 import { getBillToPayOptions, getPlaceBillToPayOptions } from './api/queries'
 import { offersPay } from './pay'
 
@@ -20,7 +21,7 @@ const settled = (view: PayView | undefined) => view != null && (!offersPay(view.
  * A 404 (nothing open at the table, or not their bill) is an answer, not
  * something to retry.
  */
-export function usePayView(source: PaySource | null, { live = true, enabled = true } = {}) {
+export function usePayView(source: PaySource | null, { live = true, enabled = true, every = LIVE_MS } = {}) {
   const byTicket = source != null && 'ticketId' in source
   const options = byTicket
     ? getBillToPayOptions({
@@ -34,6 +35,23 @@ export function usePayView(source: PaySource | null, { live = true, enabled = tr
     ...(options as ReturnType<typeof getBillToPayOptions>),
     enabled: enabled && source != null,
     retry: false,
-    refetchInterval: (query) => (live && !query.state.error && !settled(query.state.data) ? LIVE_MS : false),
+    refetchInterval: (query) => (live && !query.state.error && !settled(query.state.data) ? every : false),
   })
+}
+
+/** The dock looks less often than an open pay sheet */
+const DOCK_MS = 10_000
+
+/**
+ * Someone else at the bill paying their share online right now (its checkout open, not yet through):
+ * for the dock to say so. `name` is what they gave, when they did.
+ */
+export function useSomeonePaying(ticketId: number | null): { paying: boolean; name: string | null } {
+  const { onlinePayments } = useFeatures()
+  const { data } = usePayView(ticketId != null ? { ticketId } : null, {
+    enabled: onlinePayments && ticketId != null,
+    every: DOCK_MS,
+  })
+  const share = data?.shares.find((s) => !s.isMine && s.status !== 'Paid')
+  return { paying: share != null, name: share?.payerName?.trim() || null }
 }

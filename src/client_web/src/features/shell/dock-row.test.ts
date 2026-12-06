@@ -175,4 +175,13 @@ describe('dockRowsOf', () => {
     expect(row.title).toBe('Table 2')
     expect(row.caption).toBe('dockHeldForYou')
   })
+
+  it('someone else paying online is said on the place row, in their name when they gave one', () => {
+    const named = only({ atTable: true, tableConfirmed: true, place: 'T4', total: 300, payingNow: { name: 'Omar' } })
+    expect(named.caption).toBe('dockNamePaying(Omar)')
+    expect(named.captionTone).toBe('amber')
+    expect(named.status.key).toBe('paying')
+    const unnamed = only({ total: 300, payingNow: { name: null } })
+    expect(unnamed.caption).toBe('dockSomeonePaying')
+  })
 })
