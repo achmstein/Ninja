@@ -11,6 +11,10 @@ public record Orderitem
     public string? PictureUrl { get; init; }
     public LocalizedText? CustomizationsDescription { get; init; }
     public string? SpecialInstructions { get; init; }
+    /// <summary>The menu item, so the customer can have the same again</summary>
+    public int ProductId { get; init; }
+    /// <summary>The options chosen on it, by id</summary>
+    public List<int>? OptionIds { get; init; }
 }
 
 public record OrderRatingDto

@@ -64,7 +64,9 @@ public class OrderQueries(OrderingContext context) : IOrderQueries
                 UnitPrice = (double)oi.UnitPrice,
                 PictureUrl = oi.PictureUrl,
                 CustomizationsDescription = oi.CustomizationsDescription,
-                SpecialInstructions = oi.SpecialInstructions
+                SpecialInstructions = oi.SpecialInstructions,
+                ProductId = oi.ProductId,
+                OptionIds = oi.OptionIds
             }).ToList(),
             Rating = order.Rating != null ? new OrderRatingDto
             {
@@ -299,7 +301,9 @@ public class OrderQueries(OrderingContext context) : IOrderQueries
                     UnitPrice = (double)oi.UnitPrice,
                     PictureUrl = oi.PictureUrl,
                     CustomizationsDescription = oi.CustomizationsDescription,
-                    SpecialInstructions = oi.SpecialInstructions
+                    SpecialInstructions = oi.SpecialInstructions,
+                    ProductId = oi.ProductId,
+                    OptionIds = oi.OptionIds
                 }).ToList()
             })
             .WithOrderTotals()
@@ -383,7 +387,9 @@ public class OrderQueries(OrderingContext context) : IOrderQueries
                     UnitPrice = (double)oi.UnitPrice,
                     PictureUrl = oi.PictureUrl,
                     CustomizationsDescription = oi.CustomizationsDescription,
-                    SpecialInstructions = oi.SpecialInstructions
+                    SpecialInstructions = oi.SpecialInstructions,
+                    ProductId = oi.ProductId,
+                    OptionIds = oi.OptionIds
                 }).ToList()
             })
             .WithOrderTotals()

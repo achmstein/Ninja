@@ -9,7 +9,7 @@ import { useTuck, useTuckOnScroll } from '@/components/ninja/shell/use-tuck'
 import { takeOrderResume, SignInSheet } from '@/features/auth/public'
 import { useLiveBills } from '@/features/bills/public'
 import { useCart, Tray, useOrderPill, useCheckoutExtras, usePlaceOrder } from '@/features/order/public'
-import { DockBill, TuckedTabs, useDockRowShown } from '@/features/shell/public'
+import { DockBill, DockShortcuts, TuckedTabs, useDockRowShown } from '@/features/shell/public'
 import { type MenuScreenStore } from './menu-screen-store'
 
 /**
@@ -156,9 +156,12 @@ function DockFrame({
       // A sheet grows out of it (components/ui/ninja-sheet.tsx)
       data-dock-slab
     >
-      {children}
-      {/* Scrolling down the whole menu folds the tabs, the tray staying: the order is what is at hand */}
-      <TuckedTabs tucked={tucked} className={bare ? undefined : 'border-background/10 border-t'} />
+      {/* Held, the dock offers a regular's shortcuts */}
+      <DockShortcuts>
+        {children}
+        {/* Scrolling down the whole menu folds the tabs, the tray staying: the order is what is at hand */}
+        <TuckedTabs tucked={tucked} className={bare ? undefined : 'border-background/10 border-t'} />
+      </DockShortcuts>
     </div>
   )
 }

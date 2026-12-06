@@ -587,6 +587,8 @@ export type Orderitem = {
     pictureUrl?: null | string;
     customizationsDescription?: null | LocalizedText;
     specialInstructions?: null | string;
+    productId?: number | string;
+    optionIds?: null | Array<number | string>;
 };
 
 export type OrderItemDto = {

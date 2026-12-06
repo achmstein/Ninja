@@ -13,6 +13,7 @@ import { useLiquidEdges } from '@/components/ninja/use-liquid'
 import { useLiveBills } from '@/features/bills/public'
 import { useVisitTab, type VisitLive } from '@/features/places/public'
 import { DockBill } from './dock-bill'
+import { DockShortcuts } from './dock-shortcuts'
 import { isTabActive, NAV_TABS } from './nav-tabs'
 import { useDockRowShown } from './use-dock-row'
 
@@ -140,9 +141,12 @@ export function NinjaNavDock() {
         // A sheet grows out of it (components/ui/ninja-sheet.tsx)
         data-dock-slab
       >
-        {/* The bill and the order on its way, above the tabs, on every tab */}
-        <DockRow />
-        <TuckedTabs tucked={tucked && live} className={live ? 'border-background/10 border-t' : undefined} />
+        {/* Held, the dock offers a regular's shortcuts */}
+        <DockShortcuts>
+          {/* The bill and the order on its way, above the tabs, on every tab */}
+          <DockRow />
+          <TuckedTabs tucked={tucked && live} className={live ? 'border-background/10 border-t' : undefined} />
+        </DockShortcuts>
       </div>
     </div>
   )
