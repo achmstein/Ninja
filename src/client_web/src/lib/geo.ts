@@ -53,7 +53,8 @@ let stopWatch: (() => void) | null = null
  * high accuracy, is often its Wi-Fi or cell guess, hundreds of metres out:
  * the position is watched instead, each closer fix taking the last one's
  * place (the map follows it), until one is as close as a door or the time
- * is up.
+ * is up. Only the wait for the first fix is "Finding you": the watch for a
+ * closer one after it goes on without a word.
  */
 function watchPrecise() {
   const { set } = useGeo.getState()
@@ -74,10 +75,8 @@ function watchPrecise() {
       const accuracy = pos.coords.accuracy || Infinity
       if (accuracy >= best) return
       best = accuracy
-      set({
-        status: accuracy <= DOOR_ACCURACY ? 'ok' : 'locating',
-        here: { lat: pos.coords.latitude, lng: pos.coords.longitude },
-      })
+      // Found: the page stops saying it is looking the moment there is a pin; closer fixes move it quietly
+      set({ status: 'ok', here: { lat: pos.coords.latitude, lng: pos.coords.longitude } })
       if (accuracy <= DOOR_ACCURACY) stop()
     },
     (err) => {

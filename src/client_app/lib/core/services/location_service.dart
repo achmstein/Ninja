@@ -146,7 +146,8 @@ class LocationNotifier extends Notifier<LocationState> {
   /// for the best accuracy, is often its Wi-Fi or cell guess, hundreds of
   /// metres out: the position is watched instead, each closer fix taking the
   /// last one's place (the map follows it), until one is as close as a door
-  /// or the time is up
+  /// or the time is up. Only the wait for the first fix is "Finding you":
+  /// the watch for a closer one after it goes on without a word
   Future<void> _watchPrecise() {
     _stopWatch?.call();
     final done = Completer<void>();
@@ -169,9 +170,9 @@ class LocationNotifier extends Notifier<LocationState> {
         final accuracy = position.accuracy > 0 ? position.accuracy : double.infinity;
         if (accuracy >= best) return;
         best = accuracy;
-        final atDoor = accuracy <= _doorAccuracy;
-        state = state.copyWith(status: atDoor ? LocationStatus.ok : LocationStatus.locating, here: (lat: position.latitude, lng: position.longitude));
-        if (atDoor) stop();
+        // Found: the page stops saying it is looking the moment there is a pin; closer fixes move it quietly
+        state = state.copyWith(status: LocationStatus.ok, here: (lat: position.latitude, lng: position.longitude));
+        if (accuracy <= _doorAccuracy) stop();
       },
       onError: (Object e) {
         debugPrint('Location: $e');
