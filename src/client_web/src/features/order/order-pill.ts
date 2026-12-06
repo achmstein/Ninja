@@ -85,7 +85,7 @@ function time(value: string | null | undefined): number | null {
 }
 
 /** An order the customer collects from the counter: not delivered, not brought to a table or a room */
-export function collected(order: PillOrder): boolean {
+function collected(order: PillOrder): boolean {
   return !order.delivery && order.placeId == null
 }
 

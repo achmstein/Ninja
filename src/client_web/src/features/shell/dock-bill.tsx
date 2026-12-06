@@ -78,6 +78,8 @@ export function DockBill({ live, trayEmpty, className }: { live: LiveBills; tray
   // A place held for them, while they are at no other
   const heldPlace = useMyHold()
   const hold = stay || table ? null : heldPlace
+  // The preview's held place, when the panel holds one
+  const previewHold = preview.on && preview.holdUntil != null && !stay && !table && !hold
   const requests = useServiceRequests(
     stay
       ? {
@@ -98,10 +100,11 @@ export function DockBill({ live, trayEmpty, className }: { live: LiveBills; tray
   // Paid: the points the order earned, said as news once and kept on the row
   const earned = useOrderPoints(order.stage === 'paid' ? (order.orderNumber ?? null) : null)
   useEarnedNews(order.orderNumber ?? null, earned?.points ?? null)
-  const shown = useDockRowShown(live) || hold != null
+  const shown = useDockRowShown(live) || hold != null || previewHold
   // The room's clock ticks in the row, and so does the time left on a hold
-  const now = useSecondTick(stay?.startedAt != null || hold?.expiresAt != null)
-  const holdLeft = hold?.expiresAt ? Math.max(0, (new Date(hold.expiresAt).getTime() - now) / 1000) : null
+  const now = useSecondTick(stay?.startedAt != null || hold?.expiresAt != null || previewHold)
+  const holdUntil = hold?.expiresAt ? new Date(hold.expiresAt).getTime() : previewHold ? preview.holdUntil : null
+  const holdLeft = holdUntil != null ? Math.max(0, (holdUntil - now) / 1000) : null
   const holdArrived = requests.stateOf(SERVICE_REQUEST.arrived).phase
 
   const first = live.open[0]?.bill ?? live.forming?.bill
@@ -131,16 +134,17 @@ export function DockBill({ live, trayEmpty, className }: { live: LiveBills; tray
     nearby: !!order.nearby,
     asking,
     arrival: arrival.state.phase === 'onTheWay' ? 'coming' : arrival.state.phase === 'idle' ? 'idle' : 'sent',
-    hold: hold
-      ? {
-          place: localized(hold.placeName),
-          placeKind: Number(hold.placeKind ?? 0),
-          left: holdLeft != null ? formatClock(holdLeft) : null,
-          ending: holdLeft != null && holdLeft < HOLD_ENDING_S,
-        }
-      : null,
-    earned,
-    payingNow: payingNow.paying ? { name: payingNow.name } : null,
+    hold:
+      hold || previewHold
+        ? {
+            place: hold ? localized(hold.placeName) : 'Room 3',
+            placeKind: hold ? Number(hold.placeKind ?? 0) : 1,
+            left: holdLeft != null ? formatClock(holdLeft) : null,
+            ending: holdLeft != null && holdLeft < HOLD_ENDING_S,
+          }
+        : null,
+    earned: earned ?? (preview.on && preview.points ? { points: 25, balance: 340 } : null),
+    payingNow: payingNow.paying ? { name: payingNow.name } : preview.on && preview.paying ? { name: 'Omar' } : null,
     holdArrival: holdArrived === 'onTheWay' ? 'coming' : holdArrived === 'idle' ? 'idle' : 'sent',
     place,
     placeKind,
