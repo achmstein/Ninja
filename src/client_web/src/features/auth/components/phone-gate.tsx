@@ -4,10 +4,11 @@ import { useAuth } from 'react-oidc-context'
 import { usePhoneRule } from '@/lib/brand'
 import { useLanguage, useT } from '@/lib/i18n'
 import { getAuthority, loginPageParams } from '@/lib/oidc'
-import { isValidPhone, normalizePhone } from '@/lib/phone'
+import { normalizePhone } from '@/lib/phone'
 import { useTheme } from '@/context/theme-provider'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { PhoneAsk } from './phone-ask'
+import { useSignInPreview } from '../phone-code'
+import { PhoneSteps } from './phone-steps'
 
 /**
  * Whether this visit sees the dock's preview panel (lib/dock-preview): only
@@ -46,7 +47,8 @@ export function usePhoneSignIn(): boolean {
     staleTime: 60_000,
     retry: false,
   })
-  return status.data === true || asked('phone-account', 'nj_phone_account')
+  const preview = useSignInPreview((p) => p.on)
+  return status.data === true || preview || asked('phone-account', 'nj_phone_account')
 }
 
 /** The same, outside a component: what the sign-in last said, or the visit's own `?phone-account` */
@@ -87,26 +89,24 @@ export function takeOrderResume(): boolean {
 }
 
 /**
- * The account a customer makes with their number, asked for at the moment
- * they send their first order and never before. The number is the only thing
- * asked here, and not even that when the order already carries one (a
- * delivery's address does). Proving it is the sign-in's own business: the
- * customer goes to the business's sign-in page with the number named, a code
- * is sent to it, and the right code signs them in, the account made the
- * first time with the name they gave for the order (src/keycloak-phone).
- * They come back signed in, their order open as they left it.
+ * The account a customer makes with their number, outside the order (the You page's card): a small
+ * window with the same steps the order's foot walks (PhoneSteps): the number, the code sent to it,
+ * a name for an account made now. Proving the number is the sign-in's own business either way; a
+ * business whose sign-in does not take a number on the page yet sends the customer to its own page
+ * with the number named (`signInWith`), back signed in with their order open as they left it.
  *
- * Returns `signInByPhone()`, which leaves the page (so it never resolves to
- * an order being sent), and the dialog to render.
+ * Returns `signInByPhone()`, which opens the window (with a number the order already knows filled
+ * in), and the window to render.
  */
 export function usePhoneGate() {
+  const t = useT()
   const auth = useAuth()
   const { resolvedTheme } = useTheme()
   const language = useLanguage((s) => s.language)
   const country = usePhoneRule().country
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState<{ phone?: string } | null>(null)
 
-  const go = (phone: string) => {
+  const signInWith = (phone: string) => {
     keepOrderOpen()
     void auth.signinRedirect({
       login_hint: normalizePhone(phone, country),
@@ -114,35 +114,20 @@ export function usePhoneGate() {
     })
   }
 
-  const signInByPhone = (orderKnows: { phone?: string } = {}) => {
-    if (isValidPhone(orderKnows.phone ?? '', country)) go(orderKnows.phone!)
-    else setOpen(true)
-  }
+  const signInByPhone = (orderKnows: { phone?: string } = {}) => setOpen(orderKnows)
 
-  const dialog = <PhoneGateDialog key={`phone-gate-${open}`} open={open} onClose={() => setOpen(false)} onPhone={go} />
-  return { signInByPhone, signInWith: go, phoneGateDialog: dialog }
-}
-
-function PhoneGateDialog({
-  open,
-  onClose,
-  onPhone,
-}: {
-  open: boolean
-  onClose: () => void
-  onPhone: (phone: string) => void
-}) {
-  const t = useT()
-  return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      {/* No auto-focus on opening: the keyboard would rise over the sheet before it is read */}
-      <DialogContent onOpenAutoFocus={(e) => e.preventDefault()}>
+  // Signed in, the window has nothing left to ask
+  const shown = open != null && !auth.isAuthenticated
+  const dialog = (
+    <Dialog open={shown} onOpenChange={(o) => !o && setOpen(null)}>
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>{t('phoneGateTitle')}</DialogTitle>
-          <DialogDescription>{t('phoneGateHint')}</DialogDescription>
+          <DialogDescription className='sr-only'>{t('phoneGateHint')}</DialogDescription>
         </DialogHeader>
-        <PhoneAsk onPhone={onPhone} />
+        {shown && <PhoneSteps initialPhone={open.phone} onElsewhere={signInWith} autoFocus />}
       </DialogContent>
     </Dialog>
   )
+  return { signInByPhone, signInWith, phoneGateDialog: dialog }
 }

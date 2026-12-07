@@ -1,5 +1,6 @@
 import { useT, usePrice } from '@/lib/i18n'
-import { keepOrderOpen, SignInOptions, useProfileFields } from '@/features/auth/public'
+import { toast } from '@/lib/toast'
+import { keepOrderOpen, SignInOptions, useProfileFields, useSignInPreview } from '@/features/auth/public'
 import { chooseAddress, showDeliveryNote } from '@/features/delivery/public'
 import { ScanTableButton } from '@/features/places/public'
 import { OnSlab } from './on-slab'
@@ -20,6 +21,8 @@ function needsSignIn(order: TrayOrder) {
 export function OrderFoot({ order, canOrder, total }: { order: TrayOrder; canOrder: boolean; total: number }) {
   const t = useT()
   const price = usePrice()
+  // The preview's pretend sign-in (features/auth/phone-code): the steps were walked, the button is shown
+  const previewIn = useSignInPreview((p) => p.signedIn)
   if (!canOrder) return null
   if (order.block === 'table')
     return (
@@ -27,8 +30,12 @@ export function OrderFoot({ order, canOrder, total }: { order: TrayOrder; canOrd
         <ScanTableButton className='h-14 w-full rounded-full' />
       </OnSlab>
     )
+  // One thing at a time, the order's own first: a delivery with no door yet, or one the branch cannot
+  // take (too far, too little), says so on its button before anyone is asked who they are
+  const { delivery } = order
+  const unsettled = delivery.active && !delivery.ready && delivery.problem !== 'signIn'
   // The ways in are a sheet's own, in its scheme: not the dock's
-  if (needsSignIn(order))
+  if (needsSignIn(order) && !unsettled && !previewIn)
     return (
       // Kept short: the order is what the sheet is for. One line saying why, the ways in side by side,
       // and for someone sitting in the shop a quiet line to their table's code
@@ -50,7 +57,7 @@ export function OrderFoot({ order, canOrder, total }: { order: TrayOrder; canOrd
         )}
       </div>
     )
-  return <SendFoot order={order} total={price(total)} />
+  return <SendFoot order={order} total={price(total)} pretend={previewIn && order.isGuest} />
 }
 
 /**
@@ -58,7 +65,7 @@ export function OrderFoot({ order, canOrder, total }: { order: TrayOrder; canOrd
  * Apple) is asked for it right here, over the button, where the ways in just stood: the press saves
  * it and sends the order, with no dialog over the sheet.
  */
-function SendFoot({ order, total }: { order: TrayOrder; total: string }) {
+function SendFoot({ order, total, pretend }: { order: TrayOrder; total: string; pretend: boolean }) {
   const profile = useProfileFields(order.delivery.active ? order.delivery.address?.phone : null)
   const held = order.delivery.active && !order.delivery.ready
   const action: StepAction = order.isPending || profile.saving ? 'busy' : order.payAhead.online ? 'pay' : 'send'
@@ -77,7 +84,8 @@ function SendFoot({ order, total }: { order: TrayOrder; total: string }) {
             if (held) {
               if (order.delivery.problem === 'address') chooseAddress()
               else showDeliveryNote()
-            } else if (await profile.save()) void order.submit()
+            } else if (pretend) toast.info('Preview: signed in. A real sign-in sends the order here.')
+            else if (await profile.save()) void order.submit()
           }}
         />
       </OnSlab>

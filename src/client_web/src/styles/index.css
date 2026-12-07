@@ -230,3 +230,19 @@ html[data-preview] *::-webkit-scrollbar {
     transition: none;
   }
 }
+
+/* A wrong sign-in code: its boxes shake once */
+@keyframes code-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}

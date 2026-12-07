@@ -1,17 +1,15 @@
-import { useState } from 'react'
 import { Mail, Smartphone } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
-import { useBrand, usePhoneRule } from '@/lib/brand'
+import { useBrand } from '@/lib/brand'
 import { useLanguage, useT } from '@/lib/i18n'
 import { loginPageParams } from '@/lib/oidc'
-import { isValidPhone } from '@/lib/phone'
 import { cn } from '@/lib/utils'
 import { useTheme } from '@/context/theme-provider'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { pillAction } from '@/components/ui/ninja-sheet'
-import { PhoneAsk } from './phone-ask'
 import { usePhoneGate, usePhoneSignIn } from './phone-gate'
+import { PhoneSteps } from './phone-steps'
 
 function GoogleIcon() {
   return (
@@ -118,15 +116,43 @@ export function SignInOptions({
   const signIn = useSignIn(onLeave)
   const phone = usePhoneSignIn()
   const { signInByPhone, signInWith, phoneGateDialog } = usePhoneGate()
-  const country = usePhoneRule().country
-  // In the order's foot the number is asked for right there, in the buttons' place: no sheet over the order
-  const [asking, setAsking] = useState(false)
-  if (compact && phone && asking)
+  // In the order's foot the phone is the main road and is walked right there: the number, its code, a
+  // name, each in the last one's place. Google and Apple are two small buttons under the number
+  if (compact && phone)
     return (
-      <div className='flex w-full flex-col gap-1.5'>
-        <PhoneAsk inline onPhone={signInWith} onBack={() => setAsking(false)} />
-        <p className='text-muted-foreground text-caption text-center'>{t('phoneGateHint')}</p>
-      </div>
+      <PhoneSteps
+        initialPhone={knownPhone}
+        onElsewhere={signInWith}
+        others={
+          (google || apple) && (
+            <div className='text-muted-foreground text-caption flex items-center justify-center gap-2'>
+              {t('orWith')}
+              {google && (
+                <Button
+                  size='sm'
+                  variant='outline'
+                  className='rounded-pill text-foreground h-9 px-4'
+                  onClick={() => signIn(google.hint)}
+                >
+                  <GoogleIcon />
+                  {t('continueWithGoogle')}
+                </Button>
+              )}
+              {apple && (
+                <Button
+                  size='sm'
+                  variant='outline'
+                  className='rounded-pill text-foreground h-9 px-4'
+                  onClick={() => signIn(apple.hint)}
+                >
+                  <AppleIcon />
+                  {t('continueWithApple')}
+                </Button>
+              )}
+            </div>
+          )
+        }
+      />
     )
 
   // On its own (a sheet, a page's middle) the buttons keep a narrow column, centred; inside a card
@@ -137,9 +163,7 @@ export function SignInOptions({
       className={cn(
         'w-full gap-2.5',
         compact ? 'grid auto-cols-fr grid-flow-col' : 'flex flex-col',
-        !onCard && !compact && 'mx-auto max-w-xs',
-        // The phone, where it is offered, keeps a line of its own over the two
-        compact && phone && 'grid-flow-row grid-cols-2 [&>button:first-child]:col-span-2'
+        !onCard && !compact && 'mx-auto max-w-xs'
       )}
     >
       {/* The one main way in, while the platform can send its code; Google and Apple quieter under it */}
@@ -148,11 +172,7 @@ export function SignInOptions({
           <button
             type='button'
             className={cn(pillAction, 'h-12 w-full')}
-            onClick={() => {
-              if (!compact || (knownPhone && isValidPhone(knownPhone, country)))
-                signInByPhone({ phone: knownPhone ?? undefined })
-              else setAsking(true)
-            }}
+            onClick={() => signInByPhone({ phone: knownPhone ?? undefined })}
           >
             <Smartphone className='h-4 w-4' />
             {t('phoneSignInButton')}
