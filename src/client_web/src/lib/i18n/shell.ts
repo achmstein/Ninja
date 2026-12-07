@@ -6,6 +6,7 @@ export const shellMessages = {
   ninjaTableOpen: { en: 'Your table', ar: 'ترابيزتك' },
   dockAboutMinutes: { en: 'about {n} min', ar: 'حوالي {n} د' },
   dockWaiterComing: { en: 'The waiter is on the way', ar: 'الويتر جاي' },
+  dockBoth: { en: 'Which one?', ar: 'تفتح أنهي؟' },
   dockPay: { en: 'Pay', ar: 'ادفع' },
   dockCallRider: { en: 'Call', ar: 'اتصل' },
   dockCallWaiter: { en: 'Call waiter', ar: 'نادي الويتر' },
