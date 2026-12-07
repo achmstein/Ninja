@@ -112,8 +112,9 @@ function OrderFoot({ order, canOrder, total }: { order: TrayOrder; canOrder: boo
           {t(order.block === 'account' ? 'signInToOrder' : 'deliveryNeedsAccount')}
         </p>
         <SignInOptions onLeave={keepOrderOpen} />
-        {/* Someone sitting in the shop needs no account: their table's code is the way in */}
-        {order.block === 'account' && order.canScan && (
+        {/* Someone sitting in the shop needs no account: their table's code is the way in. Not for a
+            delivery: whoever has it brought is not at a table */}
+        {order.block === 'account' && order.canScan && !order.delivery.active && (
           <div className='flex flex-col items-center gap-2 pt-1'>
             <span className='text-caption text-muted-foreground'>{t('orAtTable')}</span>
             <ScanTableButton className='text-foreground border-foreground/20 hover:bg-foreground/10 mx-auto h-11 w-full max-w-xs rounded-full border bg-transparent' />
