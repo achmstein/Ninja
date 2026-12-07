@@ -8,6 +8,7 @@ import { useBranches, useSelectedBranch } from '@/lib/branch'
 import { useFeatures } from '@/lib/brand'
 import { useAtBranch } from '@/features/places/public'
 import { getDeliveryQuoteOptions, getMyAddressesOptions, resolveDeliveryBranchOptions } from './api/queries'
+import { useKeepGuestAddress } from './keep-guest-address'
 import type { OrderDestination } from './order-destination'
 
 /** What stands in the way of a delivery, for the tray to say */
@@ -125,6 +126,8 @@ export function useDelivery(destination: OrderDestination, subtotal: number): De
   const store = useDeliveryStore()
   const claim = useDeliveryStore((s) => s.claim)
   const { data: saved } = useMyAddresses()
+  // A door pinned as a guest joins the account's addresses once they have signed in
+  useKeepGuestAddress(auth.isAuthenticated && store.owner === owner, saved)
 
   // The device changed hands (a sign-out, another account): the last one's address goes
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { ChevronRight, Loader2, MapPin } from 'lucide-react'
+import { Loader2, MapPin } from 'lucide-react'
 import { useBranches, useSelectedBranch } from '@/lib/branch'
 import { useDistance } from '@/lib/geo'
 import { useLanguage, useLocalized, usePrice, useT } from '@/lib/i18n'
@@ -38,33 +38,30 @@ export function DeliveryWhere({ delivery }: { delivery: DeliveryState }) {
 
   return (
     <div className='flex flex-col gap-2'>
+      {/* One plain line under the switch, as the branch is when it is collected: the door and what the
+          branch says of it, or, with none chosen, the question, and at its end the button that answers it
+          (in the brand's colour while it is the thing left to do) */}
       <button
         type='button'
+        data-where-row
         onClick={() => setSheetOpen(true)}
-        // With an address it is the switch's answer, drawn plain inside the switch's card
-        data-where-row={row ? '' : undefined}
-        className={cn(
-          'flex min-h-14 items-center gap-3 rounded-2xl px-3 py-2.5 text-start',
-          // Nothing chosen yet: the row is the next thing to do, and stands out as one
-          row ? 'bg-background/10' : 'bg-background text-foreground'
-        )}
+        className='bg-background/10 flex min-h-16 items-center gap-3 rounded-2xl px-3 py-2.5 text-start'
       >
         <MapPin className='size-5 shrink-0' />
         <span className='min-w-0 flex-1'>
-          <span className='text-note block truncate font-semibold'>{row ? row.title : t('orderStepAddress')}</span>
-          {row && (row.line || areaLine) && (
-            <span className='text-caption block truncate opacity-70'>
-              {[row.line, areaLine].filter(Boolean).join(' · ')}
-            </span>
-          )}
-        </span>
-        {row ? (
-          <span className='text-caption shrink-0 font-semibold underline underline-offset-4 opacity-80'>
-            {t('deliveryChange')}
+          <span className='text-body block truncate font-bold'>{row ? row.title : t('deliveryWhereAsk')}</span>
+          <span className='text-caption block truncate opacity-70'>
+            {row ? [row.line, areaLine].filter(Boolean).join(' · ') : t('deliveryWhereHint')}
           </span>
-        ) : (
-          <ChevronRight className='size-4 shrink-0 rtl:rotate-180' />
-        )}
+        </span>
+        <span
+          className={cn(
+            'text-note grid h-9 shrink-0 place-items-center rounded-full px-4 font-semibold',
+            row ? 'bg-background/15' : 'bg-primary text-primary-foreground font-bold'
+          )}
+        >
+          {t(row ? 'deliveryChange' : 'deliveryWhereSet')}
+        </span>
       </button>
 
       {/* What stands in the way of the delivery is said here, as text. The order button, pressed while it

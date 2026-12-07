@@ -13,6 +13,9 @@ export const deliveryMessages = {
   deliveryTryBranch: { en: 'Order from {name}, {distance} away', ar: 'اطلب من {name}، على بعد {distance}' },
   deliveryAddMore: { en: 'Add {amount} more for delivery', ar: 'زوّد {amount} كمان عشان التوصيل' },
   deliveryAddressTitle: { en: 'Deliver to', ar: 'التوصيل إلى' },
+  deliveryWhereAsk: { en: 'Where should it go?', ar: 'نوصّل لفين؟' },
+  deliveryWhereHint: { en: 'Pin your location on the map', ar: 'حدد مكانك على الخريطة' },
+  deliveryWhereSet: { en: 'Set address', ar: 'حدد العنوان' },
   deliveryNewAddress: { en: 'New address', ar: 'عنوان جديد' },
   deliveryEditAddress: { en: 'Edit address', ar: 'تعديل العنوان' },
   deliveryMovePin: {
