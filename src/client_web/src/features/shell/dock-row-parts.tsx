@@ -1,6 +1,7 @@
+import { useEffect, useRef } from 'react'
 import { ChevronUp, Phone, Sparkles } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { usePrice, useT } from '@/lib/i18n'
+import { usePrice } from '@/lib/i18n'
 import { blurSwap, spring } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { LiveIcon } from '@/components/ninja/live-icon'
@@ -9,27 +10,8 @@ import { type DockRowView } from './dock-row'
 
 // How the dock's row is drawn (dock-bill.tsx lays it out)
 
-/** News in the row: a bright disc that bounces in, "Just now" over the news in up to two lines */
-export function NewsBody({ text }: { text: string }) {
-  const t = useT()
-  const reduced = useReducedMotion()
-  return (
-    <>
-      <motion.span
-        className='bg-primary text-primary-foreground grid size-11 shrink-0 place-items-center rounded-full'
-        initial={reduced ? false : { scale: 0.4, rotate: -30 }}
-        animate={{ scale: [0.4, 1.18, 1], rotate: [-30, 12, 0] }}
-        transition={{ duration: 0.6, ease: 'easeOut' }}
-      >
-        <Sparkles className='size-5' />
-      </motion.span>
-      <span className='flex min-w-0 flex-1 flex-col'>
-        <span className='text-micro font-semibold opacity-70'>{t('dockNow')}</span>
-        <span className='text-note line-clamp-2 leading-tight font-bold'>{text}</span>
-      </span>
-    </>
-  )
-}
+/** How long after the end button changes its meaning a press is still taken as meant for the old one */
+const CHANGED_MS = 600
 
 const CAPTION_TONE = {
   amber: 'font-semibold text-amber-300',
@@ -37,10 +19,26 @@ const CAPTION_TONE = {
   green: 'font-semibold text-emerald-400',
 }
 
-/** The row's icon, its title and its caption with the bill after it */
-export function RowBody({ row, count }: { row: DockRowView; count: number }) {
+/**
+ * The row's icon, its title and its caption with the bill after it. News (what just happened: "your
+ * order is confirmed") takes the caption's line for a moment, and nothing else: the title and the
+ * button at the row's end stay where the finger knows them.
+ */
+export function RowBody({ row, count, news }: { row: DockRowView; count: number; news?: string | null }) {
   const price = usePrice()
-  const caption = (
+  const reduced = useReducedMotion()
+  const said = news ? (
+    <motion.span
+      key={news}
+      {...blurSwap(reduced)}
+      aria-live='polite'
+      className='text-caption flex min-w-0 items-center gap-1 font-semibold'
+    >
+      <Sparkles className='size-3.5 shrink-0' />
+      <span className='truncate'>{news}</span>
+    </motion.span>
+  ) : null
+  const caption = said ?? (
     <span className='text-caption flex min-w-0 items-center gap-1'>
       {row.caption && (
         <span className={cn('truncate', row.captionTone ? CAPTION_TONE[row.captionTone] : 'opacity-70')}>
@@ -90,7 +88,7 @@ export function RowBody({ row, count }: { row: DockRowView; count: number }) {
         <span className='text-name truncate font-bold' dir={row.titleLtr ? 'ltr' : undefined}>
           {row.title}
         </span>
-        {(row.caption || row.total != null) && caption}
+        {(said || row.caption || row.total != null) && caption}
       </span>
     </>
   )
@@ -99,11 +97,16 @@ export function RowBody({ row, count }: { row: DockRowView; count: number }) {
 /**
  * The row's end: the next thing to do. It keeps its place from row to row and only its words change, the
  * new ones blurring in; filled when it does something now (pay, call), plain with a chevron when it opens
- * the row's sheet.
+ * the row's sheet. A press in the moment after its meaning changed is not taken: it was aimed at what
+ * the button said before.
  */
 export function EndButton({ row, onPress }: { row: DockRowView; onPress: () => void }) {
   const reduced = useReducedMotion()
   const { action } = row
+  const changed = useRef({ key: action.key, at: 0 })
+  useEffect(() => {
+    if (changed.current.key !== action.key) changed.current = { key: action.key, at: performance.now() }
+  }, [action.key])
   return (
     <motion.button
       type='button'
@@ -112,6 +115,7 @@ export function EndButton({ row, onPress }: { row: DockRowView; onPress: () => v
       disabled={action.disabled}
       onClick={(event) => {
         event.stopPropagation()
+        if (changed.current.key !== action.key || performance.now() - changed.current.at < CHANGED_MS) return
         onPress()
       }}
       className={cn(

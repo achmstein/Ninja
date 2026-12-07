@@ -25,10 +25,11 @@ import {
   useServiceRequests,
   useActiveStay,
 } from '@/features/places/public'
+import { DockBoth } from './dock-both'
 import { useDockPreview } from './dock-preview'
 import { DockRequests } from './dock-requests'
 import { dockRowsOf, type DockRowView } from './dock-row'
-import { EndButton, NewsBody, RowBody } from './dock-row-parts'
+import { EndButton, RowBody } from './dock-row-parts'
 import { useDockRowShown } from './use-dock-row'
 
 /** What a dot on the row stands for: something asked for and not yet done with */
@@ -42,15 +43,13 @@ const ASKED = [
 /** Under this many seconds left, a hold says it is about to end */
 const HOLD_ENDING_S = 120
 
-/** Two things at once take turns on the row, each this long */
-const TURN_MS = 4000
-
 /**
  * The bill running now and the order on its way, on the dock: one row (features/shell/dock-row.tsx says
  * what it holds) whose icon lives the order's stage, a bold title over a quiet caption with the bill
  * rolling after it, and the next thing to do at its end. A new row rises in out of a blur as the old one
- * leaves; the end button keeps its place and changes its words. Two things at once (an order on its way
- * while at a table) take turns, a 2 on the icon. A tap opens the bill, the table or the room out of the
+ * leaves; the end button keeps its place and changes its words. The row never changes by itself: two
+ * things at once (an order on its way while at a table) show the first with a 2 on its icon, and a tap
+ * lists both to choose from. News is said on the caption's line. A tap opens the bill, the table or the room out of the
  * dock as its sheet. On the menu an item going into the tray takes the row back, and it returns when the
  * tray is empty again; on the other tabs it sits above the tabs. The sheet is one for the app
  * (lib/dock-sheet.ts): the Book tab's "you're in" card opens it too. Nothing at all while there is no
@@ -174,14 +173,15 @@ export function DockBill({
     clock: stay?.startedAt ? formatClock((now - new Date(stay.startedAt).getTime()) / 1000) : null,
     t,
   })
-  const turn = useTurn(rows.length)
+  // Two things at once: which to open is asked, in a short list
+  const [choosing, setChoosing] = useState(false)
   useRowNews(rows, order.riderName ?? null)
   // Someone picking up what was asked for at the place is news too
   const coming = ASKED.map((type) => requests.stateOf(type)).find((state) => state.phase === 'onTheWay')
   useComingNews(coming?.phase === 'onTheWay' ? { id: coming.id, by: coming.by } : null)
   const news = useDockNews((s) => s.news)
   if (!shown || rows.length === 0) return null
-  const row = rows[turn % rows.length]
+  const row = rows[0]
 
   // The end button's own press, where it does something other than open the row's sheet
   const press = (r: DockRowView) => {
@@ -191,9 +191,6 @@ export function DockBill({
         return
       case 'callRider':
         window.location.href = `tel:${order.riderPhone}`
-        return
-      case 'callWaiter':
-        void requests.send(SERVICE_REQUEST.callWaiter)
         return
       case 'arrived':
         void arrival.send()
@@ -222,6 +219,8 @@ export function DockBill({
     else setOpen(true)
   }
 
+  const tapRow = () => (rows.length > 1 ? setChoosing(true) : openRow(row))
+
   return (
     <>
       <AnimatePresence initial={false}>
@@ -230,8 +229,8 @@ export function DockBill({
             key='bill'
             role='button'
             tabIndex={0}
-            onClick={() => openRow(row)}
-            onKeyDown={(event) => (event.key === 'Enter' || event.key === ' ') && openRow(row)}
+            onClick={() => tapRow()}
+            onKeyDown={(event) => (event.key === 'Enter' || event.key === ' ') && tapRow()}
             // Pulled up by its handle, as the tray's row is, it opens too
             onPanEnd={(_, info) => trayOpensAfterDrag(false, info.offset.y, info.velocity.y) && setOpen(true)}
             aria-label={row.title}
@@ -248,7 +247,7 @@ export function DockBill({
               aria-hidden
               className='bg-background/30 absolute top-1.5 left-1/2 h-1 w-9 -translate-x-1/2 rounded-full'
             />
-            {/* News glows round the dock for a moment as it takes the row */}
+            {/* News glows round the dock for a moment as the caption says it */}
             {news && !reduced && (
               <motion.span
                 key={news.id}
@@ -260,17 +259,12 @@ export function DockBill({
               />
             )}
             <AnimatePresence mode='popLayout' initial={false}>
-              <motion.span
-                key={news ? `news-${news.id}` : row.key}
-                {...rowFlow(reduced)}
-                className='flex min-w-0 flex-1 items-center gap-3'
-                aria-live='polite'
-              >
-                {news ? <NewsBody text={news.text} /> : <RowBody row={row} count={rows.length} />}
+              <motion.span key={row.key} {...rowFlow(reduced)} className='flex min-w-0 flex-1 items-center gap-3'>
+                <RowBody row={row} count={rows.length} news={news?.text} />
               </motion.span>
             </AnimatePresence>
             {/* A room's end is what can be asked for there; any other row's is its next thing to do */}
-            {row.kind === 'room' && stay && !news ? (
+            {row.kind === 'room' && stay ? (
               <DockRequests requests={requests} controller={stayTakesControllerRequests(stay)} />
             ) : (
               <EndButton row={row} onPress={() => press(row)} />
@@ -311,6 +305,9 @@ export function DockBill({
         )}
       </Sheet>
 
+      {/* Two things going on: both listed, a tap opens the one meant */}
+      <DockBoth open={choosing && rows.length > 1} onOpenChange={setChoosing} rows={rows} onPick={openRow} />
+
       {/* Paying the bill from the phone: from the row's Pay, or the held dock's shortcut */}
       {paying != null && (
         <PaySheet source={{ ticketId: paying }} start='any' open onOpenChange={(next) => !next && pay(null)} />
@@ -319,27 +316,16 @@ export function DockBill({
   )
 }
 
-/** Which of several rows is up: turns every few seconds while there are two, from the first again when one is left */
-function useTurn(count: number) {
-  const [turn, setTurn] = useState(0)
-  useEffect(() => {
-    if (count < 2) return
-    const id = window.setInterval(() => setTurn((n) => n + 1), TURN_MS)
-    return () => window.clearInterval(id)
-  }, [count])
-  return count < 2 ? 0 : turn
-}
-
 /** What the row's arriving says as news, by the row's key; the rest arrive quietly */
 function useRowNews(rows: DockRowView[], riderName: string | null) {
   const t = useT()
   const say = useDockNews((s) => s.say)
-  const key = rows.length === 1 ? rows[0].key : null
+  const key = rows[0]?.key ?? null
   const last = useRef<string | null | undefined>(undefined)
   useEffect(() => {
     const before = last.current
     last.current = key
-    // Nothing is news on arriving at the page, nor while two things take turns
+    // Nothing is news on arriving at the page
     if (before === undefined || key == null || key === before) return
     const text =
       key === 'confirmed'
