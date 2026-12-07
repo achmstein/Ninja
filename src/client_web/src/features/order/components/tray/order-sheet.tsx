@@ -107,17 +107,18 @@ function OrderFoot({ order, canOrder, total }: { order: TrayOrder; canOrder: boo
   // The ways in are a sheet's own, in its scheme: not the dock's
   if (needsSignIn(order))
     return (
-      <div className='bg-background border-foreground/10 sticky bottom-0 z-10 flex flex-col gap-3 border-t px-5 pt-4 pb-4'>
-        <p className='text-body text-center font-bold'>
+      // Kept short: the order is what the sheet is for. One line saying why, the ways in side by side,
+      // and for someone sitting in the shop a quiet line to their table's code
+      <div className='bg-background border-foreground/10 sticky bottom-0 z-10 flex flex-col gap-2.5 border-t px-4 pt-3 pb-4'>
+        <p className='text-note text-center font-semibold'>
           {t(order.block === 'account' ? 'signInToOrder' : 'deliveryNeedsAccount')}
         </p>
-        <SignInOptions onLeave={keepOrderOpen} />
-        {/* Someone sitting in the shop needs no account: their table's code is the way in. Not for a
-            delivery: whoever has it brought is not at a table */}
+        <SignInOptions compact onLeave={keepOrderOpen} />
+        {/* Not for a delivery: whoever has it brought is not at a table */}
         {order.block === 'account' && order.canScan && !order.delivery.active && (
-          <div className='flex flex-col items-center gap-2 pt-1'>
-            <span className='text-caption text-muted-foreground'>{t('orAtTable')}</span>
-            <ScanTableButton className='text-foreground border-foreground/20 hover:bg-foreground/10 mx-auto h-11 w-full max-w-xs rounded-full border bg-transparent' />
+          <div className='text-caption text-muted-foreground -mb-1.5 flex items-center justify-center gap-1'>
+            {t('orAtTable')}
+            <ScanTableButton className='text-foreground text-caption h-8 w-auto rounded-full bg-transparent px-2 font-semibold underline underline-offset-4 shadow-none hover:bg-transparent' />
           </div>
         )}
       </div>

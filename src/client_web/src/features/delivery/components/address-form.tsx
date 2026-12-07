@@ -72,6 +72,7 @@ export function AddressForm(props: {
     phoneField,
     confirmPin,
     leavePin,
+    unreached,
     save,
     forget,
   } = useAddressForm(props)
@@ -178,17 +179,31 @@ export function AddressForm(props: {
                   </button>
                 ) : (
                   <p
-                    role={pinTried && !pinned ? 'alert' : undefined}
+                    role={unreached || (pinTried && !pinned) ? 'alert' : undefined}
                     className={cn(
                       'text-caption -mt-1 px-1',
-                      pinTried && !pinned ? 'text-destructive' : 'text-muted-foreground'
+                      unreached
+                        ? 'text-destructive text-note font-semibold'
+                        : pinTried && !pinned
+                          ? 'text-destructive'
+                          : 'text-muted-foreground'
                     )}
                   >
-                    {pinTried && !pinned ? t('deliveryNeedPin') : t('deliveryMovePin')}
+                    {/* Nobody delivers to where the pin is: said here, on the map, before anything is typed */}
+                    {unreached
+                      ? t('deliveryNoBranchReaches')
+                      : pinTried && !pinned
+                        ? t('deliveryNeedPin')
+                        : t('deliveryMovePin')}
                   </p>
                 )}
                 {/* Outside the form in the page (a layer of its own), so it confirms by its own tap */}
-                <button type='button' onClick={confirmPin} className={cn(pillAction, 'text-body h-14')}>
+                <button
+                  type='button'
+                  onClick={confirmPin}
+                  aria-disabled={unreached || undefined}
+                  className={cn(pillAction, 'text-body h-14', unreached && 'opacity-50')}
+                >
                   <Check className='size-4' strokeWidth={3} />
                   {t('deliveryConfirmPin')}
                 </button>

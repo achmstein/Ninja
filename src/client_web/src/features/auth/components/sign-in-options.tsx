@@ -98,9 +98,12 @@ function useSignIn(onLeave?: () => void) {
  */
 export function SignInOptions({
   onCard = false,
+  compact = false,
   onLeave,
 }: {
   onCard?: boolean
+  /** Where room is short (the foot of the order's sheet): Google and Apple side by side on one line */
+  compact?: boolean
   /** Called as the customer leaves the page to sign in, whichever way: what they were doing can be kept for their return */
   onLeave?: () => void
 }) {
@@ -114,7 +117,15 @@ export function SignInOptions({
   // (`onCard`: the You page's, the same one the Book page asks with) they take the card's width, and
   // the email button its page colour, which reads on the card's tint
   return (
-    <div className={cn('flex w-full flex-col gap-2.5', !onCard && 'mx-auto max-w-xs')}>
+    <div
+      className={cn(
+        'w-full gap-2.5',
+        compact ? 'grid auto-cols-fr grid-flow-col' : 'flex flex-col',
+        !onCard && !compact && 'mx-auto max-w-xs',
+        // The phone, where it is offered, keeps a line of its own over the two
+        compact && phone && 'grid-flow-row grid-cols-2 [&>button:first-child]:col-span-2'
+      )}
+    >
       {/* The one main way in, while the platform can send its code; Google and Apple quieter under it */}
       {phone && (
         <>

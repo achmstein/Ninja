@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from 'react-oidc-context'
 import { addressFormProfileKey } from '@/api/keys'
@@ -12,7 +12,7 @@ import { problemMessage } from '@/lib/problem'
 import { getMyProfile } from '@/lib/services/identity'
 import { toast } from '@/lib/toast'
 import { addMyAddressMutation, deleteMyAddressMutation, updateMyAddressMutation } from '../api/mutations'
-import { getMyAddressesQueryKey } from '../api/queries'
+import { getMyAddressesQueryKey, resolveDeliveryBranchOptions } from '../api/queries'
 import { addressBody, fromSaved } from '../delivery'
 import { COUNTRY_CENTRES } from './address-sheet'
 
@@ -103,8 +103,25 @@ export function useAddressForm({
   // The account's number is shown, not asked for; a field on request, or when there is none that works
   const phoneField = editPhone || (!phoneOk && !profile.isLoading)
 
+  // Whether any branch brings an order to the pin, asked while it is still on the map (a moment after
+  // it comes to rest): a door nobody delivers to is said there, not after its street, building and
+  // phone have been typed for nothing
+  const [asked, setAsked] = useState<LatLng | null>(null)
+  useEffect(() => {
+    if (step !== 'pin' || !pinned) return
+    const timer = setTimeout(() => setAsked({ lat: point.lat, lng: point.lng }), 500)
+    return () => clearTimeout(timer)
+  }, [step, pinned, point.lat, point.lng])
+  const reach = useQuery({
+    ...resolveDeliveryBranchOptions({ query: { latitude: asked?.lat ?? 0, longitude: asked?.lng ?? 0 } }),
+    enabled: asked != null,
+    staleTime: 60_000,
+  })
+  const settled = asked != null && asked.lat === point.lat && asked.lng === point.lng
+  const unreached = pinned && settled && reach.data != null && (reach.data.branches ?? []).length === 0
+
   const confirmPin = () => {
-    if (!pinned) {
+    if (!pinned || unreached) {
       setPinTried(true)
       return
     }
@@ -202,6 +219,7 @@ export function useAddressForm({
     step,
     setStep,
     pinTried,
+    unreached,
     setPinTried,
     editPhone,
     setEditPhone,
