@@ -481,7 +481,7 @@
       "enabled": true,
       "publicClient": true,
       "standardFlowEnabled": true,
-      "directAccessGrantsEnabled": false,
+      "directAccessGrantsEnabled": true,
       "implicitFlowEnabled": false,
       "protocol": "openid-connect",
       "rootUrl": "{{customerUrl}}",
@@ -508,8 +508,8 @@
       "attributes": {
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "{{customerUrl}}",
-        "client.session.idle.timeout": "1209600",
-        "client.session.max.lifespan": "2592000"
+        "client.session.idle.timeout": "2592000",
+        "client.session.max.lifespan": "7776000"
       },
       "protocolMappers": [
         {

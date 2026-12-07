@@ -10,8 +10,15 @@ namespace Ninja.Control.API.Platform;
 /// <param name="Url">The app's origin, as the realm's old wildcard named it</param>
 /// <param name="PostLogout">Where the app lands after signing out</param>
 /// <param name="Limited">Whether the client's own session limits apply (the staff and customer apps; the platform's control app keeps its realm's)</param>
-public sealed record WebSignInClient(string ClientId, string Url, string PostLogout, bool Limited = true)
+/// <param name="Customer">The customers' own app: it stays signed in as long as the realm lets anyone, and signs in by a phone number's code on its own page (the direct grant, PhoneDirectGrant)</param>
+public sealed record WebSignInClient(string ClientId, string Url, string PostLogout, bool Limited = true, bool Customer = false)
 {
+    /// <summary>A sign-in not used for this long ends</summary>
+    public int IdleSeconds => Customer ? Templates.CustomerWebIdleSeconds : Templates.WebClientIdleSeconds;
+
+    /// <summary>A sign-in ends after this long however much it is used</summary>
+    public int MaxSeconds => Customer ? Templates.CustomerWebMaxSeconds : Templates.WebClientMaxSeconds;
+
     /// <summary>The app's sign-in callback, its only redirect</summary>
     public string Callback => $"{Url}/auth/callback";
 
@@ -41,12 +48,18 @@ public static partial class Templates
     /// <summary>A web sign-in ends after thirty days however much it is used (the realm's own sessions run to ninety)</summary>
     public const int WebClientMaxSeconds = 30 * 24 * 60 * 60;
 
+    /// <summary>A customer is asked to sign in again only after a month away (the realm's own limit)</summary>
+    public const int CustomerWebIdleSeconds = 30 * 24 * 60 * 60;
+
+    /// <summary>A customer's sign-in runs as long as the realm's sessions do: ninety days</summary>
+    public const int CustomerWebMaxSeconds = 90 * 24 * 60 * 60;
+
     /// <summary>The business's four web apps, as tenant-realm.json declares them</summary>
     public static IReadOnlyList<WebSignInClient> WebSignInClients(TenantHosts hosts) =>
     [
         new("admin-panel", hosts.AdminUrl, $"{hosts.AdminUrl}/signed-out"),
         // The customer app signs out to its home page
-        new("client-web", hosts.CustomerUrl, hosts.CustomerUrl),
+        new("client-web", hosts.CustomerUrl, hosts.CustomerUrl, Customer: true),
         new("pos-web", hosts.PosUrl, $"{hosts.PosUrl}/signed-out"),
         new("kds-web", hosts.KdsUrl, $"{hosts.KdsUrl}/signed-out"),
     ];

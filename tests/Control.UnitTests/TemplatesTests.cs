@@ -74,8 +74,10 @@ public sealed class TemplatesTests
             CollectionAssert.AreEqual(new[] { web.Callback }, webClient["redirectUris"]!.AsArray().Select(r => r!.GetValue<string>()).ToArray(), web.ClientId);
             var attributes = webClient["attributes"]!.AsObject();
             Assert.AreEqual(web.PostLogout, attributes["post.logout.redirect.uris"]!.GetValue<string>(), web.ClientId);
-            Assert.AreEqual(Templates.WebClientIdleSeconds.ToString(), attributes["client.session.idle.timeout"]!.GetValue<string>(), web.ClientId);
-            Assert.AreEqual(Templates.WebClientMaxSeconds.ToString(), attributes["client.session.max.lifespan"]!.GetValue<string>(), web.ClientId);
+            Assert.AreEqual(web.IdleSeconds.ToString(), attributes["client.session.idle.timeout"]!.GetValue<string>(), web.ClientId);
+            Assert.AreEqual(web.MaxSeconds.ToString(), attributes["client.session.max.lifespan"]!.GetValue<string>(), web.ClientId);
+            // Only the customers' app signs in on its own page, by a phone number's code
+            Assert.AreEqual(web.Customer, webClient["directAccessGrantsEnabled"]!.GetValue<bool>(), web.ClientId);
         }
         Assert.AreEqual(tenant.IdentitySecret, clients["identity-api-service"]["secret"]!.GetValue<string>());
         Assert.AreEqual(tenant.ControlSecret, clients["ninja-control"]["secret"]!.GetValue<string>());

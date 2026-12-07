@@ -743,10 +743,12 @@ public sealed class KeycloakRestAdmin(KeycloakAdminToken admin, IHttpClientFacto
             attributes["post.logout.redirect.uris"] = wanted.PostLogout;
             if (wanted.Limited)
             {
-                attributes["client.session.idle.timeout"] = Templates.WebClientIdleSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                attributes["client.session.max.lifespan"] = Templates.WebClientMaxSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                attributes["client.session.idle.timeout"] = wanted.IdleSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                attributes["client.session.max.lifespan"] = wanted.MaxSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
             }
             rep["attributes"] = attributes;
+            // The customers' web app takes a phone number and its code on its own page, as their phone app does
+            if (wanted.Customer) rep["directAccessGrantsEnabled"] = true;
             await ThrowIfRefusedAsync(await client.PutAsJsonAsync($"{admin}/clients/{id}", rep, ct), $"client {wanted.ClientId} in {realm}", ct);
         }
     }

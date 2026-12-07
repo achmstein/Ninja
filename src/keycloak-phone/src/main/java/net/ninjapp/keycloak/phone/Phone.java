@@ -28,8 +28,8 @@ final class Phone {
     /** The customers' web app: the only client whose browser sign-in offers the phone. */
     static final List<String> BROWSER_CLIENTS = List.of("client-web");
 
-    /** The customers' app, which signs in on its own screens (PhoneDirectGrant). */
-    static final List<String> DIRECT_GRANT_CLIENTS = List.of("mobile-app");
+    /** The customers' app and their web app, which sign in on their own screens (PhoneDirectGrant). */
+    static final List<String> DIRECT_GRANT_CLIENTS = List.of("mobile-app", "client-web");
 
     /** The user attribute the business's apps read the number from, and the one that says it was proved. */
     static final String ATTRIBUTE = "phoneNumber";
