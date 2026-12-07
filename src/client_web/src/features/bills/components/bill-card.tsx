@@ -344,8 +344,13 @@ export function BillCard({
         )}
       </Surface>
 
+      {/* A delivery's bill is the rider's to collect: said, so an open bill is not taken for one to pay here */}
+      {open && bill.collectsAtDoor && (
+        <p className='text-muted-foreground text-caption px-4 pt-3 text-center'>{t('payWhyAtDoor')}</p>
+      )}
+
       {/* Paying from the phone, where the business takes it: tucked under the slab, as the order sheet tucks under the dock */}
-      {open && !forming && (
+      {open && !forming && !bill.collectsAtDoor && (
         // With the bill flat on a sheet there is no slab to tuck under: it stands under the bill, whole
         <div className='[&>*]:bg-muted -mt-6 empty:hidden in-data-on-slab:mt-4 [&>*]:rounded-t-none [&>*]:rounded-b-[1.5rem] [&>*]:pt-9 in-data-on-slab:[&>*]:rounded-t-[1.5rem] in-data-on-slab:[&>*]:pt-4'>
           <BillPayBar bill={bill} />
