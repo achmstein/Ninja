@@ -1,6 +1,8 @@
 # Customer sign-in: one proven number per customer
 
-Agreed with the owner on 2026-12-07. Step 0 (saving this file) is done; start at step 1.
+Agreed with the owner on 2026-12-07. Steps 0, 1, 2 and 2b are built and committed locally (2026-12-08: 70e4762e, cb29ab28, 3cc52536); next is step 3, on the owner's word.
+
+Built differently from the text below in one place: the merge proof is not a user attribute (this realm's `unmanagedAttributePolicy` is ENABLED, so a customer may be able to write their own attributes, and a forged proof would hand them another account). keycloak-phone keeps it in its single-use store for five minutes; Identity takes it once from `POST {realm}/phone-sign-in/merge-proof` with its service account (needs realm-management `manage-users`).
 
 ## Context
 
