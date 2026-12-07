@@ -70,8 +70,19 @@ describe('dockRowsOf', () => {
     expect(near.action.key).toBe('open')
   })
 
-  it('a delivered order with a bill is paid next', () => {
-    expect(only({ stage: 'delivered', stageLabel: 'Delivered', total: 310 }).action.key).toBe('pay')
+  it('an order on its way never asks to be paid: a delivery is paid at the door', () => {
+    for (const stage of ['preparing', 'packed', 'onTheWay', 'delivered'] as const) {
+      expect(only({ stage, stageLabel: stage, total: 310 }).action.key).toBe('open')
+      // Not even where the business takes payments online
+      expect(only({ stage, stageLabel: stage, total: 310, canPay: true }).action.key).toBe('open')
+    }
+  })
+
+  it('a delivery ready and waiting for its rider says so', () => {
+    const row = only({ stage: 'packed', stageLabel: 'Ready, waiting for the rider', orderNumber: 9, total: 310 })
+    expect(row.key).toBe('packed')
+    expect(row.title).toBe('Ready, waiting for the rider')
+    expect(row.total).toBe(310)
   })
 
   it('a cancelled or undelivered order says so in red', () => {
@@ -100,14 +111,30 @@ describe('dockRowsOf', () => {
     expect(row.action.key).toBe('open')
   })
 
-  it('a table with a bill pays it', () => {
-    const row = only({ atTable: true, tableConfirmed: true, place: 'Table 5', total: 310 })
+  it('a table with a bill pays it, where it can be paid from the phone', () => {
+    const row = only({ atTable: true, tableConfirmed: true, place: 'Table 5', total: 310, canPay: true })
     expect(row.total).toBe(310)
     expect(row.action.key).toBe('pay')
   })
 
+  it('a bill that cannot be paid from the phone is only opened: no Pay without online payments', () => {
+    const table = only({ atTable: true, tableConfirmed: true, place: 'Table 5', total: 310 })
+    expect(table.total).toBe(310)
+    expect(table.action).toMatchObject({ key: 'open', filled: false })
+    expect(only({ total: 185 }).action.key).toBe('open')
+    expect(only({ total: 185, canPay: false }).action.key).toBe('open')
+    // A room on the clock: the server takes no payment until the clock stops
+    expect(only({ inStay: true, place: 'Room 3', clock: '0:10:00', total: 120 }).action.key).toBe('open')
+  })
+
+  it('nothing on the bill offers no Pay, whatever the business takes', () => {
+    expect(only({ atTable: true, tableConfirmed: true, place: 'T4', total: 0, canPay: true }).action.key).toBe(
+      'callWaiter'
+    )
+  })
+
   it('a bill at the counter says so', () => {
-    const row = only({ total: 185 })
+    const row = only({ total: 185, canPay: true })
     expect(row.title).toBe('atTheCounter')
     expect(row.action.key).toBe('pay')
   })
@@ -128,6 +155,7 @@ describe('dockRowsOf', () => {
       tableConfirmed: true,
       place: 'Table 5',
       total: 310,
+      canPay: true,
     })
     expect(list.map((r) => r.key)).toEqual(['onTheWay', 'place-place-bill'])
     expect(list[0].total).toBeNull()

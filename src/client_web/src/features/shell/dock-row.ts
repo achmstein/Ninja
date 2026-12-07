@@ -8,6 +8,7 @@ import {
   CircleHelp,
   CreditCard,
   House,
+  PackageCheck,
   ReceiptText,
   Send,
   ShoppingBag,
@@ -115,6 +116,12 @@ export type DockRowInputs = {
   tableConfirmed: boolean
   /** The open bills together */
   total: number
+  /**
+   * The bill can be paid from the phone now: the business takes payments online and the server takes
+   * one for this bill. Pay is offered only then; otherwise the row opens the bill, to be paid at the
+   * till or to the rider
+   */
+  canPay?: boolean
   /** The business is not taking orders here for now (the menu's dock says so when nothing else is on it) */
   paused?: boolean
   /** The room's clock, m:ss or h:mm:ss, while it runs */
@@ -127,6 +134,7 @@ const STAGE_ICONS: Record<PillStage, typeof Send> = {
   sent: Send,
   confirmed: Check,
   preparing: ChefHat,
+  packed: PackageCheck,
   onTheWay: Bike,
   ready: ShoppingBag,
   delivered: House,
@@ -141,6 +149,7 @@ const STAGE_LIFE: Record<PillStage, Omit<LiveStatus, 'key' | 'glyph'>> = {
   sent: { tone: 'quiet', act: 'fly', waiting: true },
   confirmed: { tone: 'good', act: 'draw', progress: 0.25 },
   preparing: { tone: 'news', act: 'steam', progress: 0.5 },
+  packed: { tone: 'good', act: 'pop', progress: 0.62 },
   onTheWay: { tone: 'news', act: 'ride', progress: 0.78 },
   ready: { tone: 'good', act: 'pop', progress: 1 },
   delivered: { tone: 'good', act: 'pop', progress: 1 },
@@ -177,7 +186,6 @@ function orderRow(input: DockRowInputs, besidePlace: boolean): DockRowView {
   const callRider = stage === 'onTheWay' && input.riderPhone ? input.riderPhone : null
   // The bill rides on this row only when no place row carries it
   const total = besidePlace ? null : input.total
-  const payNext = !toPay && !besidePlace && input.total > 0 && stage === 'delivered'
   const title = `${input.stageLabel ?? ''}${input.minutes ? ` · ${t('dockAboutMinutes', { n: input.minutes })}` : ''}`
   // Ready at the counter: the customer says they are here, and the counter answers
   const arrival = stage === 'ready' ? (input.arrival ?? 'idle') : null
@@ -223,13 +231,13 @@ function orderRow(input: DockRowInputs, besidePlace: boolean): DockRowView {
         ? { key: 'arrived', label: t('dockImHere'), filled: true }
         : callRider
           ? { key: 'callRider', label: t('dockCallRider'), filled: true }
-          : payNext
-            ? { key: 'pay', label: t('dockPay'), filled: true }
-            : {
-                key: 'open',
-                label: t(input.inStay ? 'ninjaRoomOpen' : input.atTable ? 'ninjaTableOpen' : 'ninjaBillOpen'),
-                filled: false,
-              },
+          : // An order's own row never asks to be paid: a delivery is paid at the door (or was, ahead), and a
+            // bill that can be paid from the phone is the place row's, which follows this one
+            {
+              key: 'open',
+              label: t(input.inStay ? 'ninjaRoomOpen' : input.atTable ? 'ninjaTableOpen' : 'ninjaBillOpen'),
+              filled: false,
+            },
   }
 }
 
@@ -240,7 +248,7 @@ function placeRow(input: DockRowInputs, orderBeside: boolean): DockRowView {
   // At a table that is theirs, with nothing ordered and nothing asked for, the waiter is the next thing to want
   const callWaiter =
     input.atTable && !input.inStay && input.tableConfirmed && !orderBeside && total === 0 && !input.asking
-  const payNext = total > 0
+  const payNext = total > 0 && input.canPay === true
   const action: DockRowAction = callWaiter
     ? { key: 'callWaiter', label: t('dockCallWaiter'), filled: true }
     : payNext

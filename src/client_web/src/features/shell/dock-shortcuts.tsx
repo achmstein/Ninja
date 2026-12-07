@@ -8,8 +8,9 @@ import { useLocalized, useT } from '@/lib/i18n'
 import { springSoft } from '@/lib/motion'
 import { SERVICE_REQUEST } from '@/lib/services/notifications'
 import { toast } from '@/lib/toast'
-import { hasLiveBill, useLiveBills } from '@/features/bills/public'
+import { useLiveBills } from '@/features/bills/public'
 import { useUsualOrder } from '@/features/order/public'
+import { useDockPay } from '@/features/pay/public'
 import { useActiveStay, useServiceRequests } from '@/features/places/public'
 
 /** How long a press on the dock is held before the shortcuts come up */
@@ -22,7 +23,7 @@ type Shortcut = { key: string; icon: LucideIcon; label: string; note: string; ru
 /**
  * A regular's shortcuts, from a press held on the dock: their usual order into the tray, the waiter
  * called to where they sit, the bill to pay. Each only when it can be done (a signed-in customer with
- * orders, a table or a room, an open bill); with none, holding does nothing. Wraps the dock's slab:
+ * orders, a table or a room, a bill the business takes payment for online); with none, holding does nothing. Wraps the dock's slab:
  * the cards rise over it, the page dims behind them, and the press that opened them is not also a tap.
  */
 export function DockShortcuts({ children }: { children: ReactNode }) {
@@ -30,11 +31,15 @@ export function DockShortcuts({ children }: { children: ReactNode }) {
   const localized = useLocalized()
   const navigate = useNavigate()
   const reduced = useReducedMotion()
-  const setSheet = useDockSheet((s) => s.setOpen)
+  const pay = useDockSheet((s) => s.pay)
   const usual = useUsualOrder()
   const stay = useActiveStay()
   const table = useActivePlace()
   const bills = useLiveBills()
+  // The bill that can be paid from the phone now, as the dock's row offers it
+  const toPay = bills.open.find((entry) => !entry.door)?.bill
+  const payTicket = toPay?.id != null ? Number(toPay.id) : null
+  const { canPay } = useDockPay(payTicket)
   const requests = useServiceRequests(
     stay
       ? {
@@ -84,14 +89,14 @@ export function DockShortcuts({ children }: { children: ReactNode }) {
           },
         ]
       : []),
-    ...(hasLiveBill(bills)
+    ...(canPay && payTicket != null
       ? [
           {
             key: 'pay',
             icon: CreditCard,
             label: t('shortcutPay'),
             note: t('shortcutPayNote'),
-            run: () => setSheet(true),
+            run: () => pay(payTicket),
           },
         ]
       : []),

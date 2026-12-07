@@ -25,7 +25,17 @@ export const useDockPreview = create<{
   paying: boolean
   /** The paid order earned points */
   points: boolean
-}>(() => ({ on: accountPreview(), stage: null, waiter: false, holdUntil: null, paying: false, points: false }))
+  /** The bill can be paid from the phone (the business takes payments online) */
+  pay: boolean
+}>(() => ({
+  on: accountPreview(),
+  stage: null,
+  waiter: false,
+  holdUntil: null,
+  paying: false,
+  points: false,
+  pay: false,
+}))
 
 /** About how many minutes are left at each stage, for the row's headline */
 export const PREVIEW_MINUTES: Partial<Record<PillStage, number>> = { confirmed: 12, preparing: 8, onTheWay: 4 }
@@ -35,6 +45,7 @@ const STAGES: Array<[PillStage | null, string]> = [
   ['sent', 'Sent'],
   ['confirmed', 'Confirmed'],
   ['preparing', 'Being made'],
+  ['packed', 'Waiting for the rider'],
   ['onTheWay', 'On its way'],
   ['delivered', 'Delivered'],
   ['ready', 'Ready to collect'],
@@ -47,7 +58,7 @@ const HOLD_PREVIEW_MS = 135_000
 
 /** The panel that sets the dock's state in the preview: not part of the app's own screens */
 export function DockPreviewPanel() {
-  const { on, stage, waiter, holdUntil, paying, points } = useDockPreview()
+  const { on, stage, waiter, holdUntil, paying, points, pay } = useDockPreview()
   if (!on) return null
   const chip = 'rounded-full px-2.5 py-1 text-[11px] font-semibold'
   return (
@@ -78,6 +89,7 @@ export function DockPreviewPanel() {
               () => useDockPreview.setState({ holdUntil: holdUntil != null ? null : Date.now() + HOLD_PREVIEW_MS }),
             ],
             ['Omar paying', paying, () => useDockPreview.setState({ paying: !paying })],
+            ['Pays online', pay, () => useDockPreview.setState({ pay: !pay })],
             ['Points earned', points, () => useDockPreview.setState({ points: !points })],
           ] as const
         ).map(([label, set, toggle]) => (

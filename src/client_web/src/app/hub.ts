@@ -243,6 +243,18 @@ export function useHub() {
       usePlaceStore.getState().clearPlace()
     }
 
+    // What moved while nothing could say so: the socket dropped and came back, or the phone put the page
+    // to sleep (a browser in the background, the screen off) and woke it. Read again at once rather than
+    // wait for the next event or the slow poll
+    const catchUp = () => {
+      queryClient.invalidateQueries({ queryKey: allOf(getOrderQueryKey) })
+      queryClient.invalidateQueries({ queryKey: getOrdersByUserQueryKey() })
+      queryClient.invalidateQueries({ queryKey: myServiceRequestsKey() })
+      queryClient.invalidateQueries({ queryKey: getMyStaysQueryKey() })
+      refreshBills()
+    }
+    conn.onreconnected(catchUp)
+
     conn.on('OrderStatusChanged', onOrder)
     conn.on('RoomStatusChanged', onRoom)
     conn.on('BranchSettingsChanged', onBranchSettings)
@@ -301,7 +313,9 @@ export function useHub() {
     const retryTimer = setInterval(() => ensureStarted(conn), 5000)
 
     const handleVisibility = () => {
-      if (document.visibilityState === 'visible') ensureStarted(conn)
+      if (document.visibilityState !== 'visible') return
+      ensureStarted(conn)
+      catchUp()
     }
     document.addEventListener('visibilitychange', handleVisibility)
 

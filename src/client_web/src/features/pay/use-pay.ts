@@ -43,15 +43,22 @@ export function usePayView(source: PaySource | null, { live = true, enabled = tr
 const DOCK_MS = 10_000
 
 /**
- * Someone else at the bill paying their share online right now (its checkout open, not yet through):
- * for the dock to say so. `name` is what they gave, when they did.
+ * What the dock may say about paying a bill from the phone. `canPay`: the server takes a payment for it
+ * now, which is never so where the business takes none online, for a delivery paid at the door, a
+ * clock still running, or a bill already covered. `paying`: someone else is paying their share right
+ * now (their checkout open, not yet through), `name` what they gave. Nothing is asked of the server
+ * where the business takes no payments online.
  */
-export function useSomeonePaying(ticketId: number | null): { paying: boolean; name: string | null } {
+export function useDockPay(ticketId: number | null): { canPay: boolean; paying: boolean; name: string | null } {
   const { onlinePayments } = useFeatures()
   const { data } = usePayView(ticketId != null ? { ticketId } : null, {
     enabled: onlinePayments && ticketId != null,
     every: DOCK_MS,
   })
   const share = data?.shares.find((s) => !s.isMine && s.status !== 'Paid')
-  return { paying: share != null, name: share?.payerName?.trim() || null }
+  return {
+    canPay: onlinePayments === true && data?.canPay === true,
+    paying: share != null,
+    name: share?.payerName?.trim() || null,
+  }
 }

@@ -11,6 +11,43 @@ export type PendingStage = 'waiting' | 'adding'
 /** An order of the customer's on its way to a bill */
 export type PendingRound = { orderId: number; date: string | null | undefined; stage: PendingStage }
 
+/** What of an order says how it is paid and how far a delivery has got */
+type DoorOrder = Pick<OrderSummary, 'delivery' | 'paysOnline'>
+
+/** A delivery paid to the rider at the door, not ahead online */
+const toTheDoor = (order: DoorOrder | undefined) => order?.delivery != null && !order.paysOnline
+
+/** Handed over, or never to be: nothing more happens at the door */
+const DOOR_OVER = ['Delivered', 'Failed', 'Returned']
+
+/** The orders whose rounds are on a bill */
+const ordersOn = (bill: BillView) => [
+  ...new Set((bill.lines ?? []).map((line) => Number(line.orderId ?? 0)).filter((id) => id > 0)),
+]
+
+/**
+ * A bill the rider collects at the door: the till says so, and so do its rounds where it does not yet
+ * (every one a delivery's, not paid ahead). It is never paid from the phone.
+ */
+export function paidAtDoor(bill: BillView, ordersById: ReadonlyMap<number, DoorOrder>): boolean {
+  if (bill.collectsAtDoor) return true
+  const orders = ordersOn(bill)
+  return orders.length > 0 && orders.every((id) => toTheDoor(ordersById.get(id)))
+}
+
+/**
+ * A door bill with nothing left for the customer on it: every delivery on it was handed over (the rider
+ * was paid) or will not be. The till keeps it open until the rider's cash is in, which is the till's
+ * business; to the customer it is done. An order from before today is over too.
+ */
+export function doorSettled(bill: BillView, ordersById: ReadonlyMap<number, DoorOrder>): boolean {
+  if (!paidAtDoor(bill, ordersById)) return false
+  return ordersOn(bill).every((id) => {
+    const order = ordersById.get(id)
+    return order == null || DOOR_OVER.includes(order.delivery?.stage ?? '')
+  })
+}
+
 /** The id of a bill the till has not opened yet: the card a first round waits on */
 export const FORMING_BILL = 'forming'
 
@@ -20,7 +57,9 @@ const TURNED_DOWN_MS = 30 * 60_000
 /**
  * The customer's bills as the app shows them, read once for the dock's
  * live bill and the bills history alike:
- * - `open`: the bills open now, each with the rounds on their way to it;
+ * - `open`: the bills open now, each with the rounds on their way to it, and whether the rider collects
+ *   it at the door (`door`); a delivery's bill leaves once it is handed over, though the till keeps it
+ *   open until the rider's cash is in;
  * - `forming`: a bill the till has not opened yet, made of the first rounds
  *   on their way, named after where they were sent and adding up to them;
  * - `closed`: the paid and voided ones, today's first, then back three months;
@@ -70,7 +109,11 @@ export function useLiveBills() {
   const turnedDown = orders.filter(
     (order) => status(order) === 'cancelled' && order.date && now - new Date(order.date).getTime() < TURNED_DOWN_MS
   )
-  const open = today.filter(isOpen)
+  const ordersById = new Map(orders.map((order) => [Number(order.orderNumber), order]))
+  // Every open bill, last night's unpaid table included, but for a delivery already paid to its rider
+  // (once the orders are read: until then nothing says how far a delivery has got)
+  const ordersRead = ordersQuery.data != null
+  const open = bills.filter((bill) => isOpen(bill) && !(ordersRead && doorSettled(bill, ordersById)))
   const { byBill, forming } = placeRounds(open, waiting, adding)
 
   return {
@@ -80,11 +123,15 @@ export function useLiveBills() {
       void billsQuery.refetch()
       void ordersQuery.refetch()
     },
-    open: open.map((bill) => ({ bill, pending: byBill.get(String(bill.id)) ?? [] })),
+    open: open.map((bill) => ({
+      bill,
+      pending: byBill.get(String(bill.id)) ?? [],
+      door: paidAtDoor(bill, ordersById),
+    })),
     forming,
     closed: [...today.filter((bill) => !isOpen(bill)), ...before],
     turnedDown,
-    ordersById: new Map(orders.map((order) => [Number(order.orderNumber), order])),
+    ordersById,
   }
 }
 
@@ -109,6 +156,7 @@ function placeRounds(open: BillView[], waiting: OrderSummary[], adding: OrderSum
     else orphans.push({ round, order })
   }
   if (orphans.length === 0) return { byBill, forming: null }
+  // Rounds on their way to a door make a bill the rider collects
   const first = orphans[0].order
   const bill: BillView = {
     id: FORMING_BILL,
@@ -119,5 +167,8 @@ function placeRounds(open: BillView[], waiting: OrderSummary[], adding: OrderSum
     lines: [],
     total: orphans.reduce((sum, o) => sum + Number(o.order.total ?? 0) - Number(o.order.loyaltyDiscount ?? 0), 0),
   }
-  return { byBill, forming: { bill, rounds: orphans.map((o) => o.round) } }
+  return {
+    byBill,
+    forming: { bill, rounds: orphans.map((o) => o.round), door: orphans.every((o) => toTheDoor(o.order)) },
+  }
 }

@@ -320,6 +320,7 @@ export const arStandard: Record<string, string | Record<string, string>> = {
   dockNewsRiderNear: 'اقترب {name} منك',
   dockNewsNear: 'اقترب طلبك من الوصول',
   dockNewsDelivered: 'وصل طلبك',
+  dockNewsPacked: 'طلبك جاهز وبانتظار المندوب',
   dockNewsReady: 'طلبك جاهز، تفضّل باستلامه',
   ninjaRateNow: 'سعرك الآن',
   ninjaThisMonth: 'هذا الشهر',

@@ -41,10 +41,21 @@ describe('stageOf', () => {
     expect(stageOf({ status: 'Confirmed', readyAt: iso(2) }, true)).toBe('ready')
   })
 
-  it('never says ready without a kitchen screen, nor for a table or a delivery', () => {
+  it('never says to come for it without a kitchen screen, nor for a table or a delivery', () => {
     expect(stageOf({ status: 'Confirmed', readyAt: iso(2) })).toBe('confirmed')
     expect(stageOf({ status: 'Confirmed', placeId: 4, readyAt: iso(2) }, true)).toBe('confirmed')
-    expect(stageOf({ status: 'Confirmed', delivery: { stage: 'Assigned' }, readyAt: iso(2) }, true)).toBe('preparing')
+    expect(stageOf({ status: 'Confirmed', delivery: { stage: 'Assigned' }, readyAt: iso(2) }, true)).not.toBe('ready')
+  })
+
+  it('a delivery the kitchen marked ready waits for its rider, until the rider sets off', () => {
+    const made = { status: 'Confirmed', readyAt: iso(2) }
+    expect(stageOf({ ...made, delivery: { stage: 'Placed' } }, true)).toBe('packed')
+    expect(stageOf({ ...made, delivery: { stage: 'Assigned' } }, true)).toBe('packed')
+    expect(stageOf({ ...made, delivery: { stage: 'OnTheWay' } }, true)).toBe('onTheWay')
+    expect(stageOf({ ...made, delivery: { stage: 'Delivered' } }, true)).toBe('delivered')
+    // Brought back to the board, or no kitchen screen to say so: still being made
+    expect(stageOf({ status: 'Confirmed', delivery: { stage: 'Assigned' } }, true)).toBe('preparing')
+    expect(stageOf({ ...made, delivery: { stage: 'Assigned' } })).toBe('preparing')
   })
 
   it('is cancelled when turned down or when its bill was voided', () => {

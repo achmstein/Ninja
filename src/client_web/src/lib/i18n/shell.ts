@@ -40,5 +40,6 @@ export const shellMessages = {
   dockNewsRiderNear: { en: '{name} is almost there', ar: '{name} قرّب منك' },
   dockNewsNear: { en: 'Your order is almost there', ar: 'طلبك قرّب يوصل' },
   dockNewsDelivered: { en: 'Your order has arrived', ar: 'طلبك وصل' },
+  dockNewsPacked: { en: 'Your order is ready, the rider is coming for it', ar: 'طلبك جاهز ومستني المندوب' },
   dockNewsReady: { en: 'Your order is ready, come and collect it', ar: 'طلبك جاهز، تعالى خده' },
 } satisfies Record<string, Message>

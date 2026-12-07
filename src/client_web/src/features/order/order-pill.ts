@@ -9,8 +9,8 @@ import { createJSONStorage, persist } from 'zustand/middleware'
  * business has a kitchen screen, an order collected from the counter is
  * followed until the kitchen marks it ready, and then says to come for it;
  * without one nobody says it is ready, so it is not followed that far. A delivery is followed to
- * the door: being made, on its way with its rider, delivered, since the
- * rider says each one. This file is the pure logic
+ * the door: being made, ready and waiting for its rider (where the kitchen screen says so), on its
+ * way, delivered, since the rider says each one. This file is the pure logic
  * (which order, what it says, when it goes) and the little store that
  * remembers there is an order to follow.
  */
@@ -20,6 +20,8 @@ export type PillStage =
   | 'sent'
   | 'confirmed'
   | 'preparing'
+  /** A delivery the kitchen screen marked ready, waiting for its rider to take it */
+  | 'packed'
   | 'onTheWay'
   /** Collected from the counter, and the kitchen screen marked it ready */
   | 'ready'
@@ -67,6 +69,7 @@ export const LINGER_MS: Record<PillStage, number | null> = {
   confirmed: 8_000,
   // A delivery stays on the dock while it is made and on its way, and says it arrived for a moment
   preparing: null,
+  packed: null,
   onTheWay: null,
   // Ready at the counter: said until it is collected, as long as it is followed
   ready: 20 * 60_000,
@@ -103,7 +106,8 @@ export function stageOf(order: PillOrder, kitchen = false): PillStage {
     if (stage === 'Delivered') return 'delivered'
     if (stage === 'Failed' || stage === 'Returned') return 'notDelivered'
     if (stage === 'OnTheWay') return 'onTheWay'
-    return 'preparing'
+    // Made and waiting for its rider, where a kitchen screen says so
+    return kitchen && order.readyAt ? 'packed' : 'preparing'
   }
   if (kitchen && collected(order) && (status === 'confirmed' || order.paidAt)) {
     return order.readyAt ? 'ready' : 'preparing'
@@ -180,6 +184,7 @@ export const STAGE_ICON: Record<
   sent: 'send',
   confirmed: 'check',
   preparing: 'chef',
+  packed: 'bag',
   onTheWay: 'bike',
   ready: 'bag',
   delivered: 'home',
@@ -196,6 +201,7 @@ export const STAGE_LABEL: Record<PillStage, Words> = {
   sent: { en: 'Sent', ar: 'اتبعت', arStandard: 'أُرسل' },
   confirmed: { en: 'Confirmed', ar: 'اتأكد', arStandard: 'تم التأكيد' },
   preparing: { en: 'Being made', ar: 'بيتجهز', arStandard: 'قيد التحضير' },
+  packed: { en: 'Ready, waiting for the rider', ar: 'جاهز، مستني المندوب', arStandard: 'جاهز، بانتظار المندوب' },
   onTheWay: { en: 'On its way', ar: 'في الطريق', arStandard: 'في الطريق' },
   ready: { en: 'Ready, come and get it', ar: 'جاهز، استلمه', arStandard: 'جاهز للاستلام' },
   delivered: { en: 'Delivered', ar: 'وصل', arStandard: 'تم التوصيل' },
@@ -257,6 +263,11 @@ export const PILL_WORDS = {
     en: 'Confirmed. {name} is making it for delivery.',
     ar: 'اتأكد و{name} بيجهزه للتوصيل.',
     arStandard: 'تم التأكيد ويُحضّره {name} للتوصيل.',
+  },
+  packedNote: {
+    en: 'It is ready. The rider takes it and brings it to you.',
+    ar: 'طلبك جاهز. المندوب هياخده ويجيلك.',
+    arStandard: 'طلبك جاهز. سيستلمه المندوب ويحضره إليك.',
   },
   onTheWayNote: {
     en: 'On its way to you. Pay the rider at the door.',

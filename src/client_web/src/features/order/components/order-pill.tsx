@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
-import { Bike, Check, ChefHat, CreditCard, House, ReceiptText, Send, ShoppingBag, X } from 'lucide-react'
+import { Bike, Check, ChefHat, CreditCard, House, PackageCheck, ReceiptText, Send, ShoppingBag, X } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
 import { type OrderSummary } from '@ninja/api/ordering'
 import { partOf } from '@ninja/web-core/query-keys'
@@ -30,6 +30,7 @@ const ICONS: Record<PillStage, typeof Send> = {
   sent: Send,
   confirmed: Check,
   preparing: ChefHat,
+  packed: PackageCheck,
   onTheWay: Bike,
   ready: ShoppingBag,
   delivered: House,
@@ -43,6 +44,7 @@ const NOTES = {
   sent: PILL_WORDS.sentNote,
   confirmed: PILL_WORDS.confirmedNote,
   preparing: PILL_WORDS.preparingNote,
+  packed: PILL_WORDS.packedNote,
   onTheWay: PILL_WORDS.onTheWayNote,
   ready: PILL_WORDS.readyNote,
   delivered: PILL_WORDS.deliveredNote,
@@ -63,6 +65,7 @@ const TYPES: Record<PillStage, IslandFace['type']> = {
   sent: 'loading',
   confirmed: 'success',
   preparing: 'loading',
+  packed: 'loading',
   onTheWay: 'loading',
   ready: 'success',
   delivered: 'success',
@@ -74,7 +77,7 @@ const TYPES: Record<PillStage, IslandFace['type']> = {
 /** How far back an order still under way is picked up again when the app opens with nothing followed */
 const RESUME_WITHIN_MS = 2 * 60 * 60_000
 /** The stages an order is still under way in: the business has it, or it is being made or brought */
-const UNDERWAY: PillStage[] = ['sent', 'awaitingPayment', 'preparing', 'onTheWay']
+const UNDERWAY: PillStage[] = ['sent', 'awaitingPayment', 'preparing', 'packed', 'onTheWay']
 
 /** When the newest order still under way was placed (what following it starts from); null for none */
 function resumable(orders: readonly OrderSummary[], kitchen: boolean): number | null {
@@ -182,7 +185,10 @@ export function OrderPill() {
   // A delivery being made or on its way: the server says about how long is left and who is
   // bringing it. Keyed as an order, so the hub's OrderStatusChanged reads it again at once
   const onItsWay =
-    visible && order?.delivery != null && orderNumber != null && (stage === 'preparing' || stage === 'onTheWay')
+    visible &&
+    order?.delivery != null &&
+    orderNumber != null &&
+    (stage === 'preparing' || stage === 'packed' || stage === 'onTheWay')
   const liveQuery = useQuery({
     queryKey: partOf(getOrderQueryKey({ path: { orderId: orderNumber ?? 0 } }), 'deliveryLive'),
     queryFn: () => getDeliveryLive(orderNumber!),

@@ -14,7 +14,7 @@ import { DOCK_H } from '@/components/ninja/shell/chrome'
 import { hasLiveBill, OpenBills, type LiveBills } from '@/features/bills/public'
 import { useOrderPoints } from '@/features/loyalty/public'
 import { trayOpensAfterDrag, payOrderLink, useDockOrder, PILL_WORDS, STAGE_LABEL, words } from '@/features/order/public'
-import { useSomeonePaying } from '@/features/pay/public'
+import { PaySheet, useDockPay } from '@/features/pay/public'
 import {
   RoomView,
   TableView,
@@ -119,8 +119,14 @@ export function DockBill({
   const holdArrived = requests.stateOf(SERVICE_REQUEST.arrived).phase
 
   const first = live.open[0]?.bill ?? live.forming?.bill
-  // Someone else on the open bill paying their share online
-  const payingNow = useSomeonePaying(live.open[0]?.bill.id != null ? Number(live.open[0].bill.id) : null)
+  // The bill that could be paid from the phone: the first open one the rider does not collect at the door.
+  // Whether it can be now is the server's word (the business takes payments online, the clock has
+  // stopped, something is left on it), and so is someone else paying their share of it
+  const toPay = live.open.find((entry) => !entry.door)?.bill
+  const payTicket = toPay?.id != null ? Number(toPay.id) : null
+  const payingNow = useDockPay(payTicket)
+  const paying = useDockSheet((s) => s.payTicket)
+  const pay = useDockSheet((s) => s.pay)
   const billed =
     live.open.reduce((sum, { bill }) => sum + Number(bill.total ?? 0), 0) + Number(live.forming?.bill.total ?? 0)
   // The previewed order comes to something, as a real one would
@@ -163,6 +169,7 @@ export function DockBill({
     atTable: table != null,
     tableConfirmed: confirmed,
     total,
+    canPay: payingNow.canPay || (preview.on && preview.pay),
     paused,
     clock: stay?.startedAt ? formatClock((now - new Date(stay.startedAt).getTime()) / 1000) : null,
     t,
@@ -196,6 +203,11 @@ export function DockBill({
         return
       case 'hold':
         void navigate({ to: '/places' })
+        return
+      case 'pay':
+        // Straight to paying it; with nothing to pay it with, the bill itself
+        if (payTicket != null) pay(payTicket)
+        else setOpen(true)
         return
       default:
         setOpen(true)
@@ -298,6 +310,11 @@ export function DockBill({
           </SheetContent>
         )}
       </Sheet>
+
+      {/* Paying the bill from the phone: from the row's Pay, or the held dock's shortcut */}
+      {paying != null && (
+        <PaySheet source={{ ticketId: paying }} start='any' open onOpenChange={(next) => !next && pay(null)} />
+      )}
     </>
   )
 }
@@ -333,9 +350,11 @@ function useRowNews(rows: DockRowView[], riderName: string | null) {
             : t('dockNewsNear')
           : key === 'delivered'
             ? t('dockNewsDelivered')
-            : key === 'ready'
-              ? t('dockNewsReady')
-              : null
+            : key === 'packed'
+              ? t('dockNewsPacked')
+              : key === 'ready'
+                ? t('dockNewsReady')
+                : null
     if (text) say(text)
   }, [key, riderName, say, t])
 }
