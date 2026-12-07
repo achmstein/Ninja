@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft } from 'lucide-react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { animate, AnimatePresence, motion, useMotionValue, useReducedMotion } from 'motion/react'
 import { useLanguage, useLocalized, useT } from '@/lib/i18n'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { AddressPicker, DeliveryChoice, DeliveryWhere, PickupFrom, useAddressSheet } from '@/features/delivery/public'
@@ -11,6 +11,7 @@ import type { CheckoutExtras } from '../../use-checkout-extras'
 import { OnSlab } from './on-slab'
 import { OrderFoot } from './order-foot'
 import { OrderReceipt } from './order-receipt'
+import { Settle } from './settle'
 import { TrayExtras } from './tray-extras'
 import { SPRING, type TrayOrder } from './tray-model'
 import { TrayNudge } from './tray-nudge'
@@ -21,25 +22,43 @@ import { SwipeLine } from './tray-sheet'
  * and a sheet that snapped between the two heights made the turn of the page a jump. The content keeps
  * its own height; the box round it is brought to that height on a spring.
  */
-function Grow({ children }: { children: ReactNode }) {
+function Grow({ page, children }: { page: string; children: ReactNode }) {
   const reduced = useReducedMotion()
   const inner = useRef<HTMLDivElement>(null)
-  const [height, setHeight] = useState<number | 'auto'>('auto')
+  // 'auto' but for the turn of a page: anything else that changes the height (a line added, the code's
+  // field opening and shutting) moves by itself, and a box measured a frame behind it shook the foot
+  const height = useMotionValue<number | string>('auto')
+  const shown = useRef(page)
   useLayoutEffect(() => {
     const el = inner.current
-    if (!el || typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(() => setHeight(el.offsetHeight))
+    if (shown.current === page || !el || reduced || typeof ResizeObserver === 'undefined') {
+      shown.current = page
+      return
+    }
+    shown.current = page
+    // Held at the height it has, then brought to each height the new page takes as it comes in
+    height.set(el.offsetHeight)
+    let moving: { stop: () => void } | undefined
+    const observer = new ResizeObserver(() => {
+      moving?.stop()
+      moving = animate(height, el.offsetHeight, SPRING)
+    })
     observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
+    const done = setTimeout(() => {
+      observer.disconnect()
+      moving?.stop()
+      height.set('auto')
+    }, 700)
+    return () => {
+      clearTimeout(done)
+      observer.disconnect()
+      moving?.stop()
+      height.set('auto')
+    }
+  }, [page, reduced, height])
   return (
     // overflow-clip, not hidden: the order's foot still sticks to the sheet's own scroll
-    <motion.div
-      initial={false}
-      animate={{ height }}
-      transition={reduced ? { duration: 0 } : SPRING}
-      className='shrink-0 overflow-clip'
-    >
+    <motion.div style={{ height }} className='shrink-0 overflow-clip'>
       <div ref={inner} className='flex flex-col'>
         {children}
       </div>
@@ -126,7 +145,7 @@ export function OrderSheet({
         onInteractOutside={keepForIsland}
         aria-describedby={undefined}
       >
-        <Grow>
+        <Grow page={view}>
           {/* Turning to a page and back: the old one fades out first, quickly, then the new one slides in
               from the side it is on (forward from the reading side's end, back from its start). One at a
               time: two pages of different heights drawn over each other flashed through one another */}
@@ -206,31 +225,34 @@ function PageBody({
   return (
     <OnSlab>
       {/* First, where the order goes (it decides the fee, the minimum and how long), or why it cannot yet;
-          nothing to say leaves no gap */}
-      <div className='text-note mb-3 flex flex-col gap-2 px-2 empty:hidden'>
-        {order.tableUnconfirmed && order.activePlace ? (
-          <div className='text-foreground rounded-2xl'>
-            <StillHereCard place={order.activePlace} />
-          </div>
-        ) : order.destination ? (
-          <div className='flex items-center gap-2 opacity-70'>
-            <PlaceIcon kind={order.destination.placeKind} className='size-4' />
-            {localized(order.destination.name)}
-          </div>
-        ) : order.delivery.offered ? (
-          // One card: collect it or have it brought, and under the switch its answer, the branch it is
-          // collected from or the door it goes to (the last one used there already), a tap from changing
-          <div className='bg-background/6 flex flex-col gap-0.5 rounded-[1.75rem] p-1.5 [&_[data-where-row]]:bg-transparent'>
-            <DeliveryChoice delivery={delivery} cloudKitchen={cloudKitchen} onChangeBranch={onChangeBranch} />
-            {delivery.active && <DeliveryWhere delivery={delivery} />}
-          </div>
-        ) : order.block === 'table' ? (
-          <p className='opacity-80'>{t(order.isGuest ? 'scanTableToOrder' : 'tablesOnlyHere')}</p>
-        ) : order.block === 'account' ? null : (
-          // No delivery, more than one branch: which one it is collected from, a tap from choosing another
-          <PickupFrom onlyWithChoice onChange={onChangeBranch} />
-        )}
-      </div>
+          nothing to say leaves no gap. Collect or deliver swaps the line under the switch: the box settles
+          to it, and the items under it glide */}
+      <Settle>
+        <div className='text-note mb-3 flex flex-col gap-2 px-2 empty:hidden'>
+          {order.tableUnconfirmed && order.activePlace ? (
+            <div className='text-foreground rounded-2xl'>
+              <StillHereCard place={order.activePlace} />
+            </div>
+          ) : order.destination ? (
+            <div className='flex items-center gap-2 opacity-70'>
+              <PlaceIcon kind={order.destination.placeKind} className='size-4' />
+              {localized(order.destination.name)}
+            </div>
+          ) : order.delivery.offered ? (
+            // One card: collect it or have it brought, and under the switch its answer, the branch it is
+            // collected from or the door it goes to (the last one used there already), a tap from changing
+            <div className='bg-background/6 flex flex-col gap-0.5 rounded-[1.75rem] p-1.5 [&_[data-where-row]]:bg-transparent'>
+              <DeliveryChoice delivery={delivery} cloudKitchen={cloudKitchen} onChangeBranch={onChangeBranch} />
+              {delivery.active && <DeliveryWhere delivery={delivery} />}
+            </div>
+          ) : order.block === 'table' ? (
+            <p className='opacity-80'>{t(order.isGuest ? 'scanTableToOrder' : 'tablesOnlyHere')}</p>
+          ) : order.block === 'account' ? null : (
+            // No delivery, more than one branch: which one it is collected from, a tap from choosing another
+            <PickupFrom onlyWithChoice onChange={onChangeBranch} />
+          )}
+        </div>
+      </Settle>
       {/* A line added while the order is open grows into place, and the sheet grows with it, rather than
           the whole sheet jumping a row taller; the lines it opens with are simply there */}
       <AnimatePresence initial={false}>
@@ -256,16 +278,18 @@ function PageBody({
       {payChoice && <div className='text-note mt-3 flex flex-col px-2'>{payChoice}</div>}
       {/* What it comes to, once there is more to it than its items */}
       {canOrder && !order.block && (
-        <div className='mt-3 px-2 empty:hidden'>
-          <OrderReceipt
-            subtotal={extras.subtotal}
-            promoDiscount={extras.promoDiscount}
-            pointsDiscount={extras.pointsDiscount}
-            delivery={brought ? delivery.fee : null}
-            payFee={order.payAhead.feeFor(extras.total + delivery.fee)}
-            total={total}
-          />
-        </div>
+        <Settle>
+          <div className='mt-3 px-2 empty:hidden'>
+            <OrderReceipt
+              subtotal={extras.subtotal}
+              promoDiscount={extras.promoDiscount}
+              pointsDiscount={extras.pointsDiscount}
+              delivery={brought ? delivery.fee : null}
+              payFee={order.payAhead.feeFor(extras.total + delivery.fee)}
+              total={total}
+            />
+          </div>
+        </Settle>
       )}
     </OnSlab>
   )

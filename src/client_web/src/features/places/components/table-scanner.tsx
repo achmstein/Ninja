@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
+import * as ScreenPrimitive from '@radix-ui/react-dialog'
 import { useNavigate } from '@tanstack/react-router'
 import jsQR from 'jsqr'
-import { CameraOff, QrCode, ScanLine } from 'lucide-react'
+import { ArrowLeft, CameraOff, QrCode, ScanLine } from 'lucide-react'
 import { useActivePlace } from '@/stores/place-store'
 import { useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useActiveStay } from '../stays'
 
 /**
@@ -39,7 +39,7 @@ function nativeDetector(): Detector | null {
 }
 
 /**
- * Scans a table's code with the camera, in the app. The phone's own camera
+ * Scans a table's code with the camera, in the app, on the whole screen. The phone's own camera
  * opens a scanned link in the browser, which an app installed to the home
  * screen is not (on an iPhone it does not even share its storage), so a
  * guest in the installed app had no way to their table. A code that is one
@@ -133,32 +133,46 @@ export function TableScanner({ open, onOpenChange }: { open: boolean; onOpenChan
   }, [open])
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className='gap-4'>
-        <DialogHeader>
-          <DialogTitle>{t('ninjaScanCode')}</DialogTitle>
-          <DialogDescription>{t('ninjaScanCodeHint')}</DialogDescription>
-        </DialogHeader>
-        {blocked || unsupported ? (
-          <div className='bg-muted text-muted-foreground text-note flex aspect-square flex-col items-center justify-center gap-3 rounded-xl p-6 text-center'>
-            <CameraOff className='h-8 w-8' />
-            {t('cameraBlocked')}
+    // The camera alone, the whole screen, as the map is for a pin: one thing to do, and all the room
+    // for it. Its own layer, over a sheet if one is open, never a small box inside another
+    <ScreenPrimitive.Root open={open} onOpenChange={onOpenChange}>
+      <ScreenPrimitive.Portal>
+        <ScreenPrimitive.Content className='dark fixed inset-0 z-[100] flex flex-col bg-black text-white outline-none'>
+          <div className='relative min-h-0 flex-1'>
+            {blocked || unsupported ? (
+              <div className='text-note absolute inset-0 flex flex-col items-center justify-center gap-3 p-8 text-center text-white/70'>
+                <CameraOff className='size-9' />
+                {t('cameraBlocked')}
+              </div>
+            ) : (
+              <>
+                {/* muted and playsInline: iOS plays a camera stream only inline and silent */}
+                <video ref={video} muted playsInline autoPlay className='absolute inset-0 size-full object-cover' />
+                {/* Where to hold the code: a square in the middle, the rest dimmed */}
+                <div
+                  aria-hidden
+                  className='pointer-events-none absolute top-1/2 left-1/2 aspect-square w-[min(68vw,18rem)] -translate-x-1/2 -translate-y-1/2 rounded-3xl border-2 border-white/85 shadow-[0_0_0_100vmax_rgb(0_0_0/0.45)]'
+                />
+              </>
+            )}
+            <button
+              type='button'
+              onClick={() => onOpenChange(false)}
+              aria-label={t('back')}
+              className='absolute start-4 top-[max(1rem,env(safe-area-inset-top))] grid size-11 place-items-center rounded-full bg-black/45 backdrop-blur-sm transition-transform active:scale-95'
+            >
+              <ArrowLeft className='size-5 rtl:rotate-180' />
+            </button>
+            <div className='absolute inset-x-0 bottom-0 flex flex-col items-center gap-1 bg-gradient-to-t from-black/80 to-transparent px-6 pt-16 pb-[max(2rem,env(safe-area-inset-bottom))] text-center'>
+              <ScreenPrimitive.Title className='text-headline font-bold'>{t('ninjaScanCode')}</ScreenPrimitive.Title>
+              <ScreenPrimitive.Description className='text-note text-white/75'>
+                {t('ninjaScanCodeHint')}
+              </ScreenPrimitive.Description>
+            </div>
           </div>
-        ) : (
-          <div className='relative aspect-square overflow-hidden rounded-xl bg-black'>
-            {/* muted and playsInline: iOS plays a camera stream only inline and silent */}
-            <video ref={video} muted playsInline autoPlay className='size-full object-cover' />
-            <div
-              aria-hidden
-              className='pointer-events-none absolute inset-[18%] rounded-2xl border-2 border-white/80 shadow-[0_0_0_100vmax_rgb(0_0_0/0.35)]'
-            />
-          </div>
-        )}
-        <Button variant='outline' className='rounded-pill w-full' onClick={() => onOpenChange(false)}>
-          {t('cancel')}
-        </Button>
-      </DialogContent>
-    </Dialog>
+        </ScreenPrimitive.Content>
+      </ScreenPrimitive.Portal>
+    </ScreenPrimitive.Root>
   )
 }
 

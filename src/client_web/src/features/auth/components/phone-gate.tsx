@@ -4,12 +4,10 @@ import { useAuth } from 'react-oidc-context'
 import { usePhoneRule } from '@/lib/brand'
 import { useLanguage, useT } from '@/lib/i18n'
 import { getAuthority, loginPageParams } from '@/lib/oidc'
-import { formatPhone, isValidPhone, normalizePhone } from '@/lib/phone'
-import { cn } from '@/lib/utils'
+import { isValidPhone, normalizePhone } from '@/lib/phone'
 import { useTheme } from '@/context/theme-provider'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { pillAction } from '@/components/ui/ninja-sheet'
+import { PhoneAsk } from './phone-ask'
 
 /**
  * Whether this visit sees the dock's preview panel (lib/dock-preview): only
@@ -122,7 +120,7 @@ export function usePhoneGate() {
   }
 
   const dialog = <PhoneGateDialog key={`phone-gate-${open}`} open={open} onClose={() => setOpen(false)} onPhone={go} />
-  return { signInByPhone, phoneGateDialog: dialog }
+  return { signInByPhone, signInWith: go, phoneGateDialog: dialog }
 }
 
 function PhoneGateDialog({
@@ -135,12 +133,6 @@ function PhoneGateDialog({
   onPhone: (phone: string) => void
 }) {
   const t = useT()
-  const country = usePhoneRule().country
-  const phonePlaceholder = usePhoneRule().placeholder
-  const [phone, setPhone] = useState(() => formatPhone('', country))
-  const [leaving, setLeaving] = useState(false)
-  const phoneOk = isValidPhone(phone, country)
-
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       {/* No auto-focus on opening: the keyboard would rise over the sheet before it is read */}
@@ -149,31 +141,7 @@ function PhoneGateDialog({
           <DialogTitle>{t('phoneGateTitle')}</DialogTitle>
           <DialogDescription>{t('phoneGateHint')}</DialogDescription>
         </DialogHeader>
-        <form
-          className='flex flex-col gap-3'
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (!phoneOk || leaving) return
-            setLeaving(true)
-            onPhone(phone)
-          }}
-        >
-          <Input
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder={phonePlaceholder || t('phoneNumber')}
-            aria-label={t('phoneNumber')}
-            type='tel'
-            inputMode='tel'
-            autoComplete='tel'
-            // The digits read left to right, but the field sits with the others: on the right in Arabic
-            dir='ltr'
-            className='rtl:text-right'
-          />
-          <button type='submit' className={cn(pillAction, 'h-14')} disabled={!phoneOk || leaving}>
-            {t('phoneGateSend')}
-          </button>
-        </form>
+        <PhoneAsk onPhone={onPhone} />
       </DialogContent>
     </Dialog>
   )

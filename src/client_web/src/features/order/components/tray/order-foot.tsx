@@ -36,7 +36,11 @@ export function OrderFoot({ order, canOrder, total }: { order: TrayOrder; canOrd
         <p className='text-note text-center font-semibold'>
           {t(order.block === 'account' ? 'signInToOrder' : 'deliveryNeedsAccount')}
         </p>
-        <SignInOptions compact onLeave={keepOrderOpen} />
+        <SignInOptions
+          compact
+          onLeave={keepOrderOpen}
+          knownPhone={order.delivery.active ? order.delivery.address?.phone : null}
+        />
         {/* Not for a delivery: whoever has it brought is not at a table */}
         {order.block === 'account' && order.canScan && !order.delivery.active && (
           <div className='text-caption text-muted-foreground -mb-1.5 flex items-center justify-center gap-1'>

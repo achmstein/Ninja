@@ -1,13 +1,16 @@
+import { useState } from 'react'
 import { Mail, Smartphone } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
-import { useBrand } from '@/lib/brand'
+import { useBrand, usePhoneRule } from '@/lib/brand'
 import { useLanguage, useT } from '@/lib/i18n'
 import { loginPageParams } from '@/lib/oidc'
+import { isValidPhone } from '@/lib/phone'
 import { cn } from '@/lib/utils'
 import { useTheme } from '@/context/theme-provider'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { pillAction } from '@/components/ui/ninja-sheet'
+import { PhoneAsk } from './phone-ask'
 import { usePhoneGate, usePhoneSignIn } from './phone-gate'
 
 function GoogleIcon() {
@@ -100,18 +103,31 @@ export function SignInOptions({
   onCard = false,
   compact = false,
   onLeave,
+  knownPhone,
 }: {
   onCard?: boolean
   /** Where room is short (the foot of the order's sheet): Google and Apple side by side on one line */
   compact?: boolean
   /** Called as the customer leaves the page to sign in, whichever way: what they were doing can be kept for their return */
   onLeave?: () => void
+  /** A number the customer already gave here (a delivery address's): the phone way in uses it unasked */
+  knownPhone?: string | null
 }) {
   const t = useT()
   const { google, apple } = useSocial()
   const signIn = useSignIn(onLeave)
   const phone = usePhoneSignIn()
-  const { signInByPhone, phoneGateDialog } = usePhoneGate()
+  const { signInByPhone, signInWith, phoneGateDialog } = usePhoneGate()
+  const country = usePhoneRule().country
+  // In the order's foot the number is asked for right there, in the buttons' place: no sheet over the order
+  const [asking, setAsking] = useState(false)
+  if (compact && phone && asking)
+    return (
+      <div className='flex w-full flex-col gap-1.5'>
+        <PhoneAsk inline onPhone={signInWith} onBack={() => setAsking(false)} />
+        <p className='text-muted-foreground text-caption text-center'>{t('phoneGateHint')}</p>
+      </div>
+    )
 
   // On its own (a sheet, a page's middle) the buttons keep a narrow column, centred; inside a card
   // (`onCard`: the You page's, the same one the Book page asks with) they take the card's width, and
@@ -129,7 +145,15 @@ export function SignInOptions({
       {/* The one main way in, while the platform can send its code; Google and Apple quieter under it */}
       {phone && (
         <>
-          <button type='button' className={cn(pillAction, 'h-12 w-full')} onClick={() => signInByPhone()}>
+          <button
+            type='button'
+            className={cn(pillAction, 'h-12 w-full')}
+            onClick={() => {
+              if (!compact || (knownPhone && isValidPhone(knownPhone, country)))
+                signInByPhone({ phone: knownPhone ?? undefined })
+              else setAsking(true)
+            }}
+          >
             <Smartphone className='h-4 w-4' />
             {t('phoneSignInButton')}
           </button>
