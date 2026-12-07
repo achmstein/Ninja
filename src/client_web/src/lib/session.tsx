@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
-import { ErrorResponse, User, UserManager, type UserManagerSettings } from 'oidc-client-ts'
+import { ErrorResponse, UserManager, type UserManagerSettings } from 'oidc-client-ts'
 import { AuthProvider, type AuthProviderNoUserManagerProps } from 'react-oidc-context'
 
 /*
@@ -22,6 +22,9 @@ import { AuthProvider, type AuthProviderNoUserManagerProps } from 'react-oidc-co
  */
 
 let manager: UserManager | null = null
+
+/** The one UserManager, once the app has made it: for what signs in beside the page (lib/phone-session) */
+export const currentSessionManager = () => manager
 
 /** The one UserManager behind the app, made on first use from its settings */
 function sessionManager(settings: UserManagerSettings): UserManager {
@@ -100,73 +103,4 @@ export function SessionProvider({ config, children }: { config: AuthProviderNoUs
       {children}
     </AuthProvider>
   )
-}
-
-/** What the sign-in answered to a phone number, or to the number and its code */
-export type CodeAnswer =
-  'ok' | 'sent' | 'tooSoon' | 'tooMany' | 'unavailable' | 'invalid' | 'wrong' | 'gone' | 'nameNeeded' | 'failed'
-
-/** The sign-in's own words for each (src/keycloak-phone PhoneDirectGrant) */
-const CODE_ANSWERS: Record<string, CodeAnswer> = {
-  phone_code_sent: 'sent',
-  phone_too_soon: 'tooSoon',
-  phone_too_many: 'tooMany',
-  phone_unavailable: 'unavailable',
-  phone_invalid: 'invalid',
-  phone_code_wrong: 'wrong',
-  phone_code_gone: 'gone',
-  phone_name_needed: 'nameNeeded',
-}
-
-/** What a token says of its owner: the middle part of it, read */
-function claimsOf(token: string): Record<string, unknown> {
-  const part = token.split('.')[1] ?? ''
-  const bytes = Uint8Array.from(atob(part.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))
-  return JSON.parse(new TextDecoder().decode(bytes)) as Record<string, unknown>
-}
-
-/**
- * Signing in by a phone number and the code sent to it, on the app's own page: the route the customers'
- * phone app takes (Keycloak's token endpoint, the number's fields in a password's place). `phone` alone
- * has a code sent; with `code` the right one signs the number's account in, made the first time with
- * `first_name` and `last_name` ('nameNeeded' asks for them, the code still good). Keycloak keeps and
- * counts the code and issues its ordinary tokens; this page only carries what was typed. 'failed' is
- * anything else: no network, or a business whose sign-in does not take this route yet.
- */
-export async function signInByCode(fields: Record<string, string>, language: string): Promise<CodeAnswer> {
-  const um = manager
-  const endpoint = um?.settings.metadata?.token_endpoint
-  if (!um || !endpoint) return 'failed'
-  try {
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept-Language': language },
-      body: new URLSearchParams({
-        grant_type: 'password',
-        client_id: um.settings.client_id,
-        scope: um.settings.scope ?? 'openid',
-        ...fields,
-      }),
-    })
-    const body = (await response.json()) as Record<string, unknown>
-    if (!response.ok) return CODE_ANSWERS[String(body.error_description)] ?? 'failed'
-    const idToken = typeof body.id_token === 'string' ? body.id_token : undefined
-    const accessToken = String(body.access_token)
-    const user = new User({
-      id_token: idToken,
-      session_state: typeof body.session_state === 'string' ? body.session_state : null,
-      access_token: accessToken,
-      refresh_token: typeof body.refresh_token === 'string' ? body.refresh_token : undefined,
-      token_type: String(body.token_type ?? 'Bearer'),
-      scope: typeof body.scope === 'string' ? body.scope : undefined,
-      profile: claimsOf(idToken ?? accessToken) as User['profile'],
-      expires_at: Math.floor(Date.now() / 1000) + Number(body.expires_in ?? 0),
-    })
-    // Kept as any other sign-in is, and the app told: every page is signed in from here
-    await um.storeUser(user)
-    await um.events.load(user)
-    return 'ok'
-  } catch {
-    return 'failed'
-  }
 }

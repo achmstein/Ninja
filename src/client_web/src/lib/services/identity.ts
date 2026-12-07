@@ -12,6 +12,8 @@ export type MyProfile = {
   lastName?: string | null
   email?: string | null
   phoneNumber?: string | null
+  /** The number was shown to be theirs by a code sent to it; absent from a server that does not say */
+  phoneProved?: boolean
 }
 
 /** First and last name to fill a form with: the profile's own, or a whole name split at its first space */

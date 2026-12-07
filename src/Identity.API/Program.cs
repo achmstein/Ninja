@@ -583,6 +583,9 @@ app.MapPost("/api/identity/update-profile", async (UpdateProfileRequest request,
             attributes = new JsonObject();
             userJson["attributes"] = attributes;
         }
+        // A number is proved by the code sent to it (src/keycloak-phone), never by being typed here: a
+        // changed one is not proved, or the account would answer to a number its owner never showed is theirs
+        if ((string?)(attributes["phoneNumber"] as JsonArray)?.FirstOrDefault() != phone) attributes.Remove("phoneNumberVerified");
         attributes["phoneNumber"] = new JsonArray(phone);
     }
 
@@ -684,6 +687,9 @@ app.MapPut("/api/identity/users/{userId}/profile", async (string userId, UpdateP
             attributes = new JsonObject();
             userJson["attributes"] = attributes;
         }
+        // A number is proved by the code sent to it (src/keycloak-phone), never by being typed here: a
+        // changed one is not proved, or the account would answer to a number its owner never showed is theirs
+        if ((string?)(attributes["phoneNumber"] as JsonArray)?.FirstOrDefault() != phone) attributes.Remove("phoneNumberVerified");
         attributes["phoneNumber"] = new JsonArray(phone);
     }
 
@@ -1030,6 +1036,8 @@ app.MapGet("/api/identity/my-profile", async (HttpContext httpContext, IHttpClie
         lastName = user.LastName,
         email = CounterCustomer.VisibleEmail(user.Email),
         phoneNumber = phoneNumber,
+        // Proved by a code sent to it: what an order to a door or the counter asks for, where codes can be sent
+        phoneProved = user.Attributes?.GetValueOrDefault("phoneNumberVerified")?.FirstOrDefault() == "true",
         branches = BranchesOf(user.Attributes),
         allBranches = UserAttributes.HoldsAllBranches(user.Attributes),
         isProfileComplete = isProfileComplete

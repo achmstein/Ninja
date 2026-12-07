@@ -26,6 +26,12 @@ export const authMessages = {
     en: "We can't send a code right now. Use Google or Apple.",
     ar: 'مش قادرين نبعت كود دلوقتي. استخدم جوجل أو أبل.',
   },
+  phoneTaken: {
+    en: 'This number already has an account. Sign out and sign in with the number.',
+    ar: 'الرقم ده عليه حساب تاني. اخرج وادخل بالرقم نفسه.',
+  },
+  phoneProveTitle: { en: 'Confirm your mobile number', ar: 'أكّد رقم موبايلك' },
+  phoneProveToSend: { en: 'Confirm your number to send', ar: 'أكّد رقمك عشان تبعت' },
   phoneFailed: { en: 'Something went wrong. Try again.', ar: 'حصلت مشكلة. جرّب تاني.' },
   phoneNameAsk: { en: 'What is your name?', ar: 'اسمك إيه؟' },
   phoneNameDone: { en: 'Done', ar: 'تمام' },

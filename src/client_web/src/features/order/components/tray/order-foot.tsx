@@ -26,12 +26,15 @@ export function OrderFoot({
   canOrder,
   total,
   onSignIn,
+  onProve,
 }: {
   order: TrayOrder
   canOrder: boolean
   total: number
   /** The sheet turns to its sign-in page */
   onSignIn: () => void
+  /** The sheet turns to the page where a signed-in customer's number is proved */
+  onProve: () => void
 }) {
   const phone = usePhoneSignIn()
   const t = useT()
@@ -77,7 +80,7 @@ export function OrderFoot({
         )}
       </div>
     )
-  return <SendFoot order={order} total={price(total)} pretend={previewIn && order.isGuest} />
+  return <SendFoot order={order} total={price(total)} pretend={previewIn && order.isGuest} onProve={onProve} />
 }
 
 /**
@@ -85,7 +88,17 @@ export function OrderFoot({
  * Apple) is asked for it right here, over the button, where the ways in just stood: the press saves
  * it and sends the order, with no dialog over the sheet.
  */
-function SendFoot({ order, total, pretend }: { order: TrayOrder; total: string; pretend: boolean }) {
+function SendFoot({
+  order,
+  total,
+  pretend,
+  onProve,
+}: {
+  order: TrayOrder
+  total: string
+  pretend: boolean
+  onProve: () => void
+}) {
   const profile = useProfileFields(order.delivery.active ? order.delivery.address?.phone : null)
   const held = order.delivery.active && !order.delivery.ready
   const action: StepAction = order.isPending || profile.saving ? 'busy' : order.payAhead.online ? 'pay' : 'send'
@@ -105,6 +118,8 @@ function SendFoot({ order, total, pretend }: { order: TrayOrder; total: string; 
               if (order.delivery.problem === 'address') chooseAddress()
               else showDeliveryNote()
             } else if (pretend) pretendSend()
+            // In by Google or Apple, the number not yet shown to be theirs: that first, on its own page
+            else if (profile.mustProve) onProve()
             else if (await profile.save()) void order.submit()
           }}
         />

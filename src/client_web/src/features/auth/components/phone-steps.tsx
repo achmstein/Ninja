@@ -3,11 +3,11 @@ import { Loader2 } from 'lucide-react'
 import { usePhoneRule } from '@/lib/brand'
 import { useLanguage, useT, type TranslationKey } from '@/lib/i18n'
 import { formatPhone, isValidPhone, normalizePhone } from '@/lib/phone'
-import { type CodeAnswer } from '@/lib/session'
+import { type CodeAnswer } from '@/lib/phone-session'
 import { cn } from '@/lib/utils'
 import { Input } from '@/components/ui/input'
 import { pillAction } from '@/components/ui/ninja-sheet'
-import { sendPhoneCode } from '../phone-code'
+import { provePhoneCode, sendPhoneCode } from '../phone-code'
 
 const CODE_DIGITS = 6
 /** Between two sendings to one number, as the sign-in holds it (keycloak-phone RESEND_WAIT), seconds */
@@ -39,11 +39,17 @@ export function PhoneSteps({
   others,
   onElsewhere,
   autoFocus = false,
+  prove = false,
+  onDone,
 }: {
   initialPhone?: string | null
   others?: ReactNode
   onElsewhere?: (phone: string) => void
   autoFocus?: boolean
+  /** Already signed in (by Google or Apple): only the number is asked, and proved on their account */
+  prove?: boolean
+  /** Signed in, or the number proved */
+  onDone?: () => void
 }) {
   const t = useT()
   const language = useLanguage((s) => s.language)
@@ -71,10 +77,17 @@ export function PhoneSteps({
     if (busy) return
     setBusy(true)
     setSaid(null)
-    const answer = await sendPhoneCode({ phone: number, ...fields }, language)
+    const answer = prove
+      ? await provePhoneCode({ phone: number, code: fields.code }, language)
+      : await sendPhoneCode({ phone: number, ...fields }, language)
     setBusy(false)
     switch (answer) {
       case 'ok':
+        onDone?.()
+        return
+      case 'taken':
+        setCode('')
+        setSaid('phoneTaken')
         return
       case 'sent':
         setCode('')
@@ -92,7 +105,9 @@ export function PhoneSteps({
       case 'gone':
         setCode('')
         setSaid('phoneCodeGone')
-        void sendPhoneCode({ phone: number }, language).then((again) => again === 'sent' && setSentAt(clock()))
+        void (prove ? provePhoneCode({ phone: number }, language) : sendPhoneCode({ phone: number }, language)).then(
+          (again) => again === 'sent' && setSentAt(clock())
+        )
         return
       case 'wrong':
         setCode('')
@@ -132,25 +147,27 @@ export function PhoneSteps({
           }}
         >
           {/* The name with the number, as any delivery asks: an account made now takes it, one there already keeps its own */}
-          <div className='grid grid-cols-2 gap-2.5'>
-            <Input
-              value={first}
-              onChange={(e) => setFirst(e.target.value)}
-              placeholder={t('firstName')}
-              aria-label={t('firstName')}
-              ref={firstField}
-              autoComplete='given-name'
-              className='h-13 rounded-2xl px-4'
-            />
-            <Input
-              value={last}
-              onChange={(e) => setLast(e.target.value)}
-              placeholder={t('lastName')}
-              aria-label={t('lastName')}
-              autoComplete='family-name'
-              className='h-13 rounded-2xl px-4'
-            />
-          </div>
+          {!prove && (
+            <div className='grid grid-cols-2 gap-2.5'>
+              <Input
+                value={first}
+                onChange={(e) => setFirst(e.target.value)}
+                placeholder={t('firstName')}
+                aria-label={t('firstName')}
+                ref={firstField}
+                autoComplete='given-name'
+                className='h-13 rounded-2xl px-4'
+              />
+              <Input
+                value={last}
+                onChange={(e) => setLast(e.target.value)}
+                placeholder={t('lastName')}
+                aria-label={t('lastName')}
+                autoComplete='family-name'
+                className='h-13 rounded-2xl px-4'
+              />
+            </div>
+          )}
           <Input
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
@@ -160,6 +177,7 @@ export function PhoneSteps({
             inputMode='tel'
             autoComplete='tel'
             // The digits read left to right, but the field sits with the others: on the right in Arabic
+            ref={prove ? firstField : undefined}
             dir='ltr'
             className='h-13 rounded-2xl px-4 rtl:text-right'
           />

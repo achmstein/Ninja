@@ -95,3 +95,6 @@ export type TrayOrder = {
 export function needsSignIn(order: TrayOrder) {
   return order.block === 'account' || (order.delivery.active && order.isGuest)
 }
+
+/** The turn of a page: the two pages and the sheet's height move on this one curve, in step */
+export const TURN = { duration: 0.3, ease: [0.32, 0.72, 0, 1] } as const

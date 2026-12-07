@@ -6,6 +6,8 @@ import { useT } from '@/lib/i18n'
 import { formatPhone, isValidPhone, normalizePhone } from '@/lib/phone'
 import { getMyProfile, hasWholeName, namePartsOf, updateProfile } from '@/lib/services/identity'
 import { Input } from '@/components/ui/input'
+import { ORDER_PROFILE } from '../order-profile'
+import { usePhoneSignIn } from './phone-gate'
 
 /**
  * What a signed-in account still lacks before an order can go (a phone; a name, from Apple), asked for
@@ -17,8 +19,9 @@ export function useProfileFields(knownPhone?: string | null) {
   const t = useT()
   const auth = useAuth()
   const { country, placeholder } = usePhoneRule()
+  const phoneOffered = usePhoneSignIn()
   const profile = useQuery({
-    queryKey: ['order-profile', auth.user?.profile.sub],
+    queryKey: [...ORDER_PROFILE, auth.user?.profile.sub],
     queryFn: getMyProfile,
     enabled: auth.isAuthenticated,
     staleTime: 60_000,
@@ -38,7 +41,10 @@ export function useProfileFields(knownPhone?: string | null) {
   const given = knownPhone && isValidPhone(knownPhone, country) ? knownPhone : ''
   // Unread (still loading, or it failed): nothing is asked here, and sending asks as it always did
   const needName = data != null && !hasWholeName(data)
-  const needPhone = data != null && !isValidPhone(onFile, country) && !given
+  // Where a code can be sent, a number is only theirs once a code showed it: asked for on a page of its
+  // own (the order's sheet turns to it), not as a field here
+  const mustProve = phoneOffered && data != null && data.phoneProved === false
+  const needPhone = data != null && !mustProve && !isValidPhone(onFile, country) && !given
 
   const save = async (): Promise<boolean> => {
     if (!needName && !needPhone) return true
@@ -109,5 +115,5 @@ export function useProfileFields(knownPhone?: string | null) {
       </div>
     ) : null
 
-  return { fields, save, saving }
+  return { fields, save, saving, mustProve }
 }
