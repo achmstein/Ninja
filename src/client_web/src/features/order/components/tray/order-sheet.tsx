@@ -1,14 +1,18 @@
+import { type CSSProperties, type ReactNode } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { useLanguage, useLocalized, useT } from '@/lib/i18n'
+import { useLanguage, useLocalized, usePrice, useT } from '@/lib/i18n'
+import { cn } from '@/lib/utils'
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { SignInOptions } from '@/features/auth/public'
-import { DeliveryAddressPage, DeliveryChoice, PickupFrom } from '@/features/delivery/public'
+import { DeliveryAddressPage, DeliveryChoice, PickupFrom, showDeliveryNote } from '@/features/delivery/public'
 import { PayChoice } from '@/features/pay/public'
-import { StillHereCard, PlaceIcon } from '@/features/places/public'
+import { ScanTableButton, StillHereCard, PlaceIcon } from '@/features/places/public'
 import { lineKey, useCart } from '../../cart'
 import type { OrderPage, OrderPages } from '../../order-steps'
 import type { CheckoutExtras } from '../../use-checkout-extras'
 import { StepBar } from './step-bar'
+import { StepButton, type StepAction } from './step-button'
 import { TrayExtras } from './tray-extras'
 import { SPRING, type TrayOrder } from './tray-model'
 import { TrayNudge } from './tray-nudge'
@@ -17,68 +21,151 @@ import { SwipeLine } from './tray-sheet'
 const TITLES = { order: 'ninjaYourOrder', signIn: 'orderPageSignIn', address: 'orderPageAddress' } as const
 
 /**
- * The open order, one card over the dock that pages through what is left before it goes: the order
- * itself (its items, extras, and collect or brought), signing in where the customer must, and where it
- * is brought. Each page slides in from the way it is going, under a back arrow; the dock's button below
- * names the next page, and on the last one sends it.
+ * The dock's slab inside a sheet. A sheet is set in the dark scheme, where the slab's own colours would
+ * resolve to the dark page's; here they are the dock's again, so what was drawn for the dock (the
+ * order's lines, the step bar, the button) reads in a sheet as it does on the dock.
+ */
+const DOCK_SLAB = {
+  '--slab': 'var(--dock-slab)',
+  '--slab-ink': 'var(--dock-slab-ink)',
+  '--slab-primary': 'var(--dock-primary)',
+  '--slab-primary-foreground': 'var(--dock-primary-foreground)',
+} as CSSProperties
+
+function OnSlab({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <div className={cn('slab', className)} style={DOCK_SLAB}>
+      {children}
+    </div>
+  )
+}
+
+/** A tap on the island (a line taken off, with its Undo) is not a tap away from the order */
+const keepForIsland = (event: Event) => {
+  if (event.target instanceof Element && event.target.closest('[data-sileo-viewport]')) event.preventDefault()
+}
+
+/**
+ * The order, opened from the dock as a sheet of its own: a card over the dimmed page that pages through
+ * what is left before it goes. The order itself (its items, extras, and collect or brought), signing in
+ * where the customer must, and where it is brought, each sliding in from the way it is going under a
+ * back arrow, with a bar counting them. Its one button stays at the card's foot: it names the next
+ * page, and on the last one sends the order for what it comes to.
  */
 export function OrderSheet({
+  open,
+  onOpenChange,
   order,
   extras,
   cloudKitchen,
   canOrder,
   pages,
+  total,
 }: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
   order: TrayOrder
   extras: CheckoutExtras
   cloudKitchen: boolean
   canOrder: boolean
   pages: OrderPages
+  /** What the customer pays: the items, less a code and points, the delivery and payment fees on top */
+  total: number
 }) {
   const t = useT()
+  const price = usePrice()
   const reduced = useReducedMotion()
   const rtl = useLanguage((s) => s.language) === 'ar'
   const { page, dir } = pages
   // Forward comes in from the reading side's end: from the right in English, from the left in Arabic
   const from = reduced ? 0 : dir * (rtl ? -48 : 48)
-  const stepped = canOrder && !order.destination && order.block !== 'table'
 
   return (
-    <div className='flex min-h-0 flex-1 flex-col'>
-      <div className='flex items-center gap-2 px-5 pb-2'>
-        {page !== 'order' && (
-          <button
-            type='button'
-            onClick={pages.back}
-            aria-label={t('back')}
-            className='bg-background/12 -ms-1 grid size-9 shrink-0 place-items-center rounded-full'
-          >
-            <ArrowLeft className='size-4 rtl:rotate-180' />
-          </button>
-        )}
-        <h2 className='heading text-headline'>{t(TITLES[page])}</h2>
-      </div>
-      {stepped && <StepBar pages={pages.pages} at={pages.at} sends={pages.next === null && page !== 'signIn'} />}
-      <div className='no-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-3 pb-3'>
-        <AnimatePresence mode='popLayout' initial={false} custom={from}>
-          <motion.div
-            key={page}
-            custom={from}
-            variants={{
-              enter: (x: number) => ({ x, opacity: 0 }),
-              center: { x: 0, opacity: 1 },
-              leave: (x: number) => ({ x: -x, opacity: 0 }),
-            }}
-            initial='enter'
-            animate='center'
-            exit='leave'
-            transition={SPRING}
-          >
-            <PageBody page={page} order={order} extras={extras} cloudKitchen={cloudKitchen} canOrder={canOrder} />
-          </motion.div>
-        </AnimatePresence>
-      </div>
-    </div>
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent className='gap-0 p-0' onInteractOutside={keepForIsland} aria-describedby={undefined}>
+        <div className='flex items-center gap-2 px-5 pe-14 pb-3'>
+          {page !== 'order' && (
+            <button
+              type='button'
+              onClick={pages.back}
+              aria-label={t('back')}
+              className='bg-muted -ms-1 grid size-9 shrink-0 place-items-center rounded-full transition-transform active:scale-95 motion-reduce:transform-none'
+            >
+              <ArrowLeft className='size-4 rtl:rotate-180' />
+            </button>
+          )}
+          <SheetTitle>{t(TITLES[page])}</SheetTitle>
+        </div>
+        <OnSlab>
+          <StepBar pages={pages.pages} at={pages.at} />
+        </OnSlab>
+        <div className='overflow-x-clip px-3 pb-3'>
+          <AnimatePresence mode='popLayout' initial={false} custom={from}>
+            <motion.div
+              key={page}
+              custom={from}
+              variants={{
+                enter: (x: number) => ({ x, opacity: 0 }),
+                center: { x: 0, opacity: 1 },
+                leave: (x: number) => ({ x: -x, opacity: 0 }),
+              }}
+              initial='enter'
+              animate='center'
+              exit='leave'
+              transition={SPRING}
+            >
+              <PageBody page={page} order={order} extras={extras} cloudKitchen={cloudKitchen} canOrder={canOrder} />
+            </motion.div>
+          </AnimatePresence>
+        </div>
+        <OrderFoot order={order} canOrder={canOrder} pages={pages} total={price(total)} />
+      </SheetContent>
+    </Sheet>
+  )
+}
+
+/**
+ * The foot of the card, kept in sight over a long order: the button for this page. A page still to come
+ * is named and a press goes to it; the last page sends. The sign-in page's own buttons are its way on,
+ * and an order that cannot be taken here has none.
+ */
+function OrderFoot({
+  order,
+  canOrder,
+  pages,
+  total,
+}: {
+  order: TrayOrder
+  canOrder: boolean
+  pages: OrderPages
+  total: string
+}) {
+  if (!canOrder || pages.page === 'signIn') return null
+  const next = pages.next
+  // A delivery short of something: the button stays pressable, and a press shows what is missing, on
+  // the door's page (a delivery always goes by it)
+  const held = !next && order.delivery.active && !order.delivery.ready
+  const action: StepAction = next ?? (order.isPending ? 'busy' : order.payAhead.online ? 'pay' : 'send')
+  return (
+    <OnSlab className='sticky bottom-0 z-10 px-4 pt-2 pb-4'>
+      {order.block === 'table' ? (
+        <ScanTableButton className='h-14 w-full rounded-full' />
+      ) : (
+        <StepButton
+          action={action}
+          total={total}
+          disabled={!next && order.tableUnconfirmed}
+          held={held}
+          onPress={() => {
+            if (next) pages.go(next)
+            else if (held) {
+              if (pages.page === 'address') showDeliveryNote()
+              else pages.go('address')
+            } else void order.submit()
+          }}
+        />
+      )}
+    </OnSlab>
   )
 }
 
@@ -104,25 +191,28 @@ function PageBody({
       <PayChoice payAhead={order.payAhead} delivering={delivering} fee={order.payAhead.feeFor(total)} />
     )
 
+  // The ways in are a sheet's own, in its scheme: not the dock's
   if (page === 'signIn')
     return (
       <div className='text-note flex flex-col gap-3 px-2'>
-        <p className='opacity-80'>{t(order.block === 'account' ? 'signInToOrder' : 'deliveryNeedsAccount')}</p>
+        <p className='text-muted-foreground'>
+          {t(order.block === 'account' ? 'signInToOrder' : 'deliveryNeedsAccount')}
+        </p>
         <SignInOptions onCard />
       </div>
     )
 
   if (page === 'address')
     return (
-      <div className='text-note px-2'>
+      <OnSlab className='text-note px-2'>
         <DeliveryAddressPage delivery={order.delivery}>
           {payAhead(true, extras.total + order.delivery.fee)}
         </DeliveryAddressPage>
-      </div>
+      </OnSlab>
     )
 
   return (
-    <>
+    <OnSlab>
       {/* A line added while the order is open grows into place, and the sheet grows with it, rather than
           the whole sheet jumping a row taller; the lines it opens with are simply there */}
       <AnimatePresence initial={false}>
@@ -171,6 +261,6 @@ function PageBody({
           </>
         )}
       </div>
-    </>
+    </OnSlab>
   )
 }

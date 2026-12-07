@@ -1,12 +1,11 @@
-import { memo, useCallback, useEffect, useState, type ReactNode, type RefObject } from 'react'
-import { motion, useMotionValue, useMotionValueEvent } from 'motion/react'
+import { memo, useCallback, useEffect, type ReactNode, type RefObject } from 'react'
 import { useStore } from 'zustand'
 import { useIsCloudKitchen } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { DOCK_INSET, DOCK_SIDE } from '@/components/ninja/shell/chrome'
 import { useTuck, useTuckOnScroll } from '@/components/ninja/shell/use-tuck'
-import { takeOrderResume, SignInSheet } from '@/features/auth/public'
+import { takeOrderResume } from '@/features/auth/public'
 import { useLiveBills } from '@/features/bills/public'
 import { useCart, Tray, useOrderPill, useCheckoutExtras, usePlaceOrder } from '@/features/order/public'
 import { DockBill, DockShortcuts, TuckedTabs, useDockRowShown } from '@/features/shell/public'
@@ -14,9 +13,9 @@ import { type MenuScreenStore } from './menu-screen-store'
 
 /**
  * One dock: the tray over the app's tabs, a single dark slab floating off
- * the edges. It keeps the order's own state (open or not, the nudge as a
- * item lands, the note and the code going with it, the cart it sends), so
- * opening the order or a line changing renders the dock, not the menu.
+ * the edges. It keeps the order's own state (its sheet open or not, the nudge
+ * as an item lands, the note and the code going with it, the cart it sends),
+ * so opening the order or a line changing renders the dock, not the menu.
  */
 export const MenuDock = memo(function MenuDock({
   store,
@@ -46,11 +45,6 @@ export const MenuDock = memo(function MenuDock({
   const expanded = useStore(store, (s) => s.expanded)
   const setExpanded = useCallback((open: boolean) => store.setState({ expanded: open }), [store])
   useTuckOnScroll(scroller, scroller != null && !expanded)
-  // How far the order sheet is open (it follows a finger), and so how dark the page behind it is
-  const openness = useMotionValue(0)
-  const [scrim, setScrim] = useState(false)
-  useMotionValueEvent(openness, 'change', (v) => setScrim(v > 0.001))
-  const [signInOpen, setSignInOpen] = useState(false)
 
   // The note, the code and the points, set in the tray's order and sent with it
   const extras = useCheckoutExtras()
@@ -76,41 +70,24 @@ export const MenuDock = memo(function MenuDock({
 
   return (
     <>
-      {/* The order opened darkens what is behind it, not the dock itself */}
-      {scrim && (
-        <motion.div
-          aria-hidden
-          className='fixed inset-0 z-30 bg-black/40'
-          style={{ opacity: openness }}
-          onClick={() => setExpanded(false)}
-        />
-      )}
-
       <DockFrame scroller={scroller} deckTucked={deckTucked} bare={bare}>
         <Tray
           targetRef={target}
           bump={bump}
           expanded={expanded}
           onExpandedChange={setExpanded}
-          openness={openness}
           canOrder={canOrder}
           // The hold sends the note, the code and the points set in the order with it
           order={{ ...order, submit: () => order.submit(extras.payload()) }}
           extras={extras}
           bare={bare}
           cloudKitchen={cloudKitchen}
-          // The order folds away first, and the sign-in opens a frame later: the two never take the same tap
-          onSignIn={() => {
-            setExpanded(false)
-            requestAnimationFrame(() => setSignInOpen(true))
-          }}
         />
         {/* The bill running now, in the tray's row while the tray is empty */}
         <DockBill live={live} trayEmpty={trayEmpty} paused={!canOrder} />
       </DockFrame>
 
       {order.dialogs}
-      <SignInSheet open={signInOpen} onOpenChange={setSignInOpen} />
     </>
   )
 })

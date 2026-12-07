@@ -88,6 +88,3 @@ export type TrayOrder = {
   /** Paid ahead online: offered for a door or the counter where the business takes it */
   payAhead: PayAhead
 }
-
-/** How far the order sheet reaches down into the dock, px: it rises from inside it */
-export const TUCK = 28

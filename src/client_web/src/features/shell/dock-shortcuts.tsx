@@ -109,6 +109,9 @@ export function DockShortcuts({ children }: { children: ReactNode }) {
   }
   const down = (event: PointerEvent) => {
     if (shortcuts.length === 0 || event.button !== 0) return
+    // A sheet opened from the dock (the order, the bill) is drawn elsewhere on the page but its presses
+    // still come up through here: a finger resting in one is not a hold on the dock
+    if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return
     start.current = { x: event.clientX, y: event.clientY }
     timer.current = window.setTimeout(() => {
       timer.current = null

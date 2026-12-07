@@ -1,60 +1,21 @@
-import { useContext, useEffect, useRef, useState } from 'react'
-import { CreditCard, Loader2, LogIn, MapPin, Minus, Plus, Send, Trash2 } from 'lucide-react'
-import {
-  animate,
-  AnimatePresence,
-  motion,
-  useAnimate,
-  useMotionValue,
-  useReducedMotion,
-  useTransform,
-  type PanInfo,
-} from 'motion/react'
+import { useRef, useState } from 'react'
+import { Minus, Plus, Trash2 } from 'lucide-react'
+import { animate, motion, useMotionValue, useTransform } from 'motion/react'
 import { useArabicStyle, useLanguage, usePrice, useT } from '@/lib/i18n'
-import { blurSwap, ease, useOrderNudge } from '@/lib/motion'
+import { ease } from '@/lib/motion'
 import { toast } from '@/lib/toast'
-import { cn } from '@/lib/utils'
 import { ItemPhoto } from '../../../menu/components/item-photo'
 import { lineKey, useCart, type CartLine } from '../../cart'
 import { useDockOrder } from '../../live-order'
 import { STAGE_LABEL, words } from '../../order-pill'
-import { SeatShown } from './seat-shown'
 import { FOLD_MS, SPRING, swipeRemoves } from './tray-model'
-
-/** The open sheet's top edge: pulled down or tapped, it closes; no bar of its own, the dock's handle has come up onto it */
-export function SheetHandle({
-  onClose,
-  onPanStart,
-  onPan,
-  onPanEnd,
-}: {
-  onClose: () => void
-  onPanStart: () => void
-  onPan: (info: PanInfo) => void
-  onPanEnd: (info: PanInfo) => void
-}) {
-  const t = useT()
-  return (
-    <motion.button
-      type='button'
-      aria-label={t('close')}
-      onTap={onClose}
-      onPanStart={onPanStart}
-      onPan={(_, info) => onPan(info)}
-      onPanEnd={(_, info) => onPanEnd(info)}
-      data-pull-handle
-      className='h-8 w-full shrink-0 touch-none'
-    />
-  )
-}
 
 /**
  * One line of the order: swipe it either way to take it off, or step it up
- * and down. Its photo is the landing place of its circle from the dock.
+ * and down.
  */
 export function SwipeLine({ line }: { line: CartLine }) {
   const t = useT()
-  const seatShown = useContext(SeatShown)
   const price = usePrice()
   const language = useLanguage((s) => s.language)
   const setQuantity = useCart((s) => s.setQuantity)
@@ -134,15 +95,9 @@ export function SwipeLine({ line }: { line: CartLine }) {
         }}
         className='bg-foreground relative flex touch-pan-y items-center gap-3 px-2 py-2.5'
       >
-        <motion.span
-          data-seat={key}
-          data-src={line.pictureUrl ?? ''}
-          data-label={name.charAt(0)}
-          className='bg-background/10 text-name grid size-12 shrink-0 place-items-center overflow-hidden rounded-full font-bold'
-          style={{ opacity: seatShown }}
-        >
+        <span className='bg-background/10 text-name grid size-12 shrink-0 place-items-center overflow-hidden rounded-full font-bold'>
           <ItemPhoto src={line.pictureUrl} />
-        </motion.span>
+        </span>
         <span className='min-w-0 flex-1'>
           <span className='text-note block truncate font-semibold'>{name}</span>
           {options && <span className='text-caption block truncate opacity-60'>{options}</span>}
@@ -172,114 +127,6 @@ export function SwipeLine({ line }: { line: CartLine }) {
         </span>
       </motion.div>
     </motion.div>
-  )
-}
-
-/**
- * The dock's way to the order, where the thumb is. Shut, it opens the order
- * to look over (what is in it, a note, a code, where it goes); open, the
- * same button places it, a tap as in any app, so nothing is sent unseen.
- */
-export function OrderButton({
-  open,
-  onOpen,
-  onPlace,
-  busy,
-  online = false,
-  disabled,
-  blocked = false,
-  onBlocked,
-  step = 'send',
-}: {
-  open: boolean
-  onOpen: () => void
-  onPlace: () => void
-  busy: boolean
-  /** Paid ahead: the button goes on to paying */
-  online?: boolean
-  /** The order cannot go yet (the table is still to be confirmed in the sheet) */
-  disabled?: boolean
-  /**
-   * The order cannot go yet for a reason written further up the order (a delivery short of its minimum, out of
-   * range, with no address). The button looks held but takes a press, and the press brings that reason into
-   * sight: a dead button left the customer hunting through a long order for why
-   */
-  blocked?: boolean
-  onBlocked?: () => void
-  /**
-   * What the open button does: goes on to the next page of the order (signing in, where it is brought),
-   * named and plain, or sends it, in the brand's colour: only the press that sends looks like the last one
-   */
-  step?: 'signIn' | 'address' | 'send'
-}) {
-  const t = useT()
-  const reduced = useReducedMotion()
-  const swap = blurSwap(reduced)
-  // Said once the order is open, in place of Place order; shut, the button only opens it
-  const state = busy ? 'busy' : open ? (step === 'send' ? 'place' : step) : 'order'
-  // An address just chosen is not the end of it: once its sheet has gone the button shakes, so the eye finds
-  // the one step left (a buzz with it; under reduce motion it only grows a little)
-  const nudge = useOrderNudge()
-  const [scope, shake] = useAnimate<HTMLButtonElement>()
-  useEffect(() => {
-    if (nudge === 0 || !scope.current) return
-    navigator.vibrate?.(20)
-    void shake(
-      scope.current,
-      reduced
-        ? { scale: [1, 1.06, 1] }
-        : { x: [0, -9, 9, -7, 7, -4, 4, 0], scale: [1, 1.06, 1.06, 1.04, 1.04, 1.02, 1, 1] },
-      { duration: reduced ? 0.4 : 0.6, delay: 0.45, ease: 'easeInOut' }
-    )
-  }, [nudge, reduced, shake, scope])
-  return (
-    <motion.button
-      ref={scope}
-      type='button'
-      layout
-      transition={SPRING}
-      disabled={open && (disabled || busy)}
-      aria-disabled={open && blocked ? true : undefined}
-      aria-busy={busy}
-      onClick={open ? (blocked ? onBlocked : onPlace) : onOpen}
-      style={{ borderRadius: 24 }}
-      className={cn(
-        state === 'address' || state === 'signIn'
-          ? 'bg-background text-foreground'
-          : 'bg-primary text-primary-foreground shadow-[0_8px_20px_-10px_rgb(0_0_0/0.45)]',
-        'text-body flex h-12 items-center gap-2 overflow-hidden px-5 font-bold whitespace-nowrap transition-[background-color,color,opacity,scale] active:scale-[0.97] disabled:opacity-60 motion-reduce:transform-none @max-[21rem]:h-11 @max-[21rem]:px-4',
-        'shrink-0',
-        open && blocked && 'opacity-60'
-      )}
-    >
-      <AnimatePresence mode='popLayout' initial={false}>
-        <motion.span key={state} className='flex min-w-0 items-center gap-2' {...swap}>
-          {state === 'busy' ? (
-            <>
-              <Loader2 className='size-4 animate-spin' />
-              {t('ninjaSending')}
-            </>
-          ) : state === 'address' ? (
-            <>
-              <MapPin className='size-4' />
-              {t('orderStepAddress')}
-            </>
-          ) : state === 'signIn' ? (
-            <>
-              <LogIn className='size-4' />
-              {t('orderStepSignIn')}
-            </>
-          ) : state === 'place' ? (
-            <>
-              {online ? <CreditCard className='size-4' /> : <Send className='size-4' />}
-              {t(online ? 'payAheadPlace' : 'orderStepSend')}
-            </>
-          ) : (
-            t('ninjaOrder')
-          )}
-        </motion.span>
-      </AnimatePresence>
-    </motion.button>
   )
 }
 
