@@ -343,8 +343,9 @@ public static partial class Templates
     /// The business realm's own "Google" or "Apple" for the browser: plain OIDC against its client in the
     /// hub. Shown on the business's login page; the browser goes to the hub only (the one address the
     /// providers know), Keycloak itself to the hub's tokens and keys on the network. The customer is
-    /// created in the business's realm from the hub's token, and asked there for what the business needs
-    /// (a phone number) that Google and Apple do not give.
+    /// created in the business's realm from the hub's token and sent straight back: what the business
+    /// needs that Google and Apple do not give (a phone number, a name from Apple) is asked for by the
+    /// customer website's own "complete your info", in the order, not by a page of Keycloak's on the way.
     /// </summary>
     public static JsonObject TenantBroker(string slug, string provider, string secret, PlatformOptions platform)
     {
@@ -362,7 +363,7 @@ public static partial class Templates
             ["authenticateByDefault"] = false,
             ["linkOnly"] = false,
             ["hideOnLogin"] = false,
-            ["updateProfileFirstLoginMode"] = "on",
+            ["updateProfileFirstLoginMode"] = "off",
             ["firstBrokerLoginFlowAlias"] = "first broker login",
             ["config"] = new JsonObject
             {

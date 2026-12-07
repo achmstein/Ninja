@@ -50,6 +50,11 @@ function useSocial() {
   }
 }
 
+/** Not inside another app's built-in browser (Facebook, Instagram, TikTok, a web view): those open no windows */
+function windowsOpenHere() {
+  return !/FBAN|FBAV|FB_IAB|Instagram|TikTok|Snapchat|Line\/|; wv\)/i.test(navigator.userAgent)
+}
+
 /**
  * Off to sign in: the themed Keycloak page follows the app's language and
  * colour scheme; Google and Apple skip it through kc_idp_hint, and a new
@@ -59,10 +64,25 @@ function useSignIn(onLeave?: () => void) {
   const auth = useAuth()
   const { resolvedTheme } = useTheme()
   const language = useLanguage((state) => state.language)
-  return (idpHint?: string, create = false) => {
+  return async (idpHint?: string, create = false) => {
     const { extraQueryParams } = loginPageParams(resolvedTheme, language)
+    // Google and Apple in a small window over the page, which stays as it is (an order left open is
+    // still open, signed in). Where a window cannot open (an app's built-in browser, a blocker) the
+    // whole page goes instead, as it always did
+    if (idpHint && windowsOpenHere()) {
+      try {
+        await auth.signinPopup({
+          extraQueryParams: { ...extraQueryParams, kc_idp_hint: idpHint },
+          popupWindowFeatures: { width: 480, height: 680 },
+        })
+        return
+      } catch (error) {
+        // Shut by the customer: they changed their mind, and stay where they were
+        if (error instanceof Error && /closed by user/i.test(error.message)) return
+      }
+    }
     onLeave?.()
-    auth.signinRedirect({
+    void auth.signinRedirect({
       prompt: create ? 'create' : undefined,
       extraQueryParams: { ...extraQueryParams, ...(idpHint ? { kc_idp_hint: idpHint } : null) },
     })

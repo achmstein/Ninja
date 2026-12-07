@@ -208,6 +208,7 @@ public sealed class TemplatesTests
         Assert.AreEqual("ninja-apple", broker["alias"]!.GetValue<string>(), "apart from the hidden apple that vouches for the native apps");
         Assert.AreEqual("Apple", broker["displayName"]!.GetValue<string>());
         Assert.IsFalse(broker["hideOnLogin"]!.GetValue<bool>());
+        Assert.AreEqual("off", broker["updateProfileFirstLoginMode"]!.GetValue<string>(), "straight back to the website, which asks for what is missing itself");
         Assert.AreEqual("blue-apple", config["clientId"]!.GetValue<string>());
         Assert.AreEqual("s3cret", config["clientSecret"]!.GetValue<string>());
         Assert.AreEqual($"https://auth.ninja.app/realms/{TenantNaming.HubRealm}/protocol/openid-connect/auth", config["authorizationUrl"]!.GetValue<string>());

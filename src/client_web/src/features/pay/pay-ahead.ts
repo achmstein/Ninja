@@ -14,7 +14,7 @@ import { guestFee, num } from './pay'
  * ahead.
  */
 
-export type PayMethod = 'online' | 'cash'
+type PayMethod = 'online' | 'cash'
 
 type PayChoiceState = {
   method: PayMethod
