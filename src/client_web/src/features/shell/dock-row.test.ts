@@ -97,10 +97,10 @@ describe('dockRowsOf', () => {
     expect(row.status.waiting).toBe(true)
   })
 
-  it('a confirmed table with nothing ordered opens its sheet: the waiter is called from there', () => {
+  it('a confirmed table with nothing ordered calls the waiter', () => {
     const row = only({ atTable: true, tableConfirmed: true, place: 'Table 5', placeKind: 1 })
     expect(row.caption).toBe('dockOrderHere')
-    expect(row.action).toMatchObject({ key: 'open', filled: false })
+    expect(row.action).toMatchObject({ key: 'callWaiter', filled: true })
   })
 
   it('the waiter asked for rings, in amber, and the waiter is not called twice', () => {
@@ -128,7 +128,9 @@ describe('dockRowsOf', () => {
   })
 
   it('nothing on the bill offers no Pay, whatever the business takes', () => {
-    expect(only({ atTable: true, tableConfirmed: true, place: 'T4', total: 0, canPay: true }).action.key).toBe('open')
+    expect(only({ atTable: true, tableConfirmed: true, place: 'T4', total: 0, canPay: true }).action.key).toBe(
+      'callWaiter'
+    )
   })
 
   it('a bill at the counter says so', () => {

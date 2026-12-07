@@ -22,7 +22,7 @@ import { PlaceIcon } from '@/features/places/public'
  * What the dock's row says at a moment, as data: the icon's live status, a bold title and a quiet
  * caption under it (with the bill rolling after it), and the end button: the next thing to do. Worked
  * out here from what is going on (dockRowsOf), drawn by DockBill. More than one row means two things
- * at once (an order on its way while sitting at a table): the dock shows the first and counts them.
+ * at once (an order on its way while sitting at a table): the dock takes turns with them.
  */
 export type DockRowView = {
   /** A new key is a new row: the row swaps with a short blur, the icon greets it */
@@ -42,7 +42,8 @@ export type DockRowView = {
   action: DockRowAction
 }
 
-type DockActionKey = 'order' | 'payOrder' | 'pay' | 'callRider' | 'arrived' | 'arrivedPlace' | 'hold' | 'open'
+type DockActionKey =
+  'order' | 'payOrder' | 'pay' | 'callRider' | 'callWaiter' | 'arrived' | 'arrivedPlace' | 'hold' | 'open'
 
 type DockRowAction = {
   key: DockActionKey
@@ -64,6 +65,7 @@ type DockWord =
   | 'dockWaiterComing'
   | 'dockPay'
   | 'dockCallRider'
+  | 'dockCallWaiter'
   | 'dockTableUnconfirmed'
   | 'dockOrderHere'
   | 'dockImHere'
@@ -172,7 +174,7 @@ export function dockRowsOf(input: DockRowInputs): DockRowView[] {
   if (stage) rows.push(orderRow(input, atPlace))
   // Held and on the way to it: the hold is the place row, until they sit
   if (!atPlace && input.hold) rows.push(holdRow(input, input.hold))
-  else if (!stage || atPlace) rows.push(placeRow(input))
+  else if (!stage || atPlace) rows.push(placeRow(input, stage != null))
   return rows
 }
 
@@ -239,20 +241,23 @@ function orderRow(input: DockRowInputs, besidePlace: boolean): DockRowView {
   }
 }
 
-function placeRow(input: DockRowInputs): DockRowView {
+function placeRow(input: DockRowInputs, orderBeside: boolean): DockRowView {
   const { t, total } = input
   const place = input.place || t('atTheCounter')
   const unconfirmed = input.atTable && !input.inStay && !input.tableConfirmed
+  // At a table that is theirs, with nothing ordered and nothing asked for, the waiter is the next thing to want
+  const callWaiter =
+    input.atTable && !input.inStay && input.tableConfirmed && !orderBeside && total === 0 && !input.asking
   const payNext = total > 0 && input.canPay === true
-  // The waiter is called from the table's sheet, where the button says so and stays put: the row's end
-  // never sends anything to the staff by a press on a button that has just changed
-  const action: DockRowAction = payNext
-    ? { key: 'pay', label: t('dockPay'), filled: true }
-    : {
-        key: 'open',
-        label: t(input.inStay ? 'ninjaRoomOpen' : input.atTable ? 'ninjaTableOpen' : 'ninjaBillOpen'),
-        filled: false,
-      }
+  const action: DockRowAction = callWaiter
+    ? { key: 'callWaiter', label: t('dockCallWaiter'), filled: true }
+    : payNext
+      ? { key: 'pay', label: t('dockPay'), filled: true }
+      : {
+          key: 'open',
+          label: t(input.inStay ? 'ninjaRoomOpen' : input.atTable ? 'ninjaTableOpen' : 'ninjaBillOpen'),
+          filled: false,
+        }
   // Someone else paying their share online: said in their name while their checkout is open
   const paying = input.payingNow
     ? input.payingNow.name
