@@ -13,9 +13,10 @@ export type CheckoutBlock = 'table' | 'account' | null
 
 /**
  * Who orders from where. At a table (or a room) anyone does, signed in or not: the scan is the whole
- * way in. Away from one, an order is brought (delivery) or collected, and both need an account; a
- * branch that takes orders at its tables only takes none to collect. A cloud kitchen has no tables,
- * so a guest there is asked to sign in, not to scan.
+ * way in. Away from one, an order is brought (delivery) or collected, and both need an account: a guest
+ * is asked to sign in (most are ordering from somewhere else; one sitting at a table has the scan
+ * beside it). A branch that takes orders at its tables only takes none to collect: there the table's
+ * code is the only way.
  */
 export function checkoutBlock({
   isGuest,
@@ -34,7 +35,7 @@ export function checkoutBlock({
   if (destination) return null
   if (delivering) return isGuest ? 'account' : null
   if (!takesOrdersToCollect) return hasTables ? 'table' : null
-  if (isGuest) return hasTables ? 'table' : 'account'
+  if (isGuest) return 'account'
   return null
 }
 

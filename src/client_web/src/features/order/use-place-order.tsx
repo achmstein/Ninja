@@ -174,6 +174,8 @@ export function usePlaceOrder({
     reset: mutation.reset,
     block,
     isGuest,
+    /** A guest where there are tables: the table's code is another way to order, beside signing in */
+    canScan: isGuest && !cloudKitchen && !destination,
     destination,
     delivery,
     payAhead,

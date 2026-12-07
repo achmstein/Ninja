@@ -55,6 +55,7 @@ export const placesMessages = {
   ninjaStaffSwitching: { en: 'The staff are switching it', ar: 'الموظفين بيحوّلوها' },
   branchOpen: { en: 'Open', ar: 'فاتح' },
   branchNotOrdering: { en: 'Not taking orders now', ar: 'مش بياخد طلبات دلوقتي' },
+  branchFar: { en: 'Far from you', ar: 'بعيد عنك' },
   branchClosed: { en: 'Closed', ar: 'مقفول' },
   directions: { en: 'Directions', ar: 'الطريق' },
 } satisfies Record<string, Message>

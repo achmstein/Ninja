@@ -80,6 +80,8 @@ export type TrayOrder = {
   isPending: boolean
   block: CheckoutBlock
   isGuest: boolean
+  /** A guest where there are tables: the table's code is another way to order, beside signing in */
+  canScan: boolean
   destination: OrderDestination
   tableUnconfirmed: boolean
   activePlace: StoredPlace | null

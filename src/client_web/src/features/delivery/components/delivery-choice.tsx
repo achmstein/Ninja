@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent } from 'react'
-import { Bike, ChevronRight, ShoppingBag, Store } from 'lucide-react'
+import { Bike, ShoppingBag, Store } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useBranches, useSelectedBranch } from '@/lib/branch'
 import { useDistance } from '@/lib/geo'
@@ -90,12 +90,17 @@ export function DeliveryChoice({ delivery, cloudKitchen }: { delivery: DeliveryS
   )
 }
 
+/** Further than this and a branch is not somewhere to drop by: the line says so, in the warning colour */
+const FAR_METERS = 30_000
+
 /**
- * Collected: from which branch, said before the order goes, with how far it
- * is when the customer's position is known (never asked for here) and the
- * branch a tap away to change, unless the customer is at this one. In the
- * delivery choice, and on its own in the order of a business that does not
- * deliver ([onlyWithChoice]: there only when there is more than one branch).
+ * Collected: from which branch, as one line under the switch, the way the large ordering apps do it. The
+ * order is already at a branch (the nearest, where the customer's position is known; it is never asked
+ * for here): the line names it, with how far it is and its address, and where there are others a
+ * "Change" button opens the branch sheet, which has the room to list them. A branch a long way off says
+ * so, since the nearest one was probably not the one picked. In the delivery choice, and on its own in
+ * the order of a business that does not deliver ([onlyWithChoice]: there only when there is more than
+ * one branch).
  */
 export function PickupFrom({ onlyWithChoice = false }: { onlyWithChoice?: boolean } = {}) {
   const t = useT()
@@ -109,30 +114,33 @@ export function PickupFrom({ onlyWithChoice = false }: { onlyWithChoice?: boolea
   if (!branch || (onlyWithChoice && branches.length < 2)) return null
   const meters = sorted.find((s) => s.item.id === branch.id)?.meters ?? null
   const canChange = branches.length > 1 && !atBranch
-  const body = (
-    <>
+  const far = meters != null && meters > FAR_METERS
+  const where = [meters != null ? distance(meters) : null, localized(branch.address)].filter(Boolean).join(' · ')
+  // The only branch, with no address and no distance to give: its name alone tells the customer nothing
+  if (!canChange && !where) return null
+  return (
+    <div data-where-row className='bg-background/10 flex min-h-14 items-center gap-3 rounded-2xl px-3 py-2.5'>
       <Store className='size-5 shrink-0' />
       <span className='min-w-0 flex-1'>
-        <span className='text-note block truncate font-semibold'>
-          {t('pickupFrom', { name: localized(branch.name) })}
-        </span>
-        {(meters != null || localized(branch.address)) && (
-          <span className='text-caption block truncate opacity-70'>
-            {[meters != null ? distance(meters) : null, localized(branch.address)].filter(Boolean).join(' · ')}
+        <span className='text-body block truncate font-bold'>{localized(branch.name)}</span>
+        {(where || far) && (
+          <span className={cn('text-caption block truncate', far ? 'font-semibold text-amber-300' : 'opacity-70')}>
+            {[far ? t('branchFar') : null, where].filter(Boolean).join(' · ')}
           </span>
         )}
       </span>
-      {canChange && <ChevronRight className='size-4 shrink-0 opacity-60 rtl:rotate-180' />}
-    </>
-  )
-  const box = 'bg-background/10 flex min-h-14 items-center gap-3 rounded-2xl px-3 py-2.5 text-start'
-  if (!canChange) return <div className={box}>{body}</div>
-  return (
-    <>
-      <button type='button' onClick={() => setOpen(true)} className={box}>
-        {body}
-      </button>
-      <BranchSheet open={open} onOpenChange={setOpen} />
-    </>
+      {canChange && (
+        <>
+          <button
+            type='button'
+            onClick={() => setOpen(true)}
+            className='bg-background/15 text-note h-9 shrink-0 rounded-full px-4 font-semibold transition-transform active:scale-95 motion-reduce:transform-none'
+          >
+            {t('deliveryChange')}
+          </button>
+          <BranchSheet open={open} onOpenChange={setOpen} />
+        </>
+      )}
+    </div>
   )
 }

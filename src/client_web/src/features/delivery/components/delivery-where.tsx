@@ -41,6 +41,8 @@ export function DeliveryWhere({ delivery }: { delivery: DeliveryState }) {
       <button
         type='button'
         onClick={() => setSheetOpen(true)}
+        // With an address it is the switch's answer, drawn plain inside the switch's card
+        data-where-row={row ? '' : undefined}
         className={cn(
           'flex min-h-14 items-center gap-3 rounded-2xl px-3 py-2.5 text-start',
           // Nothing chosen yet: the row is the next thing to do, and stands out as one

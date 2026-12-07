@@ -30,7 +30,8 @@ describe('checkoutBlock', () => {
   })
 
   it('asks a guest away from a table to scan one, or to sign in where there are no tables', () => {
-    expect(checkoutBlock({ isGuest: true, destination: null })).toBe('table')
+    expect(checkoutBlock({ isGuest: true, destination: null })).toBe('account')
+    expect(checkoutBlock({ isGuest: true, destination: null, takesOrdersToCollect: false })).toBe('table')
     expect(checkoutBlock({ isGuest: true, destination: null, hasTables: false })).toBe('account')
   })
 

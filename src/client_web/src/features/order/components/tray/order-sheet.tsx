@@ -107,11 +107,18 @@ function OrderFoot({ order, canOrder, total }: { order: TrayOrder; canOrder: boo
   // The ways in are a sheet's own, in its scheme: not the dock's
   if (needsSignIn(order))
     return (
-      <div className='bg-background text-note sticky bottom-0 z-10 flex flex-col gap-3 px-5 pt-3 pb-4'>
-        <p className='text-muted-foreground'>
+      <div className='bg-background border-foreground/10 sticky bottom-0 z-10 flex flex-col gap-3 border-t px-5 pt-4 pb-4'>
+        <p className='text-body text-center font-bold'>
           {t(order.block === 'account' ? 'signInToOrder' : 'deliveryNeedsAccount')}
         </p>
-        <SignInOptions onCard onLeave={keepOrderOpen} />
+        <SignInOptions onLeave={keepOrderOpen} />
+        {/* Someone sitting in the shop needs no account: their table's code is the way in */}
+        {order.block === 'account' && order.canScan && (
+          <div className='flex flex-col items-center gap-2 pt-1'>
+            <span className='text-caption text-muted-foreground'>{t('orAtTable')}</span>
+            <ScanTableButton className='text-foreground border-foreground/20 hover:bg-foreground/10 mx-auto h-11 w-full max-w-xs rounded-full border bg-transparent' />
+          </div>
+        )}
       </div>
     )
   const held = order.delivery.active && !order.delivery.ready
@@ -158,6 +165,32 @@ function PageBody({
 
   return (
     <OnSlab>
+      {/* First, where the order goes (it decides the fee, the minimum and how long), or why it cannot yet;
+          nothing to say leaves no gap */}
+      <div className='text-note mb-3 flex flex-col gap-2 px-2 empty:hidden'>
+        {order.tableUnconfirmed && order.activePlace ? (
+          <div className='text-foreground rounded-2xl'>
+            <StillHereCard place={order.activePlace} />
+          </div>
+        ) : order.destination ? (
+          <div className='flex items-center gap-2 opacity-70'>
+            <PlaceIcon kind={order.destination.placeKind} className='size-4' />
+            {localized(order.destination.name)}
+          </div>
+        ) : order.delivery.offered ? (
+          // One card: collect it or have it brought, and under the switch its answer, the branch it is
+          // collected from or the door it goes to (the last one used there already), a tap from changing
+          <div className='bg-background/6 flex flex-col gap-0.5 rounded-[1.75rem] p-1.5 [&_[data-where-row]]:bg-transparent'>
+            <DeliveryChoice delivery={delivery} cloudKitchen={cloudKitchen} />
+            {delivery.active && delivery.problem !== 'signIn' && <DeliveryWhere delivery={delivery} />}
+          </div>
+        ) : order.block === 'table' ? (
+          <p className='opacity-80'>{t(order.isGuest ? 'scanTableToOrder' : 'tablesOnlyHere')}</p>
+        ) : order.block === 'account' ? null : (
+          // No delivery, more than one branch: which one it is collected from, a tap from choosing another
+          <PickupFrom onlyWithChoice />
+        )}
+      </div>
       {/* A line added while the order is open grows into place, and the sheet grows with it, rather than
           the whole sheet jumping a row taller; the lines it opens with are simply there */}
       <AnimatePresence initial={false}>
@@ -179,34 +212,8 @@ function PageBody({
       <div className='mt-3 px-2'>
         <TrayExtras extras={extras} />
       </div>
-      {/* Where the order goes, or why it cannot yet; nothing to say leaves no gap */}
-      <div className='text-note mt-3 flex flex-col gap-2 px-2 empty:hidden'>
-        {order.tableUnconfirmed && order.activePlace ? (
-          <div className='text-foreground rounded-2xl'>
-            <StillHereCard place={order.activePlace} />
-          </div>
-        ) : order.destination ? (
-          <div className='flex items-center gap-2 opacity-70'>
-            <PlaceIcon kind={order.destination.placeKind} className='size-4' />
-            {localized(order.destination.name)}
-          </div>
-        ) : order.delivery.offered ? (
-          <>
-            {/* Collect it or have it brought; brought, to which door, the last one used there already */}
-            <DeliveryChoice delivery={delivery} cloudKitchen={cloudKitchen} />
-            {delivery.active && delivery.problem !== 'signIn' && <DeliveryWhere delivery={delivery} />}
-            {payChoice}
-          </>
-        ) : order.block === 'table' ? (
-          <p className='opacity-80'>{t(order.isGuest ? 'scanTableToOrder' : 'tablesOnlyHere')}</p>
-        ) : order.block === 'account' ? null : (
-          <>
-            {/* No delivery, more than one branch: which one it is collected from, a tap from choosing another */}
-            <PickupFrom onlyWithChoice />
-            {payChoice}
-          </>
-        )}
-      </div>
+      {/* How it is paid: a quiet row, a tap from the other way */}
+      {payChoice && <div className='text-note mt-3 flex flex-col px-2'>{payChoice}</div>}
       {/* What it comes to, once there is more to it than its items */}
       {canOrder && !order.block && (
         <div className='mt-3 px-2 empty:hidden'>

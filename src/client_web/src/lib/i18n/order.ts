@@ -46,6 +46,7 @@ export const orderMessages = {
   ninjaUseAllPoints: { en: 'Use all', ar: 'استخدمهم كلهم' },
   ninjaPointsOf: { en: 'of {balance}', ar: 'من {balance}' },
   orderSendNote: { en: 'Press it and your order goes straight to the shop', ar: 'لما تدوس، طلبك هيتبعت للمحل على طول' },
+  orAtTable: { en: 'Sitting at a table?', ar: 'قاعد على ترابيزة؟' },
   orderStepAddress: { en: 'Choose where it goes', ar: 'اختار هيوصل فين' },
   orderStepSend: { en: 'Send the order', ar: 'ابعت الطلب' },
 } satisfies Record<string, Message>
