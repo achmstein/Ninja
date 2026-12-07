@@ -42,6 +42,20 @@ Reuse the owner's merge, do not write a second one: `src/Identity.API/CustomerMe
 - Tests: Identity unit tests for the proof rules (missing, stale, staff, self); website vitest for the `merge` answer path.
 - It cannot be undone. Before Chillax: try it on Cove (demo) with two throwaway accounts that each have an order and points, and check orders, points, tab and addresses all land on the kept account.
 
+### 2b. The phone app follows the same rules (`src/client_app`)
+Without this the app is a way round the rule: after Google or Apple it only checks a name and a number are filled in (`lib/core/auth/auth_state.dart` `isProfileComplete`, `lib/features/profile/widgets/profile_gate.dart`), not that a code proved the number.
+
+Already the same: phone and code typed in the app (`lib/features/auth/widgets/phone_sign_in.dart`, the direct grant the website now shares); one account per number (the server's rule); Google and Apple shown only where the business has them on (`login_screen.dart` reads `brandProvider.socialProviders`; phone from `phone_sign_in_status.dart`).
+
+To build:
+- Read `phoneProved` from `my-profile` (`lib/core/auth/identity_client.dart`) into the auth state.
+- Where codes can be sent and the number is not proved, the profile gate asks for the number then the code, with the app's own code boxes, calling `POST {realm}/phone-sign-in/prove` with the access token; `proved` → carry on; `joined` → sign in by the same code; `merge` → the Identity endpoint of step 2, then sign in by the same code; refusal → the "number has another account" words.
+- The Keycloak `prove` endpoint already accepts the app's client (`Phone.DIRECT_GRANT_CLIENTS`).
+- iPhone: Apple requires Sign in with Apple wherever Google is offered, so the switch stays both-or-neither; phone only is allowed.
+- Checks: `flutter analyze`, `flutter test` (exit codes, no pipes). Reaches customers only with the next store build.
+
+Gap to know: the website enforces the rule at release, older app builds do not until customers update. Later, once most have updated, the server can refuse an order from an unproved number (Ordering, where codes can be sent); not part of this plan unless the owner asks.
+
 ### 3. Release and live test on Zinger (first time the server side runs)
 Only on the owner's word.
 1. `git push origin main`; tag `v2026.12.DD.N`; "Build and Push Docker Images"; `gh workflow run deploy-platform.yml -f image_tag=TAG -f web=true`.
@@ -53,7 +67,8 @@ Only on the owner's word.
    - a till-made ("counter") customer signing in by their number gets their existing account;
    - delivery: address first, then sign-in, address kept; pickup; scanned table asks nothing;
    - a tenant not yet upgraded falls back to the redirect (`onElsewhere`);
-   - with social on (Cove): Google → prove page → proved; Google with a number that has an account → joined / merged.
+   - with social on (Cove): Google → prove page → proved; Google with a number that has an account → joined / merged;
+   - the phone app (a test build): the same three cases after Google and Apple.
 5. Fix what turns up, re-release.
 
 ### 4. Chillax
@@ -61,7 +76,6 @@ After step 2 is proven on Cove and step 3 on Zinger: Chillax `socialSignIn` on, 
 
 ### 5. Left over, smaller
 - You page: sign-in still opens a dialog with the new steps; give it the same page treatment.
-- Phone app (`client_app`): same rule (prove after Google/Apple), ships with its next store build.
 - Staying signed in past 90 days: realm ceiling, not asked for.
 - Undecided: a tables-only business that also delivers (what the order opens on).
 - Dropped unless asked: Google one tap (Google is now secondary); the dock stays lively.
