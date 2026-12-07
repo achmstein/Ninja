@@ -9,8 +9,8 @@ export const authMessages = {
   continueWithEmail: { en: 'Continue with email', ar: 'الإيميل' },
   phoneGateTitle: { en: 'Your mobile number?', ar: 'رقم موبايلك؟' },
   phoneGateHint: {
-    en: "We'll text you a code. No password, no email.",
-    ar: 'هنبعتلك كود في رسالة. من غير باسورد ولا إيميل.',
+    en: "We'll send you the code on WhatsApp",
+    ar: 'هنبعتلك الكود على الواتساب',
   },
   phoneGateSend: { en: 'Send the code', ar: 'ابعت الكود' },
   guestDetailsHint: {
