@@ -20,6 +20,7 @@ export {
   getTenantQueryKey,
   getTenantSubscriptionOptions,
   getTenantSubscriptionQueryKey,
+  getWhatsAppSettingsOptions,
   listArchivedBackupsOptions,
   listLeadsQueryKey,
   listNodesOptions,

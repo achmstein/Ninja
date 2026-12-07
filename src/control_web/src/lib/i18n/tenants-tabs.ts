@@ -199,6 +199,11 @@ export const tenantsTabsMessages = {
   webAddressHint:
     'Where customers open the business: its own domain, or its address on Ninja without one. Its links, QR codes and sign-in follow it.',
   signInTitle: 'Customer sign-in',
+  signInHint:
+    'Customers sign in by their phone number and a code on WhatsApp. Google and Apple, when on, are shortcuts to the same account.',
+  signInNoCodes:
+    'WhatsApp codes are not ready on the platform: customers can only sign in with Google or Apple until they are.',
+  signInNoWayIn: 'WhatsApp codes are not ready on the platform, and Google and Apple are off: no customer can sign in.',
   appOwnRecord: 'Own app',
   appOwnRecordHint:
     'Its store id, the Apple team it is published under, and the Android certificates its QR-code links are checked against.',

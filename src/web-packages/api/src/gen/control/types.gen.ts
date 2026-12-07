@@ -400,7 +400,7 @@ export type CreateTenantRequest = {
      */
     slab?: null | string;
     /**
-     * Whether customers may sign in with Google and Apple (the platform's apps, through the hub realm); null is on
+     * Whether customers may sign in with Google and Apple (the platform's apps, through the hub realm); null is off
      */
     socialSignIn?: null | boolean;
     /**

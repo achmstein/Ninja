@@ -99,7 +99,7 @@ export function useNewTenantForm({ lead }: { lead: LeadDto | null }) {
   // Brand
   const [color, setColor] = useState('')
   const [dock, setDock] = useState<Dock>('brand')
-  const [social, setSocial] = useState(true)
+  const [social, setSocial] = useState(false)
   // Off unless asked for: every search is billed to Ninja
   const [maps, setMaps] = useState(false)
   const [files, setFiles] = useState<SlotFiles>({})

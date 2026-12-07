@@ -31,7 +31,7 @@ export const sharedMessages = {
   version: 'Version',
   socialSignIn: 'Google & Apple sign-in',
   socialSignInHint:
-    "Customers sign in with Google or Apple through Ninja's own apps; nothing to set up for the business. Off leaves email and phone.",
+    "Customers sign in with Google or Apple through Ninja's own apps; nothing to set up for the business. Off leaves the phone number's code.",
   googleMaps: 'Google Maps',
   googleMapsHint:
     "Address search and Google's map in the business's apps, on Ninja's keys (each search is billed to Ninja). Off keeps the free map and a pasted link.",

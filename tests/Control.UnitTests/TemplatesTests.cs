@@ -222,6 +222,7 @@ public sealed class TemplatesTests
     public void The_stack_tells_the_apps_which_providers_a_business_has_and_nothing_when_off()
     {
         var tenant = Blue();
+        tenant.SocialSignIn = true;
         StringAssert.Contains(Templates.Compose(tenant, TenantHosts.For(tenant, WithSocial()), WithSocial()), "Tenant__SocialSignIn: \"google=ninja-google,apple=ninja-apple\"");
         Assert.AreEqual("google=ninja-google", Templates.SocialSignIn(tenant, WithSocial(apple: false)));
 

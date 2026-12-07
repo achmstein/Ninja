@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { ExternalLink } from 'lucide-react'
 import type { TenantDetail } from '@ninja/api/control'
 import { Input } from '@ninja/ui/input'
@@ -7,6 +8,7 @@ import { useT } from '@/lib/i18n'
 import { tenantStatus } from '@/lib/tenant'
 import { MapsField } from '@/components/brand/maps-field'
 import { SocialField } from '@/components/brand/social-field'
+import { getWhatsAppSettingsOptions } from '../api/queries'
 import { useRecordSave } from '../record-save'
 import { TalabatSection } from '../talabat-section'
 import { Section } from './business'
@@ -66,16 +68,21 @@ function DomainCard({ tenant }: { tenant: TenantDetail }) {
 function SignInCard({ tenant }: { tenant: TenantDetail }) {
   const t = useT()
   const { save, pending } = useRecordSave(tenant)
-  const saved = tenant.socialSignIn ?? true
+  const saved = tenant.socialSignIn ?? false
   const [social, setSocial] = useState(saved)
+  // The number's code is the floor: without WhatsApp ready, say so rather than leave a site no one can get into
+  const whatsApp = useQuery(getWhatsAppSettingsOptions())
+  const codesOff = whatsApp.data ? !whatsApp.data.ready : false
   return (
     <Section
       title={t('signInTitle')}
+      hint={t('signInHint')}
       dirty={social !== saved}
       pending={pending}
       onSave={() => save({ socialSignIn: social })}
     >
       <SocialField id='connections-social' checked={social} onChange={setSocial} />
+      {codesOff && <p className='text-destructive text-xs'>{t(social ? 'signInNoCodes' : 'signInNoWayIn')}</p>}
     </Section>
   )
 }

@@ -7808,7 +7808,7 @@
               "null",
               "boolean"
             ],
-            "description": "Whether customers may sign in with Google and Apple (the platform's apps, through the hub realm); null is on"
+            "description": "Whether customers may sign in with Google and Apple (the platform's apps, through the hub realm); null is off"
           },
           "contentLanguages": {
             "type": [
@@ -10363,7 +10363,7 @@
           "socialSignIn": {
             "type": "boolean",
             "description": "Whether customers may sign in with Google and Apple",
-            "default": true
+            "default": false
           },
           "talabat": {
             "oneOf": [
