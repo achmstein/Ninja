@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowLeft, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { usePhoneRule } from '@/lib/brand'
 import { useLanguage, useT, type TranslationKey } from '@/lib/i18n'
 import { formatPhone, isValidPhone, normalizePhone } from '@/lib/phone'
@@ -28,8 +28,8 @@ const SAID: Partial<Record<CodeAnswer, TranslationKey>> = {
 }
 
 /**
- * Signing in by phone where the customer is, one thing at a time in one place: their number, then the
- * six digits sent to it on WhatsApp, then (an account made now) their name. Nothing opens and no page
+ * Signing in by phone where the customer is: their name and number, then the six digits sent to the
+ * number on WhatsApp (a name left out is asked for after, when the account is made now). Nothing opens and no page
  * is left; signed in, whatever stands round this (the order's foot) carries on by itself. `others`
  * are the other ways in, shown small under the number and gone once a code is on its way. A sign-in
  * that does not take a number on the page yet hands the number to `onElsewhere` (its own page).
@@ -59,6 +59,13 @@ export function PhoneSteps({
   const [sentAt, setSentAt] = useState(0)
   const number = normalizePhone(phone, country)
   const wait = useCountdown(sentAt, RESEND_WAIT)
+  // The keyboard comes once the page has slid in, not through its slide
+  const firstField = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (!autoFocus) return
+    const id = window.setTimeout(() => firstField.current?.focus(), 400)
+    return () => window.clearTimeout(id)
+  }, [autoFocus])
 
   const ask = async (fields: { code?: string; first_name?: string; last_name?: string } = {}) => {
     if (busy) return
@@ -111,17 +118,39 @@ export function PhoneSteps({
     </p>
   )
 
+  const typedName = first.trim() && last.trim() ? { first_name: first.trim(), last_name: last.trim() } : {}
+
   if (step === 'number')
     return (
-      <div className='flex w-full flex-col gap-2'>
+      <div className='flex w-full flex-col gap-3'>
         <form
-          className='flex items-center gap-2'
+          className='flex flex-col gap-2.5'
           onSubmit={(e) => {
             e.preventDefault()
             if (isValidPhone(phone, country)) void ask()
             else setSaid('invalidPhone')
           }}
         >
+          {/* The name with the number, as any delivery asks: an account made now takes it, one there already keeps its own */}
+          <div className='grid grid-cols-2 gap-2.5'>
+            <Input
+              value={first}
+              onChange={(e) => setFirst(e.target.value)}
+              placeholder={t('firstName')}
+              aria-label={t('firstName')}
+              ref={firstField}
+              autoComplete='given-name'
+              className='h-13 rounded-2xl px-4'
+            />
+            <Input
+              value={last}
+              onChange={(e) => setLast(e.target.value)}
+              placeholder={t('lastName')}
+              aria-label={t('lastName')}
+              autoComplete='family-name'
+              className='h-13 rounded-2xl px-4'
+            />
+          </div>
           <Input
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
@@ -130,23 +159,22 @@ export function PhoneSteps({
             type='tel'
             inputMode='tel'
             autoComplete='tel'
-            autoFocus={autoFocus}
             // The digits read left to right, but the field sits with the others: on the right in Arabic
             dir='ltr'
-            className='h-12 min-w-0 flex-1 rounded-full px-4 rtl:text-right'
+            className='h-13 rounded-2xl px-4 rtl:text-right'
           />
-          <button type='submit' className={cn(pillAction, 'h-12 w-auto shrink-0 px-5')} disabled={busy}>
+          {error ?? <p className='text-muted-foreground text-caption text-center'>{t('phoneGateHint')}</p>}
+          <button type='submit' className={cn(pillAction, 'h-14 w-full')} disabled={busy}>
             {busy ? <Loader2 className='size-4 animate-spin' /> : t('phoneGateSend')}
           </button>
         </form>
-        {error ?? <p className='text-muted-foreground text-caption text-center'>{t('phoneGateHint')}</p>}
         {others}
       </div>
     )
 
   if (step === 'code')
     return (
-      <div className='flex w-full flex-col items-center gap-2'>
+      <div className='flex w-full flex-col items-center gap-4 pt-2'>
         <p className='text-note text-center font-semibold'>
           {t('phoneCodeSentTo', { phone: '' })}
           <bdi dir='ltr'>{formatPhone(number, country)}</bdi>
@@ -159,7 +187,7 @@ export function PhoneSteps({
           label={t('phoneCodeLabel')}
           onChange={(next) => {
             setCode(next)
-            if (next.length === CODE_DIGITS) void ask({ code: next })
+            if (next.length === CODE_DIGITS) void ask({ code: next, ...typedName })
           }}
         />
         {error}
@@ -186,25 +214,18 @@ export function PhoneSteps({
       </div>
     )
 
+  // Only for an account made now by someone who gave no name with their number
   return (
     <form
-      className='flex w-full flex-col gap-2'
+      className='flex w-full flex-col gap-3'
       onSubmit={(e) => {
         e.preventDefault()
-        if (first.trim() && last.trim()) void ask({ code, first_name: first.trim(), last_name: last.trim() })
+        if (first.trim() && last.trim()) void ask({ code, ...typedName })
         else setSaid('fillAllFields')
       }}
     >
-      <p className='text-note text-center font-semibold'>{t('phoneNameAsk')}</p>
-      <div className='flex items-center gap-2'>
-        <button
-          type='button'
-          onClick={() => setStep('code')}
-          aria-label={t('back')}
-          className='bg-muted grid size-12 shrink-0 place-items-center rounded-full'
-        >
-          <ArrowLeft className='size-4 rtl:rotate-180' />
-        </button>
+      <p className='text-body text-center font-semibold'>{t('phoneNameAsk')}</p>
+      <div className='grid grid-cols-2 gap-2.5'>
         <Input
           value={first}
           onChange={(e) => setFirst(e.target.value)}
@@ -212,7 +233,7 @@ export function PhoneSteps({
           aria-label={t('firstName')}
           autoComplete='given-name'
           autoFocus
-          className='h-12 min-w-0 flex-1 rounded-full px-4'
+          className='h-13 rounded-2xl px-4'
         />
         <Input
           value={last}
@@ -220,13 +241,13 @@ export function PhoneSteps({
           placeholder={t('lastName')}
           aria-label={t('lastName')}
           autoComplete='family-name'
-          className='h-12 min-w-0 flex-1 rounded-full px-4'
+          className='h-13 rounded-2xl px-4'
         />
-        <button type='submit' className={cn(pillAction, 'h-12 w-auto shrink-0 px-5')} disabled={busy}>
-          {busy ? <Loader2 className='size-4 animate-spin' /> : t('phoneNameDone')}
-        </button>
       </div>
       {error}
+      <button type='submit' className={cn(pillAction, 'h-14 w-full')} disabled={busy}>
+        {busy ? <Loader2 className='size-4 animate-spin' /> : t('phoneNameDone')}
+      </button>
     </form>
   )
 }

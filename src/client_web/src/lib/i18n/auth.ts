@@ -27,7 +27,7 @@ export const authMessages = {
     ar: 'مش قادرين نبعت كود دلوقتي. استخدم جوجل أو أبل.',
   },
   phoneFailed: { en: 'Something went wrong. Try again.', ar: 'حصلت مشكلة. جرّب تاني.' },
-  phoneNameAsk: { en: 'Last thing: your name', ar: 'آخر حاجة: اسمك' },
+  phoneNameAsk: { en: 'What is your name?', ar: 'اسمك إيه؟' },
   phoneNameDone: { en: 'Done', ar: 'تمام' },
   orWith: { en: 'or', ar: 'أو' },
   guestDetailsHint: {

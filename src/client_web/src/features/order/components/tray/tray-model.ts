@@ -90,3 +90,8 @@ export type TrayOrder = {
   /** Paid ahead online: offered for a door or the counter where the business takes it */
   payAhead: PayAhead
 }
+
+/** The order needs an account before it can go: this business's orders do, or its deliveries */
+export function needsSignIn(order: TrayOrder) {
+  return order.block === 'account' || (order.delivery.active && order.isGuest)
+}

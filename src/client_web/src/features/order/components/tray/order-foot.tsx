@@ -1,15 +1,19 @@
 import { useT, usePrice } from '@/lib/i18n'
-import { keepOrderOpen, pretendSend, SignInOptions, useProfileFields, useSignInPreview } from '@/features/auth/public'
+import { cn } from '@/lib/utils'
+import { pillAction } from '@/components/ui/ninja-sheet'
+import {
+  keepOrderOpen,
+  pretendSend,
+  SignInOptions,
+  useProfileFields,
+  usePhoneSignIn,
+  useSignInPreview,
+} from '@/features/auth/public'
 import { chooseAddress, showDeliveryNote } from '@/features/delivery/public'
 import { ScanTableButton } from '@/features/places/public'
 import { OnSlab } from './on-slab'
 import { StepButton, type StepAction } from './step-button'
-import { type TrayOrder } from './tray-model'
-
-/** The order needs an account before it can go: this business's orders do, or its deliveries */
-function needsSignIn(order: TrayOrder) {
-  return order.block === 'account' || (order.delivery.active && order.isGuest)
-}
+import { needsSignIn, type TrayOrder } from './tray-model'
 
 /**
  * The foot of the card, kept in sight over a long order: the button that sends it. A customer who has to
@@ -17,7 +21,19 @@ function needsSignIn(order: TrayOrder) {
  * keeps the button pressable, and a press shows what is missing (or opens the addresses, with none
  * chosen). An order that cannot be taken here has no foot.
  */
-export function OrderFoot({ order, canOrder, total }: { order: TrayOrder; canOrder: boolean; total: number }) {
+export function OrderFoot({
+  order,
+  canOrder,
+  total,
+  onSignIn,
+}: {
+  order: TrayOrder
+  canOrder: boolean
+  total: number
+  /** The sheet turns to its sign-in page */
+  onSignIn: () => void
+}) {
+  const phone = usePhoneSignIn()
   const t = useT()
   const price = usePrice()
   // The preview's pretend sign-in (features/auth/phone-code): the steps were walked, the button is shown
@@ -36,17 +52,22 @@ export function OrderFoot({ order, canOrder, total }: { order: TrayOrder; canOrd
   // The ways in are a sheet's own, in its scheme: not the dock's
   if (needsSignIn(order) && !unsettled && !previewIn)
     return (
-      // Kept short: the order is what the sheet is for. One line saying why, the ways in side by side,
-      // and for someone sitting in the shop a quiet line to their table's code
+      // Kept short: the order is what the sheet is for. Where the phone is a way in, one button to the
+      // sheet's sign-in page, which has the room for a number and its code; otherwise Google and Apple
+      // side by side. For someone sitting in the shop, a quiet line to their table's code
       <div className='bg-background border-foreground/10 sticky bottom-0 z-10 flex flex-col gap-2.5 border-t px-4 pt-3 pb-4'>
-        <p className='text-note text-center font-semibold'>
-          {t(order.block === 'account' ? 'signInToOrder' : 'deliveryNeedsAccount')}
-        </p>
-        <SignInOptions
-          compact
-          onLeave={keepOrderOpen}
-          knownPhone={order.delivery.active ? order.delivery.address?.phone : null}
-        />
+        {phone ? (
+          <button type='button' className={cn(pillAction, 'h-14 w-full')} onClick={onSignIn}>
+            {t(order.block === 'account' ? 'signInToOrder' : 'deliveryNeedsAccount')}
+          </button>
+        ) : (
+          <>
+            <p className='text-note text-center font-semibold'>
+              {t(order.block === 'account' ? 'signInToOrder' : 'deliveryNeedsAccount')}
+            </p>
+            <SignInOptions compact onLeave={keepOrderOpen} />
+          </>
+        )}
         {/* Not for a delivery: whoever has it brought is not at a table */}
         {order.block === 'account' && order.canScan && !order.delivery.active && (
           <div className='text-caption text-muted-foreground -mb-1.5 flex items-center justify-center gap-1'>

@@ -100,12 +100,15 @@ function useSignIn(onLeave?: () => void) {
 export function SignInOptions({
   onCard = false,
   compact = false,
+  page = false,
   onLeave,
   knownPhone,
 }: {
   onCard?: boolean
   /** Where room is short (the foot of the order's sheet): Google and Apple side by side on one line */
   compact?: boolean
+  /** The whole of a page given to signing in (the order's sheet turned to it): the phone's steps are walked on it */
+  page?: boolean
   /** Called as the customer leaves the page to sign in, whichever way: what they were doing can be kept for their return */
   onLeave?: () => void
   /** A number the customer already gave here (a delivery address's): the phone way in uses it unasked */
@@ -116,39 +119,45 @@ export function SignInOptions({
   const signIn = useSignIn(onLeave)
   const phone = usePhoneSignIn()
   const { signInByPhone, signInWith, phoneGateDialog } = usePhoneGate()
-  // In the order's foot the phone is the main road and is walked right there: the number, its code, a
-  // name, each in the last one's place. Google and Apple are two small buttons under the number
-  if (compact && phone)
+  // A page of its own (the order's sheet turned to signing in): the phone is the main road and is walked
+  // right here, the number, its code, a name, each in the last one's place; Google and Apple under it
+  if (page && phone)
     return (
       <PhoneSteps
         initialPhone={knownPhone}
         onElsewhere={signInWith}
+        autoFocus
         others={
           (google || apple) && (
-            <div className='text-muted-foreground text-caption flex items-center justify-center gap-2'>
-              {t('orWith')}
-              {google && (
-                <Button
-                  size='sm'
-                  variant='outline'
-                  className='rounded-pill text-foreground h-9 px-4'
-                  onClick={() => signIn(google.hint)}
-                >
-                  <GoogleIcon />
-                  {t('continueWithGoogle')}
-                </Button>
-              )}
-              {apple && (
-                <Button
-                  size='sm'
-                  variant='outline'
-                  className='rounded-pill text-foreground h-9 px-4'
-                  onClick={() => signIn(apple.hint)}
-                >
-                  <AppleIcon />
-                  {t('continueWithApple')}
-                </Button>
-              )}
+            <div className='flex flex-col gap-3 pt-1'>
+              <div className='text-muted-foreground text-caption flex items-center gap-3'>
+                <span className='bg-foreground/10 h-px flex-1' />
+                {t('orWith')}
+                <span className='bg-foreground/10 h-px flex-1' />
+              </div>
+              {/* Each in its maker's own dress, side by side: Google's white, Apple's black */}
+              <div className='grid auto-cols-fr grid-flow-col gap-2.5'>
+                {google && (
+                  <button
+                    type='button'
+                    onClick={() => signIn(google.hint)}
+                    className='text-body flex h-13 items-center justify-center gap-2 rounded-2xl border border-black/10 bg-white font-semibold text-black transition-transform active:scale-[0.98]'
+                  >
+                    <GoogleIcon />
+                    {t('continueWithGoogle')}
+                  </button>
+                )}
+                {apple && (
+                  <button
+                    type='button'
+                    onClick={() => signIn(apple.hint)}
+                    className='text-body flex h-13 items-center justify-center gap-2 rounded-2xl border border-white/15 bg-black font-semibold text-white transition-transform active:scale-[0.98]'
+                  >
+                    <AppleIcon />
+                    {t('continueWithApple')}
+                  </button>
+                )}
+              </div>
             </div>
           )
         }

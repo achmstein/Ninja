@@ -3,7 +3,7 @@ import { ArrowLeft } from 'lucide-react'
 import { animate, AnimatePresence, motion, useMotionValue, useReducedMotion } from 'motion/react'
 import { useLanguage, useLocalized, useT } from '@/lib/i18n'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
-import { useSignInPreview } from '@/features/auth/public'
+import { keepOrderOpen, SignInOptions, useSignInPreview } from '@/features/auth/public'
 import { AddressPicker, DeliveryChoice, DeliveryWhere, PickupFrom, useAddressSheet } from '@/features/delivery/public'
 import { PayChoice } from '@/features/pay/public'
 import { BranchPicker, StillHereCard, PlaceIcon } from '@/features/places/public'
@@ -15,53 +15,74 @@ import { OrderReceipt } from './order-receipt'
 import { OrderSent } from './order-sent'
 import { Settle } from './settle'
 import { TrayExtras } from './tray-extras'
-import { SPRING, type TrayOrder } from './tray-model'
+import { needsSignIn, type TrayOrder } from './tray-model'
 import { TrayNudge } from './tray-nudge'
 import { SwipeLine } from './tray-sheet'
 
+/** The turn of a page: the two pages and the sheet's height move on this one curve, in step */
+const TURN = { duration: 0.34, ease: [0.32, 0.72, 0, 1] } as const
+
 /**
- * The sheet's height follows what is in it, moving there: the addresses page is shorter than the order,
- * and a sheet that snapped between the two heights made the turn of the page a jump. The content keeps
- * its own height; the box round it is brought to that height on a spring.
+ * The sheet's height through the turn of a page: the addresses page is shorter than the order, and a
+ * sheet that snapped between the two heights made the turn a jump. The box round the pages is held at
+ * the height the old page had and brought to the new one's as the pages slide. Outside a turn it is
+ * 'auto': anything else that changes the height (a line added, the code's field opening) moves by
+ * itself, and a box measured a frame behind it shook the foot.
  */
 function Grow({ page, children }: { page: string; children: ReactNode }) {
   const reduced = useReducedMotion()
   const inner = useRef<HTMLDivElement>(null)
-  // 'auto' but for the turn of a page: anything else that changes the height (a line added, the code's
-  // field opening and shutting) moves by itself, and a box measured a frame behind it shook the foot
   const height = useMotionValue<number | string>('auto')
   const shown = useRef(page)
+  // The height the page had at rest, kept for the turn to start from
+  const rest = useRef(0)
+  const turning = useRef(false)
+  const moving = useRef<{ stop: () => void } | undefined>(undefined)
   useLayoutEffect(() => {
     const el = inner.current
-    if (shown.current === page || !el || reduced || typeof ResizeObserver === 'undefined') {
+    if (!el || typeof ResizeObserver === 'undefined') return
+    rest.current = el.offsetHeight
+    const observer = new ResizeObserver(() => {
+      if (!turning.current) rest.current = el.offsetHeight
+      else {
+        // The new page settling (its picture loaded, its list came): on to that height
+        moving.current?.stop()
+        moving.current = animate(height, el.offsetHeight, TURN)
+      }
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [height])
+  useLayoutEffect(() => {
+    const el = inner.current
+    if (shown.current === page || !el || reduced) {
       shown.current = page
       return
     }
     shown.current = page
-    // Held at the height it has, then brought to each height the new page takes as it comes in
-    height.set(el.offsetHeight)
-    let moving: { stop: () => void } | undefined
-    const observer = new ResizeObserver(() => {
-      moving?.stop()
-      moving = animate(height, el.offsetHeight, SPRING)
-    })
-    observer.observe(el)
+    turning.current = true
+    // The old page is out of the flow by now (it slides away over the new one's side): the box is held
+    // at the height it had, and goes to the new page's
+    height.set(rest.current)
+    moving.current?.stop()
+    moving.current = animate(height, el.offsetHeight, TURN)
     const done = setTimeout(() => {
-      observer.disconnect()
-      moving?.stop()
+      turning.current = false
+      moving.current?.stop()
       height.set('auto')
-    }, 700)
+      rest.current = el.offsetHeight
+    }, 420)
     return () => {
       clearTimeout(done)
-      observer.disconnect()
-      moving?.stop()
+      turning.current = false
+      moving.current?.stop()
       height.set('auto')
     }
   }, [page, reduced, height])
   return (
     // overflow-clip, not hidden: the order's foot still sticks to the sheet's own scroll
     <motion.div style={{ height }} className='shrink-0 overflow-clip'>
-      <div ref={inner} className='flex flex-col'>
+      <div ref={inner} className='relative flex flex-col'>
         {children}
       </div>
     </motion.div>
@@ -108,6 +129,10 @@ export function OrderSheet({
   const addresses = useAddressSheet((a) => a.open)
   const setAddresses = useAddressSheet((a) => a.setOpen)
   const [branches, setBranches] = useState(false)
+  // Signing in is a page too, with the sheet to itself for a number and its code; signed in, the order is back
+  const [signingIn, setSigningIn] = useState(false)
+  const previewIn = useSignInPreview((p) => p.signedIn)
+  const signIn = signingIn && needsSignIn(order) && !previewIn
   // The preview's pretend Send shows the same page, with a number made up
   const pretended = useSignInPreview((p) => p.sent)
   const said = sent ?? (pretended ? { orderId: 1024 } : null)
@@ -115,25 +140,29 @@ export function OrderSheet({
     ? 'sent'
     : !open
       ? 'order'
-      : addresses && order.delivery.active
-        ? 'address'
-        : branches
-          ? 'branch'
-          : 'order'
+      : signIn
+        ? 'signIn'
+        : addresses && order.delivery.active
+          ? 'address'
+          : branches
+            ? 'branch'
+            : 'order'
   // Shut, it opens next time on the order
   const [wasOpen, setWasOpen] = useState(open)
   if (open !== wasOpen) {
     setWasOpen(open)
     if (!open) {
       setBranches(false)
+      setSigningIn(false)
       if (addresses) setAddresses(false)
     }
   }
   // Which way the pages slide: on from the order, or back to it
   const reduced = useReducedMotion()
   const rtl = useLanguage((l) => l.language) === 'ar'
-  const from = reduced ? 0 : (view === 'order' ? -1 : 1) * (rtl ? -56 : 56)
+  const from = reduced ? 0 : (view === 'order' ? -1 : 1) * (rtl ? -1 : 1)
   const back = () => {
+    setSigningIn(false)
     setBranches(false)
     setAddresses(false)
   }
@@ -162,25 +191,37 @@ export function OrderSheet({
         aria-describedby={undefined}
       >
         <Grow page={view}>
-          {/* Turning to a page and back: the old one fades out first, quickly, then the new one slides in
-              from the side it is on (forward from the reading side's end, back from its start). One at a
-              time: two pages of different heights drawn over each other flashed through one another */}
-          <AnimatePresence mode='wait' initial={false} custom={from}>
+          {/* Turning to a page and back is a push: the new page slides in from the side it is on (forward
+              from the reading side's end, back from its start) as the old one slides out the other way,
+              the two never over each other */}
+          <AnimatePresence mode='popLayout' initial={false} custom={from}>
             <motion.div
               key={view}
               custom={from}
               variants={{
-                enter: (x: number) => ({ x, opacity: 0 }),
-                center: { x: 0, opacity: 1, transition: SPRING },
-                leave: { opacity: 0, transition: { duration: 0.1, ease: 'easeOut' } },
+                enter: (side: number) => (side === 0 ? { opacity: 0 } : { x: side > 0 ? '100%' : '-100%' }),
+                center: { x: 0, opacity: 1 },
+                leave: (side: number) => (side === 0 ? { opacity: 0 } : { x: side > 0 ? '-100%' : '100%' }),
               }}
               initial='enter'
               animate='center'
               exit='leave'
+              transition={TURN}
               className='flex min-h-0 flex-col'
             >
               {view === 'sent' ? (
                 <OrderSent orderId={said?.orderId ?? null} />
+              ) : view === 'signIn' ? (
+                <div className='px-3 pb-5'>
+                  {head(t(order.block === 'account' ? 'signInToOrder' : 'deliveryNeedsAccount'))}
+                  <div className='px-2'>
+                    <SignInOptions
+                      page
+                      onLeave={keepOrderOpen}
+                      knownPhone={order.delivery.active ? order.delivery.address?.phone : null}
+                    />
+                  </div>
+                </div>
               ) : view === 'address' ? (
                 <div className='px-3 pb-4'>
                   <AddressPicker open onClose={back} header={(title) => head(title)} />
@@ -204,7 +245,7 @@ export function OrderSheet({
                       onChangeBranch={() => setBranches(true)}
                     />
                   </div>
-                  <OrderFoot order={order} canOrder={canOrder} total={total} />
+                  <OrderFoot order={order} canOrder={canOrder} total={total} onSignIn={() => setSigningIn(true)} />
                 </>
               )}
             </motion.div>
