@@ -20,7 +20,7 @@ import { TrayNudge } from './tray-nudge'
 import { SwipeLine } from './tray-sheet'
 
 /** The turn of a page: the two pages and the sheet's height move on this one curve, in step */
-const TURN = { duration: 0.34, ease: [0.32, 0.72, 0, 1] } as const
+const TURN = { duration: 0.3, ease: [0.32, 0.72, 0, 1] } as const
 
 /**
  * The sheet's height through the turn of a page: the addresses page is shorter than the order, and a
@@ -191,22 +191,21 @@ export function OrderSheet({
         aria-describedby={undefined}
       >
         <Grow page={view}>
-          {/* Turning to a page and back is a push: the new page slides in from the side it is on (forward
-              from the reading side's end, back from its start) as the old one slides out the other way,
-              the two never over each other */}
+          {/* Turning to a page and back: the sheet changes height, so the pages do not also cross it
+              sideways (two movements at once read as a lurch). The old page fades where it stands, the new
+              one fades in a short step from the side it is on, and the height goes with them on one curve */}
           <AnimatePresence mode='popLayout' initial={false} custom={from}>
             <motion.div
               key={view}
               custom={from}
               variants={{
-                enter: (side: number) => (side === 0 ? { opacity: 0 } : { x: side > 0 ? '100%' : '-100%' }),
-                center: { x: 0, opacity: 1 },
-                leave: (side: number) => (side === 0 ? { opacity: 0 } : { x: side > 0 ? '-100%' : '100%' }),
+                enter: (side: number) => ({ opacity: 0, x: side * 20 }),
+                center: { opacity: 1, x: 0, transition: { ...TURN, opacity: { duration: 0.22, delay: 0.08 } } },
+                leave: { opacity: 0, transition: { duration: 0.12, ease: 'easeOut' } },
               }}
               initial='enter'
               animate='center'
               exit='leave'
-              transition={TURN}
               className='flex min-h-0 flex-col'
             >
               {view === 'sent' ? (
