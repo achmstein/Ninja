@@ -70,7 +70,7 @@ export function OrderSheet({
   const t = useT()
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className='gap-0 p-0' onInteractOutside={keepForIsland} aria-describedby={undefined}>
+      <SheetContent className='max-h-[94svh] gap-0 p-0' onInteractOutside={keepForIsland} aria-describedby={undefined}>
         <div className='px-5 pe-14 pb-3'>
           <SheetTitle>{t('ninjaYourOrder')}</SheetTitle>
         </div>
