@@ -7,10 +7,18 @@ import { signInByCode, type CodeAnswer } from '@/lib/session'
  * one, any other the right one, and the first right one asks for a name. Signed in this way is only
  * said so here (`signedIn`): nothing is signed in, and the order's button sends nothing.
  */
-export const useSignInPreview = create<{ on: boolean; signedIn: boolean }>(() => ({
+export const useSignInPreview = create<{ on: boolean; signedIn: boolean; sent: boolean }>(() => ({
   on: import.meta.env.DEV && asked(),
   signedIn: false,
+  // The order's button pressed while pretending: its sheet says "sent" for a moment, and it starts over
+  sent: false,
 }))
+
+/** The preview's Send: nothing is sent; the sheet shows what a sent order says, then the preview starts over */
+export function pretendSend() {
+  useSignInPreview.setState({ sent: true })
+  window.setTimeout(() => useSignInPreview.setState({ sent: false, signedIn: false }), 2400)
+}
 
 function asked(): boolean {
   try {

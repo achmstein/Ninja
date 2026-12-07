@@ -47,6 +47,10 @@ export const orderMessages = {
   ninjaPointsOf: { en: 'of {balance}', ar: 'من {balance}' },
   orderSendNote: { en: 'Press it and your order goes straight to the shop', ar: 'لما تدوس، طلبك هيتبعت للمحل على طول' },
   completeToSend: { en: 'One thing left to send your order', ar: 'حاجة واحدة وطلبك يتبعت' },
+  orderSentTitle: { en: 'Your order is sent', ar: 'طلبك اتبعت' },
+  orderSentNumber: { en: 'Order number {n}', ar: 'رقم طلبك {n}' },
+  orderSentGot: { en: '{brand} has it. We will tell you as it moves.', ar: '{brand} استلم طلبك. هنقولك أول بأول.' },
+  pointsInvite: { en: 'Sign in below to earn and use your points', ar: 'سجّل دخولك تحت عشان تكسب وتستخدم نقطك' },
   orAtTable: { en: 'Sitting at a table?', ar: 'قاعد على ترابيزة؟' },
   orderStepSend: { en: 'Send the order', ar: 'ابعت الطلب' },
 } satisfies Record<string, Message>

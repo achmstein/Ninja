@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useState, type ReactNode, type RefObject } from 'react'
+import { memo, useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useStore } from 'zustand'
 import { useIsCloudKitchen } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
@@ -10,6 +10,9 @@ import { useLiveBills } from '@/features/bills/public'
 import { useCart, Tray, useOrderPill, useCheckoutExtras, usePlaceOrder } from '@/features/order/public'
 import { DockBill, DockShortcuts, TuckedTabs, useDockRowShown } from '@/features/shell/public'
 import { type MenuScreenStore } from './menu-screen-store'
+
+/** How long a sent order's sheet says so before it shuts, ms */
+const SENT_MS = 2400
 
 /**
  * One dock: the tray over the app's tabs, a single dark slab floating off
@@ -52,17 +55,33 @@ export const MenuDock = memo(function MenuDock({
   // The note, the code and the points, set in the tray's order and sent with it
   const extras = useCheckoutExtras()
 
+  // Sent: the sheet says so for a moment (the order's number, who has it) before it shuts and the dock
+  // takes the order from there. Shut by hand sooner, it is done with at once
+  const [sent, setSent] = useState<{ orderId: number | null } | null>(null)
+  const afterSent = useRef<(() => void) | null>(null)
   const order = usePlaceOrder({
-    onPlaced: (finish) => {
-      setExpanded(false)
-      extras.reset()
-      store.setState({ announce: t('orderPlacedSuccessfully') })
-      // In one render the tray empties (the hold button goes) and the pill at
-      // the top grows out of it, to follow the order from here
-      useOrderPill.getState().follow()
-      finish()
+    onPlaced: (finish, placed) => {
+      const done = () => {
+        afterSent.current = null
+        setSent(null)
+        setExpanded(false)
+        extras.reset()
+        store.setState({ announce: t('orderPlacedSuccessfully') })
+        // In one render the tray empties (the hold button goes) and the pill at
+        // the top grows out of it, to follow the order from here
+        useOrderPill.getState().follow()
+        finish()
+      }
+      // Paid online: straight on to paying it, with no page between
+      if (placed.payOnline) return done()
+      afterSent.current = done
+      setSent({ orderId: placed.orderId })
+      window.setTimeout(() => afterSent.current?.(), SENT_MS)
     },
   })
+  useEffect(() => {
+    if (!expanded) afterSent.current?.()
+  }, [expanded])
 
   // Back from signing in out of the open order, whichever way in: the order they were sending is open again
   useEffect(() => {
@@ -85,6 +104,7 @@ export const MenuDock = memo(function MenuDock({
           extras={extras}
           bare={bare}
           cloudKitchen={cloudKitchen}
+          sent={sent}
         />
         {/* The bill running now, in the tray's row while the tray is empty */}
         <DockBill live={live} trayEmpty={trayEmpty} paused={!canOrder} />

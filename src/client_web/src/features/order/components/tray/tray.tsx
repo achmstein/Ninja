@@ -36,6 +36,7 @@ export function Tray({
   extras,
   cloudKitchen,
   bare = false,
+  sent = null,
 }: {
   /** Where a flying photo lands */
   targetRef: RefObject<HTMLDivElement | null>
@@ -51,6 +52,8 @@ export function Tray({
   cloudKitchen: boolean
   /** Nothing in it and nothing on its way, and no bill or table in the dock: the row folds away, leaving the tabs */
   bare?: boolean
+  /** The order just sent, while its sheet says so */
+  sent?: { orderId: number | null } | null
 }) {
   const t = useT()
   const price = usePrice()
@@ -200,6 +203,7 @@ export function Tray({
         cloudKitchen={cloudKitchen}
         canOrder={canOrder}
         total={total}
+        sent={sent}
       />
     </div>
   )

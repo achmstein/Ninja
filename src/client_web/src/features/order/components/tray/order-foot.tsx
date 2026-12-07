@@ -1,6 +1,5 @@
 import { useT, usePrice } from '@/lib/i18n'
-import { toast } from '@/lib/toast'
-import { keepOrderOpen, SignInOptions, useProfileFields, useSignInPreview } from '@/features/auth/public'
+import { keepOrderOpen, pretendSend, SignInOptions, useProfileFields, useSignInPreview } from '@/features/auth/public'
 import { chooseAddress, showDeliveryNote } from '@/features/delivery/public'
 import { ScanTableButton } from '@/features/places/public'
 import { OnSlab } from './on-slab'
@@ -84,7 +83,7 @@ function SendFoot({ order, total, pretend }: { order: TrayOrder; total: string; 
             if (held) {
               if (order.delivery.problem === 'address') chooseAddress()
               else showDeliveryNote()
-            } else if (pretend) toast.info('Preview: signed in. A real sign-in sends the order here.')
+            } else if (pretend) pretendSend()
             else if (await profile.save()) void order.submit()
           }}
         />

@@ -11,6 +11,7 @@ import type { CheckoutExtras } from '../../use-checkout-extras'
 import { OnSlab } from './on-slab'
 import { OrderFoot } from './order-foot'
 import { OrderReceipt } from './order-receipt'
+import { OrderSent } from './order-sent'
 import { Settle } from './settle'
 import { TrayExtras } from './tray-extras'
 import { SPRING, type TrayOrder } from './tray-model'
@@ -87,6 +88,7 @@ export function OrderSheet({
   cloudKitchen,
   canOrder,
   total,
+  sent,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -96,6 +98,8 @@ export function OrderSheet({
   canOrder: boolean
   /** What the customer pays: the items, less a code and points, the delivery and payment fees on top */
   total: number
+  /** Just sent: the sheet says so (the order's number, who has it) before it shuts */
+  sent: { orderId: number | null } | null
 }) {
   const t = useT()
   // The addresses and the branches are pages of this sheet, never a sheet over it: the order turns to
@@ -103,7 +107,15 @@ export function OrderSheet({
   const addresses = useAddressSheet((a) => a.open)
   const setAddresses = useAddressSheet((a) => a.setOpen)
   const [branches, setBranches] = useState(false)
-  const view = !open ? 'order' : addresses && order.delivery.active ? 'address' : branches ? 'branch' : 'order'
+  const view = sent
+    ? 'sent'
+    : !open
+      ? 'order'
+      : addresses && order.delivery.active
+        ? 'address'
+        : branches
+          ? 'branch'
+          : 'order'
   // Shut, it opens next time on the order
   const [wasOpen, setWasOpen] = useState(open)
   if (open !== wasOpen) {
@@ -163,7 +175,9 @@ export function OrderSheet({
               exit='leave'
               className='flex min-h-0 flex-col'
             >
-              {view === 'address' ? (
+              {view === 'sent' ? (
+                <OrderSent orderId={sent?.orderId ?? null} />
+              ) : view === 'address' ? (
                 <div className='px-3 pb-4'>
                   <AddressPicker open onClose={back} header={(title) => head(title)} />
                 </div>

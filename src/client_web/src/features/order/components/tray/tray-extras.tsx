@@ -59,6 +59,12 @@ export function TrayExtras({ extras }: { extras: CheckoutExtras }) {
           </Pill>
         )}
       </div>
+      {points.invite && (
+        <p className='text-caption flex items-center gap-1.5 px-1 pt-2 opacity-70'>
+          <Award className='size-3.5 shrink-0' />
+          {t('pointsInvite')}
+        </p>
+      )}
 
       {/* One panel: it opens once, and moving to another pill swaps what is in it with a short blur rather than closing and opening again */}
       <AnimatePresence initial={false}>

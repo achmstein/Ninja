@@ -101,6 +101,8 @@ export function useCheckoutExtras() {
     points: {
       /** Worth offering: a signed-in member with points that would take something off */
       offered: loyaltyOn && auth.isAuthenticated && maxRedeemable > 0,
+      /** A guest where the business gives points: told that an account has them, never walled */
+      invite: loyaltyOn && !auth.isAuthenticated,
       active: redeemActive,
       count: pointsToRedeem,
       max: maxRedeemable,

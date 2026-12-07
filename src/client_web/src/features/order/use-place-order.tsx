@@ -34,7 +34,11 @@ import { checkoutBlock, NO_EXTRAS, orderBody, orderSignature, type OrderExtras }
 export function usePlaceOrder({
   onPlaced,
   onFailed,
-}: { onPlaced?: (finish: () => void) => void; onFailed?: () => void } = {}) {
+}: {
+  /** `placed` says which order it became, and whether the customer goes on to pay it online now */
+  onPlaced?: (finish: () => void, placed: { orderId: number | null; payOnline: boolean }) => void
+  onFailed?: () => void
+} = {}) {
   const t = useT()
   const auth = useAuth()
   const queryClient = useQueryClient()
@@ -96,11 +100,12 @@ export function usePlaceOrder({
         })
       }
       queryClient.invalidateQueries({ queryKey: getOrdersByUserQueryKey() })
-      if (onPlaced) onPlaced(clear)
+      const payOnline = (variables.body as { payOnline?: boolean }).payOnline === true
+      if (onPlaced) onPlaced(clear, { orderId: created?.orderId != null ? Number(created.orderId) : null, payOnline })
       else clear()
       // Paid ahead: straight on to paying it. The same request answered again carries no number; the
       // order is then on the dock, waiting for its payment, with the way to pay it
-      if ((variables.body as { payOnline?: boolean }).payOnline) {
+      if (payOnline) {
         const orderId = created?.orderId != null ? Number(created.orderId) : null
         if (orderId)
           void navigate({ to: '/pay/order/$orderId', params: { orderId: String(orderId) }, search: { start: true } })
