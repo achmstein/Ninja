@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react'
 import { animate, AnimatePresence, motion, useMotionValue, useReducedMotion } from 'motion/react'
 import { useLanguage, useLocalized, useT } from '@/lib/i18n'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
+import { useSignInPreview } from '@/features/auth/public'
 import { AddressPicker, DeliveryChoice, DeliveryWhere, PickupFrom, useAddressSheet } from '@/features/delivery/public'
 import { PayChoice } from '@/features/pay/public'
 import { BranchPicker, StillHereCard, PlaceIcon } from '@/features/places/public'
@@ -107,7 +108,10 @@ export function OrderSheet({
   const addresses = useAddressSheet((a) => a.open)
   const setAddresses = useAddressSheet((a) => a.setOpen)
   const [branches, setBranches] = useState(false)
-  const view = sent
+  // The preview's pretend Send shows the same page, with a number made up
+  const pretended = useSignInPreview((p) => p.sent)
+  const said = sent ?? (pretended ? { orderId: 1024 } : null)
+  const view = said
     ? 'sent'
     : !open
       ? 'order'
@@ -176,7 +180,7 @@ export function OrderSheet({
               className='flex min-h-0 flex-col'
             >
               {view === 'sent' ? (
-                <OrderSent orderId={sent?.orderId ?? null} />
+                <OrderSent orderId={said?.orderId ?? null} />
               ) : view === 'address' ? (
                 <div className='px-3 pb-4'>
                   <AddressPicker open onClose={back} header={(title) => head(title)} />
