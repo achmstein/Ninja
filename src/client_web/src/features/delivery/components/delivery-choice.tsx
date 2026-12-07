@@ -1,11 +1,11 @@
-import { useState, type KeyboardEvent } from 'react'
+import { type KeyboardEvent } from 'react'
 import { Bike, ShoppingBag, Store } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useBranches, useSelectedBranch } from '@/lib/branch'
 import { useDistance } from '@/lib/geo'
 import { useLocalized, useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { useAtBranch, BranchSheet, useBranchesByDistance } from '@/features/places/public'
+import { useAtBranch, useBranchesByDistance } from '@/features/places/public'
 import { type DeliveryState } from '../delivery'
 
 const SPRING = { type: 'spring', stiffness: 420, damping: 40 } as const
@@ -34,7 +34,15 @@ export function showDeliveryNote() {
  * table: collect it or have it brought. Collected, from which branch; brought,
  * the door is the order's next page (DeliveryAddressPage).
  */
-export function DeliveryChoice({ delivery, cloudKitchen }: { delivery: DeliveryState; cloudKitchen: boolean }) {
+export function DeliveryChoice({
+  delivery,
+  cloudKitchen,
+  onChangeBranch,
+}: {
+  delivery: DeliveryState
+  cloudKitchen: boolean
+  onChangeBranch: () => void
+}) {
   const t = useT()
   const modes = ['pickup', 'delivery'] as const
   // A radio group: one stop for Tab, the arrows move between the two (and choose), as a native one does
@@ -85,7 +93,7 @@ export function DeliveryChoice({ delivery, cloudKitchen }: { delivery: DeliveryS
         })}
       </div>
 
-      {!delivery.active && <PickupFrom />}
+      {!delivery.active && <PickupFrom onChange={onChangeBranch} />}
     </div>
   )
 }
@@ -97,12 +105,19 @@ const FAR_METERS = 30_000
  * Collected: from which branch, as one line under the switch, the way the large ordering apps do it. The
  * order is already at a branch (the nearest, where the customer's position is known; it is never asked
  * for here): the line names it, with how far it is and its address, and where there are others a
- * "Change" button opens the branch sheet, which has the room to list them. A branch a long way off says
+ * "Change" button turns the order's sheet to its branches page, which has the room to list them. A branch a long way off says
  * so, since the nearest one was probably not the one picked. In the delivery choice, and on its own in
  * the order of a business that does not deliver ([onlyWithChoice]: there only when there is more than
  * one branch).
  */
-export function PickupFrom({ onlyWithChoice = false }: { onlyWithChoice?: boolean } = {}) {
+export function PickupFrom({
+  onlyWithChoice = false,
+  onChange,
+}: {
+  onlyWithChoice?: boolean
+  /** Change pressed: the order's sheet turns to its branches page */
+  onChange: () => void
+}) {
   const t = useT()
   const localized = useLocalized()
   const distance = useDistance()
@@ -110,7 +125,6 @@ export function PickupFrom({ onlyWithChoice = false }: { onlyWithChoice?: boolea
   const { data: branches = [] } = useBranches()
   const atBranch = useAtBranch()
   const { sorted } = useBranchesByDistance(false)
-  const [open, setOpen] = useState(false)
   if (!branch || (onlyWithChoice && branches.length < 2)) return null
   const meters = sorted.find((s) => s.item.id === branch.id)?.meters ?? null
   const canChange = branches.length > 1 && !atBranch
@@ -130,16 +144,13 @@ export function PickupFrom({ onlyWithChoice = false }: { onlyWithChoice?: boolea
         )}
       </span>
       {canChange && (
-        <>
-          <button
-            type='button'
-            onClick={() => setOpen(true)}
-            className='bg-background/15 text-note h-9 shrink-0 rounded-full px-4 font-semibold transition-transform active:scale-95 motion-reduce:transform-none'
-          >
-            {t('deliveryChange')}
-          </button>
-          <BranchSheet open={open} onOpenChange={setOpen} />
-        </>
+        <button
+          type='button'
+          onClick={onChange}
+          className='bg-background/15 text-note h-9 shrink-0 rounded-full px-4 font-semibold transition-transform active:scale-95 motion-reduce:transform-none'
+        >
+          {t('deliveryChange')}
+        </button>
       )}
     </div>
   )

@@ -1,6 +1,6 @@
 // What other features use of places: they import it from here, never from its files
 export { useAtBranch } from './at-branch'
-export { BranchSheet } from './components/branch-switcher'
+export { BranchPicker, BranchSheet } from './components/branch-switcher'
 export { NearestBranchPrimer } from './components/nearest-branch-primer'
 export { RoomView } from './components/room-view'
 export { StillHereCard } from './components/still-here'

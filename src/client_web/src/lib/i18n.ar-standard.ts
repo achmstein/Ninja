@@ -307,6 +307,7 @@ export const arStandard: Record<string, string | Record<string, string>> = {
   payBillTotal: 'الفاتورة {amount}',
   payPaidAlready: 'دُفع {amount}',
   payFeeIncluded: 'يشمل {fee} رسوم الدفع الإلكتروني',
+  completeToSend: 'بقي أمر واحد لإرسال طلبك',
   orAtTable: 'هل تجلس إلى طاولة؟',
   orderSendNote: 'عند الضغط يُرسل طلبك إلى المتجر مباشرة',
   deliveryWhereAsk: 'إلى أين نوصّل؟',

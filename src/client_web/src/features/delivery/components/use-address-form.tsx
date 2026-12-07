@@ -120,10 +120,31 @@ export function useAddressForm({
   const settled = asked != null && asked.lat === point.lat && asked.lng === point.lng
   const unreached = pinned && settled && reach.data != null && (reach.data.branches ?? []).length === 0
 
-  const confirmPin = () => {
+  // The press can come before that answer (a pin dropped and confirmed in one go): then it is asked
+  // for now, and the press waits for it. An answer that never comes lets the pin through: the order's
+  // own quote is the last word either way
+  const [checking, setChecking] = useState(false)
+  const confirmPin = async () => {
+    if (checking) return
     if (!pinned || unreached) {
       setPinTried(true)
       return
+    }
+    if (!settled || reach.data == null) {
+      const at = { lat: point.lat, lng: point.lng }
+      setChecking(true)
+      const answer = await queryClient
+        .fetchQuery({
+          ...resolveDeliveryBranchOptions({ query: { latitude: at.lat, longitude: at.lng } }),
+          staleTime: 60_000,
+        })
+        .catch(() => null)
+      setChecking(false)
+      setAsked(at)
+      if (answer != null && (answer.branches ?? []).length === 0) {
+        setPinTried(true)
+        return
+      }
     }
     // The map is the customer's now: coming back to it starts where they left it, not at a fix
     setMoved(true)
@@ -220,6 +241,7 @@ export function useAddressForm({
     setStep,
     pinTried,
     unreached,
+    checking,
     setPinTried,
     editPhone,
     setEditPhone,

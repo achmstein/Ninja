@@ -73,6 +73,7 @@ export function AddressForm(props: {
     confirmPin,
     leavePin,
     unreached,
+    checking,
     save,
     forget,
   } = useAddressForm(props)
@@ -81,7 +82,7 @@ export function AddressForm(props: {
       className='flex flex-col gap-3'
       onSubmit={(e) => {
         e.preventDefault()
-        if (step === 'pin') confirmPin()
+        if (step === 'pin') void confirmPin()
         else void save()
       }}
     >
@@ -200,11 +201,16 @@ export function AddressForm(props: {
                 {/* Outside the form in the page (a layer of its own), so it confirms by its own tap */}
                 <button
                   type='button'
-                  onClick={confirmPin}
+                  onClick={() => void confirmPin()}
                   aria-disabled={unreached || undefined}
+                  aria-busy={checking}
                   className={cn(pillAction, 'text-body h-14', unreached && 'opacity-50')}
                 >
-                  <Check className='size-4' strokeWidth={3} />
+                  {checking ? (
+                    <Loader2 className='size-4 animate-spin' />
+                  ) : (
+                    <Check className='size-4' strokeWidth={3} />
+                  )}
                   {t('deliveryConfirmPin')}
                 </button>
               </div>

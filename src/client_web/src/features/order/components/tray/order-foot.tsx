@@ -1,0 +1,82 @@
+import { useT, usePrice } from '@/lib/i18n'
+import { keepOrderOpen, SignInOptions, useProfileFields } from '@/features/auth/public'
+import { chooseAddress, showDeliveryNote } from '@/features/delivery/public'
+import { ScanTableButton } from '@/features/places/public'
+import { OnSlab } from './on-slab'
+import { StepButton, type StepAction } from './step-button'
+import { type TrayOrder } from './tray-model'
+
+/** The order needs an account before it can go: this business's orders do, or its deliveries */
+function needsSignIn(order: TrayOrder) {
+  return order.block === 'account' || (order.delivery.active && order.isGuest)
+}
+
+/**
+ * The foot of the card, kept in sight over a long order: the button that sends it. A customer who has to
+ * sign in first has the ways in here instead, one tap from the order; a delivery short of something
+ * keeps the button pressable, and a press shows what is missing (or opens the addresses, with none
+ * chosen). An order that cannot be taken here has no foot.
+ */
+export function OrderFoot({ order, canOrder, total }: { order: TrayOrder; canOrder: boolean; total: number }) {
+  const t = useT()
+  const price = usePrice()
+  if (!canOrder) return null
+  if (order.block === 'table')
+    return (
+      <OnSlab className='sticky bottom-0 z-10 px-4 pt-2 pb-4'>
+        <ScanTableButton className='h-14 w-full rounded-full' />
+      </OnSlab>
+    )
+  // The ways in are a sheet's own, in its scheme: not the dock's
+  if (needsSignIn(order))
+    return (
+      // Kept short: the order is what the sheet is for. One line saying why, the ways in side by side,
+      // and for someone sitting in the shop a quiet line to their table's code
+      <div className='bg-background border-foreground/10 sticky bottom-0 z-10 flex flex-col gap-2.5 border-t px-4 pt-3 pb-4'>
+        <p className='text-note text-center font-semibold'>
+          {t(order.block === 'account' ? 'signInToOrder' : 'deliveryNeedsAccount')}
+        </p>
+        <SignInOptions compact onLeave={keepOrderOpen} />
+        {/* Not for a delivery: whoever has it brought is not at a table */}
+        {order.block === 'account' && order.canScan && !order.delivery.active && (
+          <div className='text-caption text-muted-foreground -mb-1.5 flex items-center justify-center gap-1'>
+            {t('orAtTable')}
+            <ScanTableButton className='text-foreground text-caption h-8 w-auto rounded-full bg-transparent px-2 font-semibold underline underline-offset-4 shadow-none hover:bg-transparent' />
+          </div>
+        )}
+      </div>
+    )
+  return <SendFoot order={order} total={price(total)} />
+}
+
+/**
+ * Signed in: the button that sends it. An account that still lacks something (a phone; a name, from
+ * Apple) is asked for it right here, over the button, where the ways in just stood: the press saves
+ * it and sends the order, with no dialog over the sheet.
+ */
+function SendFoot({ order, total }: { order: TrayOrder; total: string }) {
+  const profile = useProfileFields(order.delivery.active ? order.delivery.address?.phone : null)
+  const held = order.delivery.active && !order.delivery.ready
+  const action: StepAction = order.isPending || profile.saving ? 'busy' : order.payAhead.online ? 'pay' : 'send'
+  return (
+    <div className='sticky bottom-0 z-10'>
+      {profile.fields && (
+        <div className='bg-background border-foreground/10 border-t px-4 pt-3 pb-1'>{profile.fields}</div>
+      )}
+      <OnSlab className='px-4 pt-2 pb-4'>
+        <StepButton
+          action={action}
+          total={total}
+          disabled={order.tableUnconfirmed}
+          held={held}
+          onPress={async () => {
+            if (held) {
+              if (order.delivery.problem === 'address') chooseAddress()
+              else showDeliveryNote()
+            } else if (await profile.save()) void order.submit()
+          }}
+        />
+      </OnSlab>
+    </div>
+  )
+}

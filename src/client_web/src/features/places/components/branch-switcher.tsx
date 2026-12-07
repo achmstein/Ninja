@@ -1,3 +1,4 @@
+import { type ReactNode } from 'react'
 import { Check, LocateFixed, Loader2, MapPin, Navigation } from 'lucide-react'
 import { motion } from 'motion/react'
 import { type BranchResponse } from '@ninja/api/tenant'
@@ -102,13 +103,23 @@ export function UseMyLocation({
 }
 
 /**
- * The branches as a sheet from the bottom, the one looked at lit: closest
- * first when the customer let the app know where they are, each with how
- * far, whether it is open and the way there. A tap moves the app to it,
- * the order with it. Any page opens it (the You page, booking, the pickup
- * branch); the position is read where the browser gives it, never asked.
+ * The branches, the one looked at lit: closest first when the customer let
+ * the app know where they are, each with how far, whether it is open and the
+ * way there. A tap moves the app to it, the order with it. The content
+ * only: the body of the branch sheet, and a page inside the order's sheet
+ * (which must not have another sheet over it). The position is read where
+ * the browser gives it, never asked. `header` draws the title, with the way
+ * to use the customer's position beside it.
  */
-export function BranchSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function BranchPicker({
+  open,
+  onPicked,
+  header,
+}: {
+  open: boolean
+  onPicked: () => void
+  header: (title: string, locate: ReactNode) => ReactNode
+}) {
   const t = useT()
   const localized = useLocalized()
   const branchId = useBranchStore((s) => s.branchId)
@@ -117,61 +128,74 @@ export function BranchSheet({ open, onOpenChange }: { open: boolean; onOpenChang
 
   return (
     <>
-      <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent>
-          <SheetHeader>
-            <SheetTitle>{t('selectBranch')}</SheetTitle>
-            {anyPoint && sorted.length > 1 && <UseMyLocation location={location} className='self-start' />}
-          </SheetHeader>
-          <div className='flex flex-col gap-1.5' role='radiogroup'>
-            {sorted.map(({ item: branch, meters }) => {
-              const id = Number(branch.id)
-              const on = id === branchId
-              return (
-                <div
-                  key={String(branch.id)}
-                  className='relative flex min-h-16 items-center gap-2 rounded-[1.25rem] pe-2'
-                >
-                  {on && (
-                    <motion.span
-                      layoutId='branch-on'
-                      transition={springOpen}
-                      aria-hidden
-                      style={{ borderRadius: 20 }}
-                      className='bg-muted absolute inset-0'
-                    />
+      {header(
+        t('selectBranch'),
+        anyPoint && sorted.length > 1 ? <UseMyLocation location={location} className='self-start' /> : null
+      )}
+      <div className='flex flex-col gap-1.5' role='radiogroup'>
+        {sorted.map(({ item: branch, meters }) => {
+          const id = Number(branch.id)
+          const on = id === branchId
+          return (
+            <div key={String(branch.id)} className='relative flex min-h-16 items-center gap-2 rounded-[1.25rem] pe-2'>
+              {on && (
+                <motion.span
+                  layoutId='branch-on'
+                  transition={springOpen}
+                  aria-hidden
+                  style={{ borderRadius: 20 }}
+                  className='bg-muted absolute inset-0'
+                />
+              )}
+              <button
+                type='button'
+                role='radio'
+                aria-checked={on}
+                onClick={() => {
+                  onPicked()
+                  request(id)
+                }}
+                className='relative flex min-w-0 flex-1 items-center gap-3 py-3 ps-4 text-start'
+              >
+                <span className='bg-muted relative grid size-10 shrink-0 place-items-center rounded-full'>
+                  <MapPin className='size-5' />
+                </span>
+                <span className='relative flex min-w-0 flex-1 flex-col'>
+                  <span className='text-body flex items-center gap-1.5 font-semibold'>
+                    <span className='truncate'>{localized(branch.name)}</span>
+                    {on && <Check className='size-4 shrink-0' />}
+                  </span>
+                  {localized(branch.address) && (
+                    <span className='text-muted-foreground text-caption truncate'>{localized(branch.address)}</span>
                   )}
-                  <button
-                    type='button'
-                    role='radio'
-                    aria-checked={on}
-                    onClick={() => {
-                      onOpenChange(false)
-                      request(id)
-                    }}
-                    className='relative flex min-w-0 flex-1 items-center gap-3 py-3 ps-4 text-start'
-                  >
-                    <span className='bg-muted relative grid size-10 shrink-0 place-items-center rounded-full'>
-                      <MapPin className='size-5' />
-                    </span>
-                    <span className='relative flex min-w-0 flex-1 flex-col'>
-                      <span className='text-body flex items-center gap-1.5 font-semibold'>
-                        <span className='truncate'>{localized(branch.name)}</span>
-                        {on && <Check className='size-4 shrink-0' />}
-                      </span>
-                      {localized(branch.address) && (
-                        <span className='text-muted-foreground text-caption truncate'>{localized(branch.address)}</span>
-                      )}
-                      <BranchFacts branch={branch} meters={meters} />
-                    </span>
-                  </button>
-                  <DirectionsLink branch={branch} className={cn('relative', on && 'bg-background')} />
-                </div>
-              )
-            })}
-          </div>
-        </SheetContent>
-      </Sheet>
+                  <BranchFacts branch={branch} meters={meters} />
+                </span>
+              </button>
+              <DirectionsLink branch={branch} className={cn('relative', on && 'bg-background')} />
+            </div>
+          )
+        })}
+      </div>
     </>
+  )
+}
+
+/** The branches as a sheet from the bottom: any page opens it (the You page, booking) */
+export function BranchSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent>
+        <BranchPicker
+          open={open}
+          onPicked={() => onOpenChange(false)}
+          header={(title, locate) => (
+            <SheetHeader>
+              <SheetTitle>{title}</SheetTitle>
+              {locate}
+            </SheetHeader>
+          )}
+        />
+      </SheetContent>
+    </Sheet>
   )
 }

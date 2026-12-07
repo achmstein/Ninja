@@ -85,13 +85,15 @@ export function PromoPopup({
   const t = useT()
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className='gap-0 px-3 pb-3'>
+      {/* The picture is the sheet's own top: it runs to the sheet's edges and under its handle, cut by the
+          sheet's one set of round corners, not a round card set inside a round sheet */}
+      <SheetContent className='-mt-7 gap-0 p-0'>
         <SheetTitle className='sr-only'>{t('promoOffers')}</SheetTitle>
         <button
           type='button'
           onClick={() => onOpenChange(false)}
           aria-label={t('close')}
-          className='bg-foreground/10 absolute end-3 top-3 z-10 grid size-9 place-items-center rounded-full'
+          className='absolute end-3 top-3 z-30 grid size-9 place-items-center rounded-full bg-black/40 text-white backdrop-blur-sm'
         >
           <X className='size-4' />
         </button>
@@ -155,18 +157,18 @@ function Deck({
   const picture = promotion.pictureUri ? promotionPictureUrl(promotion, 1280) : null
 
   return (
-    <div className='flex flex-col gap-3 pt-1'>
+    <div className='relative flex flex-col'>
       {many && (
-        // One bar per promotion: those shown full, this one filling
-        <div className='flex gap-1 pe-11' dir={rtl ? 'rtl' : 'ltr'}>
+        // One bar per promotion, over the picture's top: those shown full, this one filling
+        <div className='absolute inset-x-4 top-7 z-10 flex gap-1 pe-11' dir={rtl ? 'rtl' : 'ltr'}>
           {promotions.map((p, i) => (
-            <span key={p.id} className='bg-foreground/15 h-1 flex-1 overflow-hidden rounded-full'>
+            <span key={p.id} className='h-1 flex-1 overflow-hidden rounded-full bg-white/30'>
               {i < at ? (
-                <span className='bg-foreground block h-full w-full' />
+                <span className='block h-full w-full bg-white' />
               ) : i === at ? (
                 <motion.span
                   key={`${at}-${held}`}
-                  className='bg-foreground block h-full'
+                  className='block h-full bg-white'
                   initial={{ width: '0%' }}
                   animate={held ? undefined : { width: '100%' }}
                   transition={{ duration: STEP_MS / 1000, ease: 'linear' }}
@@ -178,7 +180,7 @@ function Deck({
       )}
 
       <div
-        className='relative aspect-[4/5] max-h-[64svh] w-full touch-pan-y overflow-hidden rounded-[1.4rem] bg-black select-none'
+        className='relative aspect-[4/5] max-h-[68svh] w-full touch-pan-y overflow-hidden bg-black select-none'
         onPointerDown={(e) => {
           downX.current = e.clientX
           setHeld(true)
@@ -223,7 +225,7 @@ function Deck({
                 />
               </>
             )}
-            <div className='absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/75' />
+            <div className='absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/75' />
             {/* What it is and what it costs, in words, under the picture */}
             <div className='absolute inset-x-0 bottom-0 flex flex-col gap-1 p-4 text-white'>
               <span className='text-title font-bold'>{localized(promotion.headline)}</span>
@@ -244,9 +246,11 @@ function Deck({
       </div>
 
       {action && (
-        <button type='button' className={pillAction} onClick={() => onGo(promotion)}>
-          {action}
-        </button>
+        <div className='p-3'>
+          <button type='button' className={pillAction} onClick={() => onGo(promotion)}>
+            {action}
+          </button>
+        </div>
       )}
     </div>
   )

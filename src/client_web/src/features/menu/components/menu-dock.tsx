@@ -1,5 +1,4 @@
-import { memo, useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { useAuth } from 'react-oidc-context'
+import { memo, useCallback, useEffect, useState, type ReactNode, type RefObject } from 'react'
 import { useStore } from 'zustand'
 import { useIsCloudKitchen } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
@@ -64,27 +63,6 @@ export const MenuDock = memo(function MenuDock({
       finish()
     },
   })
-
-  // Signed in with the order open (in the small window, or back from the sign-in page): what the account
-  // still lacks is asked for now, as part of signing in, not as a surprise when the order is sent
-  const auth = useAuth()
-  const sawGuest = useRef(false)
-  const askedProfile = useRef(false)
-  const { askProfile } = order
-  useEffect(() => {
-    if (auth.isLoading) return
-    if (!auth.isAuthenticated) {
-      sawGuest.current = true
-      askedProfile.current = false
-      return
-    }
-    if (askedProfile.current || trayEmpty) return
-    if (resumed || (sawGuest.current && expanded)) {
-      askedProfile.current = true
-      askProfile()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [auth.isAuthenticated, auth.isLoading, expanded])
 
   // Back from signing in out of the open order, whichever way in: the order they were sending is open again
   useEffect(() => {

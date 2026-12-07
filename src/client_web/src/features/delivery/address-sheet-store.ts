@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-/** Whether the address sheet the order uses is open: the order's address row opens it, to choose one or pin a new one */
+/** Whether the order's sheet shows its addresses page: the order's address row turns to it, to choose one or pin a new one */
 export const useAddressSheet = create<{ open: boolean; setOpen: (open: boolean) => void }>((set) => ({
   open: false,
   setOpen: (open) => set({ open }),

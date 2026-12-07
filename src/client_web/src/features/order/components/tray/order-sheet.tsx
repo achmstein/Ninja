@@ -1,38 +1,49 @@
-import { type CSSProperties, type ReactNode } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
-import { useLocalized, usePrice, useT } from '@/lib/i18n'
-import { cn } from '@/lib/utils'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { ArrowLeft } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { useLanguage, useLocalized, useT } from '@/lib/i18n'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
-import { keepOrderOpen, SignInOptions } from '@/features/auth/public'
-import { chooseAddress, DeliveryChoice, DeliveryWhere, PickupFrom, showDeliveryNote } from '@/features/delivery/public'
+import { AddressPicker, DeliveryChoice, DeliveryWhere, PickupFrom, useAddressSheet } from '@/features/delivery/public'
 import { PayChoice } from '@/features/pay/public'
-import { ScanTableButton, StillHereCard, PlaceIcon } from '@/features/places/public'
+import { BranchPicker, StillHereCard, PlaceIcon } from '@/features/places/public'
 import { lineKey, useCart } from '../../cart'
 import type { CheckoutExtras } from '../../use-checkout-extras'
+import { OnSlab } from './on-slab'
+import { OrderFoot } from './order-foot'
 import { OrderReceipt } from './order-receipt'
-import { StepButton, type StepAction } from './step-button'
 import { TrayExtras } from './tray-extras'
-import { type TrayOrder } from './tray-model'
+import { SPRING, type TrayOrder } from './tray-model'
 import { TrayNudge } from './tray-nudge'
 import { SwipeLine } from './tray-sheet'
 
 /**
- * The dock's slab inside a sheet. A sheet is set in the dark scheme, where the slab's own colours would
- * resolve to the dark page's; here they are the dock's again, so what was drawn for the dock (the
- * order's lines, the step bar, the button) reads in a sheet as it does on the dock.
+ * The sheet's height follows what is in it, moving there: the addresses page is shorter than the order,
+ * and a sheet that snapped between the two heights made the turn of the page a jump. The content keeps
+ * its own height; the box round it is brought to that height on a spring.
  */
-const DOCK_SLAB = {
-  '--slab': 'var(--dock-slab)',
-  '--slab-ink': 'var(--dock-slab-ink)',
-  '--slab-primary': 'var(--dock-primary)',
-  '--slab-primary-foreground': 'var(--dock-primary-foreground)',
-} as CSSProperties
-
-function OnSlab({ className, children }: { className?: string; children: ReactNode }) {
+function Grow({ children }: { children: ReactNode }) {
+  const reduced = useReducedMotion()
+  const inner = useRef<HTMLDivElement>(null)
+  const [height, setHeight] = useState<number | 'auto'>('auto')
+  useLayoutEffect(() => {
+    const el = inner.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => setHeight(el.offsetHeight))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
   return (
-    <div className={cn('slab', className)} style={DOCK_SLAB}>
-      {children}
-    </div>
+    // overflow-clip, not hidden: the order's foot still sticks to the sheet's own scroll
+    <motion.div
+      initial={false}
+      animate={{ height }}
+      transition={reduced ? { duration: 0 } : SPRING}
+      className='shrink-0 overflow-clip'
+    >
+      <div ref={inner} className='flex flex-col'>
+        {children}
+      </div>
+    </motion.div>
   )
 }
 
@@ -68,77 +79,102 @@ export function OrderSheet({
   total: number
 }) {
   const t = useT()
+  // The addresses and the branches are pages of this sheet, never a sheet over it: the order turns to
+  // one (a back arrow at its head) and back again once a door or a branch is picked
+  const addresses = useAddressSheet((a) => a.open)
+  const setAddresses = useAddressSheet((a) => a.setOpen)
+  const [branches, setBranches] = useState(false)
+  const view = !open ? 'order' : addresses && order.delivery.active ? 'address' : branches ? 'branch' : 'order'
+  // Shut, it opens next time on the order
+  const [wasOpen, setWasOpen] = useState(open)
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (!open) {
+      setBranches(false)
+      if (addresses) setAddresses(false)
+    }
+  }
+  // Which way the pages slide: on from the order, or back to it
+  const reduced = useReducedMotion()
+  const rtl = useLanguage((l) => l.language) === 'ar'
+  const from = reduced ? 0 : (view === 'order' ? -1 : 1) * (rtl ? -56 : 56)
+  const back = () => {
+    setBranches(false)
+    setAddresses(false)
+  }
+  const head = (title: string, extra?: ReactNode) => (
+    <div className='flex flex-col gap-2 px-2 pb-3'>
+      <div className='flex items-center gap-2 pe-12'>
+        <button
+          type='button'
+          onClick={back}
+          aria-label={t('back')}
+          className='bg-muted grid size-9 shrink-0 place-items-center rounded-full transition-transform active:scale-95 motion-reduce:transform-none'
+        >
+          <ArrowLeft className='size-4 rtl:rotate-180' />
+        </button>
+        <SheetTitle>{title}</SheetTitle>
+      </div>
+      {extra}
+    </div>
+  )
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className='max-h-[94svh] gap-0 p-0' onInteractOutside={keepForIsland} aria-describedby={undefined}>
-        <div className='px-5 pe-14 pb-3'>
-          <SheetTitle>{t('ninjaYourOrder')}</SheetTitle>
-        </div>
-        <div className='px-3 pb-3'>
-          <PageBody order={order} extras={extras} cloudKitchen={cloudKitchen} canOrder={canOrder} total={total} />
-        </div>
-        <OrderFoot order={order} canOrder={canOrder} total={total} />
+      <SheetContent
+        className='max-h-[94svh] gap-0 overflow-x-clip p-0'
+        onInteractOutside={keepForIsland}
+        aria-describedby={undefined}
+      >
+        <Grow>
+          {/* Turning to a page and back: the old one fades out first, quickly, then the new one slides in
+              from the side it is on (forward from the reading side's end, back from its start). One at a
+              time: two pages of different heights drawn over each other flashed through one another */}
+          <AnimatePresence mode='wait' initial={false} custom={from}>
+            <motion.div
+              key={view}
+              custom={from}
+              variants={{
+                enter: (x: number) => ({ x, opacity: 0 }),
+                center: { x: 0, opacity: 1, transition: SPRING },
+                leave: { opacity: 0, transition: { duration: 0.1, ease: 'easeOut' } },
+              }}
+              initial='enter'
+              animate='center'
+              exit='leave'
+              className='flex min-h-0 flex-col'
+            >
+              {view === 'address' ? (
+                <div className='px-3 pb-4'>
+                  <AddressPicker open onClose={back} header={(title) => head(title)} />
+                </div>
+              ) : view === 'branch' ? (
+                <div className='px-3 pb-4'>
+                  <BranchPicker open onPicked={back} header={head} />
+                </div>
+              ) : (
+                <>
+                  <div className='px-5 pe-14 pb-3'>
+                    <SheetTitle>{t('ninjaYourOrder')}</SheetTitle>
+                  </div>
+                  <div className='px-3 pb-3'>
+                    <PageBody
+                      order={order}
+                      extras={extras}
+                      cloudKitchen={cloudKitchen}
+                      canOrder={canOrder}
+                      total={total}
+                      onChangeBranch={() => setBranches(true)}
+                    />
+                  </div>
+                  <OrderFoot order={order} canOrder={canOrder} total={total} />
+                </>
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </Grow>
       </SheetContent>
     </Sheet>
-  )
-}
-
-/** The order needs an account before it can go: this business's orders do, or its deliveries */
-function needsSignIn(order: TrayOrder) {
-  return order.block === 'account' || (order.delivery.active && order.isGuest)
-}
-
-/**
- * The foot of the card, kept in sight over a long order: the button that sends it. A customer who has to
- * sign in first has the ways in here instead, one tap from the order; a delivery short of something
- * keeps the button pressable, and a press shows what is missing (or opens the addresses, with none
- * chosen). An order that cannot be taken here has no foot.
- */
-function OrderFoot({ order, canOrder, total }: { order: TrayOrder; canOrder: boolean; total: number }) {
-  const t = useT()
-  const price = usePrice()
-  if (!canOrder) return null
-  if (order.block === 'table')
-    return (
-      <OnSlab className='sticky bottom-0 z-10 px-4 pt-2 pb-4'>
-        <ScanTableButton className='h-14 w-full rounded-full' />
-      </OnSlab>
-    )
-  // The ways in are a sheet's own, in its scheme: not the dock's
-  if (needsSignIn(order))
-    return (
-      // Kept short: the order is what the sheet is for. One line saying why, the ways in side by side,
-      // and for someone sitting in the shop a quiet line to their table's code
-      <div className='bg-background border-foreground/10 sticky bottom-0 z-10 flex flex-col gap-2.5 border-t px-4 pt-3 pb-4'>
-        <p className='text-note text-center font-semibold'>
-          {t(order.block === 'account' ? 'signInToOrder' : 'deliveryNeedsAccount')}
-        </p>
-        <SignInOptions compact onLeave={keepOrderOpen} />
-        {/* Not for a delivery: whoever has it brought is not at a table */}
-        {order.block === 'account' && order.canScan && !order.delivery.active && (
-          <div className='text-caption text-muted-foreground -mb-1.5 flex items-center justify-center gap-1'>
-            {t('orAtTable')}
-            <ScanTableButton className='text-foreground text-caption h-8 w-auto rounded-full bg-transparent px-2 font-semibold underline underline-offset-4 shadow-none hover:bg-transparent' />
-          </div>
-        )}
-      </div>
-    )
-  const held = order.delivery.active && !order.delivery.ready
-  const action: StepAction = order.isPending ? 'busy' : order.payAhead.online ? 'pay' : 'send'
-  return (
-    <OnSlab className='sticky bottom-0 z-10 px-4 pt-2 pb-4'>
-      <StepButton
-        action={action}
-        total={price(total)}
-        disabled={order.tableUnconfirmed}
-        held={held}
-        onPress={() => {
-          if (!held) void order.submit()
-          else if (order.delivery.problem === 'address') chooseAddress()
-          else showDeliveryNote()
-        }}
-      />
-    </OnSlab>
   )
 }
 
@@ -148,12 +184,14 @@ function PageBody({
   cloudKitchen,
   canOrder,
   total,
+  onChangeBranch,
 }: {
   order: TrayOrder
   extras: CheckoutExtras
   cloudKitchen: boolean
   canOrder: boolean
   total: number
+  onChangeBranch: () => void
 }) {
   const t = useT()
   const localized = useLocalized()
@@ -183,14 +221,14 @@ function PageBody({
           // One card: collect it or have it brought, and under the switch its answer, the branch it is
           // collected from or the door it goes to (the last one used there already), a tap from changing
           <div className='bg-background/6 flex flex-col gap-0.5 rounded-[1.75rem] p-1.5 [&_[data-where-row]]:bg-transparent'>
-            <DeliveryChoice delivery={delivery} cloudKitchen={cloudKitchen} />
+            <DeliveryChoice delivery={delivery} cloudKitchen={cloudKitchen} onChangeBranch={onChangeBranch} />
             {delivery.active && <DeliveryWhere delivery={delivery} />}
           </div>
         ) : order.block === 'table' ? (
           <p className='opacity-80'>{t(order.isGuest ? 'scanTableToOrder' : 'tablesOnlyHere')}</p>
         ) : order.block === 'account' ? null : (
           // No delivery, more than one branch: which one it is collected from, a tap from choosing another
-          <PickupFrom onlyWithChoice />
+          <PickupFrom onlyWithChoice onChange={onChangeBranch} />
         )}
       </div>
       {/* A line added while the order is open grows into place, and the sheet grows with it, rather than

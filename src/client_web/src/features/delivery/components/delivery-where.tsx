@@ -7,13 +7,12 @@ import { useBranchSwitch } from '@/features/places/public'
 import { addressRow } from '../address-line'
 import { useAddressSheet } from '../address-sheet-store'
 import { type DeliveryState } from '../delivery'
-import { AddressSheet } from './address-sheet'
 
 /**
  * Where a delivery goes, as one row of the order: the address chosen (the last one used is there
  * already) with the area and about how long under it, and a tap to change it; with none chosen, the
- * row asks for one. The tap opens the address sheet: the customer's addresses to pick from, or a new
- * one on the map. Under the row, only what stands in the way: too far, an area switched off, too
+ * row asks for one. The tap turns the order's sheet to its addresses page (useAddressSheet): the
+ * customer's addresses to pick from, or a new one on the map. Under the row, only what stands in the way: too far, an area switched off, too
  * little for the minimum. The fee is the order's receipt's to say.
  */
 export function DeliveryWhere({ delivery }: { delivery: DeliveryState }) {
@@ -21,7 +20,6 @@ export function DeliveryWhere({ delivery }: { delivery: DeliveryState }) {
   const price = usePrice()
   const localized = useLocalized()
   const language = useLanguage((s) => s.language)
-  const sheetOpen = useAddressSheet((s) => s.open)
   const setSheetOpen = useAddressSheet((s) => s.setOpen)
   const words = { building: t('deliveryBuilding'), floor: t('deliveryFloor'), apartment: t('deliveryApartment') }
   const chosen = delivery.address
@@ -118,7 +116,6 @@ export function DeliveryWhere({ delivery }: { delivery: DeliveryState }) {
           {t('deliveryTryBranch', { name: localized(otherBranch.name), distance: distance(other.meters) })}
         </button>
       )}
-      <AddressSheet open={sheetOpen} onOpenChange={setSheetOpen} />
     </div>
   )
 }

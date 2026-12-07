@@ -174,8 +174,6 @@ export function usePlaceOrder({
     reset: mutation.reset,
     block,
     isGuest,
-    /** Asks for what the account still lacks (a phone, a name from Apple), as soon as they are signed in with the order open */
-    askProfile: () => void ensureProfileComplete(delivery.active ? delivery.address?.phone : null),
     /** A guest where there are tables: the table's code is another way to order, beside signing in */
     canScan: isGuest && !cloudKitchen && !destination,
     destination,

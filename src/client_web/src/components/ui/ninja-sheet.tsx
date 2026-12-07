@@ -216,7 +216,7 @@ function SheetLayer({ parts: { Portal, Overlay, Content }, from = 'bottom', clas
           <motion.div className='flex min-h-0 flex-1 flex-col' style={morph ? { opacity: inside } : undefined}>
             {from === 'bottom' && (
               // The handle the sheet is pulled down by; the rest of it scrolls and types as usual
-              <div className='flex h-7 shrink-0 cursor-grab touch-none items-center justify-center' onPointerDown={(e) => drag.start(e)}>
+              <div className='relative z-20 flex h-7 shrink-0 cursor-grab touch-none items-center justify-center' onPointerDown={(e) => drag.start(e)}>
                 <span className='bg-foreground/25 h-1 w-10 rounded-full' />
               </div>
             )}

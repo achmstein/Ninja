@@ -58,42 +58,45 @@ export function ProfileScreen(page: ProfilePage) {
   return (
     <NinjaPage title={t('youTab')}>
       <Rise className='flex flex-col gap-5'>
-        {/* Who you are, on the dock's slab; a member's points ring round at its end */}
-        <RiseItem>
-          <Slab className='isolate flex items-center gap-4'>
-            {/* Its mark large and faint in the corner, as the other slabs wear theirs; a member's points ring has that corner */}
-            {!loyalty && (
-              <User className='pointer-events-none absolute -end-6 -bottom-10 -z-10 size-44 -rotate-12 opacity-[0.07]' />
-            )}
-            <div className='bg-background/12 grid size-16 shrink-0 place-items-center rounded-full text-2xl font-extrabold'>
-              {signedIn ? (page.name || '?')[0]?.toUpperCase() : <User className='size-7 opacity-70' />}
-            </div>
-            <div className='min-w-0 flex-1'>
-              {/* Two lines for a long name: beside the avatar and the points ring one line cut it short */}
-              <div className='heading text-headline line-clamp-2 break-words'>
-                {page.name || t(signedIn ? 'guestUser' : 'youSignInTitle')}
+        {/* Who you are, on the dock's slab; a member's points ring round at its end. A guest is nobody
+            yet: the card under it asks them in, and a slab saying the same words over it said it twice */}
+        {signedIn && (
+          <RiseItem>
+            <Slab className='isolate flex items-center gap-4'>
+              {/* Its mark large and faint in the corner, as the other slabs wear theirs; a member's points ring has that corner */}
+              {!loyalty && (
+                <User className='pointer-events-none absolute -end-6 -bottom-10 -z-10 size-44 -rotate-12 opacity-[0.07]' />
+              )}
+              <div className='bg-background/12 grid size-16 shrink-0 place-items-center rounded-full text-2xl font-extrabold'>
+                {(page.name || '?')[0]?.toUpperCase()}
               </div>
-              {page.phone && (
-                <div className='text-note truncate opacity-60'>
-                  {/* The digits run left to right; the line sits where the page reads from */}
-                  <span dir='ltr'>{showPhone(page.phone)}</span>
-                </div>
-              )}
+              <div className='min-w-0 flex-1'>
+                {/* Two lines for a long name: beside the avatar and the points ring one line cut it short */}
+                <div className='heading text-headline line-clamp-2 break-words'>{page.name || t('guestUser')}</div>
+                {page.phone && (
+                  <div className='text-note truncate opacity-60'>
+                    {/* The digits run left to right; the line sits where the page reads from */}
+                    <span dir='ltr'>{showPhone(page.phone)}</span>
+                  </div>
+                )}
+                {loyalty && (
+                  <div className='text-caption mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-2.5 py-1 font-bold text-amber-300'>
+                    <Award className='size-3.5' />
+                    {loyalty.tierName}
+                  </div>
+                )}
+              </div>
               {loyalty && (
-                <div className='text-caption mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-2.5 py-1 font-bold text-amber-300'>
-                  <Award className='size-3.5' />
-                  {loyalty.tierName}
-                </div>
+                <Link to='/loyalty' aria-label={t('loyaltyRewards')}>
+                  <PointsRing points={loyalty.points} progress={loyalty.progress} label={t('pts')} size={96} />
+                </Link>
               )}
-            </div>
-            {loyalty && (
-              <Link to='/loyalty' aria-label={t('loyaltyRewards')}>
-                <PointsRing points={loyalty.points} progress={loyalty.progress} label={t('pts')} size={96} />
-              </Link>
+            </Slab>
+            {loyalty?.toNextTier && (
+              <p className='text-muted-foreground text-caption px-2 pt-2'>{loyalty.toNextTier}</p>
             )}
-          </Slab>
-          {loyalty?.toNextTier && <p className='text-muted-foreground text-caption px-2 pt-2'>{loyalty.toNextTier}</p>}
-        </RiseItem>
+          </RiseItem>
+        )}
 
         {!signedIn && (
           <RiseItem>
