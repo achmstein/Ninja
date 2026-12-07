@@ -80,6 +80,19 @@ public sealed class FakeKeycloak : IAsyncDisposable
 
     public IReadOnlyList<string> RolesOf(string id) => _rolesOf.GetValueOrDefault(id) ?? [];
 
+    private readonly ConcurrentDictionary<string, List<JsonObject>> _linksOf = new();
+    private readonly ConcurrentDictionary<string, string> _mergeProofs = new();
+
+    /// <summary>A Google or Apple sign-in linked to the user.</summary>
+    public void Link(string id, string provider, string providerUserId)
+        => _linksOf.GetOrAdd(id, _ => []).Add(new JsonObject { ["identityProvider"] = provider, ["userId"] = providerUserId, ["userName"] = providerUserId });
+
+    /// <summary>The providers linked to the user now.</summary>
+    public IReadOnlyList<string> LinksOf(string id) => (_linksOf.GetValueOrDefault(id) ?? []).Select(l => l["identityProvider"]!.GetValue<string>()).ToList();
+
+    /// <summary>What keycloak-phone keeps when the user's code proved a number that is <paramref name="ownerId"/>'s.</summary>
+    public void ProveMerge(string id, string ownerId) => _mergeProofs[id] = ownerId;
+
     /// <summary>The passwords set through the admin API, newest last, per user.</summary>
     public ConcurrentDictionary<string, List<string>> PasswordsSet { get; } = new();
 
@@ -154,6 +167,28 @@ public sealed class FakeKeycloak : IAsyncDisposable
         app.MapDelete($"{admin}/users/{{id}}", (string id) => _users.TryRemove(id, out _) ? Results.NoContent() : Results.NotFound());
 
         app.MapPost($"{admin}/users/{{id}}/logout", (string id) => Results.NoContent());
+
+        app.MapGet($"{admin}/users/{{id}}/federated-identity", (string id) =>
+            Results.Ok((_linksOf.GetValueOrDefault(id) ?? []).Select(Copy).ToList()));
+
+        app.MapPost($"{admin}/users/{{id}}/federated-identity/{{provider}}", (string id, string provider, JsonObject link) =>
+        {
+            var userId = link["userId"]?.GetValue<string>();
+            // One outside account opens one account: Keycloak refuses a link someone else still holds
+            if (_linksOf.Values.Any(ls => ls.Any(l => l["identityProvider"]!.GetValue<string>() == provider && l["userId"]!.GetValue<string>() == userId)))
+                return Results.Conflict();
+            _linksOf.GetOrAdd(id, _ => []).Add(new JsonObject { ["identityProvider"] = provider, ["userId"] = userId, ["userName"] = link["userName"]?.GetValue<string>() });
+            return Results.NoContent();
+        });
+
+        app.MapDelete($"{admin}/users/{{id}}/federated-identity/{{provider}}", (string id, string provider) =>
+            _linksOf.TryGetValue(id, out var links) && links.RemoveAll(l => l["identityProvider"]!.GetValue<string>() == provider) > 0
+                ? Results.NoContent()
+                : Results.NotFound());
+
+        // keycloak-phone's: the proof is handed over once
+        app.MapPost($"/realms/{Realm}/phone-sign-in/merge-proof", (HttpRequest request) =>
+            _mergeProofs.TryRemove(request.Form["user"].ToString(), out var owner) ? Results.Ok(new { owner }) : Results.NotFound());
 
         app.MapGet($"{admin}/roles", () => Results.Ok(RealmRoles.Select(r => new { id = r.ToLowerInvariant(), name = r }).ToList()));
 

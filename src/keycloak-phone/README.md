@@ -26,6 +26,16 @@ A proved number also takes over the account the till made for it (added at
 the counter, still on its stand-in address and unclaimed), with the orders
 and points gathered on it; it is the number's owner's from then on.
 
+A customer in by Google or Apple proves their number on `prove`. When the
+number already has an account and theirs is used too, the answer is `merge`:
+the code is left good and a proof (this account, that number's account) is
+kept for five minutes in the single-use store, never on the account, whose
+attributes a customer may write. Identity.API takes it once from
+`merge-proof` with its service account (only a token that may manage the
+realm's users gets it), folds the account into the number's with the
+owner's merge, moves the Google or Apple link over, and the app signs the
+number in with the same code.
+
 Six digits, good for five minutes, five wrong tries at a code, a minute
 between two sendings, five sendings to a number in an hour. Codes are kept in
 Keycloak's single-use store. An account belongs to a number only when the

@@ -84,6 +84,7 @@ export type ProveAnswer =
   | 'gone'
   | 'proved'
   | 'joined'
+  | 'merge'
   | 'taken'
   | 'failed'
 
@@ -97,6 +98,7 @@ const PROVE_ANSWERS: Record<string, ProveAnswer> = {
   gone: 'gone',
   proved: 'proved',
   joined: 'joined',
+  merge: 'merge',
   taken: 'taken',
 }
 
@@ -104,7 +106,9 @@ const PROVE_ANSWERS: Record<string, ProveAnswer> = {
  * A signed-in customer (in by Google or Apple) showing their number is theirs: `phone` alone has a code
  * sent, with `code` the right one marks the number proved on their account. 'joined' means the number
  * already had an account and this sign-in's empty new one was folded into it: the caller signs the number
- * in with the same code (signInByCode), left good for that.
+ * in with the same code (signInByCode), left good for that. 'merge' means the number has an account of
+ * its own and this one is used too: Identity folds this one into the number's (mergeIntoProvedNumber),
+ * then the number is signed in with the same code.
  */
 export async function provePhone(fields: { phone: string; code?: string }, language: string): Promise<ProveAnswer> {
   const um = currentSessionManager()

@@ -77,6 +77,26 @@ public sealed class KeycloakAdmin(IHttpClientFactory httpClientFactory, IConfigu
     public Task<HttpResponseMessage> AddFederatedIdentityAsync(HttpClient client, string userId, FederatedIdentity link) =>
         client.PostAsJsonAsync($"{AdminUrl}/users/{userId}/federated-identity/{Uri.EscapeDataString(link.IdentityProvider)}", link, System.Text.Json.JsonSerializerOptions.Web);
 
+    /// <summary>Unlinks an outside sign-in from the user.</summary>
+    public Task<HttpResponseMessage> RemoveFederatedIdentityAsync(HttpClient client, string userId, string provider) =>
+        client.DeleteAsync($"{AdminUrl}/users/{userId}/federated-identity/{Uri.EscapeDataString(provider)}");
+
+    /// <summary>
+    /// The account whose number the user proved a moment ago while signed in as another (keycloak-phone's
+    /// "merge" answer), or null when there is no such proof: never made, already taken, or too long ago.
+    /// Taken once: a second call finds nothing.
+    /// </summary>
+    public async Task<string?> TakeMergeProofAsync(HttpClient client, string userId)
+    {
+        var response = await client.PostAsync($"{_realmUrl}/phone-sign-in/merge-proof",
+            new FormUrlEncodedContent(new Dictionary<string, string> { ["user"] = userId }));
+        if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
+        response.EnsureSuccessStatusCode();
+        var proof = await response.Content.ReadFromJsonAsync<JsonObject>();
+        var owner = (string?)proof?["owner"];
+        return string.IsNullOrWhiteSpace(owner) ? null : owner;
+    }
+
     /// <summary>A realm role's representation (what a role mapping is made of), or null when the realm has no such role.</summary>
     public async Task<JsonObject?> GetRealmRoleAsync(HttpClient client, string name)
     {

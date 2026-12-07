@@ -46,6 +46,20 @@ export async function updateProfile(firstName: string, lastName: string, phoneNu
   await renewSession(true).catch(() => {})
 }
 
+/**
+ * The signed-in account folded into the account of the number it proved a moment ago (the sign-in answered
+ * 'merge'): its orders, points and Google or Apple go over, and it is switched off and signed out. False
+ * when Identity refused (the proof gone, or the number on a staff login): nothing was changed.
+ */
+export async function mergeIntoProvedNumber(): Promise<boolean> {
+  try {
+    await apiClient.post(`${BASE}/me/merge-into-proved`)
+    return true
+  } catch {
+    return false
+  }
+}
+
 export async function changePassword(newPassword: string): Promise<void> {
   await apiClient.post(`${BASE}/change-password`, { newPassword })
 }

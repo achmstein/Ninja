@@ -1,6 +1,7 @@
 package net.ninjapp.keycloak.phone;
 
 import java.util.List;
+import java.util.Map;
 
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.FormParam;
@@ -14,12 +15,16 @@ import jakarta.ws.rs.core.Response;
 
 import org.jboss.logging.Logger;
 import org.keycloak.Config;
+import org.keycloak.models.ClientModel;
+import org.keycloak.models.Constants;
 import org.keycloak.models.FederatedIdentityModel;
 import org.keycloak.models.KeycloakSession;
 import org.keycloak.models.KeycloakSessionFactory;
 import org.keycloak.models.RealmModel;
+import org.keycloak.models.RoleModel;
 import org.keycloak.models.UserManager;
 import org.keycloak.models.UserModel;
+import org.keycloak.models.AdminRoles;
 import org.keycloak.services.managers.AppAuthManager;
 import org.keycloak.services.managers.AuthenticationManager;
 import org.keycloak.services.resource.RealmResourceProvider;
@@ -87,9 +92,12 @@ public class PhoneStatusResource implements RealmResourceProvider {
      *     opens the number's account and the empty one is gone. Their tokens
      *     are the gone account's: the app signs the number in with the same
      *     code, left good for it;</li>
-     * <li>{@code taken}: the number has an account and theirs is not a new
-     *     empty one; nothing is changed (two used accounts are joined by
-     *     staff, with their orders, not here).</li>
+     * <li>{@code merge}: the number has an account and theirs is not a new
+     *     empty one: two used accounts, one person. Nothing is changed here;
+     *     the code is left good and a proof is kept for {@link #MERGE_LIFE}
+     *     seconds, which Identity reads ({@code merge-proof}) to fold their
+     *     account, with its orders and points, into the number's, and the app
+     *     then signs the number in with the same code.</li>
      * </ul>
      */
     @POST
@@ -155,8 +163,12 @@ public class PhoneStatusResource implements RealmResourceProvider {
         boolean emptyNewAccount = !ways.isEmpty() && !proved(user)
                 && made != null && System.currentTimeMillis() - made < JUST_MADE;
         if (!emptyNewAccount) {
-            codes.check(number, code, true);
-            return result("taken");
+            // Kept where only this realm's user managers can read it (not on the account, whose attributes the
+            // customer may write): the right code just now, for this account, to that number's account
+            session.singleUseObjects().remove(mergeKey(realm, user.getId()));
+            session.singleUseObjects().put(mergeKey(realm, user.getId()), MERGE_LIFE, Map.of(MERGE_OWNER, owner.getId()));
+            LOG.infof("A used account proved a number that has another account in realm %s: kept for the fold", realm.getName());
+            return result("merge");
         }
         // Their Google or Apple goes over to the number's account, and the empty account this sign-in made goes
         String email = user.getEmail();
@@ -176,6 +188,49 @@ public class PhoneStatusResource implements RealmResourceProvider {
         }
         LOG.infof("A new %s sign-in joined the account of its proved number in realm %s", ways.get(0).getIdentityProvider(), realm.getName());
         return result("joined");
+    }
+
+    /** How long a proved number's fold waits for Identity, seconds: as long as the code it was proved by. */
+    static final int MERGE_LIFE = Phone.CODE_LIFE;
+
+    private static final String MERGE_OWNER = "owner";
+
+    private static String mergeKey(RealmModel realm, String userId) {
+        return "ninja-phone:merge:" + realm.getId() + ":" + userId;
+    }
+
+    /**
+     * Identity, folding a customer's account into their proved number's:
+     * POST /realms/{business}/phone-sign-in/merge-proof with {@code user},
+     * by a token that may manage the realm's users, answers {"owner": id}
+     * once and forgets it; 404 when there is none (never proved, or too long
+     * ago). Only Identity's service account holds that role.
+     */
+    @POST
+    @Path("merge-proof")
+    @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response mergeProof(@FormParam("user") String userId) {
+        AuthenticationManager.AuthResult auth = new AppAuthManager.BearerTokenAuthenticator(session).authenticate();
+        if (auth == null || auth.getUser() == null) {
+            return Response.status(Response.Status.UNAUTHORIZED).build();
+        }
+        RealmModel realm = session.getContext().getRealm();
+        ClientModel management = realm.getClientByClientId(Constants.REALM_MANAGEMENT_CLIENT_ID);
+        RoleModel manageUsers = management == null ? null : management.getRole(AdminRoles.MANAGE_USERS);
+        if (manageUsers == null || !auth.getUser().hasRole(manageUsers)) {
+            return Response.status(Response.Status.FORBIDDEN).build();
+        }
+        if (userId == null || userId.isBlank()) {
+            return Response.status(Response.Status.BAD_REQUEST).build();
+        }
+        Map<String, String> proof = session.singleUseObjects().remove(mergeKey(realm, userId));
+        if (proof == null || proof.get(MERGE_OWNER) == null) {
+            return Response.status(Response.Status.NOT_FOUND).header("Cache-Control", "no-store").build();
+        }
+        return Response.ok("{\"owner\":\"" + proof.get(MERGE_OWNER) + "\"}")
+                .header("Cache-Control", "no-store")
+                .build();
     }
 
     @OPTIONS

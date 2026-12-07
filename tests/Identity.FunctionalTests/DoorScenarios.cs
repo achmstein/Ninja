@@ -357,6 +357,39 @@ public sealed class DoorScenarios
     }
 
     [TestMethod]
+    public async Task A_customer_who_proves_a_number_with_another_account_is_folded_into_it()
+    {
+        var kept = Suite.Keycloak.Given(AnEmail("counter"), "Omar", "Saleh", phone: "+201066667777");
+        var spare = Suite.Keycloak.Given(AnEmail("omar-google"), "Omar", "S");
+        Suite.Keycloak.Link(spare, "google", $"g-{spare}");
+        var cashier = Suite.Keycloak.Given(AnEmail("till"), "Hana", "Till", role: "Cashier");
+        var fold = Suite.Url("/me/merge-into-proved");
+
+        // No code proved it (or long ago): nothing moves
+        Assert.AreEqual(HttpStatusCode.BadRequest, (await Suite.Signed(spare).RefusedAsync(HttpMethod.Post, fold)).Status);
+        // A number already theirs is nothing to fold
+        Suite.Keycloak.ProveMerge(spare, spare);
+        Assert.AreEqual(HttpStatusCode.BadRequest, (await Suite.Signed(spare).RefusedAsync(HttpMethod.Post, fold)).Status);
+        // A number on a staff login is not a customer's to take
+        Suite.Keycloak.ProveMerge(spare, cashier);
+        Assert.AreEqual(HttpStatusCode.BadRequest, (await Suite.Signed(spare).RefusedAsync(HttpMethod.Post, fold)).Status);
+        Assert.IsTrue(Suite.Keycloak.User(spare)!["enabled"]!.GetValue<bool>(), "a refused fold switches nobody off");
+        Assert.IsTrue(Suite.Keycloak.User(cashier)!["enabled"]!.GetValue<bool>());
+
+        Suite.Keycloak.ProveMerge(spare, kept);
+        var (folded, detail) = await Suite.Signed(spare).RefusedAsync(HttpMethod.Post, fold);
+        Assert.AreEqual(HttpStatusCode.OK, folded, detail);
+        Assert.IsFalse(Suite.Keycloak.User(spare)!["enabled"]!.GetValue<bool>(), "the account they came in by is switched off");
+        Assert.IsTrue(Suite.Keycloak.User(kept)!["enabled"]!.GetValue<bool>());
+        CollectionAssert.AreEqual(new[] { "google" }, Suite.Keycloak.LinksOf(kept).ToArray(), "their Google opens the number's account now");
+        Assert.IsEmpty(Suite.Keycloak.LinksOf(spare));
+        Assert.AreEqual("+201066667777", Attribute(Suite.Keycloak.User(kept)!, "phoneNumber"));
+
+        // The proof is spent: asked again, nothing
+        Assert.AreEqual(HttpStatusCode.BadRequest, (await Suite.Signed(spare).RefusedAsync(HttpMethod.Post, fold)).Status);
+    }
+
+    [TestMethod]
     public async Task Everything_but_signing_up_needs_a_token()
     {
         var id = Suite.Keycloak.Given(AnEmail("stranger"), "A", "Stranger");
@@ -377,6 +410,7 @@ public sealed class DoorScenarios
             (HttpMethod.Put, Suite.Url($"/users/{id}/toggle-enabled")),
             (HttpMethod.Put, Suite.Url($"/users/{id}/branches")),
             (HttpMethod.Delete, Suite.Url("/delete-account")),
+            (HttpMethod.Post, Suite.Url("/me/merge-into-proved")),
         })
         {
             var (status, _) = await Suite.Anyone.RefusedAsync(method, path, body: new { });
