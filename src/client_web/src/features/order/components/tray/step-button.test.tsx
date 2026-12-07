@@ -5,29 +5,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { translate } from '@/lib/i18n'
 import { StepButton } from './step-button'
 
-// The open order's one button: it names what a press does, and only the last page's sends
+// The open order's one button: it sends the order for what it comes to
 
 afterEach(cleanup)
 
 describe('StepButton', () => {
-  it('names the page still to come, and a press goes to it without sending', async () => {
-    const press = vi.fn()
-    render(<StepButton action='address' total='310' onPress={press} />)
-    const button = screen.getByRole('button')
-    expect(button.textContent).toContain(translate('orderStepAddress'))
-    expect(button.textContent).not.toContain('310')
-    // Nothing says a press sends it: it does not
-    expect(screen.queryByText(translate('orderSendNote'))).toBeNull()
-    await userEvent.click(button)
-    expect(press).toHaveBeenCalledOnce()
-  })
-
-  it('asks to sign in where the order needs an account', () => {
-    render(<StepButton action='signIn' total='310' onPress={() => {}} />)
-    expect(screen.getByRole('button').textContent).toContain(translate('orderStepSignIn'))
-  })
-
-  it('on the last page sends the order for what it comes to, and says a press sends it', () => {
+  it('sends the order for what it comes to, and says a press sends it', () => {
     render(<StepButton action='send' total='310' onPress={() => {}} />)
     const button = screen.getByRole('button')
     expect(button.textContent).toContain(translate('orderStepSend'))

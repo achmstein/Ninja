@@ -27,13 +27,26 @@ export function useProfileGate() {
   const [initialPhone, setInitialPhone] = useState('')
   const resolver = useRef<((ok: boolean) => void) | null>(null)
 
-  const ensureProfileComplete = async (): Promise<boolean> => {
+  /**
+   * `knownPhone`: a number the customer has just given for this order (their delivery address's). An
+   * account that lacks only its phone takes that one, and they are not asked for the same number twice.
+   */
+  const ensureProfileComplete = async (knownPhone?: string | null): Promise<boolean> => {
     if (!auth.isAuthenticated) return false
     const profile = await getMyProfile().catch(() => null)
     const phone = profile?.phoneNumber?.trim() ?? ''
     // First and last name both, and a phone: an Apple account, which may come with no name or half
     // of one, is asked for what it lacks (the fields start from whatever is there)
     if (hasWholeName(profile) && isValidPhone(phone, country)) return true
+    if (hasWholeName(profile) && knownPhone && isValidPhone(knownPhone, country)) {
+      const [first, last] = namePartsOf(profile, auth.user?.profile?.name)
+      const saved = await updateProfile(first.trim(), last.trim(), normalizePhone(knownPhone, country)).then(
+        () => true,
+        () => false
+      )
+      // Not saved: asked for, as an account with no number is
+      if (saved) return true
+    }
 
     setInitialName(namePartsOf(profile, auth.user?.profile?.name))
     setInitialPhone(phone)

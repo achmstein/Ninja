@@ -140,7 +140,7 @@ export function usePlaceOrder({
     }
     // The tray says what stands in the way and holds the button; this is the last word
     if (delivery.active && !delivery.ready) return false
-    if (!isGuest && !(await ensureProfileComplete())) return false
+    if (!isGuest && !(await ensureProfileComplete(delivery.active ? delivery.address?.phone : null))) return false
     // At a table without an account: the device's own id, minted now, is how the order stays theirs
     const guestId = isGuest ? ensureGuestId() : null
 

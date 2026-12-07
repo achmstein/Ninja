@@ -8,7 +8,6 @@ import { HintBubble } from '../../../../components/ninja/gestures/hint-bubble'
 import { useHint, useTimeout } from '../../../../components/ninja/gestures/use-hint'
 import { Odometer } from '../../../../components/ninja/odometer'
 import { useCart } from '../../cart'
-import { useOrderPages } from '../../order-steps'
 import type { CheckoutExtras } from '../../use-checkout-extras'
 import { OrderSheet } from './order-sheet'
 import { DOCK_H, SPRING, trayOpensAfterDrag, traySummary, type TrayOrder } from './tray-model'
@@ -24,7 +23,7 @@ const TRAY_CUE_MS = 4500
  * The tray: the order not yet sent, the top row of the dock (the app's tabs are the row under it, one
  * dark slab). It shows the items' photos, how many there are and a total that rolls, with the way to
  * the order at its end. A tap on it, a pull up, or that button opens the order as a sheet of its own
- * (order-sheet.tsx): what is in it, where it goes, and the button that sends it. The first item to
+ * (order-sheet.tsx): one page with what is in it, where it goes, what it comes to and the button that sends it. The first item to
  * land says where the order is, once.
  */
 export function Tray({
@@ -37,7 +36,6 @@ export function Tray({
   extras,
   cloudKitchen,
   bare = false,
-  resumed = false,
 }: {
   /** Where a flying photo lands */
   targetRef: RefObject<HTMLDivElement | null>
@@ -53,8 +51,6 @@ export function Tray({
   cloudKitchen: boolean
   /** Nothing in it and nothing on its way, and no bill or table in the dock: the row folds away, leaving the tabs */
   bare?: boolean
-  /** Opened again on the way back from signing in: it goes on from the page after the order */
-  resumed?: boolean
 }) {
   const t = useT()
   const price = usePrice()
@@ -81,16 +77,6 @@ export function Tray({
   }, [expanded, hintPending, hintDone])
   useTimeout(hint.showing, TRAY_CUE_MS, hint.done)
 
-  // The open order's pages: the order, signing in where it must, the door for a delivery; the last one sends it
-  const stepped = canOrder && order.block !== 'table'
-  const pages = useOrderPages(
-    expanded,
-    {
-      signIn: stepped && (order.block === 'account' || (order.delivery.active && order.delivery.problem === 'signIn')),
-      address: stepped && order.delivery.active,
-    },
-    resumed
-  )
   const open = () => !empty && onExpandedChange(true)
 
   return (
@@ -158,10 +144,18 @@ export function Tray({
               <span className='text-caption line-clamp-2 leading-snug opacity-70'>{t('ninjaEmptyTray')}</span>
             ) : (
               <>
-                <span className='text-caption block truncate opacity-70'>
-                  {t('itemCount', { count: summary.count })}
-                  <OrderOnItsWay />
-                </span>
+                {/* A delivery still short of the branch's minimum says so here, while items are being added,
+                    not at the end when the order is about to go */}
+                {order.delivery.problem === 'minimum' ? (
+                  <span className='text-caption block truncate font-semibold text-amber-300'>
+                    {t('deliveryAddMore', { amount: price(order.delivery.short) })}
+                  </span>
+                ) : (
+                  <span className='text-caption block truncate opacity-70'>
+                    {t('itemCount', { count: summary.count })}
+                    <OrderOnItsWay />
+                  </span>
+                )}
                 <Odometer value={price(total)} className='text-name @max-[21rem]:text-note font-bold' />
                 {/* What the code and the points take off, under the total they took it from */}
                 <AnimatePresence initial={false}>
@@ -205,7 +199,6 @@ export function Tray({
         extras={extras}
         cloudKitchen={cloudKitchen}
         canOrder={canOrder}
-        pages={pages}
         total={total}
       />
     </div>

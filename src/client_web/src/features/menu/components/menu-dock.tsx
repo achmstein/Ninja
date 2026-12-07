@@ -45,14 +45,8 @@ export const MenuDock = memo(function MenuDock({
   const expanded = useStore(store, (s) => s.expanded)
   // Back from signing in with the order open: it goes on from where it was left, not from its first page
   // (asked once, as the menu comes up)
-  const [resumed, setResumed] = useState(takeOrderResume)
-  const setExpanded = useCallback(
-    (open: boolean) => {
-      if (!open) setResumed(false)
-      store.setState({ expanded: open })
-    },
-    [store]
-  )
+  const [resumed] = useState(takeOrderResume)
+  const setExpanded = useCallback((open: boolean) => store.setState({ expanded: open }), [store])
   useTuckOnScroll(scroller, scroller != null && !expanded)
 
   // The note, the code and the points, set in the tray's order and sent with it
@@ -90,7 +84,6 @@ export const MenuDock = memo(function MenuDock({
           order={{ ...order, submit: () => order.submit(extras.payload()) }}
           extras={extras}
           bare={bare}
-          resumed={resumed}
           cloudKitchen={cloudKitchen}
         />
         {/* The bill running now, in the tray's row while the tray is empty */}

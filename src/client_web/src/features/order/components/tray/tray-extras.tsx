@@ -29,6 +29,15 @@ export function TrayExtras({ extras }: { extras: CheckoutExtras }) {
   const { promo, points } = extras
   const promoOn = extras.promoDiscount > 0
   const pointsOn = extras.pointsDiscount > 0
+  // One tap uses the points, as many as the order takes: that is what nearly everyone wants. The field
+  // that opens with it is for using fewer, or none
+  const tapPoints = () => {
+    if (open !== 'points' && !(points.active && points.count > 0)) {
+      points.setCount(points.max)
+      points.setActive(true)
+      setOpen('points')
+    } else toggle('points')
+  }
 
   return (
     <div className='flex flex-col gap-2'>
@@ -45,8 +54,8 @@ export function TrayExtras({ extras }: { extras: CheckoutExtras }) {
           )}
         </Pill>
         {points.offered && (
-          <Pill icon={Award} on={open === 'points'} set={pointsOn} onClick={() => toggle('points')}>
-            {pointsOn ? `${points.count} ${t('pts')}` : t('useLoyaltyPoints')}
+          <Pill icon={Award} on={open === 'points'} set={pointsOn} onClick={tapPoints}>
+            {pointsOn ? `${points.count} ${t('pts')}` : `${t('useLoyaltyPoints')} · ${points.max}`}
           </Pill>
         )}
       </div>
@@ -197,7 +206,7 @@ function PromoField({ extras, onDone }: { extras: CheckoutExtras; onDone: () => 
 /**
  * Points off the order, in steps: less and more either side of how many,
  * the count and what it takes off rolling as it moves, and a way to use as
- * many as the order takes. None is the same as not using them.
+ * many as the order takes, or none once all are in. None is the same as not using them.
  */
 function PointsField({ extras }: { extras: CheckoutExtras }) {
   const t = useT()
@@ -236,13 +245,16 @@ function PointsField({ extras }: { extras: CheckoutExtras }) {
       >
         <Plus className='size-4' />
       </button>
+      {/* All of them in use: the way to use none; fewer than all: the way back to all */}
       <button
         type='button'
-        disabled={all}
-        onClick={() => set(points.max)}
-        className='bg-background text-foreground text-caption h-9 shrink-0 rounded-full px-3.5 font-bold disabled:opacity-40'
+        onClick={() => set(all ? 0 : points.max)}
+        className={cn(
+          'text-caption h-9 shrink-0 rounded-full px-3.5 font-bold',
+          all ? 'bg-background/15' : 'bg-background text-foreground'
+        )}
       >
-        {t('ninjaUseAllPoints')}
+        {t(all ? 'ninjaRemove' : 'ninjaUseAllPoints')}
       </button>
     </div>
   )
