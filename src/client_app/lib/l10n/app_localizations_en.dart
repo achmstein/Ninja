@@ -2195,6 +2195,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneSignInFailed => 'Couldn\'t sign you in. Try again.';
 
   @override
+  String get phoneProveTitle => 'Confirm your mobile number';
+
+  @override
+  String get phoneProveHint => 'We\'ll send a code to it on WhatsApp, once.';
+
+  @override
+  String get phoneSignInTaken =>
+      'This number already has an account. Sign out and sign in with the number.';
+
+  @override
   String get signInWithGoogle => 'Continue with Google';
 
   @override

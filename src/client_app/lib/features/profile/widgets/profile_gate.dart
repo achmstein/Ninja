@@ -7,15 +7,29 @@ import '../../settings/providers/settings_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/widgets/app_text.dart';
 import '../../../core/brand/brand_provider.dart';
+import '../../auth/application/phone_sign_in_status.dart';
+import '../../auth/widgets/phone_sign_in.dart';
 
 /// Ensures the user has a complete profile (name + phone) before proceeding.
 ///
 /// Returns `true` if the profile is already complete or was just completed.
 /// Returns `false` if the user dismissed the prompt.
 ///
-/// This is a pure local state check — no network call. The profile is loaded
-/// once at app startup and cached in [AuthState].
+/// The name and number are a local state check — no network call. The profile is loaded
+/// once at app startup and cached in [AuthState]. Then the number is proved by a code where the
+/// business can send one and no code has shown it yet: the phone number is the customer.
 Future<bool> ensureProfileComplete(BuildContext context, WidgetRef ref) async {
+  if (!await _ensureNameAndPhone(context, ref)) return false;
+  if (!context.mounted) return false;
+  final authState = ref.read(authServiceProvider);
+  if (!authState.needsPhoneProof) return true;
+  // Codes off for this business: nothing to prove it with, so the order is not held up
+  if (!await ref.read(phoneSignInAvailableProvider.future)) return true;
+  if (!context.mounted) return false;
+  return showPhoneProve(context, phone: authState.phoneNumber);
+}
+
+Future<bool> _ensureNameAndPhone(BuildContext context, WidgetRef ref) async {
   final authState = ref.read(authServiceProvider);
   // A phone on file must be a number here too: one an older version kept without its trunk zero, or
   // from before the business's country was set, is asked for again, with what is there to correct

@@ -2184,6 +2184,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get phoneSignInFailed => 'مقدرناش نسجّل دخولك. جرب تاني.';
 
   @override
+  String get phoneProveTitle => 'أكّد رقم موبايلك';
+
+  @override
+  String get phoneProveHint => 'هنبعتلك كود عليه على واتساب، مرة واحدة بس.';
+
+  @override
+  String get phoneSignInTaken =>
+      'الرقم ده عليه حساب تاني. اخرج وادخل بالرقم نفسه.';
+
+  @override
   String get signInWithGoogle => 'الدخول بجوجل';
 
   @override

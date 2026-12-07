@@ -690,6 +690,9 @@
   "phoneSignInCodeWrong": "الكود مش صح. جرب تاني.",
   "phoneSignInCodeGone": "الكود ده خلص. اطلب كود تاني.",
   "phoneSignInFailed": "مقدرناش نسجّل دخولك. جرب تاني.",
+  "phoneProveTitle": "أكّد رقم موبايلك",
+  "phoneProveHint": "هنبعتلك كود عليه على واتساب، مرة واحدة بس.",
+  "phoneSignInTaken": "الرقم ده عليه حساب تاني. اخرج وادخل بالرقم نفسه.",
   "signInWithGoogle": "الدخول بجوجل",
   "signInWithApple": "الدخول بأبل"
 }

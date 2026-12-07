@@ -71,6 +71,20 @@ class IdentityClient {
         options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
       );
 
+  /// A signed-in customer proving [fields]' phone is theirs: `phone` alone has a code sent, with `code`
+  /// the right one proves it (src/keycloak-phone, prove). The answer's `result` says what came of it
+  Future<Response<dynamic>> provePhone(Map<String, String> fields, {required String? accessToken}) => _dio.post<dynamic>(
+        '${AppConfig.identityUrl}/phone-sign-in/prove',
+        data: fields,
+        options: Options(contentType: Headers.formUrlEncodedContentType, headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+
+  /// The signed-in account folded into the account of the number it proved a moment ago (prove said merge)
+  Future<void> mergeIntoProved({required String? accessToken}) => _dio.post<dynamic>(
+        '${AppConfig.bffBaseUrl}/api/identity/me/merge-into-proved',
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+
   Future<void> updateProfile(Map<String, Object?> fields, {required String? accessToken}) => _dio.post<dynamic>(
         '${AppConfig.bffBaseUrl}/api/identity/update-profile',
         data: fields,

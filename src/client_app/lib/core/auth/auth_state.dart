@@ -24,7 +24,50 @@ enum PhoneAnswer {
 
   /// The code is right and the number is new: its owner's name is needed, with the same code
   nameNeeded,
+
+  /// Proving a number while signed in: it has another account, and the two could not be joined
+  taken,
   failed,
+}
+
+/// What the business's sign-in answered to a signed-in customer proving their number
+/// (POST {realm}/phone-sign-in/prove, src/keycloak-phone)
+enum ProveResult {
+  /// On their own account now, proved
+  proved,
+
+  /// The number had an account and theirs was the empty one this sign-in just made: their Google or Apple
+  /// opens the number's account now; the number is signed in with the same code
+  joined,
+
+  /// The number has an account and theirs is used too: Identity folds theirs into the number's, then the
+  /// number is signed in with the same code
+  merge,
+  taken,
+  codeSent,
+  tooSoon,
+  tooMany,
+  unavailable,
+  invalid,
+  codeWrong,
+  codeGone,
+  failed;
+
+  /// The sign-in's own word for it
+  static ProveResult of(Object? result) => switch (result) {
+        'proved' => proved,
+        'joined' => joined,
+        'merge' => merge,
+        'taken' => taken,
+        'sent' => codeSent,
+        'too_soon' => tooSoon,
+        'too_many' => tooMany,
+        'unavailable' => unavailable,
+        'invalid' => invalid,
+        'wrong' => codeWrong,
+        'gone' => codeGone,
+        _ => failed,
+      };
 }
 
 /// Authentication state
@@ -45,6 +88,9 @@ class AuthState {
   final String? lastName;
   final String? phoneNumber;
 
+  /// A code sent to [phoneNumber] showed it is theirs; null until the profile says (or a server too old to)
+  final bool? phoneProved;
+
   const AuthState({
     this.isInitializing = true,
     this.isAuthenticated = false,
@@ -58,6 +104,7 @@ class AuthState {
     this.firstName,
     this.lastName,
     this.phoneNumber,
+    this.phoneProved,
   });
 
   /// First and last name to fill a form with: as read from the profile, or
@@ -85,6 +132,10 @@ class AuthState {
   /// Whether the profile is complete (has name + phone)
   bool get isProfileComplete => hasName && hasPhone;
 
+  /// The number is on file but no code has shown it is theirs (in by Google or Apple, or changed since):
+  /// the phone number is the customer, so it is proved once before an order. Unknown is not asked
+  bool get needsPhoneProof => hasPhone && phoneProved == false;
+
   AuthState copyWith({
     bool? isInitializing,
     bool? isAuthenticated,
@@ -98,6 +149,7 @@ class AuthState {
     String? firstName,
     String? lastName,
     String? phoneNumber,
+    bool? phoneProved,
   }) {
     return AuthState(
       isInitializing: isInitializing ?? this.isInitializing,
@@ -112,6 +164,7 @@ class AuthState {
       firstName: firstName ?? this.firstName,
       lastName: lastName ?? this.lastName,
       phoneNumber: phoneNumber ?? this.phoneNumber,
+      phoneProved: phoneProved ?? this.phoneProved,
     );
   }
 }

@@ -3903,6 +3903,24 @@ abstract class AppLocalizations {
   /// **'Couldn\'t sign you in. Try again.'**
   String get phoneSignInFailed;
 
+  /// No description provided for @phoneProveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your mobile number'**
+  String get phoneProveTitle;
+
+  /// No description provided for @phoneProveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll send a code to it on WhatsApp, once.'**
+  String get phoneProveHint;
+
+  /// No description provided for @phoneSignInTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This number already has an account. Sign out and sign in with the number.'**
+  String get phoneSignInTaken;
+
   /// The sign-in page's Google button
   ///
   /// In en, this message translates to:

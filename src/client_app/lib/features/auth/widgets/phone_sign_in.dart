@@ -16,10 +16,20 @@ import '../../../l10n/app_localizations.dart';
 Future<bool> showPhoneSignIn(BuildContext context) async =>
     await showNinjaSheet<bool>(context: context, builder: (context) => const _PhoneSignIn()) ?? false;
 
+/// The same steps for a customer already signed in (by Google or Apple) whose number no code has shown is
+/// theirs: [phone] filled in, to send or change, then its code. Resolves true once the number is theirs;
+/// a number with an account of its own opens that account (src/keycloak-phone, prove).
+Future<bool> showPhoneProve(BuildContext context, {String? phone}) async =>
+    await showNinjaSheet<bool>(context: context, builder: (context) => _PhoneSignIn(proving: true, phone: phone)) ?? false;
+
 enum _Step { phone, code, name }
 
 class _PhoneSignIn extends ConsumerStatefulWidget {
-  const _PhoneSignIn();
+  const _PhoneSignIn({this.proving = false, this.phone});
+
+  /// Signed in already: the number is proved on the account rather than signed in to
+  final bool proving;
+  final String? phone;
 
   @override
   ConsumerState<_PhoneSignIn> createState() => _PhoneSignInState();
@@ -28,7 +38,7 @@ class _PhoneSignIn extends ConsumerStatefulWidget {
 class _PhoneSignInState extends ConsumerState<_PhoneSignIn> {
   static const _digits = 6;
 
-  final _phone = TextEditingController();
+  late final _phone = TextEditingController(text: widget.phone ?? '');
   final _code = TextEditingController();
   final _first = TextEditingController();
   final _last = TextEditingController();
@@ -55,6 +65,7 @@ class _PhoneSignInState extends ConsumerState<_PhoneSignIn> {
         PhoneAnswer.tooMany => l10n.phoneSignInTooMany,
         PhoneAnswer.codeWrong => l10n.phoneSignInCodeWrong,
         PhoneAnswer.codeGone => l10n.phoneSignInCodeGone,
+        PhoneAnswer.taken => l10n.phoneSignInTaken,
         PhoneAnswer.failed => l10n.phoneSignInFailed,
       };
 
@@ -76,7 +87,7 @@ class _PhoneSignInState extends ConsumerState<_PhoneSignIn> {
       if (answer == PhoneAnswer.codeSent) _step = _Step.code;
       if (answer == PhoneAnswer.nameNeeded) _step = _Step.name;
       // A code that is no longer good is typed again once another is sent
-      if (answer == PhoneAnswer.codeWrong || answer == PhoneAnswer.codeGone) _code.clear();
+      if (answer == PhoneAnswer.codeWrong || answer == PhoneAnswer.codeGone || answer == PhoneAnswer.taken) _code.clear();
     });
   }
 
@@ -85,12 +96,14 @@ class _PhoneSignInState extends ConsumerState<_PhoneSignIn> {
       setState(() => _error = AppLocalizations.of(context)!.phoneSignInInvalid);
       return;
     }
-    _ask((auth) => auth.requestPhoneCode(_number));
+    _ask(_send);
   }
+
+  Future<PhoneAnswer> _send(AuthService auth) => widget.proving ? auth.provePhone(_number) : auth.requestPhoneCode(_number);
 
   void _checkCode() {
     if (_code.text.length < _digits || _busy) return;
-    _ask((auth) => auth.signInWithPhone(_number, _code.text));
+    _ask((auth) => widget.proving ? auth.provePhone(_number, code: _code.text) : auth.signInWithPhone(_number, _code.text));
   }
 
   void _finish() {
@@ -110,7 +123,7 @@ class _PhoneSignInState extends ConsumerState<_PhoneSignIn> {
     final link = context.localeText(theme.typography.note.copyWith(color: colors.foreground, fontWeight: FontWeight.w700));
 
     final (String title, String hint) = switch (_step) {
-      _Step.phone => (l10n.phoneSignInTitle, l10n.phoneSignInHint),
+      _Step.phone => widget.proving ? (l10n.phoneProveTitle, l10n.phoneProveHint) : (l10n.phoneSignInTitle, l10n.phoneSignInHint),
       _Step.code => (l10n.phoneSignInCodeTitle, '${l10n.phoneSignInCodeHint} \u2066$_number\u2069'),
       _Step.name => (l10n.phoneSignInNameTitle, l10n.phoneSignInNameHint),
     };
@@ -132,7 +145,7 @@ class _PhoneSignInState extends ConsumerState<_PhoneSignIn> {
               NinjaField(
                 controller: _phone,
                 hint: ref.watch(brandProvider).locale.phonePlaceholder,
-                autofocus: true,
+                autofocus: widget.phone == null,
                 keyboardType: TextInputType.phone,
                 autofillHints: const [AutofillHints.telephoneNumber],
                 textInputAction: TextInputAction.done,
@@ -159,7 +172,7 @@ class _PhoneSignInState extends ConsumerState<_PhoneSignIn> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   GestureDetector(
-                    onTap: _busy ? null : () => _ask((auth) => auth.requestPhoneCode(_number)),
+                    onTap: _busy ? null : () => _ask(_send),
                     child: Text(l10n.phoneSignInResend, style: link),
                   ),
                   GestureDetector(
