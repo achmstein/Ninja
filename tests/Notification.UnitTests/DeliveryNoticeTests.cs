@@ -111,6 +111,16 @@ public sealed class DeliveryNoticeTests
     }
 
     [TestMethod]
+    public async Task A_delivery_made_ready_moves_its_customers_page_and_rings_only_the_rider()
+    {
+        await ReadyHandler().Handle(new OrderReadyChangedIntegrationEvent(42, 1, true, "rider-1", CustomerIdentityGuid: "customer-1"));
+
+        Assert.HasCount(1, _sent["user:customer-1"], "their page says it is ready and waiting for the rider");
+        Assert.AreEqual(0, PushesTo("phone-c1"), "nothing to come for: the rider brings it");
+        Assert.AreEqual(1, PushesTo("phone-r1"));
+    }
+
+    [TestMethod]
     public async Task A_guest_collecting_is_told_on_their_page()
     {
         await ReadyHandler().Handle(new OrderReadyChangedIntegrationEvent(42, 1, true, CollectorGuestId: "device-9"));

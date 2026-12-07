@@ -11,7 +11,7 @@ namespace Ninja.Notification.API.IntegrationEvents.EventHandling;
 /// <summary>
 /// Nudges the kitchen screens (and any till that cares) when an order is
 /// marked ready or brought back: a kitchen display is a screen that is
-/// already on, and the customer is deliberately not told. A delivery's rider,
+/// already on. The customer's page follows it too. A delivery's rider,
 /// still waiting at the branch, is told too: their list moves either way,
 /// and their phone rings when it becomes ready to collect.
 /// </summary>
@@ -78,15 +78,19 @@ public class OrderReadyChangedIntegrationEventHandler(
     }
 
     /// <summary>
-    /// An order collected from the counter: its customer's app moves the order on (ready, or being made
-    /// again), and once it is ready their phone says to come for it, unless they turned order updates off.
+    /// The customer's app moves the order on (ready, or being made again) wherever it is going: a delivery
+    /// waits for its rider, a table's is on its way over. One collected from the counter also rings their
+    /// phone once it is ready, to come for it, unless they turned order updates off.
     /// </summary>
     private async Task TellCollectorAsync(OrderReadyChangedIntegrationEvent @event)
     {
-        var group = !string.IsNullOrEmpty(@event.CollectorIdentityGuid)
-            ? $"user:{@event.CollectorIdentityGuid}"
-            : !string.IsNullOrEmpty(@event.CollectorGuestId)
-                ? $"guest:{@event.CollectorGuestId}"
+        // Whose order it is; an event from before the customer was named apart names only a collector
+        var user = !string.IsNullOrEmpty(@event.CustomerIdentityGuid) ? @event.CustomerIdentityGuid : @event.CollectorIdentityGuid;
+        var guest = !string.IsNullOrEmpty(@event.CustomerGuestId) ? @event.CustomerGuestId : @event.CollectorGuestId;
+        var group = !string.IsNullOrEmpty(user)
+            ? $"user:{user}"
+            : !string.IsNullOrEmpty(guest)
+                ? $"guest:{guest}"
                 : null;
         if (group is null)
         {

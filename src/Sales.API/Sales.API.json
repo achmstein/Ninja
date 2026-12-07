@@ -4214,6 +4214,9 @@
           "status": {
             "type": "string"
           },
+          "collectsAtDoor": {
+            "type": "boolean"
+          },
           "branchId": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [

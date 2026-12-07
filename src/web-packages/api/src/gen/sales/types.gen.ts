@@ -37,6 +37,7 @@ export type BillView = {
     id?: number | string;
     type?: string;
     status?: string;
+    collectsAtDoor?: boolean;
     branchId?: number | string;
     placeId?: null | number | string;
     placeKind?: null | string;

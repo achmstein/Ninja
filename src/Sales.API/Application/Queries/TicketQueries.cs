@@ -440,6 +440,7 @@ public class TicketQueries(SalesContext context) : ITicketQueries
                 Id = ticket.Id,
                 Type = ticket.Type.ToString(),
                 Status = ticket.Status.ToString(),
+                CollectsAtDoor = ticket.CollectsAtDoor,
                 BranchId = ticket.BranchId,
                 PlaceId = ticket.PlaceId,
                 PlaceKind = ticket.PlaceKind,

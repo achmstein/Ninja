@@ -133,6 +133,11 @@ public record BillView
     public string Type { get; init; } = string.Empty;
     /// <summary>"Open", "Settled" or "Voided".</summary>
     public string Status { get; init; } = string.Empty;
+    /// <summary>
+    /// A delivery paid to the rider at the door: never paid from the phone, and still open here after it is
+    /// handed over, until the rider's cash reaches the till.
+    /// </summary>
+    public bool CollectsAtDoor { get; init; }
     public int BranchId { get; init; }
     public int? PlaceId { get; init; }
     public string? PlaceKind { get; init; }
