@@ -85,7 +85,7 @@ export function OrderSheet({
 
 /** The order needs an account before it can go: this business's orders do, or its deliveries */
 function needsSignIn(order: TrayOrder) {
-  return order.block === 'account' || (order.delivery.active && order.delivery.problem === 'signIn')
+  return order.block === 'account' || (order.delivery.active && order.isGuest)
 }
 
 /**
@@ -182,7 +182,7 @@ function PageBody({
           // collected from or the door it goes to (the last one used there already), a tap from changing
           <div className='bg-background/6 flex flex-col gap-0.5 rounded-[1.75rem] p-1.5 [&_[data-where-row]]:bg-transparent'>
             <DeliveryChoice delivery={delivery} cloudKitchen={cloudKitchen} />
-            {delivery.active && delivery.problem !== 'signIn' && <DeliveryWhere delivery={delivery} />}
+            {delivery.active && <DeliveryWhere delivery={delivery} />}
           </div>
         ) : order.block === 'table' ? (
           <p className='opacity-80'>{t(order.isGuest ? 'scanTableToOrder' : 'tablesOnlyHere')}</p>

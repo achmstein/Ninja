@@ -29,6 +29,9 @@ describe('deliveryProblem', () => {
   it('asks a guest to sign in before anything else where the branch delivers to accounts only', () => {
     expect(deliveryProblem({ ...ok, needsSignIn: true })).toBe('signIn')
     expect(deliveryProblem({ ...ok, needsSignIn: true, hasAddress: false, quoted: false })).toBe('signIn')
+    // A guest is told what the branch says of their door before being asked to sign in
+    expect(deliveryProblem({ ...ok, needsSignIn: true, inRange: false })).toBe('range')
+    expect(deliveryProblem({ ...ok, needsSignIn: true, short: 20 })).toBe('minimum')
     expect(deliveryProblem({ ...ok, active: false, needsSignIn: true })).toBeNull()
   })
 
@@ -55,6 +58,13 @@ describe('the delivery choice on a shared device', () => {
     useDeliveryStore.getState().claim('guest')
     expect(useDeliveryStore.getState().address).toBeNull()
     expect(useDeliveryStore.getState().wanted).toBe(true)
+  })
+
+  it('a guest who signs in keeps the door they pinned', () => {
+    useDeliveryStore.getState().claim('guest')
+    useDeliveryStore.getState().setAddress({ ...home, id: undefined })
+    useDeliveryStore.getState().claim('user-a')
+    expect(useDeliveryStore.getState().address?.address).toBe(home.address)
   })
 })
 

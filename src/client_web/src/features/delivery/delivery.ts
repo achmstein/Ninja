@@ -59,15 +59,18 @@ export type DeliveryState = {
 }
 
 /**
- * What stands in the way, in the order the customer meets it: a guest where
- * the branch delivers to accounts only, no address, the branch still
+ * What stands in the way, in the order the customer meets it: no address, the branch still
  * answering (or not answering at all), too far, an area the branch has
  * stopped delivering to for a while, too little. Pure, so it is tested apart
  * from the queries.
  */
 export function deliveryProblem(s: {
   active: boolean
-  /** A guest at a branch that delivers to signed-in customers only: nothing else matters until they sign in */
+  /**
+   * A guest: a delivery needs an account. They still say where it goes and are told what the branch
+   * answers (too far, the fee, the minimum) before being asked to sign in: with nothing else in the
+   * way, signing in is what is left
+   */
   needsSignIn?: boolean
   hasAddress: boolean
   quoted: boolean
@@ -78,13 +81,13 @@ export function deliveryProblem(s: {
   short: number
 }): DeliveryProblem {
   if (!s.active) return null
-  if (s.needsSignIn) return 'signIn'
-  if (!s.hasAddress) return 'address'
+  if (!s.hasAddress) return s.needsSignIn ? 'signIn' : 'address'
   if (s.quoteFailed) return 'quoteFailed'
   if (!s.quoted) return 'checking'
   if (!s.inRange) return 'range'
   if (s.zoneOff) return 'areaOff'
-  return s.short > 0 ? 'minimum' : null
+  if (s.short > 0) return 'minimum'
+  return s.needsSignIn ? 'signIn' : null
 }
 
 /**
@@ -143,9 +146,10 @@ export function useDelivery(destination: OrderDestination, subtotal: number): De
     !destination &&
     branches.some((b) => b.isActive !== false && b.isDeliveryEnabled === true && b.isOrderingEnabled !== false)
   const active = offered && store.wanted
-  // Delivery for signed-in customers only here: a guest is asked to sign in, and nothing is quoted
+  // A delivery needs an account, but not to say where it goes: a guest pins their door and is quoted
+  // for it (the fee, the minimum, whether the branch reaches it), and signs in to send it
   const needsSignIn = active && !auth.isAuthenticated
-  const address = needsSignIn ? null : ownersAddress
+  const address = ownersAddress
 
   const quoteQuery = useQuery({
     ...getDeliveryQuoteOptions({

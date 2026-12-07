@@ -36,11 +36,14 @@ export function useLiquidEdges(
   const left = useMotionValue(0)
   const right = useMotionValue(0)
   const placed = useRef(false)
+  // Where the pill was last sent: what a later measure is compared with
+  const target = useRef({ l: 0, r: 0 })
 
   useLayoutEffect(() => {
     const el = items.current?.[active]
     if (!el) return
     const to = { l: el.offsetLeft, r: el.offsetLeft + el.offsetWidth }
+    target.current = to
     const before = memory ? remembered.get(memory) : undefined
     if (memory) remembered.set(memory, to)
     if (!placed.current && before && !reduced && (before.l !== to.l || before.r !== to.r)) {
@@ -72,18 +75,18 @@ export function useLiquidEdges(
   useLayoutEffect(() => {
     const el = row.current
     if (!el || typeof ResizeObserver === 'undefined') return
-    // A new observer reports every size at once when it starts; that is not a change, and
-    // jumping on it would cut the slide to a new tab short, so the first report is let go
-    let started = false
+    // A new observer reports every size at once when it starts. That alone is not a change, and jumping
+    // on it would cut the slide to a new tab short: so the pill only jumps when the active one is no
+    // longer where the pill was sent. (Letting the first report go unread left the pill on a stale
+    // measure when the fonts landed before it: in a right-to-left row every tab had moved by then.)
     const observer = new ResizeObserver(() => {
-      if (!started) {
-        started = true
-        return
-      }
       const item = items.current?.[current.current]
       if (!item) return
-      left.jump(item.offsetLeft)
-      right.jump(item.offsetLeft + item.offsetWidth)
+      const now = { l: item.offsetLeft, r: item.offsetLeft + item.offsetWidth }
+      if (now.l === target.current.l && now.r === target.current.r) return
+      target.current = now
+      left.jump(now.l)
+      right.jump(now.r)
     })
     observer.observe(el)
     for (const item of items.current ?? []) if (item) observer.observe(item)

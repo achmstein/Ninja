@@ -27,7 +27,7 @@ type DeliveryState = {
   owner: string | null
   setWanted: (wanted: boolean) => void
   setAddress: (address: DeliveryAddress | null) => void
-  /** The device is now `owner`'s: someone else's address (and choice) goes */
+  /** The device is now `owner`'s: someone else's address (and choice) goes; a guest's goes with them into their account */
   claim: (owner: string) => void
 }
 
@@ -45,7 +45,15 @@ export const useDeliveryStore = create<DeliveryState>()(
       owner: null,
       setWanted: (wanted) => set({ wanted }),
       setAddress: (address) => set({ address }),
-      claim: (owner) => set((s) => (s.owner === owner ? {} : { owner, address: null, wanted: true })),
+      claim: (owner) =>
+        set((s) =>
+          s.owner === owner
+            ? {}
+            : // A guest who signs in is the same person: the door they just pinned stays theirs
+              s.owner === GUEST_OWNER && owner !== GUEST_OWNER
+              ? { owner }
+              : { owner, address: null, wanted: true }
+        ),
     }),
     { name: 'ninja-delivery' }
   )

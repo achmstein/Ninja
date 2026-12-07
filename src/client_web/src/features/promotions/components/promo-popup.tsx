@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Gift, X } from 'lucide-react'
+import { BadgePercent, X } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
@@ -253,7 +253,7 @@ function Deck({
 }
 
 /**
- * The way back to the promotions in the top bar: a gift in the business's
+ * The way back to the promotions in the top bar: a percent badge in the business's
  * colour with how many are running, wobbling while any of them has not been
  * shown on this device
  */
@@ -272,7 +272,7 @@ export function PromoChip({ count, fresh, onOpen }: { count: number; fresh: bool
         animate={fresh && !reduced ? { rotate: [0, -12, 10, -6, 0] } : { rotate: 0 }}
         transition={fresh && !reduced ? { duration: 0.8, repeat: Infinity, repeatDelay: 1.6 } : { duration: 0.2 }}
       >
-        <Gift className='size-5' />
+        <BadgePercent className='size-5.5' strokeWidth={2.2} />
       </motion.span>
       {count > 1 && (
         <span className='bg-foreground text-background ring-background absolute -end-0.5 -top-0.5 grid size-5 place-items-center rounded-full text-[11px] font-bold tabular-nums ring-2'>

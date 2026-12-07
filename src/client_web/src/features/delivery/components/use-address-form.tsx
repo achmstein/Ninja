@@ -134,6 +134,12 @@ export function useAddressForm({
       // In the one international form, however it was typed
       phone: normalizePhone(phone, country),
     }
+    // A guest has no account to save it to: it is kept on this device, and goes with their order once
+    // they sign in to send it
+    if (!auth.isAuthenticated) {
+      onDone(address)
+      return
+    }
     try {
       const body = addressBody(address)
       const savedAddress =
