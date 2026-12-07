@@ -66,6 +66,12 @@ final class ControlSender implements CodeSender {
         return tests.available() || whatsAppOn();
     }
 
+    /** Put to customers only while WhatsApp can send to any number: test numbers are not a way to reach them */
+    @Override
+    public boolean offered() {
+        return whatsAppOn();
+    }
+
     private boolean whatsAppOn() {
         long now = System.currentTimeMillis();
         if (now - readyAt < STATUS_KEPT_MS) {

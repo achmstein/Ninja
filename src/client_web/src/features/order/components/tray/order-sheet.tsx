@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useLanguage, useLocalized, usePrice, useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
-import { SignInOptions } from '@/features/auth/public'
+import { keepOrderOpen, SignInOptions } from '@/features/auth/public'
 import { DeliveryAddressPage, DeliveryChoice, PickupFrom, showDeliveryNote } from '@/features/delivery/public'
 import { PayChoice } from '@/features/pay/public'
 import { ScanTableButton, StillHereCard, PlaceIcon } from '@/features/places/public'
@@ -198,7 +198,7 @@ function PageBody({
         <p className='text-muted-foreground'>
           {t(order.block === 'account' ? 'signInToOrder' : 'deliveryNeedsAccount')}
         </p>
-        <SignInOptions onCard />
+        <SignInOptions onCard onLeave={keepOrderOpen} />
       </div>
     )
 

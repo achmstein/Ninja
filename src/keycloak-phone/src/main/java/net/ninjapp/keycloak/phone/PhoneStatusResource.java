@@ -14,7 +14,7 @@ import org.keycloak.services.resource.RealmResourceProvider;
 import org.keycloak.services.resource.RealmResourceProviderFactory;
 
 /**
- * Whether a customer can sign in with their phone right now:
+ * Whether the phone is offered to customers right now (a code can reach any number, not only test ones):
  * GET /realms/{business}/phone-sign-in/status answers {"available":true|false}
  * (Keycloak's web layer answers a realm extension only below its own path).
  * The web and the phone app ask it before offering the phone, so switching
@@ -32,7 +32,7 @@ public class PhoneStatusResource implements RealmResourceProvider {
     @Path("status")
     @Produces(MediaType.APPLICATION_JSON)
     public Response status() {
-        boolean available = PhoneFormAuthenticatorFactory.sender().available();
+        boolean available = PhoneFormAuthenticatorFactory.sender().offered();
         return open(Response.ok("{\"available\":" + available + "}"))
                 .header("Cache-Control", "public, max-age=30")
                 .build();

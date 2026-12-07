@@ -25,16 +25,18 @@ export function nextPage(pages: readonly OrderPage[], page: OrderPage): Exclude<
 
 /**
  * The open order's pages: which one shows, the track and how far along it is (1-based), what comes next,
- * and going forward or back (`dir`, for which way the pages slide). Opened again, it starts on the order.
+ * and going forward or back (`dir`, for which way the pages slide). Opened again, it starts on the order;
+ * `onward` (back from signing in, the order already looked over) opens it on the page after the order.
  */
-export function useOrderPages(open: boolean, needs: { signIn: boolean; address: boolean }) {
+export function useOrderPages(open: boolean, needs: { signIn: boolean; address: boolean }, onward = false) {
   const [path, setPath] = useState<OrderPage[]>(['order'])
   const [dir, setDir] = useState(1)
   const [wasOpen, setWasOpen] = useState(open)
   if (open !== wasOpen) {
     setWasOpen(open)
     if (open) {
-      setPath(['order'])
+      const next = onward ? nextPage(pagesOf(needs, new Set()), 'order') : null
+      setPath(next ? ['order', next] : ['order'])
       setDir(1)
     }
   }

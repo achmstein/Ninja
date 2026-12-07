@@ -68,6 +68,15 @@ function asked(param: string, key: string): boolean {
 /** Set as the customer leaves to prove their number, so the order they were sending is open when they are back */
 const RESUME_KEY = 'nj_order_after_sign_in'
 
+/** Leaving to sign in from the open order, by any way in: it is open again when they are back */
+export function keepOrderOpen() {
+  try {
+    sessionStorage.setItem(RESUME_KEY, '1')
+  } catch {
+    // They come back to the menu instead of the open order
+  }
+}
+
 /** Whether the customer left to sign in from an order about to be sent; asked once */
 export function takeOrderResume(): boolean {
   try {
@@ -100,11 +109,7 @@ export function usePhoneGate() {
   const [open, setOpen] = useState(false)
 
   const go = (phone: string) => {
-    try {
-      sessionStorage.setItem(RESUME_KEY, '1')
-    } catch {
-      // They come back to the menu instead of the open order
-    }
+    keepOrderOpen()
     void auth.signinRedirect({
       login_hint: normalizePhone(phone, country),
       extraQueryParams: loginPageParams(resolvedTheme, language).extraQueryParams,

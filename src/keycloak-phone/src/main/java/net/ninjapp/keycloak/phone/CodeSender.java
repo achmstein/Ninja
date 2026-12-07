@@ -28,8 +28,17 @@ import org.keycloak.Config;
  */
 interface CodeSender {
 
-    /** Whether codes can be sent at all; false and the phone is not offered */
+    /** Whether a code can reach some number at all, a test number included; false and no phone signs in */
     boolean available();
+
+    /**
+     * Whether the phone is offered to every customer: only where a code can reach any number. Test
+     * numbers alone do not count, since a customer who typed their own number would get nothing; a
+     * visit that wants to try them asks for the phone itself (the web's ?phone-account).
+     */
+    default boolean offered() {
+        return available();
+    }
 
     /**
      * The code this sender will have the phone receive: one it makes up
@@ -122,6 +131,12 @@ interface CodeSender {
         @Override
         public boolean available() {
             return true;
+        }
+
+        /** Nothing is sent to anyone: only the test numbers sign in, so the phone is not put to customers */
+        @Override
+        public boolean offered() {
+            return false;
         }
 
         @Override

@@ -37,6 +37,7 @@ export function Tray({
   extras,
   cloudKitchen,
   bare = false,
+  resumed = false,
 }: {
   /** Where a flying photo lands */
   targetRef: RefObject<HTMLDivElement | null>
@@ -52,6 +53,8 @@ export function Tray({
   cloudKitchen: boolean
   /** Nothing in it and nothing on its way, and no bill or table in the dock: the row folds away, leaving the tabs */
   bare?: boolean
+  /** Opened again on the way back from signing in: it goes on from the page after the order */
+  resumed?: boolean
 }) {
   const t = useT()
   const price = usePrice()
@@ -80,10 +83,14 @@ export function Tray({
 
   // The open order's pages: the order, signing in where it must, the door for a delivery; the last one sends it
   const stepped = canOrder && order.block !== 'table'
-  const pages = useOrderPages(expanded, {
-    signIn: stepped && (order.block === 'account' || (order.delivery.active && order.delivery.problem === 'signIn')),
-    address: stepped && order.delivery.active,
-  })
+  const pages = useOrderPages(
+    expanded,
+    {
+      signIn: stepped && (order.block === 'account' || (order.delivery.active && order.delivery.problem === 'signIn')),
+      address: stepped && order.delivery.active,
+    },
+    resumed
+  )
   const open = () => !empty && onExpandedChange(true)
 
   return (

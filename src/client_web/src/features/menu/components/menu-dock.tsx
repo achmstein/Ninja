@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, type ReactNode, type RefObject } from 'react'
+import { memo, useCallback, useEffect, useState, type ReactNode, type RefObject } from 'react'
 import { useStore } from 'zustand'
 import { useIsCloudKitchen } from '@/lib/brand'
 import { useT } from '@/lib/i18n'
@@ -43,7 +43,16 @@ export const MenuDock = memo(function MenuDock({
   const bare = trayEmpty && !dockRow && !inFlight
   const bump = useStore(store, (s) => s.bump)
   const expanded = useStore(store, (s) => s.expanded)
-  const setExpanded = useCallback((open: boolean) => store.setState({ expanded: open }), [store])
+  // Back from signing in with the order open: it goes on from where it was left, not from its first page
+  // (asked once, as the menu comes up)
+  const [resumed, setResumed] = useState(takeOrderResume)
+  const setExpanded = useCallback(
+    (open: boolean) => {
+      if (!open) setResumed(false)
+      store.setState({ expanded: open })
+    },
+    [store]
+  )
   useTuckOnScroll(scroller, scroller != null && !expanded)
 
   // The note, the code and the points, set in the tray's order and sent with it
@@ -61,9 +70,9 @@ export const MenuDock = memo(function MenuDock({
     },
   })
 
-  // Back from proving their number (components/auth/phone-gate): the order they were sending is open again
+  // Back from signing in out of the open order, whichever way in: the order they were sending is open again
   useEffect(() => {
-    if (takeOrderResume() && !trayEmpty) setExpanded(true)
+    if (resumed && !trayEmpty) store.setState({ expanded: true })
     // Asked once, as the menu comes up
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -81,6 +90,7 @@ export const MenuDock = memo(function MenuDock({
           order={{ ...order, submit: () => order.submit(extras.payload()) }}
           extras={extras}
           bare={bare}
+          resumed={resumed}
           cloudKitchen={cloudKitchen}
         />
         {/* The bill running now, in the tray's row while the tray is empty */}

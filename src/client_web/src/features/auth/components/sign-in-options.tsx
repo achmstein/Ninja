@@ -55,12 +55,13 @@ function useSocial() {
  * colour scheme; Google and Apple skip it through kc_idp_hint, and a new
  * account opens straight on its registration form (prompt=create).
  */
-function useSignIn() {
+function useSignIn(onLeave?: () => void) {
   const auth = useAuth()
   const { resolvedTheme } = useTheme()
   const language = useLanguage((state) => state.language)
   return (idpHint?: string, create = false) => {
     const { extraQueryParams } = loginPageParams(resolvedTheme, language)
+    onLeave?.()
     auth.signinRedirect({
       prompt: create ? 'create' : undefined,
       extraQueryParams: { ...extraQueryParams, ...(idpHint ? { kc_idp_hint: idpHint } : null) },
@@ -75,10 +76,17 @@ function useSignIn() {
  * provider its realm names for it (a stamped business's goes through the
  * platform's hub). Email goes to the themed Keycloak page.
  */
-export function SignInOptions({ onCard = false }: { onCard?: boolean }) {
+export function SignInOptions({
+  onCard = false,
+  onLeave,
+}: {
+  onCard?: boolean
+  /** Called as the customer leaves the page to sign in, whichever way: what they were doing can be kept for their return */
+  onLeave?: () => void
+}) {
   const t = useT()
   const { google, apple } = useSocial()
-  const signIn = useSignIn()
+  const signIn = useSignIn(onLeave)
   const phone = usePhoneSignIn()
   const { signInByPhone, phoneGateDialog } = usePhoneGate()
 
