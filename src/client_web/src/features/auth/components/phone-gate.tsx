@@ -7,18 +7,7 @@ import { getAuthority, loginPageParams } from '@/lib/oidc'
 import { normalizePhone } from '@/lib/phone'
 import { useTheme } from '@/context/theme-provider'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { useSignInPreview } from '../phone-code'
 import { PhoneSteps } from './phone-steps'
-
-/**
- * Whether this visit sees the dock's preview panel (lib/dock-preview): only
- * in a development build, and only when the address asks for it
- * (`?preview-account`, kept for the tab).
- */
-export function accountPreview(): boolean {
-  if (!import.meta.env.DEV) return false
-  return asked('preview-account', 'nj_preview_account')
-}
 
 /** The cache key of the business's answer, by its sign-in's address */
 const phoneSignInKey = (authority: string) => ['phone-sign-in', authority] as const
@@ -47,8 +36,7 @@ export function usePhoneSignIn(): boolean {
     staleTime: 60_000,
     retry: false,
   })
-  const preview = useSignInPreview((p) => p.on)
-  return status.data === true || preview || asked('phone-account', 'nj_phone_account')
+  return status.data === true || asked('phone-account', 'nj_phone_account')
 }
 
 /** The same, outside a component: what the sign-in last said, or the visit's own `?phone-account` */

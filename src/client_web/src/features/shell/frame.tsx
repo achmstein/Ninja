@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { InstallNudge } from '@/features/install/public'
 import { OrderPill } from '@/features/order/public'
 import { BottomNav } from './bottom-nav'
-import { DockPreviewPanel } from './dock-preview'
 
 /** What a theme's frame is given: the page */
 export type FrameProps = { children: ReactNode }
@@ -20,8 +19,6 @@ export function NinjaFrame({ children }: FrameProps) {
       <div className='bg-background fixed inset-x-0 top-0 z-50 mx-auto h-[env(safe-area-inset-top)] max-w-lg' />
       <main className='w-full flex-1 pb-[calc(5rem+env(safe-area-inset-bottom))]'>{children}</main>
       <BottomNav />
-      {/* The preview's own panel: nothing in a production build (lib/dock-preview) */}
-      <DockPreviewPanel />
       {/* The order just placed, live at the top of every page */}
       <OrderPill />
       {/* The offer to install the app, said once or twice by the island */}

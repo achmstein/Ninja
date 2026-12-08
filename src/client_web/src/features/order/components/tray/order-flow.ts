@@ -27,8 +27,6 @@ export type OrderFacts = {
   tablesOnly: boolean
   /** The order needs an account and the customer has none here (see needsSignIn) */
   needsAccount: boolean
-  /** The preview's pretend sign-in: counts as an account, though nothing is signed in */
-  pretendIn: boolean
   delivery: { active: boolean; ready: boolean; waitsOnSignIn: boolean }
   /** The account's profile has been read */
   accountRead: boolean
@@ -45,11 +43,11 @@ export function orderNeed(facts: OrderFacts): OrderNeed {
   // One thing at a time, the order's own first: a delivery with no door yet, or one the branch cannot
   // take, says so before anyone is asked who they are
   if (delivery.active && !delivery.ready && !delivery.waitsOnSignIn) return 'delivery'
-  if (facts.needsAccount && !facts.pretendIn) return 'signIn'
-  // Signed in for real, and the delivery still says it waits on that: its own state has not caught up
-  if (delivery.active && !delivery.ready && !facts.pretendIn) return 'delivery'
+  if (facts.needsAccount) return 'signIn'
+  // Signed in, and the delivery still says it waits on that: its own state has not caught up
+  if (delivery.active && !delivery.ready) return 'delivery'
   if (facts.mustProve) return 'prove'
-  if (!facts.accountRead && !facts.pretendIn) return 'account'
+  if (!facts.accountRead) return 'account'
   if (facts.lacksDetails) return 'details'
   return 'send'
 }

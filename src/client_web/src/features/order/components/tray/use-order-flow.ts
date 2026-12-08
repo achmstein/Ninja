@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { ORDER_PROFILE, pretendSend, useProfileFields, useSignInPreview } from '@/features/auth/public'
+import { ORDER_PROFILE, useProfileFields } from '@/features/auth/public'
 import { chooseAddress, showDeliveryNote } from '@/features/delivery/public'
 import { onItsWay, orderNeed, shownPage, type FlowPage } from './order-flow'
 import { needsSignIn, type TrayOrder } from './tray-model'
@@ -9,28 +9,22 @@ import { needsSignIn, type TrayOrder } from './tray-model'
  * Getting the open order sent, in one place: what it still needs (order-flow.ts), which of the sheet's
  * pages that shows, and what a press of its button does. A customer who presses and is sent to sign in
  * or to prove their number has said "send" once: back on the order, it goes by itself.
- *
- * The preview (`?preview-sign-in`) is the same flow fed pretend facts, and its Send sends nothing.
  */
 export function useOrderFlow(order: TrayOrder, { open, canOrder }: { open: boolean; canOrder: boolean }) {
   const queryClient = useQueryClient()
   const profile = useProfileFields(order.delivery.active ? order.delivery.address?.phone : null)
-  const previewIn = useSignInPreview((p) => p.signedIn)
-  const previewMustProve = useSignInPreview((p) => p.mustProve)
-  const pretend = previewIn && order.isGuest
 
   const need = orderNeed({
     canOrder,
     tablesOnly: order.block === 'table',
     needsAccount: needsSignIn(order),
-    pretendIn: pretend,
     delivery: {
       active: order.delivery.active,
       ready: order.delivery.ready,
       waitsOnSignIn: order.delivery.problem === 'signIn',
     },
     accountRead: profile.ready,
-    mustProve: pretend ? previewMustProve : profile.mustProve,
+    mustProve: profile.mustProve,
     lacksDetails: profile.fields != null,
   })
 
@@ -46,9 +40,7 @@ export function useOrderFlow(order: TrayOrder, { open, canOrder }: { open: boole
   }
 
   const send = async () => {
-    if (!(await profile.save())) return
-    if (pretend) pretendSend()
-    else void order.submit()
+    if (await profile.save()) void order.submit()
   }
 
   // An order on its way, back on its page: it turns to proving the number where that is owed, and stops

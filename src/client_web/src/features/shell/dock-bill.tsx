@@ -25,7 +25,6 @@ import {
   useServiceRequests,
   useActiveStay,
 } from '@/features/places/public'
-import { useDockPreview } from './dock-preview'
 import { DockRequests } from './dock-requests'
 import { dockRowsOf, type DockRowView } from './dock-row'
 import { EndButton, NewsBody, RowBody } from './dock-row-parts'
@@ -75,10 +74,6 @@ export function DockBill({
   const reduced = useReducedMotion()
   const open = useDockSheet((s) => s.open)
   const setOpen = useDockSheet((s) => s.setOpen)
-  // In a development preview a small panel can stand in for an order (lib/dock-preview), so each of the row's
-  // states is looked at without placing one
-  const preview = useDockPreview()
-  const previewed = preview.on && preview.stage != null
   const order = useDockOrder()
   const navigate = useNavigate()
   const stay = useActiveStay()
@@ -89,8 +84,6 @@ export function DockBill({
   // A place held for them, while they are at no other
   const heldPlace = useMyHold()
   const hold = stay || table ? null : heldPlace
-  // The preview's held place, when the panel holds one
-  const previewHold = preview.on && preview.holdUntil != null && !stay && !table && !hold
   const requests = useServiceRequests(
     stay
       ? {
@@ -103,18 +96,16 @@ export function DockBill({
         ? { placeId: Number(hold.placeId), placeKind: Number(hold.placeKind ?? 0), placeName: hold.placeName ?? {} }
         : { placeId: table?.id ?? 0, placeKind: table?.kind ?? 0, placeName: table?.name ?? {} }
   )
-  const asking =
-    (preview.on && preview.waiter) ||
-    ((table != null || stay != null) && ASKED.some((type) => requests.stateOf(type).phase !== 'idle'))
+  const asking = (table != null || stay != null) && ASKED.some((type) => requests.stateOf(type).phase !== 'idle')
   // Ready at the counter: "I'm here" tells the counter
   const arrival = useOrderArrival(order.stage === 'ready' ? (order.orderNumber ?? null) : null)
   // Paid: the points the order earned, said as news once and kept on the row
   const earned = useOrderPoints(order.stage === 'paid' ? (order.orderNumber ?? null) : null)
   useEarnedNews(order.orderNumber ?? null, earned?.points ?? null)
-  const shown = useDockRowShown(live) || hold != null || previewHold || paused
+  const shown = useDockRowShown(live) || hold != null || paused
   // The room's clock ticks in the row, and so does the time left on a hold
-  const now = useSecondTick(stay?.startedAt != null || hold?.expiresAt != null || previewHold)
-  const holdUntil = hold?.expiresAt ? new Date(hold.expiresAt).getTime() : previewHold ? preview.holdUntil : null
+  const now = useSecondTick(stay?.startedAt != null || hold?.expiresAt != null)
+  const holdUntil = hold?.expiresAt ? new Date(hold.expiresAt).getTime() : null
   const holdLeft = holdUntil != null ? Math.max(0, (holdUntil - now) / 1000) : null
   const holdArrived = requests.stateOf(SERVICE_REQUEST.arrived).phase
 
@@ -129,8 +120,7 @@ export function DockBill({
   const pay = useDockSheet((s) => s.pay)
   const billed =
     live.open.reduce((sum, { bill }) => sum + Number(bill.total ?? 0), 0) + Number(live.forming?.bill.total ?? 0)
-  // The previewed order comes to something, as a real one would
-  const total = billed > 0 ? billed : previewed ? 310 : 0
+  const total = billed > 0 ? billed : 0
   const place = stay ? localized(stay.placeName) : table ? localized(table.name) : localized(first?.locationName)
   const placeKind = stay
     ? Number(stay.placeKind)
@@ -151,17 +141,16 @@ export function DockBill({
     nearby: !!order.nearby,
     asking,
     arrival: arrival.state.phase === 'onTheWay' ? 'coming' : arrival.state.phase === 'idle' ? 'idle' : 'sent',
-    hold:
-      hold || previewHold
-        ? {
-            place: hold ? localized(hold.placeName) : 'Room 3',
-            placeKind: hold ? Number(hold.placeKind ?? 0) : 1,
-            left: holdLeft != null ? formatClock(holdLeft) : null,
-            ending: holdLeft != null && holdLeft < HOLD_ENDING_S,
-          }
-        : null,
-    earned: earned ?? (preview.on && preview.points ? { points: 25, balance: 340 } : null),
-    payingNow: payingNow.paying ? { name: payingNow.name } : preview.on && preview.paying ? { name: 'Omar' } : null,
+    hold: hold
+      ? {
+          place: localized(hold.placeName),
+          placeKind: Number(hold.placeKind ?? 0),
+          left: holdLeft != null ? formatClock(holdLeft) : null,
+          ending: holdLeft != null && holdLeft < HOLD_ENDING_S,
+        }
+      : null,
+    earned: earned ?? null,
+    payingNow: payingNow.paying ? { name: payingNow.name } : null,
     holdArrival: holdArrived === 'onTheWay' ? 'coming' : holdArrived === 'idle' ? 'idle' : 'sent',
     place,
     placeKind,
@@ -169,7 +158,7 @@ export function DockBill({
     atTable: table != null,
     tableConfirmed: confirmed,
     total,
-    canPay: payingNow.canPay || (preview.on && preview.pay),
+    canPay: payingNow.canPay,
     paused,
     clock: stay?.startedAt ? formatClock((now - new Date(stay.startedAt).getTime()) / 1000) : null,
     t,

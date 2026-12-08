@@ -1,6 +1,5 @@
 import { create } from 'zustand'
 import { apiClient, API_VERSION } from '@/lib/api-client'
-import { PREVIEW_MINUTES, useDockPreview } from '@/features/shell/public'
 import { type PillStage } from './order-pill'
 
 /** The order on its way, as the dock says it */
@@ -41,24 +40,9 @@ export function clearLiveOrder() {
   useLiveOrder.setState(NONE)
 }
 
-/**
- * The order the dock shows: the one followed, or in a development preview
- * the one its panel stands in for (lib/dock-preview), so each of the dock's
- * states is looked at without placing an order.
- */
+/** The order the dock shows: the one followed */
 export function useDockOrder(): LiveOrder {
-  const followed = useLiveOrder()
-  const preview = useDockPreview()
-  if (!preview.on || preview.stage == null) return followed
-  return {
-    stage: preview.stage,
-    orderNumber: 142,
-    minutes: PREVIEW_MINUTES[preview.stage] ?? null,
-    riderName: preview.stage === 'onTheWay' ? 'Karim' : null,
-    riderPhone: preview.stage === 'onTheWay' ? '01000000000' : null,
-    progress: preview.stage === 'onTheWay' ? 0.6 : null,
-    nearby: false,
-  }
+  return useLiveOrder()
 }
 
 /** A delivery as the server says it live (Ordering's `GET {id}/delivery/live`): never where the rider is */

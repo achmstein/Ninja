@@ -8,7 +8,6 @@ import { useTheme } from '@/context/theme-provider'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { pillAction } from '@/components/ui/ninja-sheet'
-import { pretendSocial, useSignInPreview } from '../phone-code'
 import { usePhoneGate, usePhoneSignIn } from './phone-gate'
 import { PhoneSteps } from './phone-steps'
 
@@ -46,9 +45,6 @@ function AppleIcon() {
 /** The business's Google and Apple, where it has them on (the brand's auth.social) */
 function useSocial() {
   const social = useBrand()?.auth?.social ?? []
-  // The preview shows both, whatever the business has on
-  const preview = useSignInPreview((p) => p.on)
-  if (preview) return { google: { provider: 'google', hint: 'google' }, apple: { provider: 'apple', hint: 'apple' } }
   return {
     google: social.find((p) => p.provider === 'google'),
     apple: social.find((p) => p.provider === 'apple'),
@@ -69,14 +65,7 @@ function useSignIn(onLeave?: () => void) {
   const auth = useAuth()
   const { resolvedTheme } = useTheme()
   const language = useLanguage((state) => state.language)
-  const preview = useSignInPreview((p) => p.on)
   return async (idpHint?: string, create = false) => {
-    if (preview && idpHint) {
-      // As if their window came and went: a moment, then in
-      await new Promise((done) => setTimeout(done, 700))
-      pretendSocial()
-      return
-    }
     const { extraQueryParams } = loginPageParams(resolvedTheme, language)
     // Google and Apple in a small window over the page, which stays as it is (an order left open is
     // still open, signed in). Where a window cannot open (an app's built-in browser, a blocker) the

@@ -3,7 +3,7 @@ import { ArrowLeft } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useLanguage, useLocalized, useT } from '@/lib/i18n'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
-import { keepOrderOpen, PhoneSteps, SignInOptions, useSignInPreview } from '@/features/auth/public'
+import { keepOrderOpen, PhoneSteps, SignInOptions } from '@/features/auth/public'
 import { AddressPicker, DeliveryChoice, DeliveryWhere, PickupFrom, useAddressSheet } from '@/features/delivery/public'
 import { PayChoice } from '@/features/pay/public'
 import { BranchPicker, StillHereCard, PlaceIcon } from '@/features/places/public'
@@ -64,10 +64,7 @@ export function OrderSheet({
   // Getting it sent is the flow's: what the order still needs, and the page that asks for it (signing in,
   // proving a number), each with the sheet to itself
   const flow = useOrderFlow(order, { open, canOrder })
-  // The preview's pretend Send shows the same page, with a number made up
-  const pretended = useSignInPreview((p) => p.sent)
-  const said = sent ?? (pretended ? { orderId: 1024 } : null)
-  const view = said
+  const view = sent
     ? 'sent'
     : !open
       ? 'order'
@@ -139,7 +136,7 @@ export function OrderSheet({
               className='flex min-h-0 flex-col'
             >
               {view === 'sent' ? (
-                <OrderSent orderId={said?.orderId ?? null} />
+                <OrderSent orderId={sent?.orderId ?? null} />
               ) : view === 'signIn' ? (
                 <div className='px-3 pb-5'>
                   {head(t(order.block === 'account' ? 'signInToOrder' : 'deliveryNeedsAccount'))}

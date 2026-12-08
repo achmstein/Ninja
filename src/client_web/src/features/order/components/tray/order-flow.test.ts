@@ -6,7 +6,6 @@ const ready: OrderFacts = {
   canOrder: true,
   tablesOnly: false,
   needsAccount: false,
-  pretendIn: false,
   delivery: { active: false, ready: false, waitsOnSignIn: false },
   accountRead: true,
   mustProve: false,
@@ -52,10 +51,8 @@ describe('orderNeed', () => {
     expect(orderNeed({ ...ready, lacksDetails: true, mustProve: true })).toBe('prove')
   })
 
-  it('the preview’s pretend sign-in counts, a delivery included', () => {
-    const pretend = { ...guest, pretendIn: true, delivery: { active: true, ready: false, waitsOnSignIn: true } }
-    expect(orderNeed(pretend)).toBe('send')
-    expect(orderNeed({ ...pretend, mustProve: true })).toBe('prove')
+  it('signed in, a delivery whose own state has not caught up still holds the order', () => {
+    expect(orderNeed({ ...ready, delivery: { active: true, ready: false, waitsOnSignIn: true } })).toBe('delivery')
   })
 })
 
