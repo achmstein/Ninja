@@ -294,7 +294,8 @@ export function AddressForm(props: {
                 <Phone className='text-muted-foreground size-4 shrink-0' />
                 <span className='flex min-w-0 flex-1 flex-col'>
                   <span className='text-muted-foreground text-caption'>{t('deliveryPhone')}</span>
-                  <bdi dir='ltr' className='text-note font-semibold'>
+                  {/* The digits read left to right, but the number sits under its label: on the right in Arabic */}
+                  <bdi dir='ltr' className='text-note self-start font-semibold'>
                     {showPhone(phone)}
                   </bdi>
                 </span>

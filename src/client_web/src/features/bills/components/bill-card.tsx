@@ -132,6 +132,17 @@ export function BillCard({
       : []),
   ]
 
+  // What opening the stack shows that is not there already: more rounds, what the till added, the receipt.
+  // A bill still forming around one order waiting for its yes has none of it, and so no way to "open" it
+  const hasMore =
+    cards.length > 1 ||
+    !forming ||
+    parts.shared ||
+    refunded > 0 ||
+    discount > 0 ||
+    service > 0 ||
+    (vat > 0 && !bill.vatIncluded)
+
   const opened = bill.openedAt
     ? new Date(bill.openedAt).toLocaleTimeString(language === 'ar' ? 'ar-EG' : 'en-US', {
         hour: 'numeric',
@@ -325,7 +336,7 @@ export function BillCard({
         </AnimatePresence>
 
         {/* The way to open and close it, where it opens: under the orders while they are stacked, under all of it once open */}
-        {stackSize > 0 && (
+        {stackSize > 0 && hasMore && (
           <button
             type='button'
             aria-expanded={fanned}
