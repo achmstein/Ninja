@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { useT, usePrice } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { pillAction } from '@/components/ui/ninja-sheet'
@@ -27,6 +28,8 @@ export function OrderFoot({
   total,
   onSignIn,
   onProve,
+  sendNow = false,
+  onSendNow,
 }: {
   order: TrayOrder
   canOrder: boolean
@@ -35,6 +38,10 @@ export function OrderFoot({
   onSignIn: () => void
   /** The sheet turns to the page where a signed-in customer's number is proved */
   onProve: () => void
+  /** Back from proving the number after Send was pressed: it is pressed again for them */
+  sendNow?: boolean
+  /** Taken up: the sheet forgets it */
+  onSendNow?: () => void
 }) {
   const phone = usePhoneSignIn()
   const t = useT()
@@ -80,7 +87,16 @@ export function OrderFoot({
         )}
       </div>
     )
-  return <SendFoot order={order} total={price(total)} pretend={previewIn && order.isGuest} onProve={onProve} />
+  return (
+    <SendFoot
+      order={order}
+      total={price(total)}
+      pretend={previewIn && order.isGuest}
+      onProve={onProve}
+      sendNow={sendNow}
+      onSendNow={onSendNow}
+    />
+  )
 }
 
 /**
@@ -93,16 +109,40 @@ function SendFoot({
   total,
   pretend,
   onProve,
+  sendNow,
+  onSendNow,
 }: {
   order: TrayOrder
   total: string
   pretend: boolean
   onProve: () => void
+  sendNow: boolean
+  onSendNow?: () => void
 }) {
   const profile = useProfileFields(order.delivery.active ? order.delivery.address?.phone : null)
   // The preview's pretend Google or Apple: the number is proved first, as for real
   const previewMustProve = useSignInPreview((p) => p.mustProve)
   const held = order.delivery.active && !order.delivery.ready
+  const press = async () => {
+    if (held) {
+      if (order.delivery.problem === 'address') chooseAddress()
+      else showDeliveryNote()
+    } else if (pretend && previewMustProve) onProve()
+    else if (pretend) pretendSend()
+    // In by Google or Apple, the number not yet shown to be theirs: that first, on its own page
+    else if (profile.mustProve) onProve()
+    else if (await profile.save()) void order.submit()
+  }
+  // Back from proving the number they pressed Send for: pressed again for them, once the profile read
+  // again says it is proved (a name Apple did not give is still asked here, and waits for their press)
+  const stillToProve = pretend ? previewMustProve : profile.mustProve
+  const pressed = useRef(false)
+  useEffect(() => {
+    if (!sendNow || stillToProve || pressed.current) return
+    pressed.current = true
+    onSendNow?.()
+    void press()
+  })
   const action: StepAction = order.isPending || profile.saving ? 'busy' : order.payAhead.online ? 'pay' : 'send'
   return (
     <div className='sticky bottom-0 z-10'>
@@ -110,22 +150,7 @@ function SendFoot({
         <div className='bg-background border-foreground/10 border-t px-4 pt-3 pb-1'>{profile.fields}</div>
       )}
       <OnSlab className='px-4 pt-2 pb-4'>
-        <StepButton
-          action={action}
-          total={total}
-          disabled={order.tableUnconfirmed}
-          held={held}
-          onPress={async () => {
-            if (held) {
-              if (order.delivery.problem === 'address') chooseAddress()
-              else showDeliveryNote()
-            } else if (pretend && previewMustProve) onProve()
-            else if (pretend) pretendSend()
-            // In by Google or Apple, the number not yet shown to be theirs: that first, on its own page
-            else if (profile.mustProve) onProve()
-            else if (await profile.save()) void order.submit()
-          }}
-        />
+        <StepButton action={action} total={total} disabled={order.tableUnconfirmed} held={held} onPress={press} />
       </OnSlab>
     </div>
   )

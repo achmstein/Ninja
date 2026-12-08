@@ -67,6 +67,8 @@ export function OrderSheet({
   const signIn = signingIn && needsSignIn(order) && !previewIn
   // And so is showing a number is theirs, for a customer in by Google or Apple
   const [proving, setProving] = useState(false)
+  // Send was what they pressed: once the number is proved the order goes on its own, no second press
+  const [sendOnReturn, setSendOnReturn] = useState(false)
   const queryClient = useQueryClient()
   // The preview's pretend Send shows the same page, with a number made up
   const pretended = useSignInPreview((p) => p.sent)
@@ -92,6 +94,7 @@ export function OrderSheet({
       setBranches(false)
       setSigningIn(false)
       setProving(false)
+      setSendOnReturn(false)
       if (addresses) setAddresses(false)
     }
   }
@@ -170,6 +173,7 @@ export function OrderSheet({
                       initialPhone={order.delivery.active ? order.delivery.address?.phone : null}
                       onDone={() => {
                         void queryClient.invalidateQueries({ queryKey: ORDER_PROFILE })
+                        setSendOnReturn(true)
                         setProving(false)
                       }}
                     />
@@ -204,6 +208,8 @@ export function OrderSheet({
                     total={total}
                     onSignIn={() => setSigningIn(true)}
                     onProve={() => setProving(true)}
+                    sendNow={sendOnReturn}
+                    onSendNow={() => setSendOnReturn(false)}
                   />
                 </>
               )}
