@@ -126,4 +126,53 @@ extension AuthSignIn on AuthService {
       return false;
     }
   }
+
+  /// A customer in by Google or Apple showing their number is theirs: [phone] alone has a code sent, with
+  /// [code] the right one proves it. A number that had an account opens it: an empty one just made is
+  /// joined to it, a used one folded into it (orders, points), and the number is signed in with the same
+  /// code. [PhoneAnswer.signedIn] once the number is theirs; [PhoneAnswer.taken] when it could not be
+  Future<PhoneAnswer> provePhone(String phone, {String? code}) async {
+    final ProveResult result;
+    try {
+      final response = await _identity.provePhone({'phone': phone, 'code': ?code}, accessToken: await getAccessToken());
+      final data = response.data;
+      result = ProveResult.of(data is Map ? data['result'] : null);
+    } catch (e) {
+      debugPrint('Proving the number failed: $e');
+      return PhoneAnswer.failed;
+    }
+    switch (result) {
+      case ProveResult.proved:
+        _numberProved(phone);
+        return PhoneAnswer.signedIn;
+      case ProveResult.joined:
+        return signInWithPhone(phone, code ?? '');
+      case ProveResult.merge:
+        try {
+          await _identity.mergeIntoProved(accessToken: await getAccessToken());
+        } catch (e) {
+          debugPrint('Folding the account into the number\'s failed: $e');
+          return PhoneAnswer.taken;
+        }
+        return signInWithPhone(phone, code ?? '');
+      case ProveResult.taken:
+        return PhoneAnswer.taken;
+      case ProveResult.codeSent:
+        return PhoneAnswer.codeSent;
+      case ProveResult.tooSoon:
+        return PhoneAnswer.tooSoon;
+      case ProveResult.tooMany:
+        return PhoneAnswer.tooMany;
+      case ProveResult.unavailable:
+        return PhoneAnswer.unavailable;
+      case ProveResult.invalid:
+        return PhoneAnswer.invalid;
+      case ProveResult.codeWrong:
+        return PhoneAnswer.codeWrong;
+      case ProveResult.codeGone:
+        return PhoneAnswer.codeGone;
+      case ProveResult.failed:
+        return PhoneAnswer.failed;
+    }
+  }
 }

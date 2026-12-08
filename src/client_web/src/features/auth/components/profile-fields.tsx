@@ -6,7 +6,7 @@ import { useT } from '@/lib/i18n'
 import { formatPhone, isValidPhone, normalizePhone } from '@/lib/phone'
 import { getMyProfile, hasWholeName, namePartsOf, updateProfile } from '@/lib/services/identity'
 import { Input } from '@/components/ui/input'
-import { ORDER_PROFILE } from '../order-profile'
+import { orderProfileKey } from '../order-profile'
 import { usePhoneSignIn } from './phone-gate'
 
 /**
@@ -21,7 +21,7 @@ export function useProfileFields(knownPhone?: string | null) {
   const { country, placeholder } = usePhoneRule()
   const phoneOffered = usePhoneSignIn()
   const profile = useQuery({
-    queryKey: [...ORDER_PROFILE, auth.user?.profile.sub],
+    queryKey: orderProfileKey(auth.user?.profile.sub),
     queryFn: getMyProfile,
     enabled: auth.isAuthenticated,
     staleTime: 60_000,
