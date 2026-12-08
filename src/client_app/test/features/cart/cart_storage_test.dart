@@ -69,6 +69,30 @@ void main() {
     expect((await _reopened()).isEmpty, isTrue);
   });
 
+  test('an order left untouched for more than a day is forgotten', () async {
+    final first = ProviderContainer();
+    first.read(cartProvider.notifier).addItem(_latte);
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    first.dispose();
+    final prefs = await SharedPreferences.getInstance();
+    final longAgo = DateTime.now().subtract(cartKeptFor + const Duration(minutes: 1)).millisecondsSinceEpoch;
+    await prefs.setInt('ninja-cart-at', longAgo);
+
+    expect((await _reopened()).isEmpty, isTrue);
+    expect(prefs.getString('ninja-cart'), isNull);
+  });
+
+  test('an order stored before times were kept is still there', () async {
+    final first = ProviderContainer();
+    first.read(cartProvider.notifier).addItem(_latte);
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    first.dispose();
+    await (await SharedPreferences.getInstance()).remove('ninja-cart-at');
+
+    expect((await _reopened()).items.single.quantity, 2);
+    expect(cartForgotten(null, DateTime.now()), isFalse);
+  });
+
   test('a stored order this version cannot read starts the tray empty', () async {
     SharedPreferences.setMockInitialValues({'ninja-cart': 'not json'});
     expect((await _reopened()).isEmpty, isTrue);

@@ -14,6 +14,18 @@ import '../models/cart_item.dart';
 /// Where the order is kept between visits: the web's own key
 const _storageKey = 'ninja-cart';
 
+/// When it was last changed, ms
+const _touchedKey = 'ninja-cart-at';
+
+/// An order left untouched this long is forgotten (as the web does): a day on, it is not what they want
+/// now, and the menu may have moved
+const cartKeptFor = Duration(days: 1);
+
+/// Whether a stored order last touched at [touchedAt] (ms; null for one from before times were kept,
+/// which counts from now) has been left too long
+bool cartForgotten(int? touchedAt, DateTime now) =>
+    touchedAt != null && now.millisecondsSinceEpoch - touchedAt > cartKeptFor.inMilliseconds;
+
 /// The order being put together (client_web's lib/cart.ts): kept on the
 /// phone, so a reload or a closed app finds the tray as it was left
 class CartNotifier extends Notifier<Cart> {
@@ -52,8 +64,14 @@ class CartNotifier extends Notifier<Cart> {
 
   Future<void> _restore() async {
     try {
-      final raw = (await SharedPreferences.getInstance()).getString(_storageKey);
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_storageKey);
       if (raw == null) return;
+      if (cartForgotten(prefs.getInt(_touchedKey), DateTime.now())) {
+        await prefs.remove(_storageKey);
+        await prefs.remove(_touchedKey);
+        return;
+      }
       final items = [for (final json in jsonDecode(raw) as List) CartItem.fromStorage(json as Map<String, dynamic>)];
       // Something added before the stored order was read stays, after it
       if (items.isNotEmpty) super.state = Cart(items: [...items, ...super.state.items]);
@@ -65,7 +83,13 @@ class CartNotifier extends Notifier<Cart> {
   Future<void> _save(Cart cart) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      cart.isEmpty ? await prefs.remove(_storageKey) : await prefs.setString(_storageKey, jsonEncode([for (final i in cart.items) i.toStorage()]));
+      if (cart.isEmpty) {
+        await prefs.remove(_storageKey);
+        await prefs.remove(_touchedKey);
+      } else {
+        await prefs.setString(_storageKey, jsonEncode([for (final i in cart.items) i.toStorage()]));
+        await prefs.setInt(_touchedKey, DateTime.now().millisecondsSinceEpoch);
+      }
     } catch (_) {
       // Not kept this time; the order on screen is unchanged
     }

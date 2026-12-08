@@ -41,8 +41,23 @@ function lineKey(line: Pick<CartLine, 'productId' | 'customizations' | 'specialI
   return `${line.productId}:${options}:${line.specialInstructions ?? ''}`
 }
 
+/** An order left untouched this long is forgotten: a day on, it is not what they want now, and the menu may have moved */
+export const CART_KEEP_MS = 24 * 60 * 60 * 1000
+
+/** The stored order as a visit finds it: forgotten when it was last touched too long ago; one from before times were kept counts from now */
+export function keptCart(
+  stored: { lines?: CartLine[]; touchedAt?: number } | undefined,
+  now: number
+): { lines: CartLine[]; touchedAt: number } {
+  const lines = stored?.lines ?? []
+  const touchedAt = stored?.touchedAt ?? now
+  return now - touchedAt > CART_KEEP_MS ? { lines: [], touchedAt: now } : { lines, touchedAt }
+}
+
 type CartState = {
   lines: CartLine[]
+  /** When the order was last changed, ms */
+  touchedAt: number
   add: (line: CartLine) => void
   setQuantity: (key: string, quantity: number) => void
   remove: (key: string) => void
@@ -55,19 +70,22 @@ export const useCart = create<CartState>()(
   persist(
     (set) => ({
       lines: [],
+      touchedAt: Date.now(),
       add: (line) =>
         set((state) => {
           const key = lineKey(line)
           const existing = state.lines.find((l) => lineKey(l) === key)
           if (existing) {
             return {
+              touchedAt: Date.now(),
               lines: state.lines.map((l) => (lineKey(l) === key ? { ...l, quantity: l.quantity + line.quantity } : l)),
             }
           }
-          return { lines: [...state.lines, line] }
+          return { touchedAt: Date.now(), lines: [...state.lines, line] }
         }),
       setQuantity: (key, quantity) =>
         set((state) => ({
+          touchedAt: Date.now(),
           lines:
             quantity <= 0
               ? state.lines.filter((l) => lineKey(l) !== key)
@@ -75,12 +93,16 @@ export const useCart = create<CartState>()(
         })),
       remove: (key) =>
         set((state) => ({
+          touchedAt: Date.now(),
           lines: state.lines.filter((l) => lineKey(l) !== key),
         })),
-      setLines: (lines) => set({ lines }),
-      clear: () => set({ lines: [] }),
+      setLines: (lines) => set({ lines, touchedAt: Date.now() }),
+      clear: () => set({ lines: [], touchedAt: Date.now() }),
     }),
-    { name: 'ninja-cart' }
+    {
+      name: 'ninja-cart',
+      merge: (stored, current) => ({ ...current, ...keptCart(stored as Parameters<typeof keptCart>[0], Date.now()) }),
+    }
   )
 )
 
