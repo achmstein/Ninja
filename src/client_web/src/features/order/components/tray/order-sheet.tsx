@@ -1,10 +1,9 @@
 import { useState, type ReactNode } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useLanguage, useLocalized, useT } from '@/lib/i18n'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
-import { keepOrderOpen, ORDER_PROFILE, PhoneSteps, SignInOptions, useSignInPreview } from '@/features/auth/public'
+import { keepOrderOpen, PhoneSteps, SignInOptions, useSignInPreview } from '@/features/auth/public'
 import { AddressPicker, DeliveryChoice, DeliveryWhere, PickupFrom, useAddressSheet } from '@/features/delivery/public'
 import { PayChoice } from '@/features/pay/public'
 import { BranchPicker, StillHereCard, PlaceIcon } from '@/features/places/public'
@@ -17,9 +16,10 @@ import { OrderReceipt } from './order-receipt'
 import { OrderSent } from './order-sent'
 import { Settle } from './settle'
 import { TrayExtras } from './tray-extras'
-import { needsSignIn, TURN, type TrayOrder } from './tray-model'
+import { TURN, type TrayOrder } from './tray-model'
 import { TrayNudge } from './tray-nudge'
 import { SwipeLine } from './tray-sheet'
+import { useOrderFlow } from './use-order-flow'
 
 /** A tap on the island (a line taken off, with its Undo) is not a tap away from the order */
 const keepForIsland = (event: Event) => {
@@ -61,15 +61,9 @@ export function OrderSheet({
   const addresses = useAddressSheet((a) => a.open)
   const setAddresses = useAddressSheet((a) => a.setOpen)
   const [branches, setBranches] = useState(false)
-  // Signing in is a page too, with the sheet to itself for a number and its code; signed in, the order is back
-  const [signingIn, setSigningIn] = useState(false)
-  const previewIn = useSignInPreview((p) => p.signedIn)
-  const signIn = signingIn && needsSignIn(order) && !previewIn
-  // And so is showing a number is theirs, for a customer in by Google or Apple
-  const [proving, setProving] = useState(false)
-  // Send was what they pressed: once the number is proved the order goes on its own, no second press
-  const [sendOnReturn, setSendOnReturn] = useState(false)
-  const queryClient = useQueryClient()
+  // Getting it sent is the flow's: what the order still needs, and the page that asks for it (signing in,
+  // proving a number), each with the sheet to itself
+  const flow = useOrderFlow(order, { open, canOrder })
   // The preview's pretend Send shows the same page, with a number made up
   const pretended = useSignInPreview((p) => p.sent)
   const said = sent ?? (pretended ? { orderId: 1024 } : null)
@@ -77,30 +71,19 @@ export function OrderSheet({
     ? 'sent'
     : !open
       ? 'order'
-      : signIn
-        ? 'signIn'
-        : proving && (!order.isGuest || previewIn)
-          ? 'prove'
-          : addresses && order.delivery.active
-            ? 'address'
-            : branches
-              ? 'branch'
-              : 'order'
-  // Signed in from its page, which they reached by wanting to order: the order goes on its own (proving the
-  // number first, where that is still owed)
-  if (signingIn && !signIn && open) {
-    setSigningIn(false)
-    setSendOnReturn(true)
-  }
+      : flow.page !== 'order'
+        ? flow.page
+        : addresses && order.delivery.active
+          ? 'address'
+          : branches
+            ? 'branch'
+            : 'order'
   // Shut, it opens next time on the order
   const [wasOpen, setWasOpen] = useState(open)
   if (open !== wasOpen) {
     setWasOpen(open)
     if (!open) {
       setBranches(false)
-      setSigningIn(false)
-      setProving(false)
-      setSendOnReturn(false)
       if (addresses) setAddresses(false)
     }
   }
@@ -109,8 +92,7 @@ export function OrderSheet({
   const rtl = useLanguage((l) => l.language) === 'ar'
   const from = reduced ? 0 : (view === 'order' ? -1 : 1) * (rtl ? -1 : 1)
   const back = () => {
-    setProving(false)
-    setSigningIn(false)
+    flow.back()
     setBranches(false)
     setAddresses(false)
   }
@@ -177,11 +159,7 @@ export function OrderSheet({
                       prove
                       autoFocus
                       initialPhone={order.delivery.active ? order.delivery.address?.phone : null}
-                      onDone={() => {
-                        void queryClient.invalidateQueries({ queryKey: ORDER_PROFILE })
-                        setSendOnReturn(true)
-                        setProving(false)
-                      }}
+                      onDone={flow.proved}
                     />
                   </div>
                 </div>
@@ -208,15 +186,7 @@ export function OrderSheet({
                       onChangeBranch={() => setBranches(true)}
                     />
                   </div>
-                  <OrderFoot
-                    order={order}
-                    canOrder={canOrder}
-                    total={total}
-                    onSignIn={() => setSigningIn(true)}
-                    onProve={() => setProving(true)}
-                    sendNow={sendOnReturn}
-                    onSendNow={() => setSendOnReturn(false)}
-                  />
+                  <OrderFoot order={order} total={total} flow={flow} />
                 </>
               )}
             </motion.div>

@@ -48,8 +48,8 @@ export function PhoneSteps({
   autoFocus?: boolean
   /** Already signed in (by Google or Apple): only the number is asked, and proved on their account */
   prove?: boolean
-  /** Signed in, or the number proved */
-  onDone?: () => void
+  /** Signed in, or the number (given) proved */
+  onDone?: (phone: string) => void
 }) {
   const t = useT()
   const language = useLanguage((s) => s.language)
@@ -83,7 +83,7 @@ export function PhoneSteps({
     setBusy(false)
     switch (answer) {
       case 'ok':
-        onDone?.()
+        onDone?.(number)
         return
       case 'taken':
         setCode('')
