@@ -1,6 +1,8 @@
-import { Check, ExternalLink, Truck } from 'lucide-react'
+import { useState } from 'react'
+import { Check, ExternalLink, Search, Truck } from 'lucide-react'
 import type { DeliveryStaffView, RiderView } from '@ninja/api/ordering/types.gen'
 import { Button } from '@ninja/ui/button'
+import { Input } from '@ninja/ui/input'
 import { useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { cn } from '@/lib/utils'
@@ -45,7 +47,7 @@ export function Confirm({
  * they stand in words, and what a tap does said on the row. One who is off
  * duty or has not opened the app is still there to pick, greyed, with why.
  */
-export function RiderRow({
+function RiderRow({
   rider,
   current,
   disabled,
@@ -140,6 +142,75 @@ export function CourierJob({ delivery: d, out }: { delivery: DeliveryStaffView; 
           <ExternalLink className='size-4' aria-hidden />
           {t('deliveryCourierTrack')}
         </a>
+      )}
+    </div>
+  )
+}
+
+type Rider = RiderView & { userId: string }
+
+/** More riders than this and the list gets a box to find one by name */
+const SEARCH_FROM = 8
+
+/** The riders who can take it now first, in the order they came otherwise */
+const readyFirst = (riders: readonly Rider[]): Rider[] => [
+  ...riders.filter((r) => r.signedIn && r.onDuty),
+  ...riders.filter((r) => !(r.signedIn && r.onDuty)),
+]
+
+/**
+ * The branch's riders to give an order to, as one list. However many there
+ * are, the list scrolls inside itself, so the order beside it and the name
+ * over it stay where they are; past a handful it has a box to find one by name.
+ */
+export function RiderList({
+  riders,
+  currentId,
+  disabled,
+  onPick,
+}: {
+  riders: readonly Rider[]
+  currentId: string | null | undefined
+  disabled: boolean
+  onPick: (rider: Rider) => void
+}) {
+  const t = useT()
+  const [find, setFind] = useState('')
+  const asked = find.trim().toLowerCase()
+  const shown = readyFirst(riders).filter((r) => !asked || (r.name ?? '').toLowerCase().includes(asked))
+  return (
+    <div className='flex flex-col gap-2'>
+      {riders.length > SEARCH_FROM && (
+        <div className='relative'>
+          <Search
+            className='text-muted-foreground pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2'
+            aria-hidden
+          />
+          <Input
+            value={find}
+            onChange={(e) => setFind(e.target.value)}
+            placeholder={t('deliveryFindRider')}
+            aria-label={t('deliveryFindRider')}
+            type='search'
+            autoComplete='off'
+            className='bg-background h-11 ps-9'
+          />
+        </div>
+      )}
+      {shown.length === 0 ? (
+        <p className='text-muted-foreground type-detail px-1 py-2'>{t('deliveryNoRiderFound')}</p>
+      ) : (
+        <div className='bg-background max-h-[min(22rem,45svh)] divide-y overflow-y-auto overscroll-contain rounded-lg border'>
+          {shown.map((r) => (
+            <RiderRow
+              key={r.userId}
+              rider={r}
+              current={currentId === r.userId}
+              disabled={disabled}
+              onPick={() => onPick(r)}
+            />
+          ))}
+        </div>
       )}
     </div>
   )

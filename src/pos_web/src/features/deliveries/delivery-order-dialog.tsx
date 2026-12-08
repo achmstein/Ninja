@@ -13,7 +13,7 @@ import { StockDispositionChoice } from '@/components/stock-disposition-choice'
 import { CourierPicker } from './courier-picker'
 import { DeliveryDetails, DeliveryFeeRow } from './delivery-details'
 import { cashDifference, laneOf } from './delivery-format'
-import { Confirm, CourierJob, RiderRow } from './delivery-order-dialog-parts'
+import { Confirm, CourierJob, RiderList } from './delivery-order-dialog-parts'
 import { useDeliveryActions, useRiders, type BoardDelivery } from './use-deliveries'
 
 /** A step that settles money or can't be undone asks once more before it goes */
@@ -45,12 +45,6 @@ export function DeliveryOrderDialog({
     </Dialog>
   )
 }
-
-/** The riders who can take it now first, in the order they came otherwise */
-const readyFirst = <T extends { signedIn?: boolean; onDuty?: boolean }>(riders: readonly T[]): T[] => [
-  ...riders.filter((r) => r.signedIn && r.onDuty),
-  ...riders.filter((r) => !(r.signedIn && r.onDuty)),
-]
 
 function DeliveryOrderBody({ order, close }: { order: BoardDelivery; close: () => void }) {
   const t = useT()
@@ -256,21 +250,16 @@ function DeliveryOrderBody({ order, close }: { order: BoardDelivery; close: () =
                     onCancel={() => setUnready(null)}
                   />
                 ) : (
-                  <div className='bg-background divide-y overflow-hidden rounded-lg border'>
-                    {readyFirst(riders.data ?? []).map((r) => (
-                      <RiderRow
-                        key={r.userId}
-                        rider={r}
-                        current={d.riderUserId === r.userId}
-                        disabled={actions.busy}
-                        onPick={() =>
-                          r.signedIn && r.onDuty
-                            ? actions.assign(id, r.userId)
-                            : setUnready({ userId: r.userId, name: r.name ?? '', signedIn: r.signedIn === true })
-                        }
-                      />
-                    ))}
-                  </div>
+                  <RiderList
+                    riders={riders.data ?? []}
+                    currentId={d.riderUserId}
+                    disabled={actions.busy}
+                    onPick={(r) =>
+                      r.signedIn && r.onDuty
+                        ? actions.assign(id, r.userId)
+                        : setUnready({ userId: r.userId, name: r.name ?? '', signedIn: r.signedIn === true })
+                    }
+                  />
                 )}
                 <CourierPicker order={order} enabled={choosing} />
                 {lane === 'withRider' && (

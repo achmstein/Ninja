@@ -16,6 +16,8 @@ export const deliveriesMessages = {
   deliveryStageCashDue: { en: 'Delivered, cash to take in', ar: 'سُلِّم، استلم الكاش' },
   deliveryGiveTo: { en: 'Give it to', ar: 'سلّمه إلى' },
   deliveryGive: { en: 'Give', ar: 'سلّمه' },
+  deliveryFindRider: { en: 'Find a rider', ar: 'ابحث عن مندوب' },
+  deliveryNoRiderFound: { en: 'No rider by that name.', ar: 'لا يوجد مندوب بهذا الاسم.' },
   deliveryGiveUnready: {
     en: '{name}: {why}. Give it to them anyway?',
     ar: '{name}: {why}. هل تسلّمه إليه على أي حال؟',
