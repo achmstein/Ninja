@@ -1,6 +1,6 @@
 # Phone app: catch up with the website, and a good sign-in
 
-Asked by the owner on 2026-12-08, after the website's December work (dock, order sheet, sign-in) shipped as v2026.12.08.1. Not started. Awaiting his approval and his answers to the three questions at the end.
+Asked by the owner on 2026-12-08, after the website's December work (dock, order sheet, sign-in) shipped as v2026.12.08.1. Approved by him the same day, with the three decisions at the end. Not started.
 
 ## Context
 
@@ -23,10 +23,10 @@ What it lacks, from a file-by-file comparison on 2026-12-08, is below. Paths: **
 Today (`A/features/auth/screens/login_screen.dart`): the logo, then three stacked buttons; the phone button opens a sheet (`widgets/phone_sign_in.dart`) that asks number, code, name one after another, with a single six-digit field.
 
 To build, matching `W/features/auth/components/phone-steps.tsx` and `sign-in-options.tsx`:
-- The phone steps on the sign-in screen itself, not in a sheet: first name, last name and mobile together, one button.
+- The phone steps on the sign-in screen itself, not in a sheet: the mobile number and one button.
 - Then six code boxes: "sent to {number}", fills from the phone's own code suggestion, sends itself when full, shakes on a wrong code, "change number", and "send again in {s}" counting down from 60.
 - Google and Apple side by side under an "or" line, only where the business has them on. Apple shown wherever Google is (Apple's rule).
-- A returning number (already has an account) is not asked its name: the server says `nameNeeded` only for a new one, so the name fields come after the code for a number typed alone. Decide in the mock-up whether the app asks the name first (as the web does) or only when needed.
+- The number alone first; the name (first and last together) only after the code, and only when the number is new (the server says `nameNeeded`). A returning customer types a number and a code, nothing else.
 - The same code boxes used by the prove-number sheet (`showPhoneProve`) and the profile gate.
 - New pure piece with tests: the resend countdown and the code-box input rules.
 
@@ -69,10 +69,10 @@ To build, matching `W/features/shell/dock-row.ts` and `dock-bill.tsx`:
 
 ## Order and size
 
-1 (sign-in) and 2 (order) first: they are what a customer meets on every order. 3 (dock) is the largest. 4 can be done alongside. Each of 1 to 3 is a session or more.
+1 (sign-in) and 2 (order) first: they are what a customer meets on every order. 3 (dock) is the largest. 4 can be done alongside. Each of 1 to 3 is a session or more. All of it ships in one store build.
 
-## Questions for the owner
+## Decided by the owner (2026-12-08)
 
-1. **Browse before signing in?** The app asks everyone to sign in before they see the menu (`A/app/router/app_router.dart`); the website lets them look and asks at the order. Letting them browse is friendlier and is what Apple's reviewers prefer, but it is a bigger change (the app would have guests, and step 2 would need the sign-in page too). Recommended: yes, as the website does.
-2. **Name first, or only for a new number?** The web asks first name, last name and number together. The app could ask the number alone and the name only when the number is new, which is shorter for a returning customer. Recommended: number alone, name only when new.
-3. **Everything, or stop after sign-in and order?** Steps 1 and 2 can ship as their own store build before the dock.
+1. **The app signs in first**, as today: no browsing as a guest. So the order never has a sign-in page; `signIn` stays out of the app's order flow.
+2. **The number alone, the name only when the number is new** (after the code, when the server says `nameNeeded`).
+3. **Everything in one store build**: steps 1 to 4, then step 5.
