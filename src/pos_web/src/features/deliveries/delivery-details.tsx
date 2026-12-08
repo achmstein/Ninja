@@ -1,4 +1,4 @@
-import { Bike, MapPin, Navigation, Phone } from 'lucide-react'
+import { Bike, Navigation, Phone } from 'lucide-react'
 import type { DeliveryView } from '@ninja/api/ordering/types.gen'
 import { Button } from '@ninja/ui/button'
 import { useLanguage, useLocalized, useT } from '@/lib/i18n'
@@ -26,13 +26,22 @@ export function useDistanceText() {
 }
 
 /**
- * Where an order is going, for the till, read top to bottom: where to (with
- * how far), the branch's named area it is in, the street, the building,
- * floor and flat under it, the rider's note, then the two things the cashier
- * does with it: call, or open the map. The fee is money, so it sits with the
- * bill's total (`DeliveryFeeRow`), not here.
+ * Where an order is going, for the till, read top to bottom: the branch's
+ * named area it is in, the street, the building, floor and flat under it, the
+ * rider's note, one quiet line saying how good the pin is and how far, then
+ * the two things the cashier does with it: call, or open the map. The fee is
+ * money, so it sits with the bill's total (`DeliveryFeeRow`), not here.
+ * `plain` is for a pop-up that is about the delivery alone: no box, no "Deliver to" over it.
  */
-export function DeliveryDetails({ delivery, className }: { delivery: DeliveryView; className?: string }) {
+export function DeliveryDetails({
+  delivery,
+  plain = false,
+  className,
+}: {
+  delivery: DeliveryView
+  plain?: boolean
+  className?: string
+}) {
   const t = useT()
   const localized = useLocalized()
   const line = useAddressLine()
@@ -43,38 +52,37 @@ export function DeliveryDetails({ delivery, className }: { delivery: DeliveryVie
   const pinned = delivery.latitude != null && delivery.longitude != null
 
   return (
-    <section className={cn('flex flex-col gap-3 rounded-lg border p-3', className)} aria-label={t('deliverTo')}>
-      <div className='text-muted-foreground type-detail flex items-center gap-2'>
-        <Bike className='size-4 shrink-0' />
-        <span className='font-medium'>{t('deliverTo')}</span>
-        {delivery.distanceMeters != null && (
-          <span className='bg-muted type-caption ms-auto rounded-full px-2 py-0.5 tabular-nums'>
-            {distance(toNumber(delivery.distanceMeters))}
-          </span>
-        )}
-      </div>
-
-      <div className='flex items-start gap-2'>
-        <MapPin className='text-muted-foreground mt-1 size-4 shrink-0' />
-        <div className='min-w-0 flex-1'>
-          {area && (
-            <div className='text-muted-foreground type-detail font-medium'>
-              <bdi>{area}</bdi>
-            </div>
-          )}
-          <div className='type-heading'>{delivery.address}</div>
-          {details && <div className='text-muted-foreground type-detail'>{details}</div>}
-          {delivery.directions && (
-            <div className='text-muted-foreground type-detail mt-1 italic'>"{delivery.directions}"</div>
-          )}
-          <PinQualityLabel source={delivery.pinSource} pinned={pinned} className='mt-2' />
+    <section
+      className={cn('flex flex-col gap-3', !plain && 'rounded-lg border p-3', className)}
+      aria-label={t('deliverTo')}
+    >
+      {!plain && (
+        <div className='text-muted-foreground type-detail flex items-center gap-2'>
+          <Bike className='size-4 shrink-0' />
+          <span className='font-medium'>{t('deliverTo')}</span>
         </div>
+      )}
+
+      <div className='min-w-0'>
+        {area && (
+          <div className='text-muted-foreground type-detail font-medium'>
+            <bdi>{area}</bdi>
+          </div>
+        )}
+        <div className='type-heading'>{delivery.address}</div>
+        {details && <div className='text-muted-foreground type-detail'>{details}</div>}
+        {delivery.directions && <div className='text-muted-foreground type-detail italic'>"{delivery.directions}"</div>}
+        <PinQualityLabel source={delivery.pinSource} pinned={pinned} className='mt-2'>
+          {delivery.distanceMeters != null && (
+            <span className='tabular-nums'>· {distance(toNumber(delivery.distanceMeters))}</span>
+          )}
+        </PinQualityLabel>
       </div>
 
-      <div className='grid grid-cols-2 gap-2'>
-        {tel ? (
+      <div className='flex flex-wrap gap-2'>
+        {tel && (
           // No pin: the rider calls before leaving, so the call is the first thing to do
-          <Button asChild variant={pinned ? 'outline' : 'default'} className='h-11 justify-center gap-2'>
+          <Button asChild variant={pinned ? 'outline' : 'default'} className='h-11 gap-2 px-4'>
             <a href={tel}>
               <Phone className='size-4 shrink-0' />
               {/* Only the digits run left to right; the icon stays at the start */}
@@ -83,10 +91,8 @@ export function DeliveryDetails({ delivery, className }: { delivery: DeliveryVie
               </span>
             </a>
           </Button>
-        ) : (
-          <span />
         )}
-        <Button asChild variant='outline' className='h-11 justify-center gap-2'>
+        <Button asChild variant='outline' className='h-11 gap-2 px-4'>
           <a href={directionsUrl(delivery)} target='_blank' rel='noreferrer'>
             <Navigation className='size-4 shrink-0' />
             {t('deliveryMap')}

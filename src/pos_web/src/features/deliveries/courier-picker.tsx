@@ -66,8 +66,8 @@ export function CourierPicker({ order, enabled }: { order: BoardDelivery; enable
             }
             aria-pressed={current === id}
             className={cn(
-              'flex h-14 items-center gap-3 rounded-lg border px-3 text-start transition-colors',
-              current === id ? 'border-primary bg-primary/5' : 'hover:bg-muted'
+              'bg-background flex h-14 items-center gap-3 rounded-lg border px-3 text-start transition-colors',
+              current === id ? 'border-primary' : 'hover:bg-accent'
             )}
           >
             <Truck className='size-5' aria-hidden />
@@ -122,7 +122,7 @@ function CourierForm({
 
   return (
     <form
-      className='border-primary flex flex-col gap-2.5 rounded-lg border p-3'
+      className='border-primary bg-background flex flex-col gap-2.5 rounded-lg border p-3'
       onSubmit={(e) => {
         e.preventDefault()
         if (feeOk) onGive({ courierName, courierPhone, fee: feeValue })

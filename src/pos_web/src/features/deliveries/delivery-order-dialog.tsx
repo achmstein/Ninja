@@ -6,6 +6,7 @@ import { Label } from '@ninja/ui/label'
 import { useLocalized, useT } from '@/lib/i18n'
 import { toNumber, useMoney } from '@/lib/money'
 import { defaultDisposition, type StockDisposition } from '@/lib/stock-disposition'
+import { cn } from '@/lib/utils'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { StockDispositionChoice } from '@/components/stock-disposition-choice'
@@ -34,7 +35,8 @@ export function DeliveryOrderDialog({
 }) {
   return (
     <Dialog open={order != null} onOpenChange={onOpenChange}>
-      <DialogContent className='max-h-[95svh] gap-4'>
+      {/* Two sides while there is something to do with it: the order, and the till's next step */}
+      <DialogContent size={order && laneOf(order) !== 'done' ? 'xl' : 'md'} className='gap-0 p-0'>
         {/* Keyed by the order, so a confirm half-asked for one is never carried to another */}
         {order && (
           <DeliveryOrderBody key={toNumber(order.orderNumber)} order={order} close={() => onOpenChange(false)} />
@@ -43,6 +45,12 @@ export function DeliveryOrderDialog({
     </Dialog>
   )
 }
+
+/** The riders who can take it now first, in the order they came otherwise */
+const readyFirst = <T extends { signedIn?: boolean; onDuty?: boolean }>(riders: readonly T[]): T[] => [
+  ...riders.filter((r) => r.signedIn && r.onDuty),
+  ...riders.filter((r) => !(r.signedIn && r.onDuty)),
+]
 
 function DeliveryOrderBody({ order, close }: { order: BoardDelivery; close: () => void }) {
   const t = useT()
@@ -79,264 +87,312 @@ function DeliveryOrderBody({ order, close }: { order: BoardDelivery; close: () =
 
   return (
     <>
-      <DialogHeader>
-        <DialogTitle className='type-title'>{t('orderNumber', { id })}</DialogTitle>
-        <DialogDescription className='type-body'>
-          {order.customerName || t('customer')} · {money(order.total)}
-        </DialogDescription>
+      {/* Who it is for, first; the order's number is the small print */}
+      <DialogHeader className='border-b px-6 py-4 text-start'>
+        <DialogTitle className='type-title'>{order.customerName || t('customer')}</DialogTitle>
+        <DialogDescription className='type-detail tabular-nums'>{t('orderNumber', { id })}</DialogDescription>
       </DialogHeader>
-      <DeliveryDetails delivery={d} />
-      {d.failureReason && (
-        <p className='type-detail flex items-start gap-1.5 text-amber-700 dark:text-amber-400'>
-          <AlertTriangle className='mt-0.5 size-4 shrink-0' aria-hidden />
-          {d.failureReason}
-        </p>
-      )}
-      {/* A connected company: its system has the job, who it sent, and where to follow the courier */}
-      {courier && d.courierJobId && (
-        <div className='bg-muted/50 type-detail flex flex-col gap-1.5 rounded-lg px-3 py-2'>
-          <span className='flex items-start gap-1.5'>
-            <Truck className='text-muted-foreground mt-0.5 size-4 shrink-0' aria-hidden />
-            <span>
-              {d.courierName ? (
-                <>
-                  <bdi className='font-medium'>{d.courierName}</bdi>
-                  {d.courierPhone && (
-                    <span className='text-muted-foreground'>
-                      {' · '}
-                      <bdi dir='ltr'>{d.courierPhone}</bdi>
-                    </span>
-                  )}
-                </>
-              ) : !out ? (
-                t('deliveryCourierWaiting')
-              ) : null}
-              <span className='text-muted-foreground type-caption block'>
-                {t('deliveryCourierSystemHas', { name: d.courierProvider ?? '' })}
-              </span>
+      <div className={cn('grid', lane !== 'done' && 'sm:grid-cols-[1.15fr_1fr]')}>
+        {/* The order: where it goes, what is in it, what the rider collects */}
+        <div className='flex min-w-0 flex-col gap-5 px-6 py-5'>
+          <DeliveryDetails delivery={d} plain />
+          <ul className='type-body flex flex-col gap-1.5'>
+            {/* The count and the name apart, so an English item name in Arabic still reads count first */}
+            {(order.items ?? []).map((item, i) => (
+              <li key={`${localized(item.productName)}-${i}`} className='flex items-baseline gap-2'>
+                <span className='text-muted-foreground w-7 shrink-0 tabular-nums'>{toNumber(item.units)}×</span>
+                <span className='min-w-0 flex-1'>{localized(item.productName)}</span>
+                <span className='text-muted-foreground type-detail tabular-nums'>
+                  {money(toNumber(item.unitPrice) * toNumber(item.units))}
+                </span>
+              </li>
+            ))}
+            <li className='ps-9'>
+              <DeliveryFeeRow delivery={d} />
+            </li>
+          </ul>
+          {/* The one figure of the pop-up: what is collected at the door (the bill, when it was paid ahead) */}
+          <div className='flex items-baseline justify-between gap-3 border-t pt-3'>
+            <span className='text-muted-foreground type-detail'>
+              {!courier && toCollect === total ? t('deliveryRiderCollects') : t('total')}
             </span>
-          </span>
-          {d.courierTrackingUrl?.toLowerCase().startsWith('https://') && (
-            <a
-              href={d.courierTrackingUrl}
-              target='_blank'
-              rel='noopener noreferrer'
-              className='text-primary inline-flex items-center gap-1.5 self-start font-medium underline-offset-4 hover:underline'
-            >
-              <ExternalLink className='size-4' aria-hidden />
-              {t('deliveryCourierTrack')}
-            </a>
-          )}
+            <span className='type-title tabular-nums'>{money(order.total)}</span>
+          </div>
         </div>
-      )}
-      <ul className='type-detail flex flex-col gap-1'>
-        {/* The count and the name apart, so an English item name in Arabic still reads count first */}
-        {(order.items ?? []).map((item, i) => (
-          <li key={`${localized(item.productName)}-${i}`} className='flex gap-1.5'>
-            <span className='tabular-nums'>{toNumber(item.units)}×</span>
-            <span>{localized(item.productName)}</span>
-          </li>
-        ))}
-      </ul>
-      {/* What the rider collects, with the fee in it shown */}
-      <div className='flex flex-col gap-1 border-t pt-2'>
-        <DeliveryFeeRow delivery={d} />
-        <div className='flex justify-between font-semibold'>
-          <span>{t('total')}</span>
-          <span className='tabular-nums'>{money(order.total)}</span>
-        </div>
-      </div>
 
-      {choosing && (
-        <div className='flex flex-col gap-2'>
-          <span className='text-muted-foreground type-detail font-medium'>{t('deliveryGiveTo')}</span>
-          {riders.isLoading ? (
-            <Skeleton className='h-14' />
-          ) : (riders.data ?? []).length === 0 ? (
-            <p className='text-muted-foreground type-detail'>{t('deliveryNoRiders')}</p>
-          ) : (
-            (riders.data ?? []).map((r) => (
-              <RiderRow
-                key={r.userId}
-                rider={r}
-                current={d.riderUserId === r.userId}
-                disabled={actions.busy}
-                onPick={() => actions.assign(id, r.userId)}
-              />
-            ))
-          )}
-          <CourierPicker order={order} enabled={choosing} />
-          {lane === 'withRider' && (
-            <Button variant='outline' className='h-11' disabled={actions.busy} onClick={() => actions.unassign(id)}>
-              <X className='size-4' />
-              {courier ? t('deliveryTakeBackCourier', { name: d.courierProvider ?? '' }) : t('deliveryTakeBack')}
-            </Button>
-          )}
-        </div>
-      )}
-
-      {/* For a rider whose phone cannot say it (a flat battery, no app): the
-          till says it left, then that it arrived or couldn't be */}
-      {lane === 'withRider' && (
-        <div className='flex flex-col gap-1.5 border-t pt-3'>
-          <span className='text-muted-foreground type-caption'>
-            {courier ? t('deliveryForCourier', { name: rider }) : t('deliveryForRider', { name: rider })}
-          </span>
-          {!out ? (
-            <Button variant='outline' className='h-11' disabled={actions.busy} onClick={() => actions.markOut(id)}>
-              <Bike className='size-4' />
-              {t('deliveryMarkOut')}
-            </Button>
-          ) : asking === 'courierDelivered' ? (
-            // A courier's delivery is said with what was collected: that settles the bill to the company
-            <div className='flex flex-col gap-2'>
-              {toCollect === 0 ? (
-                <p className='text-muted-foreground type-detail'>{t('deliveryCourierPaidOnline')}</p>
-              ) : (
-                <>
-                  <Label htmlFor='courier-collected'>{t('deliveryCourierCollected')}</Label>
-                  <Input
-                    id='courier-collected'
-                    value={courierCash}
-                    onChange={(e) => setCourierCash(e.target.value)}
-                    inputMode='decimal'
-                    dir='ltr'
-                    className='h-12 text-lg tabular-nums'
-                    autoComplete='off'
+        {/* What the till does next, on a side of its own */}
+        {lane !== 'done' && (
+          <div className='bg-muted/40 flex min-w-0 flex-col gap-3 px-6 py-5 max-sm:border-t sm:border-s'>
+            {d.failureReason && (
+              <p className='type-detail flex items-start gap-1.5 text-amber-700 dark:text-amber-400'>
+                <AlertTriangle className='mt-0.5 size-4 shrink-0' aria-hidden />
+                {d.failureReason}
+              </p>
+            )}
+            {/* A connected company: its system has the job, who it sent, and where to follow the courier */}
+            {courier && d.courierJobId && (
+              <div className='bg-background type-detail flex flex-col gap-1.5 rounded-lg border px-3 py-2'>
+                <span className='flex items-start gap-1.5'>
+                  <Truck className='text-muted-foreground mt-0.5 size-4 shrink-0' aria-hidden />
+                  <span>
+                    {d.courierName ? (
+                      <>
+                        <bdi className='font-medium'>{d.courierName}</bdi>
+                        {d.courierPhone && (
+                          <span className='text-muted-foreground'>
+                            {' · '}
+                            <bdi dir='ltr'>{d.courierPhone}</bdi>
+                          </span>
+                        )}
+                      </>
+                    ) : !out ? (
+                      t('deliveryCourierWaiting')
+                    ) : null}
+                    <span className='text-muted-foreground type-caption block'>
+                      {t('deliveryCourierSystemHas', { name: d.courierProvider ?? '' })}
+                    </span>
+                  </span>
+                </span>
+                {d.courierTrackingUrl?.toLowerCase().startsWith('https://') && (
+                  <a
+                    href={d.courierTrackingUrl}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    className='text-primary inline-flex items-center gap-1.5 self-start font-medium underline-offset-4 hover:underline'
+                  >
+                    <ExternalLink className='size-4' aria-hidden />
+                    {t('deliveryCourierTrack')}
+                  </a>
+                )}
+              </div>
+            )}
+            {/* For a rider whose phone cannot say it (a flat battery, no app): the
+                till says it left, then that it arrived or couldn't be */}
+            {lane === 'withRider' && (
+              <div className='flex flex-col gap-2'>
+                <span className='type-heading flex items-center gap-2'>
+                  {courier ? (
+                    <Truck className='size-5 shrink-0' aria-hidden />
+                  ) : (
+                    <Bike className='size-5 shrink-0' aria-hidden />
+                  )}
+                  <bdi className='min-w-0 truncate'>{t('deliveryWith', { name: rider })}</bdi>
+                </span>
+                <p className='text-muted-foreground type-detail'>
+                  {out ? t('deliveryOnTheWay') : t('deliveryNotOutYet')}{' '}
+                  {courier ? t('deliveryForCourier', { name: rider }) : t('deliveryForRider', { name: rider })}
+                </p>
+                {!out ? (
+                  <Button className='h-12' disabled={actions.busy} onClick={() => actions.markOut(id)}>
+                    <Bike className='size-4' />
+                    {t('deliveryMarkOut')}
+                  </Button>
+                ) : asking === 'courierDelivered' ? (
+                  // A courier's delivery is said with what was collected: that settles the bill to the company
+                  <div className='flex flex-col gap-2'>
+                    {toCollect === 0 ? (
+                      <p className='text-muted-foreground type-detail'>{t('deliveryCourierPaidOnline')}</p>
+                    ) : (
+                      <>
+                        <Label htmlFor='courier-collected'>{t('deliveryCourierCollected')}</Label>
+                        <Input
+                          id='courier-collected'
+                          value={courierCash}
+                          onChange={(e) => setCourierCash(e.target.value)}
+                          inputMode='decimal'
+                          dir='ltr'
+                          className='bg-background h-12 text-lg tabular-nums'
+                          autoComplete='off'
+                        />
+                      </>
+                    )}
+                    <Confirm
+                      text={t('deliveryCourierDeliveredConfirm', {
+                        name: rider,
+                        amount: money(courierCashOk ? courierCollected : 0),
+                      })}
+                      busy={actions.busy || !courierCashOk}
+                      onConfirm={() =>
+                        go(() => actions.courierDelivered(id, toCollect === 0 ? 0 : courierCollected), true)
+                      }
+                      onCancel={() => setAsking(null)}
+                    />
+                  </div>
+                ) : asking === 'delivered' ? (
+                  <Confirm
+                    text={t('deliveryDeliveredConfirm', { name: rider })}
+                    busy={actions.busy}
+                    onConfirm={() => go(() => actions.markDelivered(id))}
+                    onCancel={() => setAsking(null)}
                   />
-                </>
-              )}
-              <Confirm
-                text={t('deliveryCourierDeliveredConfirm', {
-                  name: rider,
-                  amount: money(courierCashOk ? courierCollected : 0),
-                })}
-                busy={actions.busy || !courierCashOk}
-                onConfirm={() => go(() => actions.courierDelivered(id, toCollect === 0 ? 0 : courierCollected), true)}
-                onCancel={() => setAsking(null)}
-              />
-            </div>
-          ) : asking === 'delivered' ? (
-            <Confirm
-              text={t('deliveryDeliveredConfirm', { name: rider })}
-              busy={actions.busy}
-              onConfirm={() => go(() => actions.markDelivered(id))}
-              onCancel={() => setAsking(null)}
-            />
-          ) : asking === 'failed' ? (
-            <div className='flex flex-col gap-2'>
-              <Label htmlFor='failure-reason'>{t('deliveryFailureReason')}</Label>
-              <Input
-                id='failure-reason'
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                placeholder={t('deliveryFailureReasonHint')}
-                className='h-11'
-                maxLength={300}
-                autoComplete='off'
-              />
-              <Confirm
-                busy={actions.busy}
-                onConfirm={() => go(() => actions.markFailed(id, reason))}
-                onCancel={() => setAsking(null)}
-              />
-            </div>
-          ) : (
-            <div className='grid grid-cols-2 gap-2'>
+                ) : asking === 'failed' ? (
+                  <div className='flex flex-col gap-2'>
+                    <Label htmlFor='failure-reason'>{t('deliveryFailureReason')}</Label>
+                    <Input
+                      id='failure-reason'
+                      value={reason}
+                      onChange={(e) => setReason(e.target.value)}
+                      placeholder={t('deliveryFailureReasonHint')}
+                      className='bg-background h-11'
+                      maxLength={300}
+                      autoComplete='off'
+                    />
+                    <Confirm
+                      busy={actions.busy}
+                      onConfirm={() => go(() => actions.markFailed(id, reason))}
+                      onCancel={() => setAsking(null)}
+                    />
+                  </div>
+                ) : (
+                  <div className='flex flex-col gap-2'>
+                    <Button
+                      className='h-12'
+                      disabled={actions.busy}
+                      onClick={() => setAsking(courier ? 'courierDelivered' : 'delivered')}
+                    >
+                      <Check className='size-4' />
+                      {t('deliveryMarkDelivered')}
+                    </Button>
+                    <Button
+                      variant='outline'
+                      className='h-11'
+                      disabled={actions.busy}
+                      onClick={() => setAsking('failed')}
+                    >
+                      <AlertTriangle className='size-4' />
+                      {t('deliveryMarkFailed')}
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {choosing && (
+              <div className='flex flex-col gap-2'>
+                <span className={lane === 'waiting' ? 'type-heading' : 'text-muted-foreground type-detail font-medium'}>
+                  {t('deliveryGiveTo')}
+                </span>
+                {riders.isLoading ? (
+                  <Skeleton className='h-28' />
+                ) : (riders.data ?? []).length === 0 ? (
+                  <p className='text-muted-foreground type-detail'>{t('deliveryNoRiders')}</p>
+                ) : (
+                  <div className='bg-background divide-y overflow-hidden rounded-lg border'>
+                    {readyFirst(riders.data ?? []).map((r) => (
+                      <RiderRow
+                        key={r.userId}
+                        rider={r}
+                        current={d.riderUserId === r.userId}
+                        disabled={actions.busy}
+                        onPick={() => actions.assign(id, r.userId)}
+                      />
+                    ))}
+                  </div>
+                )}
+                <CourierPicker order={order} enabled={choosing} />
+                {lane === 'withRider' && (
+                  <Button
+                    variant='outline'
+                    className='h-11'
+                    disabled={actions.busy}
+                    onClick={() => actions.unassign(id)}
+                  >
+                    <X className='size-4' />
+                    {courier ? t('deliveryTakeBackCourier', { name: d.courierProvider ?? '' }) : t('deliveryTakeBack')}
+                  </Button>
+                )}
+              </div>
+            )}
+
+            {lane === 'failed' && (
               <Button
                 variant='outline'
                 className='h-11'
                 disabled={actions.busy}
-                onClick={() => setAsking(courier ? 'courierDelivered' : 'delivered')}
+                onClick={() => actions.markReturned(id)}
               >
-                <Check className='size-4' />
-                {t('deliveryMarkDelivered')}
+                <Undo2 className='size-4' />
+                {t('deliveryMarkReturned')}
               </Button>
-              <Button variant='outline' className='h-11' disabled={actions.busy} onClick={() => setAsking('failed')}>
-                <AlertTriangle className='size-4' />
-                {t('deliveryMarkFailed')}
-              </Button>
-            </div>
-          )}
-        </div>
-      )}
-
-      {lane === 'failed' && (
-        <Button variant='outline' className='h-11' disabled={actions.busy} onClick={() => actions.markReturned(id)}>
-          <Undo2 className='size-4' />
-          {t('deliveryMarkReturned')}
-        </Button>
-      )}
-
-      {/* Failed or back, its cash never in: the order can go, the customer
-          charged nothing; its food was made once it went out, so it is waste
-          unless the cashier says it never left the bag */}
-      {(lane === 'failed' || lane === 'returned') &&
-        (asking === 'cancel' ? (
-          <div className='flex flex-col gap-3'>
-            <StockDispositionChoice value={disposition} onChange={setDisposition} disabled={actions.busy} />
-            <Confirm
-              text={t('deliveryCancelConfirm')}
-              destructive
-              busy={actions.busy}
-              onConfirm={() => go(() => actions.cancel(id, disposition), true)}
-              onCancel={() => setAsking(null)}
-            />
-          </div>
-        ) : (
-          <Button
-            variant='outline'
-            className='text-destructive h-11'
-            disabled={actions.busy}
-            onClick={() => setAsking('cancel')}
-          >
-            <X className='size-4' />
-            {t('deliveryCancelOrder')}
-          </Button>
-        ))}
-
-      {lane === 'cashDue' && (
-        <div className='flex flex-col gap-2 border-t pt-3'>
-          <Label htmlFor='cash-collected'>{t('deliveryCashAmount')}</Label>
-          <Input
-            id='cash-collected'
-            value={cash}
-            onChange={(e) => setCash(e.target.value)}
-            inputMode='decimal'
-            dir='ltr'
-            className='h-12 text-lg tabular-nums'
-            aria-describedby='cash-difference'
-            autoComplete='off'
-          />
-          <p id='cash-difference' className='type-detail' aria-live='polite'>
-            {difference != null && difference !== 0 && (
-              <span className='text-amber-700 dark:text-amber-400'>
-                {difference < 0
-                  ? t('deliveryCashShort', { amount: money(-difference) })
-                  : t('deliveryCashOver', { amount: money(difference) })}
-              </span>
             )}
-          </p>
-          {asking === 'cash' ? (
-            <Confirm
-              text={t('deliveryCashConfirm', { amount: money(collected), name: rider })}
-              busy={actions.busy}
-              onConfirm={() => go(() => actions.cashIn(id, collected), true)}
-              onCancel={() => setAsking(null)}
-            />
-          ) : (
-            <Button
-              size='lg'
-              className='h-12'
-              disabled={actions.busy || !Number.isFinite(collected) || collected < 0 || cash.trim() === ''}
-              onClick={() => setAsking('cash')}
-            >
-              <Banknote className='size-5' />
-              {t('deliveryTakeCash', { amount: money(Number.isFinite(collected) ? collected : total), name: rider })}
-            </Button>
-          )}
-        </div>
-      )}
+
+            {/* Failed or back, its cash never in: the order can go, the customer
+                charged nothing; its food was made once it went out, so it is waste
+                unless the cashier says it never left the bag */}
+            {(lane === 'failed' || lane === 'returned') &&
+              (asking === 'cancel' ? (
+                <div className='flex flex-col gap-3'>
+                  <StockDispositionChoice value={disposition} onChange={setDisposition} disabled={actions.busy} />
+                  <Confirm
+                    text={t('deliveryCancelConfirm')}
+                    destructive
+                    busy={actions.busy}
+                    onConfirm={() => go(() => actions.cancel(id, disposition), true)}
+                    onCancel={() => setAsking(null)}
+                  />
+                </div>
+              ) : (
+                <Button
+                  variant='outline'
+                  className='text-destructive h-11'
+                  disabled={actions.busy}
+                  onClick={() => setAsking('cancel')}
+                >
+                  <X className='size-4' />
+                  {t('deliveryCancelOrder')}
+                </Button>
+              ))}
+
+            {lane === 'cashDue' && (
+              <div className='flex flex-col gap-2'>
+                <Label htmlFor='cash-collected' className='type-heading'>
+                  {t('deliveryCashAmount')}
+                </Label>
+                <Input
+                  id='cash-collected'
+                  value={cash}
+                  onChange={(e) => setCash(e.target.value)}
+                  inputMode='decimal'
+                  dir='ltr'
+                  className='bg-background h-14 text-center text-xl tabular-nums'
+                  aria-describedby='cash-difference'
+                  autoComplete='off'
+                />
+                <p id='cash-difference' className='type-detail' aria-live='polite'>
+                  {difference != null && difference !== 0 && (
+                    <span className='text-amber-700 dark:text-amber-400'>
+                      {difference < 0
+                        ? t('deliveryCashShort', { amount: money(-difference) })
+                        : t('deliveryCashOver', { amount: money(difference) })}
+                    </span>
+                  )}
+                </p>
+                {asking === 'cash' ? (
+                  <Confirm
+                    text={t('deliveryCashConfirm', { amount: money(collected), name: rider })}
+                    busy={actions.busy}
+                    onConfirm={() => go(() => actions.cashIn(id, collected), true)}
+                    onCancel={() => setAsking(null)}
+                  />
+                ) : (
+                  <Button
+                    size='lg'
+                    className='h-12'
+                    disabled={actions.busy || !Number.isFinite(collected) || collected < 0 || cash.trim() === ''}
+                    onClick={() => setAsking('cash')}
+                  >
+                    <Banknote className='size-5' />
+                    {t('deliveryTakeCash', {
+                      amount: money(Number.isFinite(collected) ? collected : total),
+                      name: rider,
+                    })}
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </>
   )
 }

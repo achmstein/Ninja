@@ -1,4 +1,4 @@
-import { Check, UserRound } from 'lucide-react'
+import { Check } from 'lucide-react'
 import type { RiderView } from '@ninja/api/ordering/types.gen'
 import { Button } from '@ninja/ui/button'
 import { useT } from '@/lib/i18n'
@@ -40,6 +40,11 @@ export function Confirm({
   )
 }
 
+/**
+ * One of the branch's riders in the list to give an order to: the name, how
+ * they stand in words, and what a tap does said on the row. One who is off
+ * duty or has not opened the app is still there to pick, greyed, with why.
+ */
 export function RiderRow({
   rider,
   current,
@@ -53,6 +58,7 @@ export function RiderRow({
 }) {
   const t = useT()
   const out = toNumber(rider.out)
+  const ready = rider.signedIn && rider.onDuty
   const status = !rider.signedIn
     ? t('riderNotSignedIn')
     : rider.onDuty
@@ -67,33 +73,33 @@ export function RiderRow({
       onClick={onPick}
       aria-pressed={current}
       className={cn(
-        'flex h-14 items-center gap-3 rounded-lg border px-3 text-start transition-colors',
-        current ? 'border-primary bg-primary/5' : 'hover:bg-muted'
+        'flex min-h-14 w-full items-center gap-3 px-3 py-2 text-start transition-colors',
+        current ? 'bg-primary/5' : 'hover:bg-accent'
       )}
     >
-      <span className='relative'>
-        <UserRound className='size-5' aria-hidden />
-        <span
-          aria-hidden
-          className={cn(
-            'ring-background absolute -end-0.5 -bottom-0.5 size-2.5 rounded-full ring-2',
-            rider.onDuty ? 'bg-emerald-500' : 'bg-muted-foreground'
-          )}
-        />
-      </span>
       <span className='min-w-0 flex-1'>
-        <span className='block truncate font-medium'>{rider.name}</span>
-        {/* Off duty or not signed in is said in words, not only by a dot or a fade */}
+        <span className={cn('type-body block truncate font-medium', !ready && !current && 'text-muted-foreground')}>
+          {rider.name}
+        </span>
+        {/* Off duty or not signed in is said in words, not only by a fade */}
         <span
-          className={cn(
-            'type-caption block',
-            rider.onDuty ? 'text-muted-foreground' : 'text-amber-700 dark:text-amber-400'
-          )}
+          className={cn('type-caption block', ready ? 'text-muted-foreground' : 'text-amber-700 dark:text-amber-400')}
         >
           {status}
         </span>
       </span>
-      {current && <Check className='text-primary size-5' aria-hidden />}
+      {current ? (
+        <Check className='text-primary size-5 shrink-0' aria-hidden />
+      ) : (
+        <span
+          className={cn(
+            'type-detail shrink-0 rounded-md px-3 py-1.5 font-semibold',
+            ready ? 'bg-primary text-primary-foreground' : 'border'
+          )}
+        >
+          {t('deliveryGive')}
+        </span>
+      )}
     </button>
   )
 }

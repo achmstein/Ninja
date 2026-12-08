@@ -16,6 +16,7 @@ export default defineConfig({
     emptyOutDir: true,
     cssCodeSplit: false,
     modulePreload: false,
-    rollupOptions: { output: { format: 'iife', inlineDynamicImports: true, entryFileNames: 'app.js', assetFileNames: 'app[extname]' } },
+    // MOCK=delivery-order builds delivery-order.html instead of the cancel-one-item mock-up
+    rollupOptions: { input: path.resolve(__dirname, `${process.env.MOCK ?? 'index'}.html`), output: { format: 'iife', inlineDynamicImports: true, entryFileNames: 'app.js', assetFileNames: 'app[extname]' } },
   },
 })

@@ -15,6 +15,11 @@ export const deliveriesMessages = {
   deliveryStageOnTheWay: { en: 'On the way', ar: 'في الطريق' },
   deliveryStageCashDue: { en: 'Delivered, cash to take in', ar: 'سُلِّم، استلم الكاش' },
   deliveryGiveTo: { en: 'Give it to', ar: 'سلّمه إلى' },
+  deliveryGive: { en: 'Give', ar: 'سلّمه' },
+  deliveryRiderCollects: { en: 'The rider collects', ar: 'يحصّله المندوب' },
+  deliveryWith: { en: 'With {name}', ar: 'مع {name}' },
+  deliveryNotOutYet: { en: "Hasn't left yet.", ar: 'لم يخرج بعد.' },
+  deliveryOnTheWay: { en: 'On the way to the customer.', ar: 'في الطريق إلى العميل.' },
   deliveryNoRiders: {
     en: 'No riders yet. Add one from Staff in the admin app, then they sign in to the rider app.',
     ar: 'لا يوجد مندوبون بعد. أضف مندوبًا من «الموظفون» في تطبيق الإدارة، ثم يسجّل دخوله في تطبيق المندوب.',
