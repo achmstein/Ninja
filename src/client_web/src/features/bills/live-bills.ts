@@ -48,6 +48,26 @@ export function doorSettled(bill: BillView, ordersById: ReadonlyMap<number, Door
   })
 }
 
+/**
+ * A door bill the rider was paid for, as the customer sees it: paid, at the moment it was handed over.
+ * The till's copy stays open until the rider's cash is counted in, and for all that while it was on
+ * neither list here: gone from the open bills, not yet among the paid ones. Null for any other bill,
+ * and for one whose deliveries all failed or came back (nothing was paid; the till cancels it).
+ */
+export function paidToRider(bill: BillView, ordersById: ReadonlyMap<number, DoorOrder>): BillView | null {
+  if (bill.status !== 'Open' || !doorSettled(bill, ordersById)) return null
+  const known = ordersOn(bill).flatMap((id) => ordersById.get(id) ?? [])
+  const delivered = known.filter((order) => order.delivery?.stage === 'Delivered')
+  // An order from before today is not read here: its bill, still open at the till, was handed over then
+  if (known.length > 0 && delivered.length === 0) return null
+  const at = delivered
+    .map((order) => order.delivery?.deliveredAt)
+    .filter((when) => when != null)
+    .sort()
+    .at(-1)
+  return { ...bill, status: 'Settled', settledAt: at ?? bill.settledAt ?? bill.openedAt }
+}
+
 /** The id of a bill the till has not opened yet: the card a first round waits on */
 export const FORMING_BILL = 'forming'
 
@@ -58,11 +78,11 @@ const TURNED_DOWN_MS = 30 * 60_000
  * The customer's bills as the app shows them, read once for the dock's
  * live bill and the bills history alike:
  * - `open`: the bills open now, each with the rounds on their way to it, and whether the rider collects
- *   it at the door (`door`); a delivery's bill leaves once it is handed over, though the till keeps it
- *   open until the rider's cash is in;
+ *   it at the door (`door`);
  * - `forming`: a bill the till has not opened yet, made of the first rounds
  *   on their way, named after where they were sent and adding up to them;
- * - `closed`: the paid and voided ones, today's first, then back three months;
+ * - `closed`: the paid and voided ones, today's first, then back three months; a delivery's bill is
+ *   paid once it is handed over, though the till keeps it open until the rider's cash is in;
  * - `turnedDown`: rounds the till turned down in the last half hour.
  * An order still on its way is already on its bill as a round, and the
  * bill re-reads itself every two seconds while the till has confirmed an
@@ -72,16 +92,7 @@ export function useLiveBills() {
   // Open bills whatever their age (last night's unpaid table is still today's) and closed ones back to the history
   const billsQuery = useMyBills()
   const { dayStart } = billsQuery
-  const bills = billsQuery.data ?? []
-  const today = bills.filter((bill) => {
-    const closed = closedAt(bill)
-    return closed == null || closed >= dayStart
-  })
-  const before = bills.filter((bill) => {
-    const closed = closedAt(bill)
-    return closed != null && closed < dayStart
-  })
-
+  const read = billsQuery.data ?? []
   // The orders are read for what is not on a bill yet (sent and waiting, or turned down) and for the stars on each
   const ordersQuery = useQuery({
     ...getOrdersByUserOptions({
@@ -95,7 +106,7 @@ export function useLiveBills() {
   const waiting = orders.filter((order) => status(order) !== 'confirmed' && status(order) !== 'cancelled')
   // Confirmed, but Sales has not put it on a bill yet: it does so off its own copy of the event,
   // a moment after this page hears the order was confirmed
-  const onBills = new Set(bills.flatMap((bill) => (bill.lines ?? []).map((line) => Number(line.orderId ?? 0))))
+  const onBills = new Set(read.flatMap((bill) => (bill.lines ?? []).map((line) => Number(line.orderId ?? 0))))
   const adding = orders.filter((order) => status(order) === 'confirmed' && !onBills.has(Number(order.orderNumber)))
   const catchingUp = adding.length > 0
   const refetchBills = billsQuery.refetch
@@ -110,9 +121,20 @@ export function useLiveBills() {
     (order) => status(order) === 'cancelled' && order.date && now - new Date(order.date).getTime() < TURNED_DOWN_MS
   )
   const ordersById = new Map(orders.map((order) => [Number(order.orderNumber), order]))
-  // Every open bill, last night's unpaid table included, but for a delivery already paid to its rider
+  // A delivery the rider was paid for is a paid bill to the customer, whatever the till still waits for
   // (once the orders are read: until then nothing says how far a delivery has got)
   const ordersRead = ordersQuery.data != null
+  const bills = ordersRead ? read.map((bill) => paidToRider(bill, ordersById) ?? bill) : read
+  const today = bills.filter((bill) => {
+    const closed = closedAt(bill)
+    return closed == null || closed >= dayStart
+  })
+  const before = bills.filter((bill) => {
+    const closed = closedAt(bill)
+    return closed != null && closed < dayStart
+  })
+
+  // Every open bill, last night's unpaid table included, but for a delivery that failed or came back
   const open = bills.filter((bill) => isOpen(bill) && !(ordersRead && doorSettled(bill, ordersById)))
   const { byBill, forming } = placeRounds(open, waiting, adding)
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { type BillView } from '@ninja/api/sales'
-import { doorSettled, paidAtDoor } from './live-bills'
+import { doorSettled, paidAtDoor, paidToRider } from './live-bills'
 
 // A delivery's bill is the rider's to collect. The till keeps it open until the rider's cash is in, but to
 // the customer it is never something to pay from the phone, and it is done with once it is handed over.
@@ -13,11 +13,13 @@ const bill = (orders: number[], more: Partial<BillView> = {}): BillView => ({
   ...more,
 })
 
-const orders = (...list: Array<[number, { stage?: string; paysOnline?: boolean } | null]>) =>
+const orders = (...list: Array<[number, { stage?: string; paysOnline?: boolean; deliveredAt?: string } | null]>) =>
   new Map(
     list.map(([id, delivery]) => [
       id,
-      delivery ? { delivery: { stage: delivery.stage }, paysOnline: delivery.paysOnline } : { delivery: null },
+      delivery
+        ? { delivery: { stage: delivery.stage, deliveredAt: delivery.deliveredAt }, paysOnline: delivery.paysOnline }
+        : { delivery: null },
     ])
   )
 
@@ -68,5 +70,26 @@ describe('doorSettled', () => {
   it('is never a bill the customer settles themselves', () => {
     expect(doorSettled(bill([7]), orders([7, null]))).toBe(false)
     expect(doorSettled(bill([7]), new Map())).toBe(false)
+  })
+})
+
+describe('paidToRider', () => {
+  it('is a paid bill, from when it was handed over, while the till still waits for the cash', () => {
+    const seen = paidToRider(bill([7]), orders([7, { stage: 'Delivered', deliveredAt: '2026-12-08T20:00:00Z' }]))
+    expect(seen?.status).toBe('Settled')
+    expect(seen?.settledAt).toBe('2026-12-08T20:00:00Z')
+  })
+
+  it('is one for a delivery from before today, which is not read: by when the bill was opened', () => {
+    const seen = paidToRider(bill([7], { collectsAtDoor: true, openedAt: '2026-12-07T19:00:00Z' }), new Map())
+    expect(seen?.settledAt).toBe('2026-12-07T19:00:00Z')
+  })
+
+  it("is not one on its way, failed or back, or for a bill that is not the rider's", () => {
+    expect(paidToRider(bill([7]), orders([7, { stage: 'OnTheWay' }]))).toBeNull()
+    expect(paidToRider(bill([7]), orders([7, { stage: 'Failed' }]))).toBeNull()
+    expect(paidToRider(bill([7]), orders([7, { stage: 'Returned' }]))).toBeNull()
+    expect(paidToRider(bill([7]), orders([7, null]))).toBeNull()
+    expect(paidToRider(bill([7], { status: 'Voided' }), orders([7, { stage: 'Delivered' }]))).toBeNull()
   })
 })
