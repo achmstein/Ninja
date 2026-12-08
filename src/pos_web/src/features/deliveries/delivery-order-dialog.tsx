@@ -59,6 +59,8 @@ function DeliveryOrderBody({ order, close }: { order: BoardDelivery; close: () =
   const actions = useDeliveryActions()
   const [asking, setAsking] = useState<Asking>(null)
   const [reason, setReason] = useState('')
+  // A rider who is off duty, or whose app was never opened, picked: asked once more before it is theirs
+  const [unready, setUnready] = useState<{ userId: string; name: string; signedIn: boolean } | null>(null)
   const total = toNumber(order.total)
   const [cash, setCash] = useState(String(total))
 
@@ -276,6 +278,19 @@ function DeliveryOrderBody({ order, close }: { order: BoardDelivery; close: () =
                   <Skeleton className='h-28' />
                 ) : (riders.data ?? []).length === 0 ? (
                   <p className='text-muted-foreground type-detail'>{t('deliveryNoRiders')}</p>
+                ) : unready ? (
+                  <Confirm
+                    text={t('deliveryGiveUnready', {
+                      name: unready.name,
+                      why: unready.signedIn ? t('riderOffDuty') : t('riderNotSignedIn'),
+                    })}
+                    busy={actions.busy}
+                    onConfirm={() => {
+                      actions.assign(id, unready.userId)
+                      setUnready(null)
+                    }}
+                    onCancel={() => setUnready(null)}
+                  />
                 ) : (
                   <div className='bg-background divide-y overflow-hidden rounded-lg border'>
                     {readyFirst(riders.data ?? []).map((r) => (
@@ -284,7 +299,11 @@ function DeliveryOrderBody({ order, close }: { order: BoardDelivery; close: () =
                         rider={r}
                         current={d.riderUserId === r.userId}
                         disabled={actions.busy}
-                        onPick={() => actions.assign(id, r.userId)}
+                        onPick={() =>
+                          r.signedIn && r.onDuty
+                            ? actions.assign(id, r.userId)
+                            : setUnready({ userId: r.userId, name: r.name ?? '', signedIn: r.signedIn === true })
+                        }
                       />
                     ))}
                   </div>

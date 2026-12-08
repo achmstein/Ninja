@@ -16,6 +16,10 @@ export const deliveriesMessages = {
   deliveryStageCashDue: { en: 'Delivered, cash to take in', ar: 'سُلِّم، استلم الكاش' },
   deliveryGiveTo: { en: 'Give it to', ar: 'سلّمه إلى' },
   deliveryGive: { en: 'Give', ar: 'سلّمه' },
+  deliveryGiveUnready: {
+    en: '{name}: {why}. Give it to them anyway?',
+    ar: '{name}: {why}. هل تسلّمه إليه على أي حال؟',
+  },
   deliveryRiderCollects: { en: 'The rider collects', ar: 'يحصّله المندوب' },
   deliveryWith: { en: 'With {name}', ar: 'مع {name}' },
   deliveryNotOutYet: { en: "Hasn't left yet.", ar: 'لم يخرج بعد.' },
