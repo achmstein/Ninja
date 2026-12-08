@@ -6,7 +6,6 @@ import type { PlaceViewModel, ReservationViewModel, StayViewModel } from '@ninja
 import { useFeatures } from '@/lib/brand'
 import { toNumber } from '@/lib/money'
 import { TICKET_TYPE_TABLE } from '@/lib/ticket-types'
-import { billLabel } from '@/features/deliveries/public'
 import { PLACE_AVAILABLE, isHolding, isTimed } from '@/features/places/public'
 import { openTicketMutation } from './api/mutations'
 import { getOpenTicketsQueryKey } from './api/queries'
@@ -47,10 +46,9 @@ export function useOpenPlace({
     },
   })
 
+  // Every open bill is the order screen, a delivery's as a table's
   const toTicket = (ticket: TicketSummary) =>
-    billLabel(ticket.label).delivery
-      ? navigate({ to: '/ticket/$ticketId', params: { ticketId: String(toNumber(ticket.id)) } })
-      : navigate({ to: '/order/$ticketId', params: { ticketId: String(toNumber(ticket.id)) } })
+    navigate({ to: '/order/$ticketId', params: { ticketId: String(toNumber(ticket.id)) } })
 
   useEffect(() => {
     if (startedPlaceId == null) return

@@ -191,9 +191,9 @@ void main() {
       expect(billRoute(12, label: '#7up'), '/order/12');
     });
 
-    test('a delivery\'s bill, never added to, opens on its own page', () {
-      expect(billRoute(12, label: '#42 · Mona'), '/ticket/12');
-      expect(billRoute(12, label: '#42'), '/ticket/12');
+    test('a delivery\'s bill is the order screen too', () {
+      expect(billRoute(12, label: '#42 · Mona'), '/order/12');
+      expect(billRoute(12, label: '#42'), '/order/12');
       expect(isDeliveryBill(' #42 · '), isTrue);
       expect(isDeliveryBill(null), isFalse);
     });
