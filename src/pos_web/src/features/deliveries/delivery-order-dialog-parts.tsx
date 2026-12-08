@@ -1,5 +1,5 @@
-import { Check } from 'lucide-react'
-import type { RiderView } from '@ninja/api/ordering/types.gen'
+import { Check, ExternalLink, Truck } from 'lucide-react'
+import type { DeliveryStaffView, RiderView } from '@ninja/api/ordering/types.gen'
 import { Button } from '@ninja/ui/button'
 import { useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
@@ -101,5 +101,46 @@ export function RiderRow({
         </span>
       )}
     </button>
+  )
+}
+
+/** A connected courier company's job: its system has it, who it sent, and where to follow the courier */
+export function CourierJob({ delivery: d, out }: { delivery: DeliveryStaffView; out: boolean }) {
+  const t = useT()
+  return (
+    <div className='bg-background type-detail flex flex-col gap-1.5 rounded-lg border px-3 py-2'>
+      <span className='flex items-start gap-1.5'>
+        <Truck className='text-muted-foreground mt-0.5 size-4 shrink-0' aria-hidden />
+        <span>
+          {d.courierName ? (
+            <>
+              <bdi className='font-medium'>{d.courierName}</bdi>
+              {d.courierPhone && (
+                <span className='text-muted-foreground'>
+                  {' · '}
+                  <bdi dir='ltr'>{d.courierPhone}</bdi>
+                </span>
+              )}
+            </>
+          ) : !out ? (
+            t('deliveryCourierWaiting')
+          ) : null}
+          <span className='text-muted-foreground type-caption block'>
+            {t('deliveryCourierSystemHas', { name: d.courierProvider ?? '' })}
+          </span>
+        </span>
+      </span>
+      {d.courierTrackingUrl?.toLowerCase().startsWith('https://') && (
+        <a
+          href={d.courierTrackingUrl}
+          target='_blank'
+          rel='noopener noreferrer'
+          className='text-primary inline-flex items-center gap-1.5 self-start font-medium underline-offset-4 hover:underline'
+        >
+          <ExternalLink className='size-4' aria-hidden />
+          {t('deliveryCourierTrack')}
+        </a>
+      )}
+    </div>
   )
 }

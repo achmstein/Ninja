@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AlertTriangle, Banknote, Bike, Check, ExternalLink, Truck, Undo2, X } from 'lucide-react'
+import { AlertTriangle, Banknote, Bike, Check, Truck, Undo2, X } from 'lucide-react'
 import { Button } from '@ninja/ui/button'
 import { Input } from '@ninja/ui/input'
 import { Label } from '@ninja/ui/label'
@@ -13,7 +13,7 @@ import { StockDispositionChoice } from '@/components/stock-disposition-choice'
 import { CourierPicker } from './courier-picker'
 import { DeliveryDetails, DeliveryFeeRow } from './delivery-details'
 import { cashDifference, laneOf } from './delivery-format'
-import { Confirm, RiderRow } from './delivery-order-dialog-parts'
+import { Confirm, CourierJob, RiderRow } from './delivery-order-dialog-parts'
 import { useDeliveryActions, useRiders, type BoardDelivery } from './use-deliveries'
 
 /** A step that settles money or can't be undone asks once more before it goes */
@@ -131,43 +131,7 @@ function DeliveryOrderBody({ order, close }: { order: BoardDelivery; close: () =
                 {d.failureReason}
               </p>
             )}
-            {/* A connected company: its system has the job, who it sent, and where to follow the courier */}
-            {courier && d.courierJobId && (
-              <div className='bg-background type-detail flex flex-col gap-1.5 rounded-lg border px-3 py-2'>
-                <span className='flex items-start gap-1.5'>
-                  <Truck className='text-muted-foreground mt-0.5 size-4 shrink-0' aria-hidden />
-                  <span>
-                    {d.courierName ? (
-                      <>
-                        <bdi className='font-medium'>{d.courierName}</bdi>
-                        {d.courierPhone && (
-                          <span className='text-muted-foreground'>
-                            {' · '}
-                            <bdi dir='ltr'>{d.courierPhone}</bdi>
-                          </span>
-                        )}
-                      </>
-                    ) : !out ? (
-                      t('deliveryCourierWaiting')
-                    ) : null}
-                    <span className='text-muted-foreground type-caption block'>
-                      {t('deliveryCourierSystemHas', { name: d.courierProvider ?? '' })}
-                    </span>
-                  </span>
-                </span>
-                {d.courierTrackingUrl?.toLowerCase().startsWith('https://') && (
-                  <a
-                    href={d.courierTrackingUrl}
-                    target='_blank'
-                    rel='noopener noreferrer'
-                    className='text-primary inline-flex items-center gap-1.5 self-start font-medium underline-offset-4 hover:underline'
-                  >
-                    <ExternalLink className='size-4' aria-hidden />
-                    {t('deliveryCourierTrack')}
-                  </a>
-                )}
-              </div>
-            )}
+            {courier && d.courierJobId && <CourierJob delivery={d} out={out} />}
             {/* For a rider whose phone cannot say it (a flat battery, no app): the
                 till says it left, then that it arrived or couldn't be */}
             {lane === 'withRider' && (

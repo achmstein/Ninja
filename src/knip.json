@@ -23,7 +23,7 @@
     },
     "pos_web": {
       "entry": [
-        ".mock/main.tsx",
+        ".mock/*.tsx",
         ".mock/*.{ts,mjs}"
       ]
     },
