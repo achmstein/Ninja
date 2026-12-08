@@ -2148,6 +2148,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get phoneSignInResend => 'ابعت كود تاني';
 
   @override
+  String phoneSignInResendIn(int s) {
+    return 'ابعت تاني بعد $s ث';
+  }
+
+  @override
+  String get signInOr => 'أو';
+
+  @override
   String get phoneSignInChange => 'غيّر الرقم';
 
   @override

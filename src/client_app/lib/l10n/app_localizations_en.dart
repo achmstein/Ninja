@@ -2157,6 +2157,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneSignInResend => 'Send another code';
 
   @override
+  String phoneSignInResendIn(int s) {
+    return 'Send another in ${s}s';
+  }
+
+  @override
+  String get signInOr => 'or';
+
+  @override
   String get phoneSignInChange => 'Change the number';
 
   @override

@@ -25,6 +25,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _passwordController = TextEditingController();
   bool _isLoading = false;
   SocialProvider? _loadingProvider;
+  // The phone's steps are at the number: the other ways in show only then
+  bool _atNumber = true;
   String? _error;
 
   @override
@@ -149,39 +151,52 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   const SizedBox(height: 16),
                 ],
-                // The phone and its code first while the platform can send codes (widgets/phone_sign_in.dart),
-                // then Google and Apple where the business has them on, one under the other. No email and password,
-                // and no sign-up by email, but as the last way in for a business with none of those
+                // The phone and its code first, on the screen itself, while the platform can send codes
+                // (widgets/phone_sign_in.dart); Google and Apple under an "or", side by side, where the business
+                // has them on. No email and password, and no sign-up by email, but as the last way in for a
+                // business with none of those
                 if (phone) ...[
-                  NinjaButton(
-                    lifted: true,
-                    onPress: busy ? null : () => showPhoneSignIn(context),
-                    prefix: const Icon(LucideIcons.smartphone, size: 18),
-                    child: AppText(l10n.phoneSignInButton),
-                  ),
-                  const SizedBox(height: 12),
+                  PhoneSteps(centered: true, onAtNumber: (at) => setState(() => _atNumber = at)),
+                  if (_atNumber && (google || apple)) ...[
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        Expanded(child: Container(height: 1, color: colors.border)),
+                        Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text(l10n.signInOr, style: note)),
+                        Expanded(child: Container(height: 1, color: colors.border)),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                  ],
                 ],
-                if (google) ...[
-                  NinjaButton(
-                    variant: NinjaButtonVariant.outline,
-                    busy: _loadingProvider == SocialProvider.google,
-                    onPress: busy ? null : () => _handleSocialSignIn(SocialProvider.google),
-                    prefix: SvgPicture.asset('assets/images/google_g.svg', width: 18, height: 18),
-                    child: AppText(l10n.signInWithGoogle),
+                if (!phone || _atNumber)
+                  Row(
+                    children: [
+                      if (google)
+                        Expanded(
+                          child: NinjaButton(
+                            variant: NinjaButtonVariant.outline,
+                            busy: _loadingProvider == SocialProvider.google,
+                            onPress: busy ? null : () => _handleSocialSignIn(SocialProvider.google),
+                            prefix: SvgPicture.asset('assets/images/google_g.svg', width: 18, height: 18),
+                            // Side by side there is room for the name alone
+                            child: AppText(apple ? 'Google' : l10n.signInWithGoogle),
+                          ),
+                        ),
+                      if (google && apple) const SizedBox(width: 12),
+                      if (apple)
+                        Expanded(
+                          child: NinjaButton(
+                            // One filled button on the screen: Apple's black only while the phone is not offered
+                            variant: phone || google ? NinjaButtonVariant.outline : NinjaButtonVariant.inverse,
+                            busy: _loadingProvider == SocialProvider.apple,
+                            onPress: busy ? null : () => _handleSocialSignIn(SocialProvider.apple),
+                            prefix: const Icon(Icons.apple, size: 20),
+                            child: AppText(google ? 'Apple' : l10n.signInWithApple),
+                          ),
+                        ),
+                    ],
                   ),
-                  const SizedBox(height: 12),
-                ],
-                if (apple) ...[
-                  NinjaButton(
-                    // One filled button on the screen: Apple's black only while the phone is not offered
-                    variant: phone ? NinjaButtonVariant.outline : NinjaButtonVariant.inverse,
-                    busy: _loadingProvider == SocialProvider.apple,
-                    onPress: busy ? null : () => _handleSocialSignIn(SocialProvider.apple),
-                    prefix: const Icon(Icons.apple, size: 20),
-                    child: AppText(l10n.signInWithApple),
-                  ),
-                  const SizedBox(height: 12),
-                ],
                 if (!google && !apple && !phone) ...[
                   NinjaField.email(
                     controller: _emailController,

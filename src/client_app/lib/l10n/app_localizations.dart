@@ -3837,6 +3837,18 @@ abstract class AppLocalizations {
   /// **'Send another code'**
   String get phoneSignInResend;
 
+  /// No description provided for @phoneSignInResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Send another in {s}s'**
+  String phoneSignInResendIn(int s);
+
+  /// No description provided for @signInOr.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get signInOr;
+
   /// No description provided for @phoneSignInChange.
   ///
   /// In en, this message translates to:

@@ -1029,6 +1029,15 @@
   "phoneSignInCodeHint": "We sent it to",
   "phoneSignInContinue": "Continue",
   "phoneSignInResend": "Send another code",
+  "phoneSignInResendIn": "Send another in {s}s",
+  "@phoneSignInResendIn": {
+    "placeholders": {
+      "s": {
+        "type": "int"
+      }
+    }
+  },
+  "signInOr": "or",
   "phoneSignInChange": "Change the number",
   "phoneSignInNameTitle": "What's your name?",
   "phoneSignInNameHint": "So we can call you when your order is ready.",

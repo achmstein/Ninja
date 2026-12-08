@@ -679,6 +679,8 @@
   "phoneSignInCodeHint": "بعتناه على",
   "phoneSignInContinue": "كمّل",
   "phoneSignInResend": "ابعت كود تاني",
+  "phoneSignInResendIn": "ابعت تاني بعد {s} ث",
+  "signInOr": "أو",
   "phoneSignInChange": "غيّر الرقم",
   "phoneSignInNameTitle": "اسمك إيه؟",
   "phoneSignInNameHint": "عشان نناديك لما طلبك يجهز.",
