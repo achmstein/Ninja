@@ -209,8 +209,9 @@ export function Customers() {
   )
   const listQuery = directory
 
+  // The list is as long as it is: the page scrolls, not a box inside it
   return (
-    <Main fixed>
+    <Main>
       <PageHeader
         title={t('customers')}
         actions={
@@ -269,7 +270,7 @@ export function Customers() {
       </div>
 
       <section
-        className='bg-card flex min-h-0 flex-1 flex-col rounded-lg border'
+        className='bg-card flex flex-col rounded-lg border'
         style={
           {
             '--cols': `minmax(0,1fr) ${columns.map((c) => columnWidths[c]).join(' ')}`,

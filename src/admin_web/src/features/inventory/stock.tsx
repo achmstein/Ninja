@@ -30,7 +30,6 @@ import { useLocalized, useT, type TranslationKey } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
-import { ScrollArea } from '@/components/ui/scroll-area'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { EmptyState } from '@/components/empty-state'
@@ -121,7 +120,8 @@ export function Stock() {
 
   return (
     <>
-      <Main fixed>
+      {/* One item fills the screen and scrolls inside it; the list is as long as it is and the page scrolls */}
+      <Main fixed={selected != null}>
         {selected ? (
           // One item is the whole page
           <StockItemPanel
@@ -266,7 +266,7 @@ export function Stock() {
                   </DropdownMenu>
                 </div>
 
-                <section className='bg-card flex min-h-0 flex-1 flex-col rounded-lg border'>
+                <section className='bg-card flex flex-col rounded-lg border'>
                   {/* The column names, where there is room for columns */}
                   <div
                     className={cn(
@@ -310,11 +310,11 @@ export function Stock() {
                       }
                     />
                   ) : (
-                    <ScrollArea className='min-h-0 flex-1'>
+                    <div>
                       {visible.map((level) => (
                         <StockRow key={String(level.stockItemId)} level={level} onOpen={select} />
                       ))}
-                    </ScrollArea>
+                    </div>
                   )}
                 </section>
               </>

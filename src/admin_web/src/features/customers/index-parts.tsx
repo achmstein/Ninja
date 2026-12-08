@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
 import { useLocale, useT, type TranslationKey } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { ScrollArea } from '@/components/ui/scroll-area'
 import { Spinner } from '@/components/ui/spinner'
 import { EntityAvatar } from '@/components/entity-avatar'
 import { tierColors, type LoyaltyTier } from '@/features/loyalty/public'
@@ -62,12 +61,12 @@ export function DrawnRows({
 }) {
   const [drawn, setDrawn] = useState(DRAWN_AT_A_TIME)
   return (
-    <ScrollArea className='min-h-0 flex-1'>
+    <div>
       {rows.slice(0, drawn).map((row) => (
         <ListRow key={row.id} row={row} columns={columns} onOpen={onOpen} />
       ))}
       <More more={drawn < rows.length} loading={false} onMore={() => setDrawn((n) => n + DRAWN_AT_A_TIME)} />
-    </ScrollArea>
+    </div>
   )
 }
 
