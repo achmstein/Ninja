@@ -134,14 +134,16 @@ function SendFoot({
     else if (profile.mustProve) onProve()
     else if (await profile.save()) void order.submit()
   }
-  // Back from proving the number they pressed Send for: pressed again for them, once the profile read
-  // again says it is proved (a name Apple did not give is still asked here, and waits for their press)
+  // Signed in, or back from proving the number, on the way to sending: pressed for them once the account
+  // has been read. A number still to prove turns to that page (and the order goes when they are back); a
+  // name Apple did not give is asked here, and waits for their press
   const stillToProve = pretend ? previewMustProve : profile.mustProve
+  const ready = pretend || profile.ready
   const pressed = useRef(false)
   useEffect(() => {
-    if (!sendNow || stillToProve || pressed.current) return
+    if (!sendNow || !ready || pressed.current) return
     pressed.current = true
-    onSendNow?.()
+    if (!stillToProve) onSendNow?.()
     void press()
   })
   const action: StepAction = order.isPending || profile.saving ? 'busy' : order.payAhead.online ? 'pay' : 'send'

@@ -115,5 +115,6 @@ export function useProfileFields(knownPhone?: string | null) {
       </div>
     ) : null
 
-  return { fields, save, saving, mustProve }
+  // Read: what it says can be acted on (an order sent for them waits for this)
+  return { fields, save, saving, mustProve, ready: data != null }
 }

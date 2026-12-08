@@ -86,6 +86,12 @@ export function OrderSheet({
             : branches
               ? 'branch'
               : 'order'
+  // Signed in from its page, which they reached by wanting to order: the order goes on its own (proving the
+  // number first, where that is still owed)
+  if (signingIn && !signIn && open) {
+    setSigningIn(false)
+    setSendOnReturn(true)
+  }
   // Shut, it opens next time on the order
   const [wasOpen, setWasOpen] = useState(open)
   if (open !== wasOpen) {
