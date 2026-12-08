@@ -63,6 +63,8 @@ export function createOidc({ clientId, appUrl, scope, brandRealm }: OidcOptions)
       scope,
       // Renewed by SessionKeeper (session.tsx), one tab at a time
       automaticSilentRenew: false,
+      // Signing out ends the lasting session too: its token is revoked, not only forgotten here
+      revokeTokensOnSignout: true,
       loadUserInfo: true,
       // localStorage (not the sessionStorage default) so sign-in survives new
       // tabs and browser restarts; with long Keycloak SSO sessions, staff

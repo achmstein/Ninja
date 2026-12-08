@@ -77,9 +77,8 @@
   "refreshTokenMaxReuse": 1,
   "ssoSessionIdleTimeout": 2592000,
   "ssoSessionMaxLifespan": 7776000,
-  "offlineSessionIdleTimeout": 2592000,
-  "offlineSessionMaxLifespanEnabled": true,
-  "offlineSessionMaxLifespan": 7776000,
+  "offlineSessionIdleTimeout": 31536000,
+  "offlineSessionMaxLifespanEnabled": false,
   "roles": {
     "realm": [
       {
@@ -459,7 +458,8 @@
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "{{adminUrl}}/signed-out",
         "client.session.idle.timeout": "1209600",
-        "client.session.max.lifespan": "2592000"
+        "client.session.max.lifespan": "2592000",
+        "client.offline.session.idle.timeout": "2592000"
       },
       "protocolMappers": [
         {

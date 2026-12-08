@@ -78,7 +78,7 @@ After step 2 is proven on Cove and step 3 on Zinger: Chillax `socialSignIn` on, 
 
 ### 5. Left over, smaller
 - You page: sign-in still opens a dialog with the new steps; give it the same page treatment.
-- Staying signed in past 90 days: realm ceiling, not asked for.
+- Staying signed in: built 2026-12-08 (owner asked). Every app asks for `offline_access`; the realm's offline sessions have no end date and drop after a year unused; the admin app after 30 days unused (`client.offline.session.idle.timeout`). Signing out revokes the token. Reaches a realm on upgrade, and a device at its next sign-in.
 - Undecided: a tables-only business that also delivers (what the order opens on).
 - Dropped unless asked: Google one tap (Google is now secondary); the dock stays lively.
 

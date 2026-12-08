@@ -199,11 +199,11 @@ public sealed class KeycloakRestAdmin(KeycloakAdminToken admin, IHttpClientFacto
     public KeycloakRestAdmin(IHttpClientFactory httpClientFactory, IOptions<PlatformOptions> options)
         : this(new KeycloakAdminToken(httpClientFactory, options), httpClientFactory, options) { }
 
-    /// <summary>An offline session (a long sign-in) unused this long ends: 30 days, as the realm template says.</summary>
-    public const int OfflineSessionIdle = 30 * 24 * 60 * 60;
-
-    /// <summary>However used, an offline session ends after this long: 90 days, as the realm template says.</summary>
-    public const int OfflineSessionMax = 90 * 24 * 60 * 60;
+    /// <summary>
+    /// An offline session (the apps' lasting sign-in) ends only when signed out, switched off, or left unused
+    /// this long: a year, as the realm template says. Used at all, it never runs out.
+    /// </summary>
+    public const int OfflineSessionIdle = 365 * 24 * 60 * 60;
 
     private string Base => admin.Base;
 
@@ -330,17 +330,17 @@ public sealed class KeycloakRestAdmin(KeycloakAdminToken admin, IHttpClientFacto
             }
         }
 
-        // Offline sessions (the rider app's and the tills' week-long sign-ins) end: a lost phone's
-        // refresh token stops working after 30 idle days or 90 in all, as the template says.
-        // Only a realm still on Keycloak's "never" is changed; one an operator set stays as set
+        // Offline sessions are how every app stays signed in: until signed out or switched off, with no
+        // end date, and dropped only after a year unused (a phone long lost). The admin app's own client
+        // shortens that to a month unused (EnsureWebSignInAsync)
         var current = await client.GetFromJsonAsync<JsonObject>(admin, ct);
-        if (current?["offlineSessionMaxLifespanEnabled"]?.GetValue<bool>() != true)
+        if (current?["offlineSessionMaxLifespanEnabled"]?.GetValue<bool>() != false
+            || current?["offlineSessionIdleTimeout"]?.GetValue<int>() != OfflineSessionIdle)
         {
             await ThrowIfRefusedAsync(await client.PutAsJsonAsync(admin, new JsonObject
             {
                 ["offlineSessionIdleTimeout"] = OfflineSessionIdle,
-                ["offlineSessionMaxLifespanEnabled"] = true,
-                ["offlineSessionMaxLifespan"] = OfflineSessionMax,
+                ["offlineSessionMaxLifespanEnabled"] = false,
             }, ct), $"offline session limits in {realm}", ct);
         }
 
@@ -745,6 +745,12 @@ public sealed class KeycloakRestAdmin(KeycloakAdminToken admin, IHttpClientFacto
             {
                 attributes["client.session.idle.timeout"] = wanted.IdleSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
                 attributes["client.session.max.lifespan"] = wanted.MaxSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                // Its lasting (offline) sign-in: the realm's, or this app's own shorter time unused; never an end date
+                if (wanted.OfflineIdleSeconds is { } offlineIdle)
+                    attributes["client.offline.session.idle.timeout"] = offlineIdle.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                else
+                    attributes.Remove("client.offline.session.idle.timeout");
+                attributes.Remove("client.offline.session.max.lifespan");
             }
             rep["attributes"] = attributes;
             // The customers' web app takes a phone number and its code on its own page, as their phone app does

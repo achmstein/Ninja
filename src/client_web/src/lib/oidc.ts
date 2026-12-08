@@ -50,9 +50,12 @@ export function getOidcConfig(): AuthProviderProps {
     redirect_uri: `${window.location.origin}/auth/callback`,
     post_logout_redirect_uri: window.location.origin,
     response_type: 'code',
-    scope: 'openid profile email roles orders spaces catalog',
+    // offline_access: signed in until signed out (a lasting session with no end date, src/Control.API Infra.cs)
+    scope: 'openid profile email roles orders spaces catalog offline_access',
     // Renewed by SessionKeeper (session.tsx), one tab at a time
     automaticSilentRenew: false,
+    // Signing out ends the lasting session too: its token is revoked, not only forgotten here
+    revokeTokensOnSignout: true,
     loadUserInfo: true,
     // localStorage (not the sessionStorage default) so sign-in survives new
     // tabs and browser restarts; combined with silent renew and long Keycloak

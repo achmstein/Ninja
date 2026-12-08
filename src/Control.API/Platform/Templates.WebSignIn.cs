@@ -11,7 +11,8 @@ namespace Ninja.Control.API.Platform;
 /// <param name="PostLogout">Where the app lands after signing out</param>
 /// <param name="Limited">Whether the client's own session limits apply (the staff and customer apps; the platform's control app keeps its realm's)</param>
 /// <param name="Customer">The customers' own app: it stays signed in as long as the realm lets anyone, and signs in by a phone number's code on its own page (the direct grant, PhoneDirectGrant)</param>
-public sealed record WebSignInClient(string ClientId, string Url, string PostLogout, bool Limited = true, bool Customer = false)
+/// <param name="OfflineIdleSeconds">Its lasting sign-in ends after this long unused; null is the realm's (a year). The admin app's is shorter: it can refund, delete and change staff</param>
+public sealed record WebSignInClient(string ClientId, string Url, string PostLogout, bool Limited = true, bool Customer = false, int? OfflineIdleSeconds = null)
 {
     /// <summary>A sign-in not used for this long ends</summary>
     public int IdleSeconds => Customer ? Templates.CustomerWebIdleSeconds : Templates.WebClientIdleSeconds;
@@ -54,10 +55,16 @@ public static partial class Templates
     /// <summary>A customer's sign-in runs as long as the realm's sessions do: ninety days</summary>
     public const int CustomerWebMaxSeconds = 90 * 24 * 60 * 60;
 
+    /// <summary>
+    /// The admin app stays signed in while it is used, and asks again after thirty days unused: an owner who
+    /// opens it now and then is never asked, a lost phone's sign-in does not last
+    /// </summary>
+    public const int AdminOfflineIdleSeconds = 30 * 24 * 60 * 60;
+
     /// <summary>The business's four web apps, as tenant-realm.json declares them</summary>
     public static IReadOnlyList<WebSignInClient> WebSignInClients(TenantHosts hosts) =>
     [
-        new("admin-panel", hosts.AdminUrl, $"{hosts.AdminUrl}/signed-out"),
+        new("admin-panel", hosts.AdminUrl, $"{hosts.AdminUrl}/signed-out", OfflineIdleSeconds: AdminOfflineIdleSeconds),
         // The customer app signs out to its home page
         new("client-web", hosts.CustomerUrl, hosts.CustomerUrl, Customer: true),
         new("pos-web", hosts.PosUrl, $"{hosts.PosUrl}/signed-out"),
