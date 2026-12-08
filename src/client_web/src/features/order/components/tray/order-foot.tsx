@@ -122,7 +122,8 @@ function SendFoot({
   const profile = useProfileFields(order.delivery.active ? order.delivery.address?.phone : null)
   // The preview's pretend Google or Apple: the number is proved first, as for real
   const previewMustProve = useSignInPreview((p) => p.mustProve)
-  const held = order.delivery.active && !order.delivery.ready
+  // The preview is never really signed in, so a delivery still waits on it: the pretend sign-in counts
+  const held = order.delivery.active && !order.delivery.ready && !(pretend && order.delivery.problem === 'signIn')
   const press = async () => {
     if (held) {
       if (order.delivery.problem === 'address') chooseAddress()
