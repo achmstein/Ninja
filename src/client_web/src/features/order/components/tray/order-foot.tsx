@@ -100,6 +100,8 @@ function SendFoot({
   onProve: () => void
 }) {
   const profile = useProfileFields(order.delivery.active ? order.delivery.address?.phone : null)
+  // The preview's pretend Google or Apple: the number is proved first, as for real
+  const previewMustProve = useSignInPreview((p) => p.mustProve)
   const held = order.delivery.active && !order.delivery.ready
   const action: StepAction = order.isPending || profile.saving ? 'busy' : order.payAhead.online ? 'pay' : 'send'
   return (
@@ -117,7 +119,8 @@ function SendFoot({
             if (held) {
               if (order.delivery.problem === 'address') chooseAddress()
               else showDeliveryNote()
-            } else if (pretend) pretendSend()
+            } else if (pretend && previewMustProve) onProve()
+            else if (pretend) pretendSend()
             // In by Google or Apple, the number not yet shown to be theirs: that first, on its own page
             else if (profile.mustProve) onProve()
             else if (await profile.save()) void order.submit()

@@ -77,7 +77,7 @@ export function OrderSheet({
       ? 'order'
       : signIn
         ? 'signIn'
-        : proving && !order.isGuest
+        : proving && (!order.isGuest || previewIn)
           ? 'prove'
           : addresses && order.delivery.active
             ? 'address'
