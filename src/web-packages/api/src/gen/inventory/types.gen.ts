@@ -128,6 +128,12 @@ export type PagedResultOfTransferView = {
     totalCount: number | string;
 };
 
+export type PreviousRecipeView = {
+    savedAt: string;
+    savedBy: string;
+    lines: number | string;
+};
+
 export type ProposedIngredient = {
     key: string;
     name: LocalizedText;
@@ -414,6 +420,10 @@ export type TransferView = {
     voidReason?: null | string;
 };
 
+export type UndoneResponse = {
+    recipes: number | string;
+};
+
 export type UsageReport = {
     from: string;
     to: string;
@@ -551,6 +561,39 @@ export type CreateStockItemResponses = {
 
 export type CreateStockItemResponse = CreateStockItemResponses[keyof CreateStockItemResponses];
 
+export type DeleteStockItemData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/inventory/items/{id}';
+};
+
+export type DeleteStockItemErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type DeleteStockItemError = DeleteStockItemErrors[keyof DeleteStockItemErrors];
+
+export type DeleteStockItemResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
 export type GetStockItemData = {
     body?: never;
     path: {
@@ -616,6 +659,41 @@ export type UpdateStockItemResponses = {
      */
     200: unknown;
 };
+
+export type UndoReplaceStockItemData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/inventory/items/{id}/replace/undo';
+};
+
+export type UndoReplaceStockItemErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type UndoReplaceStockItemError = UndoReplaceStockItemErrors[keyof UndoReplaceStockItemErrors];
+
+export type UndoReplaceStockItemResponses = {
+    /**
+     * OK
+     */
+    200: UndoneResponse;
+};
+
+export type UndoReplaceStockItemResponse = UndoReplaceStockItemResponses[keyof UndoReplaceStockItemResponses];
 
 export type ReplaceStockItemData = {
     body: ReplaceStockItemRequest;
@@ -1627,6 +1705,72 @@ export type SetRecipeErrors = {
 export type SetRecipeError = SetRecipeErrors[keyof SetRecipeErrors];
 
 export type SetRecipeResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type GetPreviousRecipeData = {
+    body?: never;
+    path: {
+        catalogItemId: number;
+    };
+    query?: never;
+    url: '/api/inventory/recipes/{catalogItemId}/previous';
+};
+
+export type GetPreviousRecipeErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type GetPreviousRecipeResponses = {
+    /**
+     * OK
+     */
+    200: PreviousRecipeView;
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type GetPreviousRecipeResponse = GetPreviousRecipeResponses[keyof GetPreviousRecipeResponses];
+
+export type BringBackRecipeData = {
+    body?: never;
+    path: {
+        catalogItemId: number;
+    };
+    query?: never;
+    url: '/api/inventory/recipes/{catalogItemId}/previous/restore';
+};
+
+export type BringBackRecipeErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type BringBackRecipeError = BringBackRecipeErrors[keyof BringBackRecipeErrors];
+
+export type BringBackRecipeResponses = {
     /**
      * OK
      */

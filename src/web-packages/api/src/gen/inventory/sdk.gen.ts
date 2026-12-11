@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { AdviseMenuData, AdviseMenuErrors, AdviseMenuResponses, CreateStockItemData, CreateStockItemErrors, CreateStockItemResponses, GetKitchenRecipeData, GetKitchenRecipeErrors, GetKitchenRecipeItemsData, GetKitchenRecipeItemsErrors, GetKitchenRecipeItemsResponses, GetKitchenRecipeResponses, GetPurchaseData, GetPurchaseErrors, GetPurchaseResponses, GetPurchasesData, GetPurchasesErrors, GetPurchasesResponses, GetRecipeCostsData, GetRecipeCostsErrors, GetRecipeCostsResponses, GetRecipeData, GetRecipeErrors, GetRecipeResponses, GetRecipesData, GetRecipesErrors, GetRecipesResponses, GetStockCountData, GetStockCountErrors, GetStockCountResponses, GetStockCountsData, GetStockCountsErrors, GetStockCountsResponses, GetStockItemCostsData, GetStockItemCostsErrors, GetStockItemCostsResponses, GetStockItemData, GetStockItemErrors, GetStockItemResponses, GetStockItemsData, GetStockItemsErrors, GetStockItemsResponses, GetStockLevelsData, GetStockLevelsErrors, GetStockLevelsResponses, GetStockMovementsData, GetStockMovementsErrors, GetStockMovementsResponses, GetTransferData, GetTransferErrors, GetTransferResponses, GetTransfersData, GetTransfersErrors, GetTransfersResponses, GetUsageReportData, GetUsageReportErrors, GetUsageReportResponses, GetVarianceReportData, GetVarianceReportErrors, GetVarianceReportResponses, PostStockAdjustmentData, PostStockAdjustmentErrors, PostStockAdjustmentResponses, PostStockCountData, PostStockCountErrors, PostStockCountResponses, ProposeRecipesData, ProposeRecipesErrors, ProposeRecipesResponses, RebuildStockLevelsData, RebuildStockLevelsErrors, RebuildStockLevelsResponses, ReceivePurchaseData, ReceivePurchaseErrors, ReceivePurchaseResponses, RemoveRecipeData, RemoveRecipeErrors, RemoveRecipeResponses, ReplaceStockItemData, ReplaceStockItemErrors, ReplaceStockItemResponses, ScanReceiptData, ScanReceiptErrors, ScanReceiptResponses, SetRecipeData, SetRecipeErrors, SetRecipeResponses, SetReorderLevelData, SetReorderLevelErrors, SetReorderLevelResponses, SetStockCostData, SetStockCostErrors, SetStockCostResponses, TrackByUnitData, TrackByUnitErrors, TrackByUnitResponses, TransferStockData, TransferStockErrors, TransferStockResponses, UpdateStockItemData, UpdateStockItemErrors, UpdateStockItemResponses, VoidPurchaseData, VoidPurchaseErrors, VoidPurchaseResponses, VoidStockCountData, VoidStockCountErrors, VoidStockCountResponses, VoidStockMovementData, VoidStockMovementErrors, VoidStockMovementResponses, VoidTransferData, VoidTransferErrors, VoidTransferResponses } from './types.gen';
+import type { AdviseMenuData, AdviseMenuErrors, AdviseMenuResponses, BringBackRecipeData, BringBackRecipeErrors, BringBackRecipeResponses, CreateStockItemData, CreateStockItemErrors, CreateStockItemResponses, DeleteStockItemData, DeleteStockItemErrors, DeleteStockItemResponses, GetKitchenRecipeData, GetKitchenRecipeErrors, GetKitchenRecipeItemsData, GetKitchenRecipeItemsErrors, GetKitchenRecipeItemsResponses, GetKitchenRecipeResponses, GetPreviousRecipeData, GetPreviousRecipeErrors, GetPreviousRecipeResponses, GetPurchaseData, GetPurchaseErrors, GetPurchaseResponses, GetPurchasesData, GetPurchasesErrors, GetPurchasesResponses, GetRecipeCostsData, GetRecipeCostsErrors, GetRecipeCostsResponses, GetRecipeData, GetRecipeErrors, GetRecipeResponses, GetRecipesData, GetRecipesErrors, GetRecipesResponses, GetStockCountData, GetStockCountErrors, GetStockCountResponses, GetStockCountsData, GetStockCountsErrors, GetStockCountsResponses, GetStockItemCostsData, GetStockItemCostsErrors, GetStockItemCostsResponses, GetStockItemData, GetStockItemErrors, GetStockItemResponses, GetStockItemsData, GetStockItemsErrors, GetStockItemsResponses, GetStockLevelsData, GetStockLevelsErrors, GetStockLevelsResponses, GetStockMovementsData, GetStockMovementsErrors, GetStockMovementsResponses, GetTransferData, GetTransferErrors, GetTransferResponses, GetTransfersData, GetTransfersErrors, GetTransfersResponses, GetUsageReportData, GetUsageReportErrors, GetUsageReportResponses, GetVarianceReportData, GetVarianceReportErrors, GetVarianceReportResponses, PostStockAdjustmentData, PostStockAdjustmentErrors, PostStockAdjustmentResponses, PostStockCountData, PostStockCountErrors, PostStockCountResponses, ProposeRecipesData, ProposeRecipesErrors, ProposeRecipesResponses, RebuildStockLevelsData, RebuildStockLevelsErrors, RebuildStockLevelsResponses, ReceivePurchaseData, ReceivePurchaseErrors, ReceivePurchaseResponses, RemoveRecipeData, RemoveRecipeErrors, RemoveRecipeResponses, ReplaceStockItemData, ReplaceStockItemErrors, ReplaceStockItemResponses, ScanReceiptData, ScanReceiptErrors, ScanReceiptResponses, SetRecipeData, SetRecipeErrors, SetRecipeResponses, SetReorderLevelData, SetReorderLevelErrors, SetReorderLevelResponses, SetStockCostData, SetStockCostErrors, SetStockCostResponses, TrackByUnitData, TrackByUnitErrors, TrackByUnitResponses, TransferStockData, TransferStockErrors, TransferStockResponses, UndoReplaceStockItemData, UndoReplaceStockItemErrors, UndoReplaceStockItemResponses, UpdateStockItemData, UpdateStockItemErrors, UpdateStockItemResponses, VoidPurchaseData, VoidPurchaseErrors, VoidPurchaseResponses, VoidStockCountData, VoidStockCountErrors, VoidStockCountResponses, VoidStockMovementData, VoidStockMovementErrors, VoidStockMovementResponses, VoidTransferData, VoidTransferErrors, VoidTransferResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -40,6 +40,13 @@ export const createStockItem = <ThrowOnError extends boolean = false>(options: O
     }
 });
 
+/**
+ * Delete a stock item made by mistake
+ *
+ * Only one that never moved and that no recipe names; anything with history is retired instead.
+ */
+export const deleteStockItem = <ThrowOnError extends boolean = false>(options: Options<DeleteStockItemData, ThrowOnError>): RequestResult<DeleteStockItemResponses, DeleteStockItemErrors, ThrowOnError> => (options.client ?? client).delete<DeleteStockItemResponses, DeleteStockItemErrors, ThrowOnError>({ url: '/api/inventory/items/{id}', ...options });
+
 export const getStockItem = <ThrowOnError extends boolean = false>(options: Options<GetStockItemData, ThrowOnError>): RequestResult<GetStockItemResponses, GetStockItemErrors, ThrowOnError> => (options.client ?? client).get<GetStockItemResponses, GetStockItemErrors, ThrowOnError>({
     responseType: 'json',
     url: '/api/inventory/items/{id}',
@@ -56,6 +63,17 @@ export const updateStockItem = <ThrowOnError extends boolean = false>(options: O
         'Content-Type': 'application/json',
         ...options.headers
     }
+});
+
+/**
+ * Undo 'use another item instead'
+ *
+ * Every recipe the swap changed and nobody has edited since goes back to this item, which is restored.
+ */
+export const undoReplaceStockItem = <ThrowOnError extends boolean = false>(options: Options<UndoReplaceStockItemData, ThrowOnError>): RequestResult<UndoReplaceStockItemResponses, UndoReplaceStockItemErrors, ThrowOnError> => (options.client ?? client).post<UndoReplaceStockItemResponses, UndoReplaceStockItemErrors, ThrowOnError>({
+    responseType: 'json',
+    url: '/api/inventory/items/{id}/replace/undo',
+    ...options
 });
 
 /**
@@ -393,6 +411,22 @@ export const setRecipe = <ThrowOnError extends boolean = false>(options: Options
         ...options.headers
     }
 });
+
+/**
+ * Whether an earlier version of the recipe is kept, and who changed it when
+ */
+export const getPreviousRecipe = <ThrowOnError extends boolean = false>(options: Options<GetPreviousRecipeData, ThrowOnError>): RequestResult<GetPreviousRecipeResponses, GetPreviousRecipeErrors, ThrowOnError> => (options.client ?? client).get<GetPreviousRecipeResponses, GetPreviousRecipeErrors, ThrowOnError>({
+    responseType: 'json',
+    url: '/api/inventory/recipes/{catalogItemId}/previous',
+    ...options
+});
+
+/**
+ * Bring back the recipe as it was before its last change
+ *
+ * Also brings back a recipe removed by mistake. The one it replaces is kept in its turn.
+ */
+export const bringBackRecipe = <ThrowOnError extends boolean = false>(options: Options<BringBackRecipeData, ThrowOnError>): RequestResult<BringBackRecipeResponses, BringBackRecipeErrors, ThrowOnError> => (options.client ?? client).post<BringBackRecipeResponses, BringBackRecipeErrors, ThrowOnError>({ url: '/api/inventory/recipes/{catalogItemId}/previous/restore', ...options });
 
 /**
  * Track a menu item sold as-is: one stock item, one each, sells out when it runs dry

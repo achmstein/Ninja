@@ -79,6 +79,7 @@ public static class Extensions
         services.AddScoped<IMenuStockStatusService, MenuStockStatusService>();
         services.AddScoped<IStockPostingService, StockPostingService>();
         services.AddScoped<IStockVoid, StockVoid>();
+        services.AddScoped<IRecipeHistory, RecipeHistory>();
         services.AddScoped<IRequestManager, RequestManager>();
         services.AddScoped<IInventoryQueries, InventoryQueries>();
 

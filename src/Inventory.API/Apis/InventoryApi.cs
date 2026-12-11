@@ -8,6 +8,7 @@ using Ninja.AI.Text;
 using Ninja.Inventory.API.Application.Assist;
 using Ninja.Inventory.API.Application.Commands;
 using Ninja.Inventory.API.Application.Queries;
+using Ninja.Inventory.API.Application.Services;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
@@ -41,6 +42,16 @@ public static class InventoryApi
         api.MapPut("/items/{id:int}", UpdateStockItem)
             .WithName("UpdateStockItem")
             .WithSummary("Edit a stock item, including retiring it");
+
+        api.MapDelete("/items/{id:int}", DeleteStockItem)
+            .WithName("DeleteStockItem")
+            .WithSummary("Delete a stock item made by mistake")
+            .WithDescription("Only one that never moved and that no recipe names; anything with history is retired instead.");
+
+        api.MapPost("/items/{id:int}/replace/undo", UndoReplaceStockItem)
+            .WithName("UndoReplaceStockItem")
+            .WithSummary("Undo 'use another item instead'")
+            .WithDescription("Every recipe the swap changed and nobody has edited since goes back to this item, which is restored.");
 
         api.MapPost("/items/{id:int}/replace", ReplaceStockItem)
             .WithName("ReplaceStockItem")
@@ -177,6 +188,15 @@ public static class InventoryApi
         api.MapGet("/recipes/{catalogItemId:int}", GetRecipe)
             .WithName("GetRecipe");
 
+        api.MapGet("/recipes/{catalogItemId:int}/previous", GetPreviousRecipe)
+            .WithName("GetPreviousRecipe")
+            .WithSummary("Whether an earlier version of the recipe is kept, and who changed it when");
+
+        api.MapPost("/recipes/{catalogItemId:int}/previous/restore", BringBackRecipe)
+            .WithName("BringBackRecipe")
+            .WithSummary("Bring back the recipe as it was before its last change")
+            .WithDescription("Also brings back a recipe removed by mistake. The one it replaces is kept in its turn.");
+
         api.MapPut("/recipes/{catalogItemId:int}", SetRecipe)
             .WithName("SetRecipe")
             .WithSummary("Set a menu item's recipe (starts tracking it)");
@@ -260,11 +280,12 @@ public static class InventoryApi
     public static async Task<Results<Ok<ReplaceStockItemResult>, BadRequest<string>>> ReplaceStockItem(
         int id,
         ReplaceStockItemRequest request,
+        HttpContext httpContext,
         [FromServices] IMediator mediator)
     {
         try
         {
-            return TypedResults.Ok(await mediator.Send(new ReplaceStockItemCommand(id, request.ReplacementId, request.Retire)));
+            return TypedResults.Ok(await mediator.Send(new ReplaceStockItemCommand(id, request.ReplacementId, request.Retire, httpContext.GetActor())));
         }
         catch (InventoryDomainException ex)
         {
@@ -678,14 +699,36 @@ public static class InventoryApi
         return recipe is null ? TypedResults.NotFound() : TypedResults.Ok(recipe);
     }
 
+    public static async Task<Results<Ok<PreviousRecipeView>, NoContent>> GetPreviousRecipe(int catalogItemId, [FromServices] IRecipeHistory history)
+        => await history.GetAsync(catalogItemId) is { } previous ? TypedResults.Ok(previous) : TypedResults.NoContent();
+
+    public static Task<Results<Ok, BadRequest<string>>> BringBackRecipe(int catalogItemId, HttpContext httpContext, [FromServices] IMediator mediator)
+        => Done(mediator, new BringBackRecipeCommand(catalogItemId, httpContext.GetActor()));
+
+    public static Task<Results<Ok, BadRequest<string>>> DeleteStockItem(int id, [FromServices] IMediator mediator)
+        => Done(mediator, new DeleteStockItemCommand(id));
+
+    public static async Task<Results<Ok<UndoneResponse>, BadRequest<string>>> UndoReplaceStockItem(int id, HttpContext httpContext, [FromServices] IMediator mediator)
+    {
+        try
+        {
+            return TypedResults.Ok(new UndoneResponse(await mediator.Send(new UndoReplaceStockItemCommand(id, httpContext.GetActor()))));
+        }
+        catch (InventoryDomainException ex)
+        {
+            return TypedResults.BadRequest(ex.Message);
+        }
+    }
+
     public static async Task<Results<Ok, BadRequest<string>>> SetRecipe(
         int catalogItemId,
         RecipeRequest request,
+        HttpContext httpContext,
         [FromServices] IMediator mediator)
     {
         try
         {
-            await mediator.Send(new SetRecipeCommand(catalogItemId, request.Lines));
+            await mediator.Send(new SetRecipeCommand(catalogItemId, request.Lines, httpContext.GetActor()));
             return TypedResults.Ok();
         }
         catch (InventoryDomainException ex)
@@ -696,8 +739,9 @@ public static class InventoryApi
 
     public static async Task<Results<NoContent, NotFound>> RemoveRecipe(
         int catalogItemId,
+        HttpContext httpContext,
         [FromServices] IMediator mediator)
-        => await mediator.Send(new RemoveRecipeCommand(catalogItemId))
+        => await mediator.Send(new RemoveRecipeCommand(catalogItemId, httpContext.GetActor()))
             ? TypedResults.NoContent()
             : TypedResults.NotFound();
 
@@ -721,6 +765,9 @@ public static class InventoryApi
 }
 
 public record CreatedResponse(int Id);
+
+/// <param name="Recipes">How many recipes went back to what they were.</param>
+public record UndoneResponse(int Recipes);
 
 public record StockItemRequest(LocalizedText Name, string Unit, decimal? PackSize, LocalizedText? PackName, bool AutoSoldOut, bool? IsActive = null);
 

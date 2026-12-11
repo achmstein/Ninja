@@ -198,4 +198,69 @@ public sealed class MenuStockScenarios
         var (status, _) = await BackOffice.RefusedAsync(HttpMethod.Post, Url($"/items/{beans}/replace"), new { replacementId = grams, retire = true });
         Assert.AreEqual(HttpStatusCode.BadRequest, status);
     }
+
+    private sealed record Undone(int Recipes);
+    private sealed record Previous(DateTime SavedAt, string SavedBy, int Lines);
+
+    [TestMethod]
+    public async Task A_swap_made_by_mistake_is_undone_in_every_recipe_it_changed()
+    {
+        var beans = await AnItemAsync("Beans");
+        var wrong = await AnItemAsync("Decaf");
+        var latte = AMenuItem();
+        var flat = AMenuItem();
+
+        await SetRecipeAsync(latte, new { stockItemId = beans, quantity = 18m });
+        await SetRecipeAsync(flat, new { stockItemId = beans, quantity = 20m });
+
+        var replaced = await BackOffice.PostAsync<Replaced>(Url($"/items/{beans}/replace"), new { replacementId = wrong, retire = true });
+        Assert.IsTrue(replaced.Retired);
+
+        var undone = await BackOffice.PostAsync<Undone>(Url($"/items/{beans}/replace/undo"), new { });
+        Assert.AreEqual(2, undone.Recipes);
+        Assert.AreEqual(beans, (await BackOffice.GetAsync<RecipeUse>(Url($"/recipes/{latte}"))).Lines.Single().StockItemId);
+        Assert.AreEqual(20m, (await BackOffice.GetAsync<RecipeUse>(Url($"/recipes/{flat}"))).Lines.Single().Quantity);
+
+        var (again, why) = await BackOffice.RefusedAsync(HttpMethod.Post, Url($"/items/{beans}/replace/undo"), new { });
+        Assert.AreEqual(HttpStatusCode.BadRequest, again, "undone once");
+        Assert.Contains("no replacement to undo", why);
+    }
+
+    [TestMethod]
+    public async Task A_recipe_edited_or_removed_by_mistake_comes_back_as_it_was()
+    {
+        var milk = await AnItemAsync("Milk");
+        var menuItem = AMenuItem();
+
+        await SetRecipeAsync(menuItem, new { stockItemId = milk, quantity = 200m });
+        await SetRecipeAsync(menuItem, new { stockItemId = milk, quantity = 2m });
+
+        var previous = await BackOffice.GetAsync<Previous>(Url($"/recipes/{menuItem}/previous"));
+        Assert.AreEqual("Admin", previous.SavedBy);
+
+        var (back, detail) = await BackOffice.RefusedAsync(HttpMethod.Post, Url($"/recipes/{menuItem}/previous/restore"), new { });
+        Assert.AreEqual(HttpStatusCode.OK, back, detail);
+        Assert.AreEqual(200m, (await BackOffice.GetAsync<RecipeUse>(Url($"/recipes/{menuItem}"))).Lines.Single().Quantity);
+
+        // Tracking stopped by mistake: the recipe is not lost
+        await BackOffice.RefusedAsync(HttpMethod.Delete, Url($"/recipes/{menuItem}"));
+        (back, detail) = await BackOffice.RefusedAsync(HttpMethod.Post, Url($"/recipes/{menuItem}/previous/restore"), new { });
+        Assert.AreEqual(HttpStatusCode.OK, back, detail);
+        Assert.AreEqual(200m, (await BackOffice.GetAsync<RecipeUse>(Url($"/recipes/{menuItem}"))).Lines.Single().Quantity);
+    }
+
+    [TestMethod]
+    public async Task A_stock_item_made_by_mistake_is_deleted_only_while_nothing_knows_it()
+    {
+        var typo = await AnItemAsync("Mlik");
+        var (deleted, detail) = await BackOffice.RefusedAsync(HttpMethod.Delete, Url($"/items/{typo}"));
+        Assert.AreEqual(HttpStatusCode.OK, deleted, detail);
+        Assert.IsFalse((await BackOffice.GetAsync<List<LevelUse>>(Url("/levels"))).Any(l => l.StockItemId == typo));
+
+        var used = await AnItemAsync("Milk");
+        await ReceiveAsync(used, 10);
+        var (refused, why) = await BackOffice.RefusedAsync(HttpMethod.Delete, Url($"/items/{used}"));
+        Assert.AreEqual(HttpStatusCode.BadRequest, refused);
+        Assert.Contains("Retire it instead", why);
+    }
 }

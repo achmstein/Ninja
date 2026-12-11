@@ -1,5 +1,14 @@
 import { useState } from 'react'
-import { Archive, ArchiveRestore, ArrowLeft, ArrowLeftRight, MoreHorizontal, PackagePlus, Pencil } from 'lucide-react'
+import {
+  Archive,
+  ArchiveRestore,
+  ArrowLeft,
+  ArrowLeftRight,
+  MoreHorizontal,
+  PackagePlus,
+  Pencil,
+  Trash2,
+} from 'lucide-react'
 import { type StockItemView, type StockLevelView } from '@ninja/api/inventory'
 import {
   DropdownMenu,
@@ -42,7 +51,11 @@ type StockItemPanelProps = {
 export function StockItemPanel({ level, onBack, onReceive }: StockItemPanelProps) {
   const t = useT()
   const localized = useLocalized()
-  const { updateItem, isPending } = useInventoryActions()
+  const { updateItem, deleteItem, isDeletingItem, isPending } = useInventoryActions()
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  // Made by mistake: never came in, in no recipe. Anything else is retired, not deleted
+  const deletable =
+    level.neverStocked === true && toNumber(level.usedInRecipes ?? 0) === 0 && toNumber(level.onHand) === 0
   const [editOpen, setEditOpen] = useState(false)
   const [retireOpen, setRetireOpen] = useState(false)
   const [replaceOpen, setReplaceOpen] = useState(false)
@@ -136,6 +149,12 @@ export function StockItemPanel({ level, onBack, onReceive }: StockItemPanelProps
                   </DropdownMenuItem>
                 </>
               )}
+              {deletable && (
+                <DropdownMenuItem variant='destructive' onClick={() => setDeleteOpen(true)}>
+                  <Trash2 className='h-4 w-4' />
+                  {t('deleteStockItem')}
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -206,6 +225,26 @@ export function StockItemPanel({ level, onBack, onReceive }: StockItemPanelProps
         confirmText={t('retireItem')}
         isLoading={isPending}
         handleConfirm={() => setActive(false)}
+      />
+
+      <ConfirmDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        destructive
+        title={t('deleteStockItemQuestion', { name: localized(level.name) })}
+        desc={t('deleteStockItemDescription')}
+        confirmText={t('deleteStockItem')}
+        isLoading={isDeletingItem}
+        handleConfirm={() =>
+          deleteItem(stockItemId)
+            .then(() => {
+              setDeleteOpen(false)
+              onBack()
+            })
+            .catch(() => {
+              // toasted by useInventoryActions
+            })
+        }
       />
     </div>
   )

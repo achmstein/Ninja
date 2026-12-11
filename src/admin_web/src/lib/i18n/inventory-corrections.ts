@@ -40,4 +40,22 @@ export const inventoryCorrectionMessages = {
   },
   costCorrected: { en: 'Cost corrected', ar: 'تم تصحيح التكلفة' },
   failedToCorrectCost: { en: 'Could not correct the cost', ar: 'تعذّر تصحيح التكلفة' },
+  replaceUndone: {
+    plural: 'count',
+    en: { one: 'Back to the old item in {count} recipe', other: 'Back to the old item in {count} recipes' },
+    ar: { one: 'عادت وصفة واحدة إلى الصنف القديم', other: 'عادت {count} وصفات إلى الصنف القديم' },
+  },
+  failedToUndoReplace: { en: 'Could not undo the replacement', ar: 'تعذّر التراجع عن الاستبدال' },
+  previousRecipeKept: { en: 'Changed {when} by {by}', ar: 'تغيّرت {when} بواسطة {by}' },
+  bringBackRecipe: { en: 'Bring back the recipe before that', ar: 'استرجاع الوصفة السابقة' },
+  recipeBroughtBack: { en: 'Recipe brought back', ar: 'تم استرجاع الوصفة' },
+  failedToBringBackRecipe: { en: 'Could not bring the recipe back', ar: 'تعذّر استرجاع الوصفة' },
+  deleteStockItem: { en: 'Delete', ar: 'حذف' },
+  deleteStockItemQuestion: { en: 'Delete {name}?', ar: 'حذف {name}؟' },
+  deleteStockItemDescription: {
+    en: 'It never moved and no recipe uses it, so nothing else changes. This cannot be undone.',
+    ar: 'لم يتحرك قط ولا تستخدمه أي وصفة، فلن يتغير شيء آخر. لا يمكن التراجع عن ذلك.',
+  },
+  stockItemDeleted: { en: 'Stock item deleted', ar: 'تم حذف الصنف' },
+  failedToDeleteStockItem: { en: 'Could not delete the stock item', ar: 'تعذّر حذف الصنف' },
 } satisfies Record<string, Message>

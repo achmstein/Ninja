@@ -49,6 +49,9 @@ public interface IStockLedger
 
     Task<StockMovement?> GetAsync(int movementId);
 
+    /// <summary>Drops the empty shelf rows of an item that never moved, before it is deleted.</summary>
+    Task ForgetAsync(int stockItemId);
+
     /// <summary>
     /// After a void: an item nothing prices any more (no receipt, no opening
     /// price, no correction left standing) goes back to having no cost, so

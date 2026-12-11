@@ -14,7 +14,9 @@ import { useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { toast } from '@/lib/toast'
 import {
+  bringBackRecipeMutation,
   createStockItemMutation,
+  deleteStockItemMutation,
   postStockAdjustmentMutation,
   postStockCountMutation,
   rebuildStockLevelsMutation,
@@ -26,6 +28,7 @@ import {
   setStockCostMutation,
   trackByUnitMutation,
   transferStockMutation,
+  undoReplaceStockItemMutation,
   updateStockItemMutation,
   voidPurchaseMutation,
   voidStockCountMutation,
@@ -33,6 +36,7 @@ import {
   voidTransferMutation,
 } from './api/mutations'
 import {
+  getPreviousRecipeQueryKey,
   getPurchaseQueryKey,
   getPurchasesQueryKey,
   getRecipeQueryKey,
@@ -68,7 +72,8 @@ export function useInventoryActions() {
 
   const invalidateLevels = () => refresh(getStockLevelsQueryKey, getStockMovementsQueryKey)
   const invalidateItems = () => refresh(getStockItemsQueryKey, getStockItemQueryKey, getStockLevelsQueryKey)
-  const invalidateRecipes = () => refresh(getRecipesQueryKey, getRecipeQueryKey, listItemsQueryKey)
+  const invalidateRecipes = () =>
+    refresh(getRecipesQueryKey, getRecipeQueryKey, getPreviousRecipeQueryKey, listItemsQueryKey)
 
   const receivePurchase = useMutation({
     ...receivePurchaseMutation(),
@@ -197,14 +202,30 @@ export function useInventoryActions() {
     onError: (error) => toast.error(domainMessage(error, t('failedToSaveStockItem'))),
   })
 
-  const replaceItem = useMutation({
-    ...replaceStockItemMutation(),
+  const undoReplace = useMutation({
+    ...undoReplaceStockItemMutation(),
     onSuccess: (result) => {
       invalidateItems()
       invalidateRecipes()
+      toast.success(t('replaceUndone', { count: toNumber(result.recipes) }))
+    },
+    onError: (error) => toast.error(domainMessage(error, t('failedToUndoReplace'))),
+  })
+
+  const replaceItem = useMutation({
+    ...replaceStockItemMutation(),
+    onSuccess: (result, variables) => {
+      invalidateItems()
+      invalidateRecipes()
       const skipped = result.skipped.length
-      if (skipped > 0) toast.warning(t('replacedSomeSkipped', { count: toNumber(result.recipes), skipped }))
-      else toast.success(t('replacedStockItem', { count: toNumber(result.recipes) }))
+      // The swap touches many recipes at once: the way back is on the toast
+      const undo = {
+        duration: 12000,
+        action: { label: t('undo'), onClick: () => undoReplace.mutate({ path: { id: variables.path.id } }) },
+      }
+      if (toNumber(result.recipes) === 0) toast.warning(t('replacedSomeSkipped', { count: 0, skipped }))
+      else if (skipped > 0) toast.warning(t('replacedSomeSkipped', { count: toNumber(result.recipes), skipped }), undo)
+      else toast.success(t('replacedStockItem', { count: toNumber(result.recipes) }), undo)
     },
     onError: (error) => toast.error(domainMessage(error, t('failedToReplaceStockItem'))),
   })
@@ -227,6 +248,24 @@ export function useInventoryActions() {
     onError: (error) => toast.error(domainMessage(error, t('failedToRemoveRecipe'))),
   })
 
+  const bringBackRecipe = useMutation({
+    ...bringBackRecipeMutation(),
+    onSuccess: () => {
+      invalidateRecipes()
+      toast.success(t('recipeBroughtBack'))
+    },
+    onError: (error) => toast.error(domainMessage(error, t('failedToBringBackRecipe'))),
+  })
+
+  const deleteItem = useMutation({
+    ...deleteStockItemMutation(),
+    onSuccess: () => {
+      invalidateItems()
+      toast.success(t('stockItemDeleted'))
+    },
+    onError: (error) => toast.error(domainMessage(error, t('failedToDeleteStockItem'))),
+  })
+
   const trackByUnit = useMutation({
     ...trackByUnitMutation(),
     onSuccess: () => {
@@ -247,6 +286,10 @@ export function useInventoryActions() {
     setCost: (id: number, unitCost: number, reason: string) =>
       setCost.mutateAsync({ path: { id }, body: { unitCost, reason } }),
     isSettingCost: setCost.isPending,
+    bringBackRecipe: (catalogItemId: number) => bringBackRecipe.mutateAsync({ path: { catalogItemId } }),
+    isBringingBack: bringBackRecipe.isPending,
+    deleteItem: (id: number) => deleteItem.mutateAsync({ path: { id } }),
+    isDeletingItem: deleteItem.isPending,
     receivePurchase: (body: PurchaseRequest) =>
       receivePurchase.mutateAsync({
         body,

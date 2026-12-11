@@ -3,7 +3,9 @@
 export { deleteItemMutation } from '@ninja/api/catalog/@tanstack/react-query.gen'
 export {
   adviseMenuMutation,
+  bringBackRecipeMutation,
   createStockItemMutation,
+  deleteStockItemMutation,
   postStockAdjustmentMutation,
   postStockCountMutation,
   rebuildStockLevelsMutation,
@@ -15,6 +17,7 @@ export {
   setReorderLevelMutation,
   setStockCostMutation,
   trackByUnitMutation,
+  undoReplaceStockItemMutation,
   transferStockMutation,
   updateStockItemMutation,
   voidPurchaseMutation,

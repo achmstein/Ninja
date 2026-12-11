@@ -108,6 +108,9 @@ public class StockLedger(InventoryContext context) : IStockLedger
             .ExecuteUpdateAsync(s => s.SetProperty(l => l.AvgUnitCost, 0m));
     }
 
+    public Task ForgetAsync(int stockItemId)
+        => context.StockLevels.Where(l => l.StockItemId == stockItemId).ExecuteDeleteAsync();
+
     public Task<StockMovement?> GetAsync(int movementId)
         => context.StockMovements.AsNoTracking().FirstOrDefaultAsync(m => m.Id == movementId);
 

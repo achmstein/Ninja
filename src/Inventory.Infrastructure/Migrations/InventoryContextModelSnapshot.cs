@@ -543,6 +543,34 @@ namespace Inventory.Infrastructure.Migrations
                     b.ToTable("requests", "inventory");
                 });
 
+            modelBuilder.Entity("Ninja.Inventory.Infrastructure.RecipeSnapshot", b =>
+                {
+                    b.Property<int>("CatalogItemId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Batch")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Lines")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("SavedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("SavedBy")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.HasKey("CatalogItemId");
+
+                    b.HasIndex("Batch");
+
+                    b.ToTable("recipe_snapshots", "inventory");
+                });
+
             modelBuilder.Entity("Ninja.Inventory.Domain.AggregatesModel.LedgerAggregate.StockLevel", b =>
                 {
                     b.HasOne("Ninja.Inventory.Domain.AggregatesModel.StockItemAggregate.StockItem", null)

@@ -7,6 +7,8 @@ public class StockItemRepository(InventoryContext context) : IStockItemRepositor
 
     public StockItem Add(StockItem item) => context.StockItems.Add(item).Entity;
 
+    public void Remove(StockItem item) => context.StockItems.Remove(item);
+
     public Task<StockItem?> GetAsync(int id) => context.StockItems.FirstOrDefaultAsync(s => s.Id == id);
 
     public Task<List<StockItem>> GetManyAsync(IEnumerable<int> ids)

@@ -23,7 +23,7 @@ import { ConfirmDialog } from '@/components/confirm-dialog'
 import { EmptyState } from '@/components/empty-state'
 import { NinjaMark } from '@/components/ninja-mark'
 import { assistErrorMessage, useAiAvailable } from '@/features/assistant/public'
-import { stockItemsQueryOptions, isUnitRecipe, useInventoryActions } from '@/features/inventory/public'
+import { PreviousRecipe, stockItemsQueryOptions, isUnitRecipe, useInventoryActions } from '@/features/inventory/public'
 import { proposeRecipesMutation } from '../api/mutations'
 import { getRecipeCostsQueryKey, getRecipesOptions, getRecipesQueryKey, getStockItemsQueryKey } from '../api/queries'
 import { menuOptionsOf } from '../menu-options'
@@ -184,6 +184,7 @@ export function StockRuleSection({ item }: StockRuleSectionProps) {
             </div>
           }
         />
+        <PreviousRecipe catalogItemId={catalogItemId} />
         {briefSheet}
         {reviewSheet}
       </>
@@ -243,6 +244,8 @@ export function StockRuleSection({ item }: StockRuleSectionProps) {
           </DropdownMenu>
         </div>
       </div>
+
+      <PreviousRecipe catalogItemId={catalogItemId} />
 
       {!unitLine && (
         <>

@@ -49,11 +49,12 @@ public class TrackByUnitIdentifiedCommandHandler(
 public record RecipeLineInput(int StockItemId, decimal Quantity, List<int>? OptionIds = null, int Slot = 0, bool None = false);
 
 /// <summary>Replace a menu item's recipe (creating it if the item was untracked).</summary>
-public record SetRecipeCommand(int CatalogItemId, IReadOnlyList<RecipeLineInput> Lines) : IRequest<bool>;
+public record SetRecipeCommand(int CatalogItemId, IReadOnlyList<RecipeLineInput> Lines, string By = "") : IRequest<bool>;
 
 public class SetRecipeCommandHandler(
     IStockItemRepository stockItems,
     IRecipeRepository recipes,
+    IRecipeHistory history,
     IMenuStockStatusService menuStock) : IRequestHandler<SetRecipeCommand, bool>
 {
     public async Task<bool> Handle(SetRecipeCommand command, CancellationToken cancellationToken)
@@ -73,6 +74,9 @@ public class SetRecipeCommandHandler(
         // The choices the old lines spoke for: one the new recipe no longer names is in stock again
         List<int> before = recipe is null ? [] : MenuStockRules.OptionIngredients([recipe]).Keys.ToList();
 
+        // What it was is kept, so a slip in the editor is one tap to take back
+        await history.KeepAsync(command.CatalogItemId, recipe, command.By);
+
         if (recipe is null)
             recipes.Add(new Recipe(command.CatalogItemId, lines));
         else
@@ -87,9 +91,9 @@ public class SetRecipeCommandHandler(
 }
 
 /// <summary>Stop tracking a menu item. Its stock items and their history stay.</summary>
-public record RemoveRecipeCommand(int CatalogItemId) : IRequest<bool>;
+public record RemoveRecipeCommand(int CatalogItemId, string By = "") : IRequest<bool>;
 
-public class RemoveRecipeCommandHandler(IRecipeRepository recipes, IMenuStockStatusService menuStock) : IRequestHandler<RemoveRecipeCommand, bool>
+public class RemoveRecipeCommandHandler(IRecipeRepository recipes, IRecipeHistory history, IMenuStockStatusService menuStock) : IRequestHandler<RemoveRecipeCommand, bool>
 {
     public async Task<bool> Handle(RemoveRecipeCommand command, CancellationToken cancellationToken)
     {
@@ -100,11 +104,33 @@ public class RemoveRecipeCommandHandler(IRecipeRepository recipes, IMenuStockSta
 
         var options = MenuStockRules.OptionIngredients([recipe]).Keys.ToList();
 
+        await history.KeepAsync(command.CatalogItemId, recipe, command.By);
         recipes.Remove(recipe);
         await recipes.UnitOfWork.SaveEntitiesAsync(cancellationToken);
 
         // Not tracked any more: nothing in the storeroom can keep it, or a choice of it, off the menu
         await menuStock.RefreshAsync([command.CatalogItemId], options);
+        return true;
+    }
+}
+
+/// <summary>
+/// Bring back the recipe as it was before its last change: a wrong edit,
+/// or tracking stopped by mistake. The one it replaces is kept in its
+/// turn, so bringing back twice returns to where it started.
+/// </summary>
+public record BringBackRecipeCommand(int CatalogItemId, string By) : IRequest<bool>;
+
+public class BringBackRecipeCommandHandler(
+    IRecipeRepository recipes,
+    IRecipeHistory history,
+    IMenuStockStatusService menuStock) : IRequestHandler<BringBackRecipeCommand, bool>
+{
+    public async Task<bool> Handle(BringBackRecipeCommand command, CancellationToken cancellationToken)
+    {
+        var before = await history.BringBackAsync(command.CatalogItemId, command.By);
+        await recipes.UnitOfWork.SaveEntitiesAsync(cancellationToken);
+        await menuStock.RefreshAsync([command.CatalogItemId], before);
         return true;
     }
 }

@@ -88,7 +88,7 @@ public class UpdateStockItemCommandHandler(
 /// already takes the replacement for the same choice is left as it was and reported, so the owner
 /// can merge it by hand.
 /// </summary>
-public record ReplaceStockItemCommand(int StockItemId, int ReplacementId, bool Retire) : IRequest<ReplaceStockItemResult>;
+public record ReplaceStockItemCommand(int StockItemId, int ReplacementId, bool Retire, string By = "") : IRequest<ReplaceStockItemResult>;
 
 /// <param name="Recipes">How many menu items' recipes changed.</param>
 /// <param name="Lines">How many recipe lines changed.</param>
@@ -99,6 +99,7 @@ public record ReplaceStockItemResult(int Recipes, int Lines, IReadOnlyList<int> 
 public class ReplaceStockItemCommandHandler(
     IStockItemRepository stockItems,
     IRecipeRepository recipes,
+    IRecipeHistory history,
     IMenuStockStatusService menuStock) : IRequestHandler<ReplaceStockItemCommand, ReplaceStockItemResult>
 {
     public async Task<ReplaceStockItemResult> Handle(ReplaceStockItemCommand command, CancellationToken cancellationToken)
@@ -126,10 +127,13 @@ public class ReplaceStockItemCommandHandler(
         var skipped = new List<int>();
         foreach (var recipe in using_)
         {
+            // Kept as one batch, so the whole swap is undone together
+            var asItWas = new Recipe(recipe.CatalogItemId, recipe.Lines.Select(l => l.Copy()).ToList());
             try
             {
                 changedLines += recipe.ReplaceStockItem(item.Id, replacement.Id);
                 changedRecipes++;
+                await history.KeepAsync(recipe.CatalogItemId, asItWas, command.By, ReplaceBatch.For(item.Id));
             }
             catch (InventoryDomainException)
             {
@@ -165,6 +169,74 @@ public class SetReorderLevelCommandHandler(IStockItemRepository stockItems, ISto
             ?? throw new InventoryDomainException("Stock item not found.");
 
         await ledger.SetReorderLevelAsync(command.BranchId, command.StockItemId, command.ReorderLevel);
+        return true;
+    }
+}
+
+public static class ReplaceBatch
+{
+    public static string For(int stockItemId) => $"replace:{stockItemId}";
+}
+
+/// <summary>
+/// Undo "use another item instead": every recipe the swap changed, and
+/// that nobody has edited since, goes back to the old item, which is
+/// restored if the swap retired it. Answers how many recipes went back.
+/// </summary>
+public record UndoReplaceStockItemCommand(int StockItemId, string By) : IRequest<int>;
+
+public class UndoReplaceStockItemCommandHandler(
+    IStockItemRepository stockItems,
+    IRecipeRepository recipes,
+    IRecipeHistory history,
+    IMenuStockStatusService menuStock) : IRequestHandler<UndoReplaceStockItemCommand, int>
+{
+    public async Task<int> Handle(UndoReplaceStockItemCommand command, CancellationToken cancellationToken)
+    {
+        var item = await stockItems.GetAsync(command.StockItemId)
+            ?? throw new InventoryDomainException("Stock item not found.");
+
+        var changed = await history.InBatchAsync(ReplaceBatch.For(item.Id));
+        if (changed.Count == 0)
+            throw new InventoryDomainException("There is no replacement to undo: the recipes have been edited since, or it was already undone.");
+
+        var before = new List<int>();
+        foreach (var catalogItemId in changed)
+            before.AddRange(await history.BringBackAsync(catalogItemId, command.By));
+
+        item.SetActive(true);
+        await recipes.UnitOfWork.SaveEntitiesAsync(cancellationToken);
+        await menuStock.RefreshAsync(changed, before.Distinct().ToList());
+
+        return changed.Count;
+    }
+}
+
+/// <summary>
+/// Delete a stock item made by mistake: one that never moved at any branch
+/// and that no recipe names. Anything with history is retired instead.
+/// </summary>
+public record DeleteStockItemCommand(int StockItemId) : IRequest<bool>;
+
+public class DeleteStockItemCommandHandler(
+    IStockItemRepository stockItems,
+    IRecipeRepository recipes,
+    IStockLedger ledger) : IRequestHandler<DeleteStockItemCommand, bool>
+{
+    public async Task<bool> Handle(DeleteStockItemCommand command, CancellationToken cancellationToken)
+    {
+        var item = await stockItems.GetAsync(command.StockItemId)
+            ?? throw new InventoryDomainException("Stock item not found.");
+
+        if (await ledger.HasEverMovedAsync(item.Id))
+            throw new InventoryDomainException("This item has stock history, so it cannot be deleted. Retire it instead.");
+
+        if ((await recipes.GetNamingAsync(item.Id)).Count > 0)
+            throw new InventoryDomainException("A recipe uses this item. Take it out of the recipe first, or use another item instead.");
+
+        await ledger.ForgetAsync(item.Id);
+        stockItems.Remove(item);
+        await stockItems.UnitOfWork.SaveEntitiesAsync(cancellationToken);
         return true;
     }
 }

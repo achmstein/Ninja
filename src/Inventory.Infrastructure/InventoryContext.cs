@@ -13,6 +13,7 @@ public class InventoryContext : DbContext, IUnitOfWork
     public DbSet<StockItem> StockItems { get; set; }
     public DbSet<Recipe> Recipes { get; set; }
     public DbSet<RecipeLine> RecipeLines { get; set; }
+    public DbSet<RecipeSnapshot> RecipeSnapshots { get; set; }
     public DbSet<Purchase> Purchases { get; set; }
     public DbSet<PurchaseLine> PurchaseLines { get; set; }
     public DbSet<StockCount> StockCounts { get; set; }
@@ -42,6 +43,15 @@ public class InventoryContext : DbContext, IUnitOfWork
         modelBuilder.ApplyConfiguration(new ClientRequestEntityTypeConfiguration());
         modelBuilder.ApplyConfiguration(new StockItemEntityTypeConfiguration());
         modelBuilder.ApplyConfiguration(new RecipeEntityTypeConfiguration());
+        modelBuilder.Entity<RecipeSnapshot>(b =>
+        {
+            b.ToTable("recipe_snapshots");
+            b.HasKey(s => s.CatalogItemId);
+            b.Property(s => s.CatalogItemId).ValueGeneratedNever();
+            b.Property(s => s.SavedBy).HasMaxLength(64).IsRequired();
+            b.Property(s => s.Batch).HasMaxLength(64);
+            b.HasIndex(s => s.Batch);
+        });
         modelBuilder.ApplyConfiguration(new RecipeLineEntityTypeConfiguration());
         modelBuilder.ApplyConfiguration(new PurchaseEntityTypeConfiguration());
         modelBuilder.ApplyConfiguration(new PurchaseLineEntityTypeConfiguration());

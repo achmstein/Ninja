@@ -1,4 +1,5 @@
 // What other features use of inventory: they import it from here, never from its files
+export { PreviousRecipe } from './components/previous-recipe'
 export { domainMessage, formatQuantity, unitLabel } from './format'
 export { DEFAULT_FOOD_COST_TARGET } from './menu-cost-rows'
 export { stockItemsQueryOptions, stockLevelsQueryOptions } from './queries'

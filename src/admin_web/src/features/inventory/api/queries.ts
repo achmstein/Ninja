@@ -8,6 +8,8 @@ export {
 export { getProfitOptions } from '@ninja/api/finance/@tanstack/react-query.gen'
 export {
   getPurchaseOptions,
+  getPreviousRecipeOptions,
+  getPreviousRecipeQueryKey,
   getPurchaseQueryKey,
   getPurchasesOptions,
   getPurchasesQueryKey,
