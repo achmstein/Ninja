@@ -237,6 +237,60 @@ public sealed class OrderScenarios
     }
 
     [TestMethod]
+    public async Task A_cancelled_order_is_deleted_restored_and_brought_back_to_waiting()
+    {
+        var userId = $"customer-{Guid.NewGuid():N}";
+        var orderNumber = await PlaceOrderAsync(userId);
+        using (var cancelled = await SendAsync(Till, HttpMethod.Put, $"{Orders}/cancel?{Version}", new { orderNumber }))
+        {
+            Assert.AreEqual(HttpStatusCode.OK, cancelled.StatusCode);
+        }
+        await ServiceUnderTest<Program>.EventuallyAsync(async () =>
+            (await Customer(userId).GetAsync<OrderView>($"{Orders}/{orderNumber}?{Version}")).Status.Contains("ancel", StringComparison.OrdinalIgnoreCase),
+            "the order is cancelled");
+
+        async Task<bool> ListedAsync(bool deleted) =>
+            (await BackOffice.GetAsync<PageView<OrderSummaryView>>($"{Orders}/all?search={orderNumber}&deleted={(deleted ? "true" : "false")}&{Version}"))
+                .Items.Any(o => o.OrderNumber == orderNumber);
+
+        // Deleted: out of the list, into the Deleted list, nothing lost
+        using (var deleted = await BackOffice.Http.DeleteAsync($"{Orders}/{orderNumber}?{Version}"))
+        {
+            Assert.AreEqual(HttpStatusCode.NoContent, deleted.StatusCode);
+        }
+        Assert.IsFalse(await ListedAsync(deleted: false), "a deleted order leaves the orders list");
+        Assert.IsTrue(await ListedAsync(deleted: true), "and waits in the Deleted list");
+
+        // Put back, exactly as it was
+        using (var restored = await BackOffice.Http.PostAsync($"{Orders}/{orderNumber}/restore?{Version}", null))
+        {
+            Assert.AreEqual(HttpStatusCode.NoContent, restored.StatusCode);
+        }
+        Assert.IsTrue(await ListedAsync(deleted: false));
+        Assert.IsFalse(await ListedAsync(deleted: true));
+
+        // Only what sits in the Deleted list can be removed for good
+        using (var purge = await BackOffice.Http.DeleteAsync($"{Orders}/{orderNumber}/permanent?{Version}"))
+        {
+            Assert.AreEqual(HttpStatusCode.NotFound, purge.StatusCode);
+        }
+
+        // Cancelled by mistake before anyone accepted it: back to waiting
+        using (var back = await BackOffice.Http.PostAsync($"{Orders}/{orderNumber}/bring-back?{Version}", null))
+        {
+            Assert.AreEqual(HttpStatusCode.NoContent, back.StatusCode, await back.Content.ReadAsStringAsync());
+        }
+        var again = await Customer(userId).GetAsync<OrderView>($"{Orders}/{orderNumber}?{Version}");
+        Assert.IsTrue(again.Status.Contains("ubmit", StringComparison.OrdinalIgnoreCase), $"waiting again, was {again.Status}");
+
+        // And an order that is not cancelled has nothing to bring back
+        using (var twice = await BackOffice.Http.PostAsync($"{Orders}/{orderNumber}/bring-back?{Version}", null))
+        {
+            Assert.AreEqual(HttpStatusCode.Conflict, twice.StatusCode);
+        }
+    }
+
+    [TestMethod]
     public async Task A_command_without_its_own_id_is_refused()
     {
         // No x-requestid at all, and an empty one: both are a client that could send the order twice

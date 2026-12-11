@@ -10,6 +10,8 @@ const ordersSearchSchema = z.object({
   // Order number or customer name
   q: z.string().optional(),
   sort: z.enum(['date_desc', 'date_asc', 'total_desc', 'total_asc']).optional(),
+  // The Deleted list: cancelled orders taken off the page, kept until emptied by hand
+  deleted: z.boolean().optional(),
 })
 
 // Orders opens on the history table; the live queue is one button away at

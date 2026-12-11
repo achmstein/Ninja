@@ -29,6 +29,34 @@ export const ordersMessages = {
   rating: { en: 'Rating', ar: 'التقييم' },
 
   // Order deletion (cancelled orders only — cleanup for duplicates)
+  deletedList: { en: 'Deleted', ar: 'المحذوفة' },
+  deletedListEmpty: { en: 'No deleted orders', ar: 'لا توجد طلبات محذوفة' },
+  deleteOrderKept: {
+    en: 'It moves to the Deleted list and can be restored from there.',
+    ar: 'يُنقل إلى قائمة المحذوفة ويمكن استعادته منها.',
+  },
+  deleteForGood: { en: 'Delete for good', ar: 'حذف نهائي' },
+  deleteOrderForGoodQuestion: { en: 'Delete this order for good?', ar: 'حذف هذا الطلب نهائيًا؟' },
+  deleteOrdersForGoodQuestion: { en: 'Delete the selected orders for good?', ar: 'حذف الطلبات المحددة نهائيًا؟' },
+  ordersRestored: {
+    plural: 'count',
+    en: { '=1': 'Order restored', other: '{count} orders restored' },
+    ar: { '=1': 'تمت استعادة الطلب', other: 'تمت استعادة {count} طلبات' },
+  },
+  failedToRestoreOrders: { en: 'Could not restore', ar: 'تعذّرت الاستعادة' },
+  ordersRemovedForGood: {
+    plural: 'count',
+    en: { '=1': 'Order deleted for good', other: '{count} orders deleted for good' },
+    ar: { '=1': 'تم حذف الطلب نهائيًا', other: 'تم حذف {count} طلبات نهائيًا' },
+  },
+  bringBackOrder: { en: 'Bring back', ar: 'إرجاع الطلب' },
+  bringBackOrderQuestion: { en: 'Bring this order back?', ar: 'إرجاع هذا الطلب؟' },
+  bringBackOrderConsequence: {
+    en: 'For an order cancelled by mistake. It goes back to waiting and the till is alerted again. The customer was already told it was cancelled.',
+    ar: 'لطلب أُلغي بالخطأ. يعود إلى الانتظار ويُنبَّه الكاشير مرة أخرى. العميل أُبلغ بالإلغاء من قبل.',
+  },
+  orderBroughtBack: { en: 'Order is waiting again', ar: 'عاد الطلب إلى الانتظار' },
+  failedToBringBackOrder: { en: 'Could not bring the order back', ar: 'تعذّر إرجاع الطلب' },
   deleteOrderQuestion: { en: 'Delete Order?', ar: 'حذف الطلب؟' },
   orderDeleted: { en: 'Order deleted', ar: 'تم حذف الطلب' },
   failedToDeleteOrder: {

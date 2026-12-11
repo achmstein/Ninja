@@ -4,6 +4,7 @@ import { type PaymentView } from '@ninja/api/sales'
 import { allOf } from '@ninja/web-core/query-keys'
 import { useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
+import { refusalOf } from '@/lib/refusal'
 import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/confirm-dialog'
@@ -29,9 +30,6 @@ function TenderLabel({ tender }: { tender: Correctable }) {
   return <>{key ? t(key) : tender}</>
 }
 
-/** Why the server refused, when it said so in words */
-const refusal = (error: unknown) => (typeof error === 'string' && error.length < 300 ? error : null)
-
 /**
  * A payment rung up under the wrong method (cash for a card, say) is put
  * right from the bill, even after its shift closed: the closed shift's
@@ -55,7 +53,7 @@ export function PaymentMethodChange({ ticketId, payment }: { ticketId: number; p
       setOpen(false)
     },
     onError: (e) => {
-      toast.error(refusal(e) ?? t('somethingWentWrong'))
+      toast.error(refusalOf(e) ?? t('somethingWentWrong'))
     },
   })
 

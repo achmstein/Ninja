@@ -49,6 +49,15 @@ public class OrderRepository
         _context.Entry(order).State = EntityState.Modified;
     }
 
+    public async Task<Order> GetIncludingDeletedAsync(int orderId)
+        => await _context.Orders
+            .IgnoreQueryFilters()
+            .Include(o => o.OrderItems)
+            .Include(o => o.StationParts)
+            .Include(o => o.Buyer)
+            .Include(o => o.Rating)
+            .FirstOrDefaultAsync(o => o.Id == orderId);
+
     public void Delete(Order order)
     {
         _context.Orders.Remove(order);

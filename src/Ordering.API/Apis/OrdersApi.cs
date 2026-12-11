@@ -72,8 +72,25 @@ public static partial class OrdersApi
 
         api.MapDelete("/{orderId:int}", DeleteOrderAsync)
             .WithName("DeleteOrder")
-            .WithSummary("Delete a cancelled order (admin)")
-            .WithDescription("Permanently removes an order. Only cancelled orders can be deleted.")
+            .WithSummary("Move a cancelled order to the Deleted list (admin)")
+            .WithDescription("Only cancelled orders can be deleted. The order leaves every list and figure and stays in the Deleted list (GetAllOrders with deleted=true) until it is restored or removed for good.")
+            .RequireAuthorization("Admin");
+
+        api.MapPost("/{orderId:int}/restore", RestoreOrderAsync)
+            .WithName("RestoreOrder")
+            .WithSummary("Put an order back from the Deleted list (admin)")
+            .RequireAuthorization("Admin");
+
+        api.MapDelete("/{orderId:int}/permanent", PurgeOrderAsync)
+            .WithName("PurgeOrder")
+            .WithSummary("Remove an order from the Deleted list for good (admin)")
+            .WithDescription("Only an order already in the Deleted list. This cannot be undone.")
+            .RequireAuthorization("Admin");
+
+        api.MapPost("/{orderId:int}/bring-back", BringBackOrderAsync)
+            .WithName("BringBackOrder")
+            .WithSummary("A cancelled order nobody had accepted goes back to waiting (admin)")
+            .WithDescription("For an order cancelled by mistake. Refused for one that had been confirmed, one from a delivery app, and one paid ahead online. The till is alerted to it again.")
             .RequireAuthorization("Admin");
 
         api.MapPost("/{orderId:int}/rating", RateOrderAsync)
@@ -169,7 +186,8 @@ public static partial class OrdersApi
         int orderId,
         [AsParameters] OrderServices services)
     {
-        var deleted = await services.Mediator.Send(new DeleteOrderCommand(orderId));
+        var by = services.IdentityService.GetUserName() ?? services.IdentityService.GetUserIdentity() ?? "admin";
+        var deleted = await services.Mediator.Send(new DeleteOrderCommand(orderId, by));
 
         if (!deleted)
         {
@@ -178,8 +196,28 @@ public static partial class OrdersApi
                 statusCode: StatusCodes.Status409Conflict);
         }
 
-        services.Logger.LogInformation("Deleted cancelled order {OrderId}", orderId);
+        services.Logger.LogInformation("Moved cancelled order {OrderId} to the Deleted list", orderId);
         return TypedResults.NoContent();
+    }
+
+    public static async Task<Results<NoContent, NotFound>> RestoreOrderAsync(
+        int orderId,
+        [AsParameters] OrderServices services)
+        => await services.Mediator.Send(new RestoreOrderCommand(orderId)) ? TypedResults.NoContent() : TypedResults.NotFound();
+
+    public static async Task<Results<NoContent, NotFound>> PurgeOrderAsync(
+        int orderId,
+        [AsParameters] OrderServices services)
+        => await services.Mediator.Send(new PurgeOrderCommand(orderId)) ? TypedResults.NoContent() : TypedResults.NotFound();
+
+    public static async Task<Results<NoContent, ProblemHttpResult>> BringBackOrderAsync(
+        int orderId,
+        [AsParameters] OrderServices services)
+    {
+        var refusal = await services.Mediator.Send(new BringBackOrderCommand(orderId));
+        return refusal is null
+            ? TypedResults.NoContent()
+            : TypedResults.Problem(detail: refusal, statusCode: StatusCodes.Status409Conflict);
     }
 
     public static async Task<Results<Ok, BadRequest<string>, NotFound<string>, ProblemHttpResult>> ConfirmOrderAsync(
@@ -598,6 +636,7 @@ public static partial class OrdersApi
         string? search = null,
         string? sort = null,
         string? guest = null,
+        bool deleted = false,
         [AsParameters] OrderServices services = default!)
     {
         var branchId = httpContext.GetRequiredBranchId();
@@ -608,7 +647,7 @@ public static partial class OrdersApi
             : status.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
         var orders = await services.Queries.GetAllOrdersAsync(
-            pageIndex, pageSize, branchId, statuses, buyerId, fromDate, toDate, sessionId, search, sort, guest);
+            pageIndex, pageSize, branchId, statuses, buyerId, fromDate, toDate, sessionId, search, sort, guest, deleted);
         return TypedResults.Ok(orders);
     }
 

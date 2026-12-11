@@ -575,8 +575,8 @@
         "tags": [
           "Orders"
         ],
-        "summary": "Delete a cancelled order (admin)",
-        "description": "Permanently removes an order. Only cancelled orders can be deleted.",
+        "summary": "Move a cancelled order to the Deleted list (admin)",
+        "description": "Only cancelled orders can be deleted. The order leaves every list and figure and stays in the Deleted list (GetAllOrders with deleted=true) until it is restored or removed for good.",
         "operationId": "DeleteOrder",
         "parameters": [
           {
@@ -657,6 +657,149 @@
           },
           "404": {
             "description": "Not Found"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          { }
+        ]
+      }
+    },
+    "/api/orders/{orderId}/restore": {
+      "post": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "Put an order back from the Deleted list (admin)",
+        "operationId": "RestoreOrder",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "api-version",
+            "in": "query",
+            "description": "The API version, in the format 'major.minor'.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "1.0"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          { }
+        ]
+      }
+    },
+    "/api/orders/{orderId}/permanent": {
+      "delete": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "Remove an order from the Deleted list for good (admin)",
+        "description": "Only an order already in the Deleted list. This cannot be undone.",
+        "operationId": "PurgeOrder",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "api-version",
+            "in": "query",
+            "description": "The API version, in the format 'major.minor'.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "1.0"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          { }
+        ]
+      }
+    },
+    "/api/orders/{orderId}/bring-back": {
+      "post": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "A cancelled order nobody had accepted goes back to waiting (admin)",
+        "description": "For an order cancelled by mistake. Refused for one that had been confirmed, one from a delivery app, and one paid ahead online. The till is alerted to it again.",
+        "operationId": "BringBackOrder",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "api-version",
+            "in": "query",
+            "description": "The API version, in the format 'major.minor'.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "1.0"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
           },
           "401": {
             "description": "Unauthorized"
@@ -1125,6 +1268,14 @@
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "deleted",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
             }
           },
           {
@@ -8284,6 +8435,19 @@
       "OrderSummary": {
         "type": "object",
         "properties": {
+          "deletedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "deletedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "orderNumber": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [

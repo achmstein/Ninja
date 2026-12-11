@@ -4,8 +4,8 @@ import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOption
 import type { AxiosError } from 'axios';
 
 import { client } from '../client.gen';
-import { addCourierProvider, addMyAddress, assignDeliveryCourier, assignDeliveryRider, assignOrderCustomer, cancelOrder, cancelUnpaidOrder, claimGuestOrders, claimKitchenPrintJob, claimPrintConnectorJob, confirmOrder, createConnectorPairing, createKitchenStation, createLocationShare, createOrder, createOrderDraft, createPosOrder, deleteKitchenStation, deleteMyAddress, deleteOrder, deletePrintConnector, getAllOrders, getCourierCalls, getCourierConnection, getCourierProviders, getCustomerOrderSummaries, getDeliveries, getDeliveryLive, getDeliveryQuote, getDeliveryTimeline, getGuests, getKitchenOrders, getKitchenPrintJobs, getKitchenStations, getKnownDeliveryAddresses, getLocationShare, getLocationShareState, getMyAddresses, getMyDeliveries, getOpenOrdersAtPlace, getOrder, getOrdersByUser, getOrdersByUserId, getOrderStats, getPendingOrders, getPrintConnectorJobs, getPrintConnectors, getRiderDeliveries, getRiders, getRidersOverview, getTillDeliveryQuote, handInDeliveryCash, handInRiderCash, markCourierDelivered, markDeliveryDelivered, markDeliveryFailed, markDeliveryOut, markDeliveryReturned, markKitchenPrintJobFailed, markKitchenPrintJobPrinted, markPrintConnectorJobFailed, markPrintConnectorJobPrinted, newCourierWebhookSecret, type Options, pairPrintConnector, printConnectorHeartbeat, rateOrder, rejectGuestOrder, reportMyRiderLocation, reprintKitchenTicket, reprintOrderKitchenTickets, resolveDeliveryBranch, resolveDeliveryBranchForStaff, sayComingDown, sendCourierTestJob, setCourierConnection, setMyRiderStatus, setOrderReady, setOrderStationReady, shareLocation, testPrintKitchenStation, unassignDeliveryCourier, unassignDeliveryRider, updateCourierProvider, updateKitchenStation, updateMyAddress } from '../sdk.gen';
-import type { AddCourierProviderData, AddCourierProviderResponse, AddMyAddressData, AddMyAddressResponse, AssignDeliveryCourierData, AssignDeliveryCourierResponse, AssignDeliveryRiderData, AssignDeliveryRiderResponse, AssignOrderCustomerData, AssignOrderCustomerError, AssignOrderCustomerResponse, CancelOrderData, CancelOrderError, CancelUnpaidOrderData, ClaimGuestOrdersData, ClaimGuestOrdersError, ClaimGuestOrdersResponse2, ClaimKitchenPrintJobData, ClaimKitchenPrintJobError, ClaimKitchenPrintJobResponse, ClaimPrintConnectorJobData, ClaimPrintConnectorJobResponse, ConfirmOrderData, ConfirmOrderError, CreateConnectorPairingData, CreateConnectorPairingResponse, CreateKitchenStationData, CreateKitchenStationError, CreateKitchenStationResponse, CreateLocationShareData, CreateLocationShareResponse, CreateOrderData, CreateOrderDraftData, CreateOrderDraftResponse, CreateOrderResponse, CreatePosOrderData, CreatePosOrderResponse, DeleteKitchenStationData, DeleteKitchenStationError, DeleteKitchenStationResponse, DeleteMyAddressData, DeleteMyAddressResponse, DeleteOrderData, DeleteOrderResponse, DeletePrintConnectorData, DeletePrintConnectorError, DeletePrintConnectorResponse, GetAllOrdersData, GetAllOrdersResponse, GetCourierCallsData, GetCourierCallsResponse, GetCourierConnectionData, GetCourierConnectionResponse, GetCourierProvidersData, GetCourierProvidersResponse, GetCustomerOrderSummariesData, GetCustomerOrderSummariesResponse, GetDeliveriesData, GetDeliveriesResponse, GetDeliveryLiveData, GetDeliveryLiveResponse, GetDeliveryQuoteData, GetDeliveryQuoteResponse, GetDeliveryTimelineData, GetDeliveryTimelineResponse, GetGuestsData, GetGuestsResponse, GetKitchenOrdersData, GetKitchenOrdersResponse, GetKitchenPrintJobsData, GetKitchenPrintJobsResponse, GetKitchenStationsData, GetKitchenStationsResponse, GetKnownDeliveryAddressesData, GetKnownDeliveryAddressesResponse, GetLocationShareData, GetLocationShareResponse, GetLocationShareStateData, GetLocationShareStateResponse, GetMyAddressesData, GetMyAddressesResponse, GetMyDeliveriesData, GetMyDeliveriesResponse, GetOpenOrdersAtPlaceData, GetOpenOrdersAtPlaceResponse, GetOrderData, GetOrderResponse, GetOrdersByUserData, GetOrdersByUserIdData, GetOrdersByUserIdResponse, GetOrdersByUserResponse, GetOrderStatsData, GetOrderStatsResponse, GetPendingOrdersData, GetPendingOrdersResponse, GetPrintConnectorJobsData, GetPrintConnectorJobsResponse, GetPrintConnectorsData, GetPrintConnectorsResponse, GetRiderDeliveriesData, GetRiderDeliveriesResponse, GetRidersData, GetRidersOverviewData, GetRidersOverviewResponse, GetRidersResponse, GetTillDeliveryQuoteData, GetTillDeliveryQuoteResponse, HandInDeliveryCashData, HandInDeliveryCashResponse, HandInRiderCashData, HandInRiderCashResponse, MarkCourierDeliveredData, MarkCourierDeliveredResponse, MarkDeliveryDeliveredData, MarkDeliveryDeliveredResponse, MarkDeliveryFailedData, MarkDeliveryFailedResponse, MarkDeliveryOutData, MarkDeliveryOutResponse, MarkDeliveryReturnedData, MarkDeliveryReturnedResponse, MarkKitchenPrintJobFailedData, MarkKitchenPrintJobFailedError, MarkKitchenPrintJobFailedResponse, MarkKitchenPrintJobPrintedData, MarkKitchenPrintJobPrintedError, MarkKitchenPrintJobPrintedResponse, MarkPrintConnectorJobFailedData, MarkPrintConnectorJobFailedResponse, MarkPrintConnectorJobPrintedData, MarkPrintConnectorJobPrintedResponse, NewCourierWebhookSecretData, NewCourierWebhookSecretResponse, PairPrintConnectorData, PairPrintConnectorError, PairPrintConnectorResponse, PrintConnectorHeartbeatData, PrintConnectorHeartbeatResponse, RateOrderData, RateOrderError, RejectGuestOrderData, RejectGuestOrderError, RejectGuestOrderResponse, ReportMyRiderLocationData, ReportMyRiderLocationResponse, ReprintKitchenTicketData, ReprintKitchenTicketError, ReprintKitchenTicketResponse, ReprintOrderKitchenTicketsData, ReprintOrderKitchenTicketsError, ReprintOrderKitchenTicketsResponse, ResolveDeliveryBranchData, ResolveDeliveryBranchForStaffData, ResolveDeliveryBranchForStaffResponse, ResolveDeliveryBranchResponse, SayComingDownData, SayComingDownResponse, SendCourierTestJobData, SendCourierTestJobResponse, SetCourierConnectionData, SetCourierConnectionResponse, SetMyRiderStatusData, SetMyRiderStatusResponse, SetOrderReadyData, SetOrderReadyError, SetOrderReadyResponse, SetOrderStationReadyData, SetOrderStationReadyError, SetOrderStationReadyResponse, ShareLocationData, ShareLocationResponse, TestPrintKitchenStationData, TestPrintKitchenStationError, TestPrintKitchenStationResponse, UnassignDeliveryCourierData, UnassignDeliveryCourierResponse, UnassignDeliveryRiderData, UnassignDeliveryRiderResponse, UpdateCourierProviderData, UpdateCourierProviderResponse, UpdateKitchenStationData, UpdateKitchenStationError, UpdateKitchenStationResponse, UpdateMyAddressData, UpdateMyAddressResponse } from '../types.gen';
+import { addCourierProvider, addMyAddress, assignDeliveryCourier, assignDeliveryRider, assignOrderCustomer, bringBackOrder, cancelOrder, cancelUnpaidOrder, claimGuestOrders, claimKitchenPrintJob, claimPrintConnectorJob, confirmOrder, createConnectorPairing, createKitchenStation, createLocationShare, createOrder, createOrderDraft, createPosOrder, deleteKitchenStation, deleteMyAddress, deleteOrder, deletePrintConnector, getAllOrders, getCourierCalls, getCourierConnection, getCourierProviders, getCustomerOrderSummaries, getDeliveries, getDeliveryLive, getDeliveryQuote, getDeliveryTimeline, getGuests, getKitchenOrders, getKitchenPrintJobs, getKitchenStations, getKnownDeliveryAddresses, getLocationShare, getLocationShareState, getMyAddresses, getMyDeliveries, getOpenOrdersAtPlace, getOrder, getOrdersByUser, getOrdersByUserId, getOrderStats, getPendingOrders, getPrintConnectorJobs, getPrintConnectors, getRiderDeliveries, getRiders, getRidersOverview, getTillDeliveryQuote, handInDeliveryCash, handInRiderCash, markCourierDelivered, markDeliveryDelivered, markDeliveryFailed, markDeliveryOut, markDeliveryReturned, markKitchenPrintJobFailed, markKitchenPrintJobPrinted, markPrintConnectorJobFailed, markPrintConnectorJobPrinted, newCourierWebhookSecret, type Options, pairPrintConnector, printConnectorHeartbeat, purgeOrder, rateOrder, rejectGuestOrder, reportMyRiderLocation, reprintKitchenTicket, reprintOrderKitchenTickets, resolveDeliveryBranch, resolveDeliveryBranchForStaff, restoreOrder, sayComingDown, sendCourierTestJob, setCourierConnection, setMyRiderStatus, setOrderReady, setOrderStationReady, shareLocation, testPrintKitchenStation, unassignDeliveryCourier, unassignDeliveryRider, updateCourierProvider, updateKitchenStation, updateMyAddress } from '../sdk.gen';
+import type { AddCourierProviderData, AddCourierProviderResponse, AddMyAddressData, AddMyAddressResponse, AssignDeliveryCourierData, AssignDeliveryCourierResponse, AssignDeliveryRiderData, AssignDeliveryRiderResponse, AssignOrderCustomerData, AssignOrderCustomerError, AssignOrderCustomerResponse, BringBackOrderData, BringBackOrderResponse, CancelOrderData, CancelOrderError, CancelUnpaidOrderData, ClaimGuestOrdersData, ClaimGuestOrdersError, ClaimGuestOrdersResponse2, ClaimKitchenPrintJobData, ClaimKitchenPrintJobError, ClaimKitchenPrintJobResponse, ClaimPrintConnectorJobData, ClaimPrintConnectorJobResponse, ConfirmOrderData, ConfirmOrderError, CreateConnectorPairingData, CreateConnectorPairingResponse, CreateKitchenStationData, CreateKitchenStationError, CreateKitchenStationResponse, CreateLocationShareData, CreateLocationShareResponse, CreateOrderData, CreateOrderDraftData, CreateOrderDraftResponse, CreateOrderResponse, CreatePosOrderData, CreatePosOrderResponse, DeleteKitchenStationData, DeleteKitchenStationError, DeleteKitchenStationResponse, DeleteMyAddressData, DeleteMyAddressResponse, DeleteOrderData, DeleteOrderResponse, DeletePrintConnectorData, DeletePrintConnectorError, DeletePrintConnectorResponse, GetAllOrdersData, GetAllOrdersResponse, GetCourierCallsData, GetCourierCallsResponse, GetCourierConnectionData, GetCourierConnectionResponse, GetCourierProvidersData, GetCourierProvidersResponse, GetCustomerOrderSummariesData, GetCustomerOrderSummariesResponse, GetDeliveriesData, GetDeliveriesResponse, GetDeliveryLiveData, GetDeliveryLiveResponse, GetDeliveryQuoteData, GetDeliveryQuoteResponse, GetDeliveryTimelineData, GetDeliveryTimelineResponse, GetGuestsData, GetGuestsResponse, GetKitchenOrdersData, GetKitchenOrdersResponse, GetKitchenPrintJobsData, GetKitchenPrintJobsResponse, GetKitchenStationsData, GetKitchenStationsResponse, GetKnownDeliveryAddressesData, GetKnownDeliveryAddressesResponse, GetLocationShareData, GetLocationShareResponse, GetLocationShareStateData, GetLocationShareStateResponse, GetMyAddressesData, GetMyAddressesResponse, GetMyDeliveriesData, GetMyDeliveriesResponse, GetOpenOrdersAtPlaceData, GetOpenOrdersAtPlaceResponse, GetOrderData, GetOrderResponse, GetOrdersByUserData, GetOrdersByUserIdData, GetOrdersByUserIdResponse, GetOrdersByUserResponse, GetOrderStatsData, GetOrderStatsResponse, GetPendingOrdersData, GetPendingOrdersResponse, GetPrintConnectorJobsData, GetPrintConnectorJobsResponse, GetPrintConnectorsData, GetPrintConnectorsResponse, GetRiderDeliveriesData, GetRiderDeliveriesResponse, GetRidersData, GetRidersOverviewData, GetRidersOverviewResponse, GetRidersResponse, GetTillDeliveryQuoteData, GetTillDeliveryQuoteResponse, HandInDeliveryCashData, HandInDeliveryCashResponse, HandInRiderCashData, HandInRiderCashResponse, MarkCourierDeliveredData, MarkCourierDeliveredResponse, MarkDeliveryDeliveredData, MarkDeliveryDeliveredResponse, MarkDeliveryFailedData, MarkDeliveryFailedResponse, MarkDeliveryOutData, MarkDeliveryOutResponse, MarkDeliveryReturnedData, MarkDeliveryReturnedResponse, MarkKitchenPrintJobFailedData, MarkKitchenPrintJobFailedError, MarkKitchenPrintJobFailedResponse, MarkKitchenPrintJobPrintedData, MarkKitchenPrintJobPrintedError, MarkKitchenPrintJobPrintedResponse, MarkPrintConnectorJobFailedData, MarkPrintConnectorJobFailedResponse, MarkPrintConnectorJobPrintedData, MarkPrintConnectorJobPrintedResponse, NewCourierWebhookSecretData, NewCourierWebhookSecretResponse, PairPrintConnectorData, PairPrintConnectorError, PairPrintConnectorResponse, PrintConnectorHeartbeatData, PrintConnectorHeartbeatResponse, PurgeOrderData, PurgeOrderResponse, RateOrderData, RateOrderError, RejectGuestOrderData, RejectGuestOrderError, RejectGuestOrderResponse, ReportMyRiderLocationData, ReportMyRiderLocationResponse, ReprintKitchenTicketData, ReprintKitchenTicketError, ReprintKitchenTicketResponse, ReprintOrderKitchenTicketsData, ReprintOrderKitchenTicketsError, ReprintOrderKitchenTicketsResponse, ResolveDeliveryBranchData, ResolveDeliveryBranchForStaffData, ResolveDeliveryBranchForStaffResponse, ResolveDeliveryBranchResponse, RestoreOrderData, RestoreOrderResponse, SayComingDownData, SayComingDownResponse, SendCourierTestJobData, SendCourierTestJobResponse, SetCourierConnectionData, SetCourierConnectionResponse, SetMyRiderStatusData, SetMyRiderStatusResponse, SetOrderReadyData, SetOrderReadyError, SetOrderReadyResponse, SetOrderStationReadyData, SetOrderStationReadyError, SetOrderStationReadyResponse, ShareLocationData, ShareLocationResponse, TestPrintKitchenStationData, TestPrintKitchenStationError, TestPrintKitchenStationResponse, UnassignDeliveryCourierData, UnassignDeliveryCourierResponse, UnassignDeliveryRiderData, UnassignDeliveryRiderResponse, UpdateCourierProviderData, UpdateCourierProviderResponse, UpdateKitchenStationData, UpdateKitchenStationError, UpdateKitchenStationResponse, UpdateMyAddressData, UpdateMyAddressResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseURL' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -190,9 +190,9 @@ export const claimGuestOrdersMutation = (options?: Partial<Options<ClaimGuestOrd
 };
 
 /**
- * Delete a cancelled order (admin)
+ * Move a cancelled order to the Deleted list (admin)
  *
- * Permanently removes an order. Only cancelled orders can be deleted.
+ * Only cancelled orders can be deleted. The order leaves every list and figure and stays in the Deleted list (GetAllOrders with deleted=true) until it is restored or removed for good.
  */
 export const deleteOrderMutation = (options?: Partial<Options<DeleteOrderData>>): UseMutationOptions<DeleteOrderResponse, AxiosError<DefaultError>, Options<DeleteOrderData>> => {
     const mutationOptions: UseMutationOptions<DeleteOrderResponse, AxiosError<DefaultError>, Options<DeleteOrderData>> = {
@@ -227,6 +227,61 @@ export const getOrderOptions = (options: Options<GetOrderData>) => queryOptions<
     },
     queryKey: getOrderQueryKey(options)
 });
+
+/**
+ * Put an order back from the Deleted list (admin)
+ */
+export const restoreOrderMutation = (options?: Partial<Options<RestoreOrderData>>): UseMutationOptions<RestoreOrderResponse, AxiosError<DefaultError>, Options<RestoreOrderData>> => {
+    const mutationOptions: UseMutationOptions<RestoreOrderResponse, AxiosError<DefaultError>, Options<RestoreOrderData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await restoreOrder({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Remove an order from the Deleted list for good (admin)
+ *
+ * Only an order already in the Deleted list. This cannot be undone.
+ */
+export const purgeOrderMutation = (options?: Partial<Options<PurgeOrderData>>): UseMutationOptions<PurgeOrderResponse, AxiosError<DefaultError>, Options<PurgeOrderData>> => {
+    const mutationOptions: UseMutationOptions<PurgeOrderResponse, AxiosError<DefaultError>, Options<PurgeOrderData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await purgeOrder({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * A cancelled order nobody had accepted goes back to waiting (admin)
+ *
+ * For an order cancelled by mistake. Refused for one that had been confirmed, one from a delivery app, and one paid ahead online. The till is alerted to it again.
+ */
+export const bringBackOrderMutation = (options?: Partial<Options<BringBackOrderData>>): UseMutationOptions<BringBackOrderResponse, AxiosError<DefaultError>, Options<BringBackOrderData>> => {
+    const mutationOptions: UseMutationOptions<BringBackOrderResponse, AxiosError<DefaultError>, Options<BringBackOrderData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await bringBackOrder({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
 
 /**
  * Rate a confirmed order

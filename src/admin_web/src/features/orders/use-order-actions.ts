@@ -1,13 +1,17 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { v4 as uuidv4 } from 'uuid'
 import { allOf } from '@ninja/web-core/query-keys'
-import { useT } from '@/lib/i18n'
+import { type TranslationKey, useT } from '@/lib/i18n'
+import { refusalOf } from '@/lib/refusal'
 import { toast } from '@/lib/toast'
 import {
+  bringBackOrderMutation,
   cancelOrderMutation,
   confirmOrderMutation,
   deleteOrderMutation,
+  purgeOrderMutation,
   rejectGuestOrderMutation,
+  restoreOrderMutation,
 } from './api/mutations'
 import { getAllOrdersQueryKey, getGuestsQueryKey, getOrderQueryKey, getPendingOrdersQueryKey } from './api/queries'
 
@@ -57,6 +61,52 @@ export function useOrderActions() {
   // No onSuccess/onError here: single and bulk delete toast differently
   const deleteOrder = useMutation({ ...deleteOrderMutation() })
 
+  // The Deleted list: put back, or removed for good
+  const restoreOrder = useMutation({ ...restoreOrderMutation() })
+  const purgeOrder = useMutation({ ...purgeOrderMutation() })
+
+  // Cancelled by mistake before anyone accepted it: back to waiting
+  const bringBackOrder = useMutation({
+    ...bringBackOrderMutation(),
+    onSuccess: () => {
+      invalidateOrders()
+      toast.success(t('orderBroughtBack'))
+    },
+    // The server says why in words (it had been accepted, it came from a delivery app)
+    onError: (error) => toast.error(refusalOf(error) ?? t('failedToBringBackOrder')),
+  })
+
+  // One call per order, one toast for the lot
+  const forEach = async (
+    orderNumbers: number[],
+    call: (orderNumber: number) => Promise<unknown>,
+    done: TranslationKey,
+    failed: TranslationKey
+  ) => {
+    const results = await Promise.allSettled(orderNumbers.map(call))
+    invalidateOrders()
+    if (results.some((r) => r.status === 'rejected')) toast.error(t(failed))
+    else toast.success(t(done, { count: orderNumbers.length }))
+  }
+
+  const restoreMany = (orderNumbers: number[]) =>
+    forEach(
+      orderNumbers,
+      (orderId) => restoreOrder.mutateAsync({ path: { orderId } }),
+      'ordersRestored',
+      'failedToRestoreOrders'
+    )
+
+  const purgeMany = (orderNumbers: number[]) =>
+    forEach(
+      orderNumbers,
+      (orderId) => purgeOrder.mutateAsync({ path: { orderId } }),
+      'ordersRemovedForGood',
+      'failedToDeleteOrders'
+    )
+
+  const bringBack = (orderNumber: number) => bringBackOrder.mutate({ path: { orderId: orderNumber } })
+
   const confirm = (orderNumber: number) =>
     confirmOrder.mutate({
       body: { orderNumber },
@@ -82,27 +132,22 @@ export function useOrderActions() {
         path: { orderId: orderNumber },
       })
       invalidateOrders()
-      toast.success(t('orderDeleted'))
+      // Deleting only moves it to the Deleted list, so the toast takes it back
+      toast.success(t('orderDeleted'), {
+        action: { label: t('undo'), onClick: () => restoreMany([orderNumber]) },
+      })
     } catch {
       toast.error(t('failedToDeleteOrder'))
     }
   }
 
-  const removeMany = async (orderNumbers: number[]) => {
-    const results = await Promise.allSettled(
-      orderNumbers.map((orderNumber) =>
-        deleteOrder.mutateAsync({
-          path: { orderId: orderNumber },
-        })
-      )
+  const removeMany = (orderNumbers: number[]) =>
+    forEach(
+      orderNumbers,
+      (orderId) => deleteOrder.mutateAsync({ path: { orderId } }),
+      'ordersDeleted',
+      'failedToDeleteOrders'
     )
-    invalidateOrders()
-    if (results.some((r) => r.status === 'rejected')) {
-      toast.error(t('failedToDeleteOrders'))
-    } else {
-      toast.success(t('ordersDeleted', { count: orderNumbers.length }))
-    }
-  }
 
   // The order a confirm/cancel is currently in flight for — lets the live
   // board mark only the touched card as busy instead of all of them
@@ -118,7 +163,17 @@ export function useOrderActions() {
     rejectGuest,
     remove,
     removeMany,
+    restoreMany,
+    purgeMany,
+    bringBack,
     actingOrderNumber,
-    isActing: confirmOrder.isPending || cancelOrder.isPending || rejectGuestOrder.isPending || deleteOrder.isPending,
+    isActing:
+      confirmOrder.isPending ||
+      cancelOrder.isPending ||
+      rejectGuestOrder.isPending ||
+      deleteOrder.isPending ||
+      restoreOrder.isPending ||
+      purgeOrder.isPending ||
+      bringBackOrder.isPending,
   }
 }

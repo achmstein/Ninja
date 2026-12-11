@@ -8,6 +8,11 @@ class OrderEntityTypeConfiguration : IEntityTypeConfiguration<Order>
 
         orderConfiguration.Ignore(b => b.DomainEvents);
 
+        // An order moved to the Deleted list is out of every list and figure;
+        // the Deleted list and restore read past this
+        orderConfiguration.HasQueryFilter(o => o.DeletedAt == null);
+        orderConfiguration.Property(o => o.DeletedBy).HasMaxLength(200);
+
         orderConfiguration.Property(o => o.Id)
             .UseHiLo("orderseq");
 

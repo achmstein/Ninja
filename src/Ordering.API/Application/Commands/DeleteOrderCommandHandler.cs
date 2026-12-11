@@ -1,26 +1,12 @@
+#nullable enable
 namespace Ninja.Ordering.API.Application.Commands;
 
-/// <summary>
-/// Permanently removes an order. Only cancelled orders may be deleted —
-/// confirmed orders are financial history (revenue, loyalty points) and
-/// cancelled-then-deleted is the cleanup path for duplicate submissions.
-/// </summary>
-public class DeleteOrderCommandHandler : IRequestHandler<DeleteOrderCommand, bool>
+public class DeleteOrderCommandHandler(IOrderRepository orders, ILogger<DeleteOrderCommandHandler> logger)
+    : IRequestHandler<DeleteOrderCommand, bool>
 {
-    private readonly IOrderRepository _orderRepository;
-    private readonly ILogger<DeleteOrderCommandHandler> _logger;
-
-    public DeleteOrderCommandHandler(
-        IOrderRepository orderRepository,
-        ILogger<DeleteOrderCommandHandler> logger)
-    {
-        _orderRepository = orderRepository;
-        _logger = logger;
-    }
-
     public async Task<bool> Handle(DeleteOrderCommand command, CancellationToken cancellationToken)
     {
-        var order = await _orderRepository.GetAsync(command.OrderNumber);
+        var order = await orders.GetIncludingDeletedAsync(command.OrderNumber);
         if (order == null)
         {
             return false;
@@ -28,13 +14,68 @@ public class DeleteOrderCommandHandler : IRequestHandler<DeleteOrderCommand, boo
 
         if (order.OrderStatus != OrderStatus.Cancelled)
         {
-            _logger.LogWarning(
-                "Refusing to delete order {OrderNumber} with status {Status} — only cancelled orders can be deleted",
+            logger.LogWarning(
+                "Refusing to delete order {OrderNumber} with status {Status}: only cancelled orders can be deleted",
                 command.OrderNumber, order.OrderStatus);
             return false;
         }
 
-        _orderRepository.Delete(order);
-        return await _orderRepository.UnitOfWork.SaveEntitiesAsync(cancellationToken);
+        order.MoveToDeleted(command.By);
+        return await orders.UnitOfWork.SaveEntitiesAsync(cancellationToken);
+    }
+}
+
+public class RestoreOrderCommandHandler(IOrderRepository orders) : IRequestHandler<RestoreOrderCommand, bool>
+{
+    public async Task<bool> Handle(RestoreOrderCommand command, CancellationToken cancellationToken)
+    {
+        var order = await orders.GetIncludingDeletedAsync(command.OrderNumber);
+        if (order == null)
+        {
+            return false;
+        }
+
+        order.RestoreDeleted();
+        return await orders.UnitOfWork.SaveEntitiesAsync(cancellationToken);
+    }
+}
+
+public class PurgeOrderCommandHandler(IOrderRepository orders) : IRequestHandler<PurgeOrderCommand, bool>
+{
+    public async Task<bool> Handle(PurgeOrderCommand command, CancellationToken cancellationToken)
+    {
+        var order = await orders.GetIncludingDeletedAsync(command.OrderNumber);
+        // Only what already sits in the Deleted list is removed for good
+        if (order is not { DeletedAt: not null })
+        {
+            return false;
+        }
+
+        orders.Delete(order);
+        return await orders.UnitOfWork.SaveEntitiesAsync(cancellationToken);
+    }
+}
+
+public class BringBackOrderCommandHandler(IOrderRepository orders) : IRequestHandler<BringBackOrderCommand, string?>
+{
+    public async Task<string?> Handle(BringBackOrderCommand command, CancellationToken cancellationToken)
+    {
+        var order = await orders.GetIncludingDeletedAsync(command.OrderNumber);
+        if (order == null)
+        {
+            return "Order not found.";
+        }
+
+        try
+        {
+            order.BringBackCancelled();
+        }
+        catch (OrderingDomainException ex)
+        {
+            return ex.Message;
+        }
+
+        await orders.UnitOfWork.SaveEntitiesAsync(cancellationToken);
+        return null;
     }
 }

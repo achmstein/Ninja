@@ -421,10 +421,15 @@ public class OrderQueries(OrderingContext context) : IOrderQueries
         int? sessionId = null,
         string? search = null,
         string? sort = null,
-        string? guest = null)
+        string? guest = null,
+        bool deleted = false)
     {
         var query = context.Orders.AsNoTracking().Include(o => o.Buyer)
             .Where(o => o.BranchId == branchId);
+
+        // The Deleted list is the only place a deleted order shows
+        if (deleted)
+            query = query.IgnoreQueryFilters().Where(o => o.DeletedAt != null);
 
         // A guest is a phone number across devices, which only the directory
         // can tell: resolve their orders there, then list them like any other
@@ -496,6 +501,8 @@ public class OrderQueries(OrderingContext context) : IOrderQueries
             .Take(pageSize)
             .Select(o => new OrderSummary
             {
+                DeletedAt = o.DeletedAt,
+                DeletedBy = o.DeletedBy,
                 OrderNumber = o.Id,
                 Date = o.OrderDate,
                 ReadyAt = o.ReadyAt,

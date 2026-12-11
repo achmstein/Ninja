@@ -7,6 +7,7 @@ import { Label } from '@ninja/ui/label'
 import { allOf } from '@ninja/web-core/query-keys'
 import { useLocale, useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
+import { refusalOf } from '@/lib/refusal'
 import { toast } from '@/lib/toast'
 import { formatWhen } from '@/lib/when'
 import { ConfirmDialog } from '@/components/confirm-dialog'
@@ -23,9 +24,6 @@ type ShiftSheetProps = {
   shift: ShiftView | null
   onOpenChange: (open: boolean) => void
 }
-
-/** Why the server refused, when it said so in words */
-const refusal = (error: unknown) => (typeof error === 'string' && error.length < 300 ? error : null)
 
 /**
  * One shift's X or Z report, as the till prints it, in a side sheet. A
@@ -59,7 +57,7 @@ export function ShiftSheet({ shift: listed, onOpenChange }: ShiftSheetProps) {
       toast.success(t(messageKey))
     },
     onError: (e: unknown) => {
-      toast.error(refusal(e) ?? t('somethingWentWrong'))
+      toast.error(refusalOf(e) ?? t('somethingWentWrong'))
     },
   })
   const voidMovement = useMutation({ ...voidCashMovementMutation(), ...settled('cashMovementVoided') })

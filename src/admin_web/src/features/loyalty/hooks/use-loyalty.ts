@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useFeatures } from '@/lib/brand'
 import { translate } from '@/lib/i18n'
+import { refusalOf } from '@/lib/refusal'
 import { toast } from '@/lib/toast'
 import { loyaltyService } from '../services/loyalty-service'
 import type { EarnPointsRequest, AdjustPointsRequest } from '../types'
@@ -102,8 +103,7 @@ export function useVoidAdjustment(userId: string) {
     },
     onError: (error: unknown) => {
       // The server says why in words (the points were already spent, say)
-      const detail = (error as { detail?: unknown } | null)?.detail
-      toast.error(typeof detail === 'string' && detail ? detail : translate('failedToAdjustPoints'))
+      toast.error(refusalOf(error) ?? translate('failedToAdjustPoints'))
     },
   })
 }

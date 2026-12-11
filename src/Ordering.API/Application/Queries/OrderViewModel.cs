@@ -355,6 +355,9 @@ public record OrderStatsItem
 
 public record OrderSummary
 {
+    /// <summary>When it was moved to the Deleted list, and by whom; only the Deleted list shows these.</summary>
+    public DateTime? DeletedAt { get; init; }
+    public string? DeletedBy { get; init; }
     public int OrderNumber { get; init; }
     public DateTime Date { get; init; }
     public string Status { get; init; } = string.Empty;

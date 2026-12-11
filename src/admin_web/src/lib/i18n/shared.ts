@@ -53,6 +53,7 @@ export const sharedMessages = {
   printQrSheet: { en: 'Print QR sheet', ar: 'اطبع ورقة الرموز' },
 
   // Dashboard
+  restore: { en: 'Restore', ar: 'استعادة' },
   undo: { en: 'Undo', ar: 'تراجع' },
   voidAction: { en: 'Void', ar: 'إلغاء القيد' },
   voidedLabel: { en: 'Voided', ar: 'ملغى' },

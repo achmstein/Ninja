@@ -852,6 +852,65 @@ public class Order
     /// For a confirmed delivery that came back: what becomes of its food, as
     /// the cashier said; left out, it is waste once made (<see cref="WasPrepared"/>).
     /// </param>
+    /// <summary>
+    /// When the back office moved this cancelled order to the Deleted list:
+    /// it is out of every list and figure, and stays there until it is put
+    /// back or the list is emptied by hand.
+    /// </summary>
+    public DateTime? DeletedAt { get; private set; }
+
+    public string? DeletedBy { get; private set; }
+
+    public void MoveToDeleted(string by)
+    {
+        if (OrderStatus != OrderStatus.Cancelled)
+        {
+            throw new OrderingDomainException("Only a cancelled order can be deleted.");
+        }
+
+        DeletedAt ??= DateTime.UtcNow;
+        DeletedBy ??= by;
+    }
+
+    public void RestoreDeleted()
+    {
+        DeletedAt = null;
+        DeletedBy = null;
+    }
+
+    /// <summary>
+    /// An order cancelled by mistake before anyone accepted it goes back to
+    /// waiting, and the till hears of it again. Not one from a delivery app
+    /// (the app was already told no), not one paid ahead online (its payment
+    /// was released), and not one that had been confirmed (its bill and its
+    /// stock have moved on).
+    /// </summary>
+    public void BringBackCancelled()
+    {
+        if (OrderStatus != OrderStatus.Cancelled)
+        {
+            throw new OrderingDomainException("Only a cancelled order can be brought back.");
+        }
+        if (ConfirmedAt is not null)
+        {
+            throw new OrderingDomainException("This order had been accepted before it was cancelled, so it cannot be brought back. Ring it up again.");
+        }
+        if (Platform is not null)
+        {
+            throw new OrderingDomainException("A delivery app order cannot be brought back: the app was already told it was refused.");
+        }
+        if (PaysOnline)
+        {
+            throw new OrderingDomainException("An order paid ahead online cannot be brought back: its payment was released.");
+        }
+
+        DeletedAt = null;
+        DeletedBy = null;
+        OrderStatus = OrderStatus.Submitted;
+        Description = "The order was brought back after being cancelled.";
+        AddDomainEvent(new OrderStatusChangedToSubmittedDomainEvent(Id));
+    }
+
     public void SetCancelledStatus(string? platformReason = null, StockDisposition? stockDisposition = null)
     {
         // A confirmed delivery that could not be handed over, or came back,

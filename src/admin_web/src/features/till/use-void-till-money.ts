@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { allOf } from '@ninja/web-core/query-keys'
 import { useT } from '@/lib/i18n'
+import { refusalOf } from '@/lib/refusal'
 import { toast } from '@/lib/toast'
 import { voidRefundMutation, voidTabPaymentMutation } from './api/mutations'
 import {
@@ -10,9 +11,6 @@ import {
   getRefundsQueryKey,
   getTabPaymentsQueryKey,
 } from './api/queries'
-
-/** Why the server refused, when it said so in words */
-const refusal = (error: unknown) => (typeof error === 'string' && error.length < 300 ? error : null)
 
 /**
  * Taking back a credit note or a tab payment keyed by mistake. Either
@@ -30,7 +28,7 @@ export function useVoidTillMoney() {
     queryClient.invalidateQueries({ queryKey: allOf(getCurrentShiftQueryKey) })
   }
   const onError = (e: unknown) => {
-    toast.error(refusal(e) ?? t('somethingWentWrong'))
+    toast.error(refusalOf(e) ?? t('somethingWentWrong'))
   }
 
   const refund = useMutation({

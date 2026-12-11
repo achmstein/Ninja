@@ -626,6 +626,8 @@ export type OrderStatsItem = {
 };
 
 export type OrderSummary = {
+    deletedAt?: null | string;
+    deletedBy?: null | string;
     orderNumber?: number | string;
     date?: string;
     status?: string;
@@ -1239,6 +1241,101 @@ export type GetOrderResponses = {
 
 export type GetOrderResponse = GetOrderResponses[keyof GetOrderResponses];
 
+export type RestoreOrderData = {
+    body?: never;
+    path: {
+        orderId: number;
+    };
+    query?: never;
+    url: '/api/orders/{orderId}/restore';
+};
+
+export type RestoreOrderErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type RestoreOrderResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type RestoreOrderResponse = RestoreOrderResponses[keyof RestoreOrderResponses];
+
+export type PurgeOrderData = {
+    body?: never;
+    path: {
+        orderId: number;
+    };
+    query?: never;
+    url: '/api/orders/{orderId}/permanent';
+};
+
+export type PurgeOrderErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type PurgeOrderResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PurgeOrderResponse = PurgeOrderResponses[keyof PurgeOrderResponses];
+
+export type BringBackOrderData = {
+    body?: never;
+    path: {
+        orderId: number;
+    };
+    query?: never;
+    url: '/api/orders/{orderId}/bring-back';
+};
+
+export type BringBackOrderErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type BringBackOrderResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type BringBackOrderResponse = BringBackOrderResponses[keyof BringBackOrderResponses];
+
 export type RateOrderData = {
     body: RateOrderRequest;
     headers: {
@@ -1447,6 +1544,7 @@ export type GetAllOrdersData = {
         search?: string;
         sort?: string;
         guest?: string;
+        deleted?: boolean;
     };
     url: '/api/orders/all';
 };

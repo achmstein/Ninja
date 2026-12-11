@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 import { useTable, type SortingState } from '@tanstack/react-table'
-import { Trash2 } from 'lucide-react'
+import { Trash2, Undo2 } from 'lucide-react'
 import { useLanguage, useLocalized, useT } from '@/lib/i18n'
 import { type RangeSearch } from '@/lib/search-schemas'
 import { useTableUrlState } from '@/hooks/use-table-url-state'
@@ -57,6 +57,9 @@ export function OrdersManagement() {
   const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null)
   const [orderToDelete, setOrderToDelete] = useState<number | null>(null)
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false)
+  const [orderToBringBack, setOrderToBringBack] = useState<number | null>(null)
+  // The Deleted list: cancelled orders taken off this page, kept until removed by hand
+  const deletedView = search.deleted === true
 
   const {
     pagination,
@@ -93,6 +96,7 @@ export function OrdersManagement() {
         toDate: isAll ? undefined : toIso || undefined,
         search: globalFilter || undefined,
         sort: search.sort,
+        deleted: deletedView || undefined,
       },
     }),
     enabled: ready,
@@ -110,6 +114,9 @@ export function OrdersManagement() {
     cancel: handleCancel,
     remove: handleDelete,
     removeMany: handleDeleteMany,
+    restoreMany,
+    purgeMany,
+    bringBack,
     isActing,
   } = useOrderActions()
 
@@ -117,12 +124,15 @@ export function OrdersManagement() {
     () =>
       getOrdersColumns({
         onDelete: setOrderToDelete,
+        onRestore: (orderNumber) => restoreMany([orderNumber]),
+        onBringBack: setOrderToBringBack,
+        deletedView,
         isActing,
         t,
         localized,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isActing, language]
+    [isActing, language, deletedView]
   )
 
   const orders = ordersQuery.data?.items ?? []
@@ -194,6 +204,18 @@ export function OrdersManagement() {
               })
             }
           />
+          <Button
+            variant={deletedView ? 'secondary' : 'outline'}
+            size='sm'
+            aria-pressed={deletedView}
+            onClick={() => {
+              table.resetRowSelection()
+              navigate({ search: (prev) => ({ ...prev, page: undefined, deleted: deletedView ? undefined : true }) })
+            }}
+          >
+            <Trash2 />
+            {t('deletedList')}
+          </Button>
         </DataTableToolbar>
 
         {ordersQuery.isError ? (
@@ -203,7 +225,7 @@ export function OrdersManagement() {
             <DataTable
               table={table}
               isLoading={ordersQuery.isLoading}
-              emptyMessage={filtered ? t('noOrdersFound') : t('noOrdersYet')}
+              emptyMessage={deletedView ? t('deletedListEmpty') : filtered ? t('noOrdersFound') : t('noOrdersYet')}
               onRowClick={(row) => setSelectedOrderId(Number(row.original.orderNumber))}
               mobileRow={(row) => <OrderListRow row={row} t={t} localized={localized} />}
             />
@@ -212,9 +234,23 @@ export function OrdersManagement() {
         )}
 
         <DataTableBulkActions table={table} entityName={t('ordersEntity')}>
+          {deletedView && (
+            <Button
+              variant='outline'
+              size='sm'
+              disabled={isActing}
+              onClick={async () => {
+                await restoreMany(table.getSelectedRowModel().rows.map((row) => Number(row.original.orderNumber)))
+                table.resetRowSelection()
+              }}
+            >
+              <Undo2 />
+              {t('restore')}
+            </Button>
+          )}
           <Button variant='destructive' size='sm' disabled={isActing} onClick={() => setBulkDeleteOpen(true)}>
             <Trash2 />
-            {t('delete')}
+            {deletedView ? t('deleteForGood') : t('delete')}
           </Button>
         </DataTableBulkActions>
       </Main>
@@ -234,28 +270,45 @@ export function OrdersManagement() {
         onOpenChange={(open) => {
           if (!open) setOrderToDelete(null)
         }}
-        title={t('deleteOrderQuestion')}
-        desc={t('cannotBeUndone')}
-        confirmText={t('delete')}
+        title={deletedView ? t('deleteOrderForGoodQuestion') : t('deleteOrderQuestion')}
+        desc={deletedView ? t('cannotBeUndone') : t('deleteOrderKept')}
+        confirmText={deletedView ? t('deleteForGood') : t('delete')}
         destructive
         handleConfirm={() => {
-          if (orderToDelete != null) handleDelete(orderToDelete)
+          if (orderToDelete != null) {
+            if (deletedView) purgeMany([orderToDelete])
+            else handleDelete(orderToDelete)
+          }
           setOrderToDelete(null)
+        }}
+      />
+
+      <ConfirmDialog
+        open={orderToBringBack != null}
+        onOpenChange={(open) => {
+          if (!open) setOrderToBringBack(null)
+        }}
+        title={t('bringBackOrderQuestion')}
+        desc={t('bringBackOrderConsequence')}
+        confirmText={t('bringBackOrder')}
+        handleConfirm={() => {
+          if (orderToBringBack != null) bringBack(orderToBringBack)
+          setOrderToBringBack(null)
         }}
       />
 
       <ConfirmDialog
         open={bulkDeleteOpen}
         onOpenChange={setBulkDeleteOpen}
-        title={t('deleteOrdersQuestion')}
-        desc={t('cannotBeUndone')}
-        confirmText={t('delete')}
+        title={deletedView ? t('deleteOrdersForGoodQuestion') : t('deleteOrdersQuestion')}
+        desc={deletedView ? t('cannotBeUndone') : t('deleteOrderKept')}
+        confirmText={deletedView ? t('deleteForGood') : t('delete')}
         destructive
         isLoading={isActing}
         handleConfirm={async () => {
           const selected = table.getSelectedRowModel().rows.map((row) => Number(row.original.orderNumber))
           setBulkDeleteOpen(false)
-          await handleDeleteMany(selected)
+          await (deletedView ? purgeMany(selected) : handleDeleteMany(selected))
           table.resetRowSelection()
         }}
       />

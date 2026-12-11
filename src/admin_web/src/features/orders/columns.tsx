@@ -1,4 +1,4 @@
-import { Star, Trash2 } from 'lucide-react'
+import { RotateCcw, Star, Trash2, Undo2 } from 'lucide-react'
 import { type OrderSummary } from '@ninja/api/ordering'
 import { Checkbox } from '@ninja/ui/checkbox'
 import { type TranslateParams, type TranslationKey } from '@/lib/i18n'
@@ -20,6 +20,10 @@ type Localize = (text: { en?: string | null; ar?: string | null } | null | undef
 
 type OrdersColumnsCallbacks = {
   onDelete: (orderNumber: number) => void
+  onRestore: (orderNumber: number) => void
+  onBringBack: (orderNumber: number) => void
+  /** The Deleted list: its rows are put back or removed for good */
+  deletedView: boolean
   isActing: boolean
   t: Translate
   localized: Localize
@@ -62,7 +66,15 @@ function Rating({ value }: { value?: number | string | null }) {
  * opens; a cancelled order can be deleted from its ⋯. Placed and Total sort
  * server-side.
  */
-export function getOrdersColumns({ onDelete, isActing, t, localized }: OrdersColumnsCallbacks) {
+export function getOrdersColumns({
+  onDelete,
+  onRestore,
+  onBringBack,
+  deletedView,
+  isActing,
+  t,
+  localized,
+}: OrdersColumnsCallbacks) {
   return columnHelper.columns([
     // Only cancelled orders are deletable, so only they are selectable;
     // enableRowSelection on the table enforces it, the checkbox reflects it
@@ -145,7 +157,21 @@ export function getOrdersColumns({ onDelete, isActing, t, localized }: OrdersCol
         <RowActions
           actions={[
             {
-              label: t('delete'),
+              label: t('restore'),
+              icon: Undo2,
+              disabled: isActing,
+              hidden: !deletedView,
+              onSelect: () => onRestore(Number(row.original.orderNumber)),
+            },
+            {
+              label: t('bringBackOrder'),
+              icon: RotateCcw,
+              disabled: isActing,
+              hidden: deletedView || !isCancelled(row.original.status),
+              onSelect: () => onBringBack(Number(row.original.orderNumber)),
+            },
+            {
+              label: deletedView ? t('deleteForGood') : t('delete'),
               icon: Trash2,
               destructive: true,
               disabled: isActing,

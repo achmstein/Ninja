@@ -75,7 +75,8 @@ public interface IOrderQueries
         int? sessionId = null,
         string? search = null,
         string? sort = null,
-        string? guest = null);
+        string? guest = null,
+        bool deleted = false);
 
     /// <summary>
     /// The people who ordered at this branch without an account (admin): the

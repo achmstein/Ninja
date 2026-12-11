@@ -11,6 +11,9 @@ public interface IOrderRepository : IRepository<Order>
 
     void Delete(Order order);
 
+    /// <summary>An order by id whether or not it sits in the Deleted list.</summary>
+    Task<Order> GetIncludingDeletedAsync(int orderId);
+
     Task<Order> GetAsync(int orderId);
 
     /// <summary>
