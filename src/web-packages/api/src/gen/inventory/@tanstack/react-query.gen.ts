@@ -4,8 +4,8 @@ import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanst
 import type { AxiosError } from 'axios';
 
 import { client } from '../client.gen';
-import { adviseMenu, createStockItem, getKitchenRecipe, getKitchenRecipeItems, getPurchase, getPurchases, getRecipe, getRecipeCosts, getRecipes, getStockCount, getStockCounts, getStockItem, getStockItemCosts, getStockItems, getStockLevels, getStockMovements, getTransfer, getTransfers, getUsageReport, getVarianceReport, type Options, postStockAdjustment, postStockCount, proposeRecipes, rebuildStockLevels, receivePurchase, removeRecipe, replaceStockItem, scanReceipt, setRecipe, setReorderLevel, trackByUnit, transferStock, updateStockItem, voidPurchase } from '../sdk.gen';
-import type { AdviseMenuData, AdviseMenuError, AdviseMenuResponse, CreateStockItemData, CreateStockItemError, CreateStockItemResponse, GetKitchenRecipeData, GetKitchenRecipeItemsData, GetKitchenRecipeItemsResponse, GetKitchenRecipeResponse, GetPurchaseData, GetPurchaseResponse, GetPurchasesData, GetPurchasesResponse, GetRecipeCostsData, GetRecipeCostsResponse, GetRecipeData, GetRecipeResponse, GetRecipesData, GetRecipesResponse, GetStockCountData, GetStockCountResponse, GetStockCountsData, GetStockCountsResponse, GetStockItemCostsData, GetStockItemCostsResponse, GetStockItemData, GetStockItemResponse, GetStockItemsData, GetStockItemsResponse, GetStockLevelsData, GetStockLevelsResponse, GetStockMovementsData, GetStockMovementsResponse, GetTransferData, GetTransferResponse, GetTransfersData, GetTransfersResponse, GetUsageReportData, GetUsageReportError, GetUsageReportResponse, GetVarianceReportData, GetVarianceReportError, GetVarianceReportResponse, PostStockAdjustmentData, PostStockAdjustmentError, PostStockCountData, PostStockCountError, PostStockCountResponse, ProposeRecipesData, ProposeRecipesError, ProposeRecipesResponse, RebuildStockLevelsData, RebuildStockLevelsResponse, ReceivePurchaseData, ReceivePurchaseError, ReceivePurchaseResponse, RemoveRecipeData, RemoveRecipeResponse, ReplaceStockItemData, ReplaceStockItemError, ReplaceStockItemResponse, ScanReceiptData, ScanReceiptError, ScanReceiptResponse, SetRecipeData, SetRecipeError, SetReorderLevelData, SetReorderLevelError, TrackByUnitData, TrackByUnitError, TrackByUnitResponse, TransferStockData, TransferStockError, TransferStockResponse, UpdateStockItemData, UpdateStockItemError, VoidPurchaseData, VoidPurchaseError } from '../types.gen';
+import { adviseMenu, createStockItem, getKitchenRecipe, getKitchenRecipeItems, getPurchase, getPurchases, getRecipe, getRecipeCosts, getRecipes, getStockCount, getStockCounts, getStockItem, getStockItemCosts, getStockItems, getStockLevels, getStockMovements, getTransfer, getTransfers, getUsageReport, getVarianceReport, type Options, postStockAdjustment, postStockCount, proposeRecipes, rebuildStockLevels, receivePurchase, removeRecipe, replaceStockItem, scanReceipt, setRecipe, setReorderLevel, setStockCost, trackByUnit, transferStock, updateStockItem, voidPurchase, voidStockCount, voidStockMovement, voidTransfer } from '../sdk.gen';
+import type { AdviseMenuData, AdviseMenuError, AdviseMenuResponse, CreateStockItemData, CreateStockItemError, CreateStockItemResponse, GetKitchenRecipeData, GetKitchenRecipeItemsData, GetKitchenRecipeItemsResponse, GetKitchenRecipeResponse, GetPurchaseData, GetPurchaseResponse, GetPurchasesData, GetPurchasesResponse, GetRecipeCostsData, GetRecipeCostsResponse, GetRecipeData, GetRecipeResponse, GetRecipesData, GetRecipesResponse, GetStockCountData, GetStockCountResponse, GetStockCountsData, GetStockCountsResponse, GetStockItemCostsData, GetStockItemCostsResponse, GetStockItemData, GetStockItemResponse, GetStockItemsData, GetStockItemsResponse, GetStockLevelsData, GetStockLevelsResponse, GetStockMovementsData, GetStockMovementsResponse, GetTransferData, GetTransferResponse, GetTransfersData, GetTransfersResponse, GetUsageReportData, GetUsageReportError, GetUsageReportResponse, GetVarianceReportData, GetVarianceReportError, GetVarianceReportResponse, PostStockAdjustmentData, PostStockAdjustmentError, PostStockCountData, PostStockCountError, PostStockCountResponse, ProposeRecipesData, ProposeRecipesError, ProposeRecipesResponse, RebuildStockLevelsData, RebuildStockLevelsResponse, ReceivePurchaseData, ReceivePurchaseError, ReceivePurchaseResponse, RemoveRecipeData, RemoveRecipeResponse, ReplaceStockItemData, ReplaceStockItemError, ReplaceStockItemResponse, ScanReceiptData, ScanReceiptError, ScanReceiptResponse, SetRecipeData, SetRecipeError, SetReorderLevelData, SetReorderLevelError, SetStockCostData, SetStockCostError, TrackByUnitData, TrackByUnitError, TrackByUnitResponse, TransferStockData, TransferStockError, TransferStockResponse, UpdateStockItemData, UpdateStockItemError, VoidPurchaseData, VoidPurchaseError, VoidStockCountData, VoidStockCountError, VoidStockMovementData, VoidStockMovementError, VoidTransferData, VoidTransferError } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseURL' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -127,6 +127,25 @@ export const replaceStockItemMutation = (options?: Partial<Options<ReplaceStockI
 };
 
 /**
+ * Put an item's cost right
+ *
+ * Sets what a base unit of the item is worth at the branch, with a reason: for an opening price keyed wrong, or an average an old mistake left behind. No stock moves.
+ */
+export const setStockCostMutation = (options?: Partial<Options<SetStockCostData>>): UseMutationOptions<unknown, AxiosError<SetStockCostError>, Options<SetStockCostData>> => {
+    const mutationOptions: UseMutationOptions<unknown, AxiosError<SetStockCostError>, Options<SetStockCostData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await setStockCost({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
  * Set where the low-stock warning fires for this item at the branch (null clears it)
  */
 export const setReorderLevelMutation = (options?: Partial<Options<SetReorderLevelData>>): UseMutationOptions<unknown, AxiosError<SetReorderLevelError>, Options<SetReorderLevelData>> => {
@@ -204,6 +223,25 @@ export const postStockAdjustmentMutation = (options?: Partial<Options<PostStockA
     const mutationOptions: UseMutationOptions<unknown, AxiosError<PostStockAdjustmentError>, Options<PostStockAdjustmentData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await postStockAdjustment({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Take back waste or an adjustment keyed by hand
+ *
+ * The stock goes back the other way on the movement's own day; both lines stay on the ledger, marked void with the reason.
+ */
+export const voidStockMovementMutation = (options?: Partial<Options<VoidStockMovementData>>): UseMutationOptions<unknown, AxiosError<VoidStockMovementError>, Options<VoidStockMovementData>> => {
+    const mutationOptions: UseMutationOptions<unknown, AxiosError<VoidStockMovementError>, Options<VoidStockMovementData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await voidStockMovement({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -354,6 +392,25 @@ export const getStockCountOptions = (options: Options<GetStockCountData>) => que
     queryKey: getStockCountQueryKey(options)
 });
 
+/**
+ * Take a count back
+ *
+ * Every difference the count wrote goes back the other way. Refused when any of its items has been counted again since.
+ */
+export const voidStockCountMutation = (options?: Partial<Options<VoidStockCountData>>): UseMutationOptions<unknown, AxiosError<VoidStockCountError>, Options<VoidStockCountData>> => {
+    const mutationOptions: UseMutationOptions<unknown, AxiosError<VoidStockCountError>, Options<VoidStockCountData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await voidStockCount({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
 export const getTransfersQueryKey = (options?: Options<GetTransfersData>) => createQueryKey('getTransfers', options);
 
 /**
@@ -386,6 +443,25 @@ export const getTransferOptions = (options: Options<GetTransferData>) => queryOp
     },
     queryKey: getTransferQueryKey(options)
 });
+
+/**
+ * Take a transfer back
+ *
+ * Both branches are put back as they were, from either side, at the cost the stock travelled at.
+ */
+export const voidTransferMutation = (options?: Partial<Options<VoidTransferData>>): UseMutationOptions<unknown, AxiosError<VoidTransferError>, Options<VoidTransferData>> => {
+    const mutationOptions: UseMutationOptions<unknown, AxiosError<VoidTransferError>, Options<VoidTransferData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await voidTransfer({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
 
 /**
  * Send stock from the branch in X-Branch-Id to another branch

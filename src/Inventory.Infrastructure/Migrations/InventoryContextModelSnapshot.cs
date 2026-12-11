@@ -168,6 +168,9 @@ namespace Inventory.Infrastructure.Migrations
                     b.Property<DateTime>("OccurredAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("PricedOnEntry")
+                        .HasColumnType("boolean");
+
                     b.Property<decimal>("Quantity")
                         .HasPrecision(18, 3)
                         .HasColumnType("numeric(18,3)");
@@ -208,11 +211,11 @@ namespace Inventory.Infrastructure.Migrations
 
                     b.HasIndex("BranchId", "RecordedAt");
 
-                    b.HasIndex("Reference", "StockItemId")
+                    b.HasIndex("BranchId", "StockItemId", "RecordedAt");
+
+                    b.HasIndex("Reference", "StockItemId", "BranchId")
                         .IsUnique()
                         .HasFilter("\"Reference\" IS NOT NULL");
-
-                    b.HasIndex("BranchId", "StockItemId", "RecordedAt");
 
                     b.ToTable("stock_movements", "inventory");
                 });
@@ -370,6 +373,17 @@ namespace Inventory.Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
+                    b.Property<string>("VoidReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime?>("VoidedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("VoidedBy")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("BranchId", "CountedAt");
@@ -463,6 +477,17 @@ namespace Inventory.Infrastructure.Migrations
 
                     b.Property<int>("ToBranchId")
                         .HasColumnType("integer");
+
+                    b.Property<string>("VoidReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime?>("VoidedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("VoidedBy")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
 
                     b.HasKey("Id");
 

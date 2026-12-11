@@ -75,7 +75,8 @@ public class StockLedger(InventoryContext context) : IStockLedger
                 actor,
                 draft.OccurredAt,
                 avg,
-                draft.Voids));
+                draft.Voids,
+                pricedOnEntry: draft.UnitCost is not null && draft.Quantity > 0));
 
             changes.Add(new LevelChange(draft.StockItemId, pre, post, level.ReorderLevel, avg));
         }
@@ -90,6 +91,54 @@ public class StockLedger(InventoryContext context) : IStockLedger
         => context.StockMovements
             .Where(m => m.Reference == reference)
             .ExecuteUpdateAsync(s => s.SetProperty(m => m.IsVoid, true));
+
+    public Task MarkVoidAsync(int movementId)
+        => context.StockMovements
+            .Where(m => m.Id == movementId)
+            .ExecuteUpdateAsync(s => s.SetProperty(m => m.IsVoid, true));
+
+    public async Task ClearCostWhereUnpricedAsync(int branchId, IEnumerable<int> stockItemIds)
+    {
+        var ids = stockItemIds.Distinct().ToList();
+
+        await context.StockLevels
+            .Where(l => l.BranchId == branchId && ids.Contains(l.StockItemId))
+            .Where(l => !context.StockMovements.Any(m => m.BranchId == branchId && m.StockItemId == l.StockItemId && !m.IsVoid
+                && (m.Type == MovementType.CostCorrection || m.Type == MovementType.Purchase || m.Type == MovementType.TransferIn || m.PricedOnEntry)))
+            .ExecuteUpdateAsync(s => s.SetProperty(l => l.AvgUnitCost, 0m));
+    }
+
+    public Task<StockMovement?> GetAsync(int movementId)
+        => context.StockMovements.AsNoTracking().FirstOrDefaultAsync(m => m.Id == movementId);
+
+    public async Task<decimal> SetCostAsync(int branchId, int stockItemId, decimal unitCost, string reason, string actor)
+    {
+        if (!context.HasActiveTransaction)
+            throw new InvalidOperationException("Stock is posted inside a transaction.");
+
+        await context.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO inventory.stock_levels ("BranchId", "StockItemId", "OnHand", "AvgUnitCost")
+            VALUES ({branchId}, {stockItemId}, 0, 0)
+            ON CONFLICT DO NOTHING
+            """);
+
+        var level = await context.StockLevels
+            .FromSqlInterpolated($"""
+                SELECT * FROM inventory.stock_levels
+                WHERE "BranchId" = {branchId} AND "StockItemId" = {stockItemId}
+                FOR UPDATE
+                """)
+            .AsNoTracking()
+            .SingleAsync();
+
+        await context.StockLevels
+            .Where(l => l.BranchId == branchId && l.StockItemId == stockItemId)
+            .ExecuteUpdateAsync(s => s.SetProperty(l => l.AvgUnitCost, unitCost));
+
+        context.StockMovements.Add(StockMovement.CostCorrection(branchId, stockItemId, unitCost, reason, actor));
+
+        return level.AvgUnitCost;
+    }
 
     public async Task<IReadOnlyList<StockMovement>> GetByReferenceAsync(string reference)
         => await context.StockMovements.AsNoTracking().Where(m => m.Reference == reference).ToListAsync();
@@ -135,7 +184,7 @@ public class StockLedger(InventoryContext context) : IStockLedger
 
         return await context.StockMovements
             .AsNoTracking()
-            .Where(m => m.BranchId == branchId && m.Type == MovementType.Count && ids.Contains(m.StockItemId))
+            .Where(m => m.BranchId == branchId && m.Type == MovementType.Count && !m.IsVoid && ids.Contains(m.StockItemId))
             .GroupBy(m => m.StockItemId)
             // When the count was taken: a correction to it posted later is dated to it
             .Select(g => new { StockItemId = g.Key, At = g.Max(m => m.OccurredAt) })

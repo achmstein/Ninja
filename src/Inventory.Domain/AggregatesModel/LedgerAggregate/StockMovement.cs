@@ -51,10 +51,17 @@ public class StockMovement : Entity
     /// </summary>
     public bool IsVoid { get; private set; }
 
+    /// <summary>
+    /// It came in at a price of its own (a receipt, opening stock, a transfer
+    /// arriving) and moved the average, where stock put back at the average
+    /// does not. Taking it back takes that price out of the average again.
+    /// </summary>
+    public bool PricedOnEntry { get; private set; }
+
     protected StockMovement() { }
 
     public StockMovement(int branchId, int stockItemId, MovementType type, decimal quantity, decimal unitCost, string? reference, string? reason, string recordedBy,
-        DateTime? occurredAt = null, decimal? avgUnitCostAfter = null, bool isVoid = false)
+        DateTime? occurredAt = null, decimal? avgUnitCostAfter = null, bool isVoid = false, bool pricedOnEntry = false)
     {
         if (quantity == 0)
             throw new InventoryDomainException("A movement moves something.");
@@ -71,6 +78,32 @@ public class StockMovement : Entity
         OccurredAt = occurredAt is { } at ? Utc(at) : RecordedAt;
         AvgUnitCostAfter = avgUnitCostAfter;
         IsVoid = isVoid;
+        PricedOnEntry = pricedOnEntry;
+    }
+
+    /// <summary>The one movement that moves no stock: the average put right by hand, and why.</summary>
+    public static StockMovement CostCorrection(int branchId, int stockItemId, decimal unitCost, string reason, string recordedBy)
+    {
+        if (unitCost < 0)
+            throw new InventoryDomainException("A cost cannot be negative.");
+
+        if (string.IsNullOrWhiteSpace(reason))
+            throw new InventoryDomainException("A reason is required.");
+
+        var now = DateTime.UtcNow;
+        return new StockMovement
+        {
+            BranchId = branchId,
+            StockItemId = stockItemId,
+            Type = MovementType.CostCorrection,
+            Quantity = 0,
+            UnitCost = unitCost,
+            Reason = reason.Trim(),
+            RecordedBy = recordedBy,
+            RecordedAt = now,
+            OccurredAt = now,
+            AvgUnitCostAfter = unitCost,
+        };
     }
 
     private static DateTime Utc(DateTime at) => at.Kind switch

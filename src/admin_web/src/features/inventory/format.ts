@@ -31,6 +31,8 @@ export const movementTypeKeys: Record<string, TranslationKey> = {
   TransferIn: 'movementTypeTransferIn',
   // A cancelled or voided order's sale, given back; its made food follows as Waste
   SaleReversal: 'movementTypeSaleReversal',
+  // No stock moved: the cost was put right by hand
+  CostCorrection: 'movementTypeCostCorrection',
 }
 
 // The units a business actually stocks in; anything else is typed in

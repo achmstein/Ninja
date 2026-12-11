@@ -91,6 +91,7 @@ public class StockConsumedIntegrationEventHandler(
             {
                 "Sale" => CostFactKind.Goods,
                 "Waste" => CostFactKind.Waste,
+                "WasteReturned" => CostFactKind.WasteReturned,
                 "SaleReversal" => CostFactKind.GoodsReturned,
                 "Shrinkage" => CostFactKind.Shrinkage,
                 "ShrinkageFound" => CostFactKind.ShrinkageFound,

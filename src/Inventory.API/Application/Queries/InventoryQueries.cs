@@ -80,7 +80,7 @@ public class InventoryQueries(InventoryContext context) : IInventoryQueries
             .ToDictionary(g => g.Key, g => g.Count());
         MovementType[] stockingIn = [MovementType.Purchase, MovementType.Count, MovementType.Adjustment, MovementType.TransferIn];
         var stocked = (await context.StockMovements.AsNoTracking()
-                .Where(m => m.BranchId == branchId && stockingIn.Contains(m.Type))
+                .Where(m => m.BranchId == branchId && stockingIn.Contains(m.Type) && !m.IsVoid)
                 .Select(m => m.StockItemId)
                 .Distinct()
                 .ToListAsync())
@@ -490,7 +490,8 @@ public class InventoryQueries(InventoryContext context) : IInventoryQueries
 
     private static TransferView ToView(Transfer t, Dictionary<int, StockItem> names)
         => new(t.Id, t.FromBranchId, t.ToBranchId, t.Note, t.SentBy, t.SentAt,
-            t.Lines.Select(l => new TransferLineView(l.StockItemId, Name(names, l.StockItemId), Unit(names, l.StockItemId), l.Quantity)).ToList());
+            t.Lines.Select(l => new TransferLineView(l.StockItemId, Name(names, l.StockItemId), Unit(names, l.StockItemId), l.Quantity)).ToList(),
+            t.VoidedAt, t.VoidedBy, t.VoidReason);
 
     private async Task<Dictionary<int, StockItem>> NamesAsync(IEnumerable<int> stockItemIds)
     {
@@ -508,7 +509,8 @@ public class InventoryQueries(InventoryContext context) : IInventoryQueries
 
     private static StockCountView ToView(StockCount c, Dictionary<int, StockItem> names)
         => new(c.Id, c.BranchId, c.Note, c.CountedBy, c.CountedAt, c.Lines.Count, c.Differences.Count(),
-            c.Lines.Select(l => new StockCountLineView(l.StockItemId, Name(names, l.StockItemId), Unit(names, l.StockItemId), l.Expected, l.Counted, l.Variance)).ToList());
+            c.Lines.Select(l => new StockCountLineView(l.StockItemId, Name(names, l.StockItemId), Unit(names, l.StockItemId), l.Expected, l.Counted, l.Variance)).ToList(),
+            c.VoidedAt, c.VoidedBy, c.VoidReason);
 
     private static RecipeView ToView(Recipe r, Dictionary<int, StockItem> names)
         => new(r.CatalogItemId,

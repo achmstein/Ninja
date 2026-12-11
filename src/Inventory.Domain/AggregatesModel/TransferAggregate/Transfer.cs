@@ -22,6 +22,14 @@ public class Transfer : Entity, IAggregateRoot
     private readonly List<TransferLine> _lines = new();
     public IReadOnlyCollection<TransferLine> Lines => _lines.AsReadOnly();
 
+    public DateTime? VoidedAt { get; private set; }
+
+    public string? VoidedBy { get; private set; }
+
+    public string? VoidReason { get; private set; }
+
+    public bool IsVoided => VoidedAt is not null;
+
     protected Transfer() { }
 
     public static Transfer Send(int fromBranchId, int toBranchId, string? note, IEnumerable<TransferLine> lines, string sentBy)
@@ -50,6 +58,19 @@ public class Transfer : Entity, IAggregateRoot
         };
         transfer._lines.AddRange(list);
         return transfer;
+    }
+    /// <summary>Takes it back. The caller posts the stock; this is the mark on the paper.</summary>
+    public void Void(string reason, string by)
+    {
+        if (IsVoided)
+            throw new InventoryDomainException("This transfer is already voided.");
+
+        if (string.IsNullOrWhiteSpace(reason))
+            throw new InventoryDomainException("Voiding a transfer needs a reason.");
+
+        VoidedAt = DateTime.UtcNow;
+        VoidedBy = by;
+        VoidReason = reason.Trim();
     }
 }
 

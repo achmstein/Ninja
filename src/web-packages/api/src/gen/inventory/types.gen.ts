@@ -301,6 +301,11 @@ export type ReplaceStockItemResult = {
     retired: boolean;
 };
 
+export type StockCostRequest = {
+    unitCost: number | string;
+    reason: string;
+};
+
 export type StockCountLineInput = {
     stockItemId: number | string;
     counted: number | string;
@@ -330,6 +335,9 @@ export type StockCountView = {
     linesCounted: number | string;
     linesOff: number | string;
     lines: Array<StockCountLineView>;
+    voidedAt?: null | string;
+    voidedBy?: null | string;
+    voidReason?: null | string;
 };
 
 export type StockItemRequest = {
@@ -401,6 +409,9 @@ export type TransferView = {
     sentBy: string;
     sentAt: string;
     lines: Array<TransferLineView>;
+    voidedAt?: null | string;
+    voidedBy?: null | string;
+    voidReason?: null | string;
 };
 
 export type UsageReport = {
@@ -641,6 +652,39 @@ export type ReplaceStockItemResponses = {
 
 export type ReplaceStockItemResponse = ReplaceStockItemResponses[keyof ReplaceStockItemResponses];
 
+export type SetStockCostData = {
+    body: StockCostRequest;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/inventory/items/{id}/cost';
+};
+
+export type SetStockCostErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type SetStockCostError = SetStockCostErrors[keyof SetStockCostErrors];
+
+export type SetStockCostResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
 export type SetReorderLevelData = {
     body: ReorderLevelRequest;
     path: {
@@ -797,6 +841,39 @@ export type PostStockAdjustmentErrors = {
 export type PostStockAdjustmentError = PostStockAdjustmentErrors[keyof PostStockAdjustmentErrors];
 
 export type PostStockAdjustmentResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type VoidStockMovementData = {
+    body: VoidRequest;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/inventory/movements/{id}/void';
+};
+
+export type VoidStockMovementErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type VoidStockMovementError = VoidStockMovementErrors[keyof VoidStockMovementErrors];
+
+export type VoidStockMovementResponses = {
     /**
      * OK
      */
@@ -1071,6 +1148,39 @@ export type GetStockCountResponses = {
 
 export type GetStockCountResponse = GetStockCountResponses[keyof GetStockCountResponses];
 
+export type VoidStockCountData = {
+    body: VoidRequest;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/inventory/counts/{id}/void';
+};
+
+export type VoidStockCountErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type VoidStockCountError = VoidStockCountErrors[keyof VoidStockCountErrors];
+
+export type VoidStockCountResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
 export type GetTransfersData = {
     body?: never;
     path?: never;
@@ -1133,6 +1243,39 @@ export type GetTransferResponses = {
 };
 
 export type GetTransferResponse = GetTransferResponses[keyof GetTransferResponses];
+
+export type VoidTransferData = {
+    body: VoidRequest;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/inventory/transfers/{id}/void';
+};
+
+export type VoidTransferErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type VoidTransferError = VoidTransferErrors[keyof VoidTransferErrors];
+
+export type VoidTransferResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
 
 export type TransferStockData = {
     body: TransferRequest;

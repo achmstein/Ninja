@@ -77,7 +77,7 @@ public record VoidPurchaseCommand(int BranchId, int PurchaseId, string Reason, s
 public class VoidPurchaseCommandHandler(
     IPurchaseRepository purchases,
     IStockLedger ledger,
-    IStockPostingService posting,
+    IStockVoid voids,
     IInventoryIntegrationEventService integrationEvents) : IRequestHandler<VoidPurchaseCommand, bool>
 {
     public async Task<bool> Handle(VoidPurchaseCommand command, CancellationToken cancellationToken)
@@ -91,12 +91,7 @@ public class VoidPurchaseCommandHandler(
 
         var reference = $"purchase:{purchase.Id}";
 
-        await posting.PostAsync(
-            purchase.BranchId,
-            purchase.Lines
-                .Select(l => new MovementDraft(l.StockItemId, MovementType.Purchase, -l.Quantity, $"{reference}:void", purchase.VoidReason, UnitCost: l.UnitCost, Voids: true))
-                .ToList(),
-            command.VoidedBy);
+        await voids.PostAsync(purchase.BranchId, await ledger.GetByReferenceAsync(reference), purchase.VoidReason!, command.VoidedBy);
 
         await purchases.UnitOfWork.SaveEntitiesAsync(cancellationToken);
 

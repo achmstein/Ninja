@@ -12,9 +12,12 @@ class TransferEntityTypeConfiguration : IEntityTypeConfiguration<Transfer>
             .UseHiLo("transferseq", "inventory");
 
         builder.Ignore(t => t.DomainEvents);
+        builder.Ignore(t => t.IsVoided);
 
         builder.Property(t => t.Note).HasMaxLength(500);
         builder.Property(t => t.SentBy).HasMaxLength(64).IsRequired();
+        builder.Property(t => t.VoidedBy).HasMaxLength(64);
+        builder.Property(t => t.VoidReason).HasMaxLength(500);
 
         builder.HasMany(t => t.Lines)
             .WithOne()

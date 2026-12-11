@@ -78,6 +78,7 @@ public static class Extensions
         services.AddScoped<IStockLedger, StockLedger>();
         services.AddScoped<IMenuStockStatusService, MenuStockStatusService>();
         services.AddScoped<IStockPostingService, StockPostingService>();
+        services.AddScoped<IStockVoid, StockVoid>();
         services.AddScoped<IRequestManager, RequestManager>();
         services.AddScoped<IInventoryQueries, InventoryQueries>();
 

@@ -13,9 +13,13 @@ export {
   scanReceiptMutation,
   setRecipeMutation,
   setReorderLevelMutation,
+  setStockCostMutation,
   trackByUnitMutation,
   transferStockMutation,
   updateStockItemMutation,
   voidPurchaseMutation,
+  voidStockCountMutation,
+  voidStockMovementMutation,
+  voidTransferMutation,
 } from '@ninja/api/inventory/@tanstack/react-query.gen'
 export { getStockMovements } from '@ninja/api/inventory'

@@ -24,4 +24,9 @@ public enum MovementType
     /// food then goes out again as <see cref="Waste"/>.
     /// </summary>
     SaleReversal,
+    /// <summary>
+    /// What a base unit is worth was put right by hand, with a reason: no
+    /// stock moves (the quantity is nothing), only the branch's average.
+    /// </summary>
+    CostCorrection,
 }

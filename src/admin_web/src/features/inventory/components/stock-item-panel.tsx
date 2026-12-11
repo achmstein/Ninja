@@ -19,6 +19,7 @@ import { formatQuantity, packsOf, unitLabel } from '../format'
 import { StockAlert } from '../stock-parts'
 import { daysLeft } from '../stock-sort'
 import { useInventoryActions } from '../use-inventory-actions'
+import { CostPopover } from './cost-popover'
 import { DaysLeft } from './days-left'
 import { ReorderLevelPopover } from './reorder-level-popover'
 import { ReplaceStockItemDialog } from './replace-stock-item-dialog'
@@ -165,7 +166,7 @@ export function StockItemPanel({ level, onBack, onReceive }: StockItemPanelProps
           )}
           <ReorderLevelPopover level={level} />
           <span>·</span>
-          <span className='tabular-nums'>{t('avgCostLine', { cost: formatEgp(level.avgUnitCost) })}</span>
+          <CostPopover level={level} />
           <span>·</span>
           <span className='tabular-nums'>{t('worthLine', { value: formatEgp(level.value) })}</span>
         </div>

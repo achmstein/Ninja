@@ -23,22 +23,28 @@ import {
   replaceStockItemMutation,
   setRecipeMutation,
   setReorderLevelMutation,
+  setStockCostMutation,
   trackByUnitMutation,
   transferStockMutation,
   updateStockItemMutation,
   voidPurchaseMutation,
+  voidStockCountMutation,
+  voidStockMovementMutation,
+  voidTransferMutation,
 } from './api/mutations'
 import {
   getPurchaseQueryKey,
   getPurchasesQueryKey,
   getRecipeQueryKey,
   getRecipesQueryKey,
+  getStockCountQueryKey,
   getStockCountsQueryKey,
   getStockItemCostsQueryKey,
   getStockItemQueryKey,
   getStockItemsQueryKey,
   getStockLevelsQueryKey,
   getStockMovementsQueryKey,
+  getTransferQueryKey,
   getTransfersQueryKey,
   listItemsQueryKey,
 } from './api/queries'
@@ -84,6 +90,45 @@ export function useInventoryActions() {
       toast.success(t('purchaseVoided'))
     },
     onError: (error) => toast.error(domainMessage(error, t('failedToVoidPurchase'))),
+  })
+
+  const voidCount = useMutation({
+    ...voidStockCountMutation(),
+    onSuccess: () => {
+      invalidateLevels()
+      refresh(getStockCountsQueryKey, getStockCountQueryKey)
+      toast.success(t('countVoided'))
+    },
+    onError: (error) => toast.error(domainMessage(error, t('failedToVoid'))),
+  })
+
+  const voidMovement = useMutation({
+    ...voidStockMovementMutation(),
+    onSuccess: () => {
+      invalidateLevels()
+      toast.success(t('movementVoided'))
+    },
+    onError: (error) => toast.error(domainMessage(error, t('failedToVoid'))),
+  })
+
+  const voidTransfer = useMutation({
+    ...voidTransferMutation(),
+    onSuccess: () => {
+      invalidateLevels()
+      refresh(getTransfersQueryKey, getTransferQueryKey)
+      toast.success(t('transferVoided'))
+    },
+    onError: (error) => toast.error(domainMessage(error, t('failedToVoid'))),
+  })
+
+  // The cost put right by hand: no stock moves, the ledger keeps the reason
+  const setCost = useMutation({
+    ...setStockCostMutation(),
+    onSuccess: () => {
+      invalidateLevels()
+      toast.success(t('costCorrected'))
+    },
+    onError: (error) => toast.error(domainMessage(error, t('failedToCorrectCost'))),
   })
 
   const postCount = useMutation({
@@ -195,6 +240,13 @@ export function useInventoryActions() {
   return {
     voidPurchase: (id: number, reason: string) => voidPurchase.mutateAsync({ path: { id }, body: { reason } }),
     isVoidingPurchase: voidPurchase.isPending,
+    voidCount: (id: number, reason: string) => voidCount.mutateAsync({ path: { id }, body: { reason } }),
+    voidMovement: (id: number, reason: string) => voidMovement.mutateAsync({ path: { id }, body: { reason } }),
+    voidTransfer: (id: number, reason: string) => voidTransfer.mutateAsync({ path: { id }, body: { reason } }),
+    isVoiding: voidCount.isPending || voidMovement.isPending || voidTransfer.isPending,
+    setCost: (id: number, unitCost: number, reason: string) =>
+      setCost.mutateAsync({ path: { id }, body: { unitCost, reason } }),
+    isSettingCost: setCost.isPending,
     receivePurchase: (body: PurchaseRequest) =>
       receivePurchase.mutateAsync({
         body,

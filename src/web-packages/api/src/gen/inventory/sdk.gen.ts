@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { AdviseMenuData, AdviseMenuErrors, AdviseMenuResponses, CreateStockItemData, CreateStockItemErrors, CreateStockItemResponses, GetKitchenRecipeData, GetKitchenRecipeErrors, GetKitchenRecipeItemsData, GetKitchenRecipeItemsErrors, GetKitchenRecipeItemsResponses, GetKitchenRecipeResponses, GetPurchaseData, GetPurchaseErrors, GetPurchaseResponses, GetPurchasesData, GetPurchasesErrors, GetPurchasesResponses, GetRecipeCostsData, GetRecipeCostsErrors, GetRecipeCostsResponses, GetRecipeData, GetRecipeErrors, GetRecipeResponses, GetRecipesData, GetRecipesErrors, GetRecipesResponses, GetStockCountData, GetStockCountErrors, GetStockCountResponses, GetStockCountsData, GetStockCountsErrors, GetStockCountsResponses, GetStockItemCostsData, GetStockItemCostsErrors, GetStockItemCostsResponses, GetStockItemData, GetStockItemErrors, GetStockItemResponses, GetStockItemsData, GetStockItemsErrors, GetStockItemsResponses, GetStockLevelsData, GetStockLevelsErrors, GetStockLevelsResponses, GetStockMovementsData, GetStockMovementsErrors, GetStockMovementsResponses, GetTransferData, GetTransferErrors, GetTransferResponses, GetTransfersData, GetTransfersErrors, GetTransfersResponses, GetUsageReportData, GetUsageReportErrors, GetUsageReportResponses, GetVarianceReportData, GetVarianceReportErrors, GetVarianceReportResponses, PostStockAdjustmentData, PostStockAdjustmentErrors, PostStockAdjustmentResponses, PostStockCountData, PostStockCountErrors, PostStockCountResponses, ProposeRecipesData, ProposeRecipesErrors, ProposeRecipesResponses, RebuildStockLevelsData, RebuildStockLevelsErrors, RebuildStockLevelsResponses, ReceivePurchaseData, ReceivePurchaseErrors, ReceivePurchaseResponses, RemoveRecipeData, RemoveRecipeErrors, RemoveRecipeResponses, ReplaceStockItemData, ReplaceStockItemErrors, ReplaceStockItemResponses, ScanReceiptData, ScanReceiptErrors, ScanReceiptResponses, SetRecipeData, SetRecipeErrors, SetRecipeResponses, SetReorderLevelData, SetReorderLevelErrors, SetReorderLevelResponses, TrackByUnitData, TrackByUnitErrors, TrackByUnitResponses, TransferStockData, TransferStockErrors, TransferStockResponses, UpdateStockItemData, UpdateStockItemErrors, UpdateStockItemResponses, VoidPurchaseData, VoidPurchaseErrors, VoidPurchaseResponses } from './types.gen';
+import type { AdviseMenuData, AdviseMenuErrors, AdviseMenuResponses, CreateStockItemData, CreateStockItemErrors, CreateStockItemResponses, GetKitchenRecipeData, GetKitchenRecipeErrors, GetKitchenRecipeItemsData, GetKitchenRecipeItemsErrors, GetKitchenRecipeItemsResponses, GetKitchenRecipeResponses, GetPurchaseData, GetPurchaseErrors, GetPurchaseResponses, GetPurchasesData, GetPurchasesErrors, GetPurchasesResponses, GetRecipeCostsData, GetRecipeCostsErrors, GetRecipeCostsResponses, GetRecipeData, GetRecipeErrors, GetRecipeResponses, GetRecipesData, GetRecipesErrors, GetRecipesResponses, GetStockCountData, GetStockCountErrors, GetStockCountResponses, GetStockCountsData, GetStockCountsErrors, GetStockCountsResponses, GetStockItemCostsData, GetStockItemCostsErrors, GetStockItemCostsResponses, GetStockItemData, GetStockItemErrors, GetStockItemResponses, GetStockItemsData, GetStockItemsErrors, GetStockItemsResponses, GetStockLevelsData, GetStockLevelsErrors, GetStockLevelsResponses, GetStockMovementsData, GetStockMovementsErrors, GetStockMovementsResponses, GetTransferData, GetTransferErrors, GetTransferResponses, GetTransfersData, GetTransfersErrors, GetTransfersResponses, GetUsageReportData, GetUsageReportErrors, GetUsageReportResponses, GetVarianceReportData, GetVarianceReportErrors, GetVarianceReportResponses, PostStockAdjustmentData, PostStockAdjustmentErrors, PostStockAdjustmentResponses, PostStockCountData, PostStockCountErrors, PostStockCountResponses, ProposeRecipesData, ProposeRecipesErrors, ProposeRecipesResponses, RebuildStockLevelsData, RebuildStockLevelsErrors, RebuildStockLevelsResponses, ReceivePurchaseData, ReceivePurchaseErrors, ReceivePurchaseResponses, RemoveRecipeData, RemoveRecipeErrors, RemoveRecipeResponses, ReplaceStockItemData, ReplaceStockItemErrors, ReplaceStockItemResponses, ScanReceiptData, ScanReceiptErrors, ScanReceiptResponses, SetRecipeData, SetRecipeErrors, SetRecipeResponses, SetReorderLevelData, SetReorderLevelErrors, SetReorderLevelResponses, SetStockCostData, SetStockCostErrors, SetStockCostResponses, TrackByUnitData, TrackByUnitErrors, TrackByUnitResponses, TransferStockData, TransferStockErrors, TransferStockResponses, UpdateStockItemData, UpdateStockItemErrors, UpdateStockItemResponses, VoidPurchaseData, VoidPurchaseErrors, VoidPurchaseResponses, VoidStockCountData, VoidStockCountErrors, VoidStockCountResponses, VoidStockMovementData, VoidStockMovementErrors, VoidStockMovementResponses, VoidTransferData, VoidTransferErrors, VoidTransferResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -74,6 +74,20 @@ export const replaceStockItem = <ThrowOnError extends boolean = false>(options: 
 });
 
 /**
+ * Put an item's cost right
+ *
+ * Sets what a base unit of the item is worth at the branch, with a reason: for an opening price keyed wrong, or an average an old mistake left behind. No stock moves.
+ */
+export const setStockCost = <ThrowOnError extends boolean = false>(options: Options<SetStockCostData, ThrowOnError>): RequestResult<SetStockCostResponses, SetStockCostErrors, ThrowOnError> => (options.client ?? client).put<SetStockCostResponses, SetStockCostErrors, ThrowOnError>({
+    url: '/api/inventory/items/{id}/cost',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Set where the low-stock warning fires for this item at the branch (null clears it)
  */
 export const setReorderLevel = <ThrowOnError extends boolean = false>(options: Options<SetReorderLevelData, ThrowOnError>): RequestResult<SetReorderLevelResponses, SetReorderLevelErrors, ThrowOnError> => (options.client ?? client).put<SetReorderLevelResponses, SetReorderLevelErrors, ThrowOnError>({
@@ -117,6 +131,20 @@ export const getStockMovements = <ThrowOnError extends boolean = false>(options?
  */
 export const postStockAdjustment = <ThrowOnError extends boolean = false>(options: Options<PostStockAdjustmentData, ThrowOnError>): RequestResult<PostStockAdjustmentResponses, PostStockAdjustmentErrors, ThrowOnError> => (options.client ?? client).post<PostStockAdjustmentResponses, PostStockAdjustmentErrors, ThrowOnError>({
     url: '/api/inventory/movements',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Take back waste or an adjustment keyed by hand
+ *
+ * The stock goes back the other way on the movement's own day; both lines stay on the ledger, marked void with the reason.
+ */
+export const voidStockMovement = <ThrowOnError extends boolean = false>(options: Options<VoidStockMovementData, ThrowOnError>): RequestResult<VoidStockMovementResponses, VoidStockMovementErrors, ThrowOnError> => (options.client ?? client).post<VoidStockMovementResponses, VoidStockMovementErrors, ThrowOnError>({
+    url: '/api/inventory/movements/{id}/void',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -213,6 +241,20 @@ export const getStockCount = <ThrowOnError extends boolean = false>(options: Opt
 });
 
 /**
+ * Take a count back
+ *
+ * Every difference the count wrote goes back the other way. Refused when any of its items has been counted again since.
+ */
+export const voidStockCount = <ThrowOnError extends boolean = false>(options: Options<VoidStockCountData, ThrowOnError>): RequestResult<VoidStockCountResponses, VoidStockCountErrors, ThrowOnError> => (options.client ?? client).post<VoidStockCountResponses, VoidStockCountErrors, ThrowOnError>({
+    url: '/api/inventory/counts/{id}/void',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Transfers the branch sent or received, newest first
  */
 export const getTransfers = <ThrowOnError extends boolean = false>(options?: Options<GetTransfersData, ThrowOnError>): RequestResult<GetTransfersResponses, GetTransfersErrors, ThrowOnError> => (options?.client ?? client).get<GetTransfersResponses, GetTransfersErrors, ThrowOnError>({
@@ -225,6 +267,20 @@ export const getTransfer = <ThrowOnError extends boolean = false>(options: Optio
     responseType: 'json',
     url: '/api/inventory/transfers/{id}',
     ...options
+});
+
+/**
+ * Take a transfer back
+ *
+ * Both branches are put back as they were, from either side, at the cost the stock travelled at.
+ */
+export const voidTransfer = <ThrowOnError extends boolean = false>(options: Options<VoidTransferData, ThrowOnError>): RequestResult<VoidTransferResponses, VoidTransferErrors, ThrowOnError> => (options.client ?? client).post<VoidTransferResponses, VoidTransferErrors, ThrowOnError>({
+    url: '/api/inventory/transfers/{id}/void',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
 });
 
 /**

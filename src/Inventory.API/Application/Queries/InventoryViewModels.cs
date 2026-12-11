@@ -47,7 +47,10 @@ public record TransferView(
     string? Note,
     string SentBy,
     DateTime SentAt,
-    IReadOnlyList<TransferLineView> Lines);
+    IReadOnlyList<TransferLineView> Lines,
+    DateTime? VoidedAt = null,
+    string? VoidedBy = null,
+    string? VoidReason = null);
 
 /// <summary>
 /// One stock item over a period: what came in, what went out and why, each
@@ -182,7 +185,10 @@ public record StockCountView(
     DateTime CountedAt,
     int LinesCounted,
     int LinesOff,
-    IReadOnlyList<StockCountLineView> Lines);
+    IReadOnlyList<StockCountLineView> Lines,
+    DateTime? VoidedAt = null,
+    string? VoidedBy = null,
+    string? VoidReason = null);
 
 /// <summary>
 /// A line of a slot: the slot's default when <paramref name="OptionIds"/>

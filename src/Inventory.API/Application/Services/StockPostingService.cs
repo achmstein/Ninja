@@ -64,6 +64,10 @@ public class StockPostingService(
     /// put on with a price of its own (opening stock) is not income, and
     /// receipts and transfers cost nothing here. Each is dated when it
     /// happened: a sale given back on its sale's day, its waste today.
+    /// A movement that takes an earlier one back says the opposite of what
+    /// that one said, at the cost that one went at: waste returned, lost
+    /// stock found, found stock lost again; opening stock taken back says
+    /// nothing, as putting it on said nothing.
     /// </summary>
     private async Task AnnounceConsumptionAsync(int branchId, IReadOnlyList<MovementDraft> drafts, IReadOnlyList<LevelChange> changes, DateTime now)
     {
@@ -77,10 +81,10 @@ public class StockPostingService(
             {
                 var cost = kind == MovementType.SaleReversal
                     ? group
-                        .Where(d => d.Type == kind && d.Quantity > 0)
+                        .Where(d => d.Type == kind && d.Quantity > 0 && !d.Voids)
                         .Sum(d => d.Quantity * (d.UnitCost ?? 0))
                     : group
-                        .Where(d => d.Type == kind && d.Quantity < 0)
+                        .Where(d => d.Type == kind && d.Quantity < 0 && !d.Voids)
                         .Sum(d => -d.Quantity * (d.UnitCost ?? avg.GetValueOrDefault(d.StockItemId)));
 
                 if (cost <= 0)
@@ -91,10 +95,21 @@ public class StockPostingService(
                     branchId, kind.ToString(), reference, Math.Round(cost, 2), at));
             }
 
+            var wasteReturned = group
+                .Where(d => d.Type == MovementType.Waste && d.Voids && d.Quantity > 0)
+                .Sum(d => d.Quantity * (d.UnitCost ?? avg.GetValueOrDefault(d.StockItemId)));
+
+            if (Math.Round(wasteReturned, 2) > 0)
+            {
+                await integrationEvents.AddAndSaveEventAsync(new StockConsumedIntegrationEvent(
+                    branchId, "WasteReturned", group.First(d => d.Type == MovementType.Waste && d.Voids).Reference, Math.Round(wasteReturned, 2), at));
+            }
+
             var corrections = group
-                .Where(d => d.Type is MovementType.Count or MovementType.Adjustment && (d.Quantity < 0 || d.UnitCost is null))
+                .Where(d => d.Type is MovementType.Count or MovementType.Adjustment
+                    && (d.Voids ? d.Quantity > 0 || d.UnitCost is null : d.Quantity < 0 || d.UnitCost is null))
                 .ToList();
-            var lost = corrections.Sum(d => -d.Quantity * avg.GetValueOrDefault(d.StockItemId));
+            var lost = corrections.Sum(d => -d.Quantity * (d.Voids && d.UnitCost is { } left ? left : avg.GetValueOrDefault(d.StockItemId)));
 
             if (Math.Round(lost, 2) != 0)
             {

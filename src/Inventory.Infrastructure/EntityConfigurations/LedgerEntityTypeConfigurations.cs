@@ -54,7 +54,8 @@ class StockMovementEntityTypeConfiguration : IEntityTypeConfiguration<StockMovem
 
         // A document lands once per stock item: the redelivered order, the
         // retried receipt, the double-posted count all stop here
-        builder.HasIndex(m => new { m.Reference, m.StockItemId })
+        // Per branch: a transfer writes the same item under one reference at both ends
+        builder.HasIndex(m => new { m.Reference, m.StockItemId, m.BranchId })
             .IsUnique()
             .HasFilter("\"Reference\" IS NOT NULL");
 

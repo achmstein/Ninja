@@ -47,6 +47,11 @@ public static class InventoryApi
             .WithSummary("Use another stock item instead of this one in every recipe, optionally retiring this one")
             .WithDescription("Each recipe line keeps its slot, amount and choices; both items must be counted in the same unit. A recipe that already takes the replacement for the same choice is left as it was and listed in skipped.");
 
+        api.MapPut("/items/{id:int}/cost", SetStockCost)
+            .WithName("SetStockCost")
+            .WithSummary("Put an item's cost right")
+            .WithDescription("Sets what a base unit of the item is worth at the branch, with a reason: for an opening price keyed wrong, or an average an old mistake left behind. No stock moves.");
+
         api.MapPut("/items/{id:int}/reorder-level", SetReorderLevel)
             .WithName("SetReorderLevel")
             .WithSummary("Set where the low-stock warning fires for this item at the branch (null clears it)");
@@ -63,6 +68,11 @@ public static class InventoryApi
         api.MapGet("/movements", GetMovements)
             .WithName("GetStockMovements")
             .WithSummary("The branch's ledger, newest first, optionally one item or a date range");
+
+        api.MapPost("/movements/{id:int}/void", VoidMovement)
+            .WithName("VoidStockMovement")
+            .WithSummary("Take back waste or an adjustment keyed by hand")
+            .WithDescription("The stock goes back the other way on the movement's own day; both lines stay on the ledger, marked void with the reason.");
 
         api.MapPost("/movements", PostAdjustment)
             .WithName("PostStockAdjustment")
@@ -101,6 +111,11 @@ public static class InventoryApi
         api.MapGet("/counts/{id:int}", GetStockCount)
             .WithName("GetStockCount");
 
+        api.MapPost("/counts/{id:int}/void", VoidStockCount)
+            .WithName("VoidStockCount")
+            .WithSummary("Take a count back")
+            .WithDescription("Every difference the count wrote goes back the other way. Refused when any of its items has been counted again since.");
+
         api.MapPost("/counts", PostStockCount)
             .WithName("PostStockCount")
             .WithSummary("Post a physical count; the ledger is corrected to what was found");
@@ -115,6 +130,11 @@ public static class InventoryApi
 
         // The destination is a route value named branchId so the branch
         // access check covers it like the header's source branch
+        api.MapPost("/transfers/{id:int}/void", VoidTransfer)
+            .WithName("VoidTransfer")
+            .WithSummary("Take a transfer back")
+            .WithDescription("Both branches are put back as they were, from either side, at the cost the stock travelled at.");
+
         api.MapPost("/transfers/to/{branchId:int}", TransferStock)
             .WithName("TransferStock")
             .WithSummary("Send stock from the branch in X-Branch-Id to another branch");
@@ -382,6 +402,32 @@ public static class InventoryApi
         try
         {
             await mediator.Send(new VoidPurchaseCommand(branchId, id, request.Reason, httpContext.GetActor()));
+            return TypedResults.Ok();
+        }
+        catch (InventoryDomainException ex)
+        {
+            return TypedResults.BadRequest(ex.Message);
+        }
+    }
+
+    public static Task<Results<Ok, BadRequest<string>>> VoidStockCount(int id, VoidRequest request, HttpContext httpContext, [FromServices] IMediator mediator)
+        => Done(mediator, new VoidStockCountCommand(httpContext.GetRequiredBranchId(), id, request.Reason, httpContext.GetActor()));
+
+    public static Task<Results<Ok, BadRequest<string>>> VoidMovement(int id, VoidRequest request, HttpContext httpContext, [FromServices] IMediator mediator)
+        => Done(mediator, new VoidMovementCommand(httpContext.GetRequiredBranchId(), id, request.Reason, httpContext.GetActor()));
+
+    public static Task<Results<Ok, BadRequest<string>>> VoidTransfer(int id, VoidRequest request, HttpContext httpContext, [FromServices] IMediator mediator)
+        => Done(mediator, new VoidTransferCommand(httpContext.GetRequiredBranchId(), id, request.Reason, httpContext.GetActor()));
+
+    public static Task<Results<Ok, BadRequest<string>>> SetStockCost(int id, StockCostRequest request, HttpContext httpContext, [FromServices] IMediator mediator)
+        => Done(mediator, new SetStockCostCommand(httpContext.GetRequiredBranchId(), id, request.UnitCost, request.Reason, httpContext.GetActor()));
+
+    /// <summary>A correction either happens or says why not.</summary>
+    private static async Task<Results<Ok, BadRequest<string>>> Done(IMediator mediator, IRequest<bool> command)
+    {
+        try
+        {
+            await mediator.Send(command);
             return TypedResults.Ok();
         }
         catch (InventoryDomainException ex)
@@ -682,6 +728,9 @@ public record ReorderLevelRequest(decimal? ReorderLevel);
 
 /// <summary>Why something already posted is being taken back; shown beside it from then on.</summary>
 public record VoidRequest(string Reason);
+
+/// <summary>What a base unit of the item is worth from now on, and why the figure before it was wrong.</summary>
+public record StockCostRequest(decimal UnitCost, string Reason);
 
 /// <param name="ReplacementId">The stock item every recipe takes instead.</param>
 /// <param name="Retire">Retire this one once nothing uses it.</param>

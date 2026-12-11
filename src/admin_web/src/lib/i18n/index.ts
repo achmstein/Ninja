@@ -21,6 +21,7 @@ import { errorsMessages } from './errors'
 import { financeMessages } from './finance'
 import { hooksMessages } from './hooks'
 import { inventoryMessages } from './inventory'
+import { inventoryCorrectionMessages } from './inventory-corrections'
 import { libMessages } from './lib'
 import { loyaltyMessages } from './loyalty'
 import { menuMessages } from './menu'
@@ -60,6 +61,7 @@ const webExtras = {
   ...financeMessages,
   ...hooksMessages,
   ...inventoryMessages,
+  ...inventoryCorrectionMessages,
   ...libMessages,
   ...loyaltyMessages,
   ...menuMessages,

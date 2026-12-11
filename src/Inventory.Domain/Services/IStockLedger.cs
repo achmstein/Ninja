@@ -44,6 +44,25 @@ public interface IStockLedger
     /// <summary>Marks every movement under the reference as taken back.</summary>
     Task MarkVoidAsync(string reference);
 
+    /// <summary>Marks one movement as taken back.</summary>
+    Task MarkVoidAsync(int movementId);
+
+    Task<StockMovement?> GetAsync(int movementId);
+
+    /// <summary>
+    /// After a void: an item nothing prices any more (no receipt, no opening
+    /// price, no correction left standing) goes back to having no cost, so
+    /// the next count or receipt can give it one.
+    /// </summary>
+    Task ClearCostWhereUnpricedAsync(int branchId, IEnumerable<int> stockItemIds);
+
+    /// <summary>
+    /// Puts what a base unit of the item is worth at the branch right by hand,
+    /// and writes it down: a movement of no stock, with the reason. Answers
+    /// the average it replaced.
+    /// </summary>
+    Task<decimal> SetCostAsync(int branchId, int stockItemId, decimal unitCost, string reason, string actor);
+
     /// <summary>The movements a document posted (an order's sale, one per ingredient).</summary>
     Task<IReadOnlyList<StockMovement>> GetByReferenceAsync(string reference);
 

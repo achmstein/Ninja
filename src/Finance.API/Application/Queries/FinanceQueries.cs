@@ -226,7 +226,7 @@ public class FinanceQueries(FinanceContext context, IBranchDays days) : IFinance
         decimal Cost(CostFactKind kind) => costs.FirstOrDefault(c => c.Key == kind)?.Amount ?? 0;
         // Net of the sales given back: a cancelled or voided order sold nothing
         var goods = Cost(CostFactKind.Goods) - Cost(CostFactKind.GoodsReturned);
-        var waste = Cost(CostFactKind.Waste);
+        var waste = Cost(CostFactKind.Waste) - Cost(CostFactKind.WasteReturned);
         // Stock gone at a count less stock found: negative when more was found
         var shrinkage = Cost(CostFactKind.Shrinkage) - Cost(CostFactKind.ShrinkageFound);
         var byCategory = expenses

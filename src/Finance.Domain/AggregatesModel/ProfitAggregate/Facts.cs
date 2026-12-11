@@ -102,6 +102,11 @@ public enum CostFactKind
     /// <see cref="Shrinkage"/>. Its own fact so every amount stays positive.
     /// </summary>
     ShrinkageFound = 4,
+    /// <summary>
+    /// Waste written off by mistake and taken back: taken out of
+    /// <see cref="Waste"/>. Its own fact so every amount stays positive.
+    /// </summary>
+    WasteReturned = 5,
 }
 
 public class CostFact : Entity, IAggregateRoot

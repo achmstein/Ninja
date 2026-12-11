@@ -1,8 +1,9 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 import { useTable } from '@tanstack/react-table'
 import { X } from 'lucide-react'
+import { type MovementView } from '@ninja/api/inventory'
 import { useLanguage, useLocale, useLocalized, useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { type RangeKey } from '@/lib/search-schemas'
@@ -14,14 +15,16 @@ import { Combobox } from '@/components/combobox'
 import { DataTable, DataTablePagination, dataTableFeatures } from '@/components/data-table'
 import { DateRangePicker } from '@/components/date-range-picker'
 import { ListRow } from '@/components/list-row'
+import { VoidDialog } from '@/components/void-dialog'
 import { When } from '@/components/when'
 import { useTillWindow } from '@/features/till/public'
 import { getStockMovementsOptions } from './api/queries'
 import { MovementTypeBadge } from './components/movement-type-badge'
 import { formatSignedQuantity, movementTypeKeys, MOVEMENT_TYPE_VALUES } from './format'
 import { HistoryPage } from './history-page'
-import { getMovementColumns, movementTime } from './movement-columns'
+import { getMovementColumns, isVoidable, movementTime } from './movement-columns'
 import { stockItemsQueryOptions, toStockItemOptions } from './queries'
+import { useInventoryActions } from './use-inventory-actions'
 
 const route = getRouteApi('/_authenticated/inventory/history/')
 
@@ -33,6 +36,8 @@ export function Movements() {
   const localized = useLocalized()
   const language = useLanguage((s) => s.language)
   const search = route.useSearch()
+  const [voiding, setVoiding] = useState<MovementView | null>(null)
+  const { voidMovement, isVoiding } = useInventoryActions()
   const navigate = route.useNavigate()
   // Everything by default; a preset or custom days narrow it to business days
   const { dayWindow, isAll, ready, fromIso, toIso } = useTillWindow(search, {
@@ -65,7 +70,7 @@ export function Movements() {
   })
 
   const columns = useMemo(
-    () => getMovementColumns({ t, localized, locale }),
+    () => getMovementColumns({ t, localized, locale, onVoid: setVoiding }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [language]
   )
@@ -160,8 +165,26 @@ export function Movements() {
                   </>
                 }
                 trailing={
-                  <span className={cn(quantity < 0 && 'text-destructive', quantity > 0 && 'text-success')}>
-                    {formatSignedQuantity(quantity, m.unit, t)}
+                  <span className='flex items-center gap-1'>
+                    <span
+                      className={cn(
+                        quantity < 0 && 'text-destructive',
+                        quantity > 0 && 'text-success',
+                        m.isVoid && 'text-muted-foreground line-through'
+                      )}
+                    >
+                      {formatSignedQuantity(quantity, m.unit, t)}
+                    </span>
+                    {isVoidable(m) && (
+                      <Button
+                        variant='ghost'
+                        size='sm'
+                        className='text-muted-foreground h-7 px-2'
+                        onClick={() => setVoiding(m)}
+                      >
+                        {t('voidAction')}
+                      </Button>
+                    )}
                   </span>
                 }
               />
@@ -171,6 +194,16 @@ export function Movements() {
 
         <DataTablePagination table={table} />
       </HistoryPage>
+
+      <VoidDialog
+        open={voiding != null}
+        onOpenChange={(open) => !open && setVoiding(null)}
+        title={t('voidMovementQuestion')}
+        consequence={t('voidMovementConsequence')}
+        confirmText={t('voidAction')}
+        isLoading={isVoiding}
+        onVoid={(reason) => voidMovement(toNumber(voiding?.id), reason)}
+      />
     </>
   )
 }

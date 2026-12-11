@@ -137,6 +137,11 @@ public sealed class MonthScenarios
 
         var month = await owner.GetAsync<ProfitView>(ProfitUrl(2026, 2));
         Assert.AreEqual(-100m, month.Profit, "nothing sold; the food made and thrown away is the loss");
+
+        // The waste was keyed by mistake and is taken back in the storeroom
+        await TellAsync(new StockConsumedIntegrationEvent { BranchId = branch, Kind = "WasteReturned", Cost = 100m, At = at });
+        await ServiceUnderTest<Program>.EventuallyAsync(async () =>
+            (await owner.GetAsync<ProfitView>(ProfitUrl(2026, 2))).Waste == 0m, "waste taken back leaves the month");
     }
 
     [TestMethod]

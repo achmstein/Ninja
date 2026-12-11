@@ -2,7 +2,9 @@ import { type MovementView } from '@ninja/api/inventory'
 import { type TranslateParams, type TranslationKey } from '@/lib/i18n'
 import { formatEgp, toNumber } from '@/lib/money'
 import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
 import { createAppColumnHelper } from '@/components/data-table'
+import { StatusChip } from '@/components/status-chip'
 import { When } from '@/components/when'
 import { MovementTypeBadge } from './components/movement-type-badge'
 import { formatSignedQuantity, referenceLabel } from './format'
@@ -14,6 +16,13 @@ type MovementColumnsContext = {
   t: Translate
   localized: Localized
   locale: string
+  /** Opens the void question for a line keyed by hand */
+  onVoid: (movement: MovementView) => void
+}
+
+/** Waste and adjustments keyed by hand are taken back on their own; the rest go with their paper */
+export function isVoidable(m: MovementView): boolean {
+  return !m.isVoid && !m.reference && (m.type === 'Waste' || m.type === 'Adjustment')
 }
 
 const columnHelper = createAppColumnHelper<MovementView>()
@@ -37,7 +46,7 @@ function postedLater(m: MovementView): boolean {
  * why. Six columns; the reference and reason share one cell so the eye
  * lands on item and quantity.
  */
-export function getMovementColumns({ t, localized }: MovementColumnsContext) {
+export function getMovementColumns({ t, localized, onVoid }: MovementColumnsContext) {
   return columnHelper.columns([
     columnHelper.accessor((row) => movementTime(row), {
       id: 'recordedAt',
@@ -62,7 +71,16 @@ export function getMovementColumns({ t, localized }: MovementColumnsContext) {
     columnHelper.accessor('type', {
       id: 'type',
       header: t('type'),
-      cell: (info) => <MovementTypeBadge type={info.getValue()} />,
+      cell: (info) => (
+        <span className='flex items-center gap-1.5'>
+          <MovementTypeBadge type={info.getValue()} />
+          {info.row.original.isVoid && (
+            <StatusChip tone='danger' dot={false}>
+              {t('voidedLabel')}
+            </StatusChip>
+          )}
+        </span>
+      ),
     }),
     columnHelper.accessor((row) => toNumber(row.quantity), {
       meta: { align: 'end' },
@@ -75,7 +93,8 @@ export function getMovementColumns({ t, localized }: MovementColumnsContext) {
             className={cn(
               'text-end font-medium tabular-nums',
               quantity < 0 && 'text-destructive',
-              quantity > 0 && 'text-success'
+              quantity > 0 && 'text-success',
+              row.original.isVoid && 'text-muted-foreground line-through'
             )}
           >
             {formatSignedQuantity(quantity, row.original.unit, t)}
@@ -96,6 +115,21 @@ export function getMovementColumns({ t, localized }: MovementColumnsContext) {
         const { reason, reference } = row.original
         return <span className='text-muted-foreground'>{reason || referenceLabel(reference, t)}</span>
       },
+    }),
+    columnHelper.display({
+      id: 'actions',
+      cell: ({ row }) =>
+        isVoidable(row.original) && (
+          <Button
+            variant='ghost'
+            size='sm'
+            className='text-muted-foreground hover:text-destructive h-7 px-2'
+            onClick={() => onVoid(row.original)}
+          >
+            {t('voidAction')}
+          </Button>
+        ),
+      meta: { className: 'w-[72px]' },
     }),
   ])
 }

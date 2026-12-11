@@ -13,9 +13,12 @@ class StockCountEntityTypeConfiguration : IEntityTypeConfiguration<StockCount>
 
         builder.Ignore(c => c.DomainEvents);
         builder.Ignore(c => c.Differences);
+        builder.Ignore(c => c.IsVoided);
 
         builder.Property(c => c.Note).HasMaxLength(500);
         builder.Property(c => c.CountedBy).HasMaxLength(64).IsRequired();
+        builder.Property(c => c.VoidedBy).HasMaxLength(64);
+        builder.Property(c => c.VoidReason).HasMaxLength(500);
 
         builder.HasMany(c => c.Lines)
             .WithOne()
