@@ -34,6 +34,7 @@ import {
   tariffLine,
   isHolding,
 } from '../status'
+import { NextReservation } from './next-reservation'
 import { PlaceDialogs, PlaceHistory } from './place-detail-sections'
 import { RateOptionToggle } from './rate-option-toggle'
 import { usePlaceDetailPanel } from './use-place-detail'
@@ -51,6 +52,8 @@ export interface PlaceDetailPanelProps {
   onWalkIn: () => void
   /** A reservation at a timed place needs a rate picked before its clock starts */
   onStartHeld: (reservation: ReservationViewModel, mode: 'start' | 'confirm') => void
+  /** Put right an open reservation: its place, time, party or customer */
+  onEditReservation: (reservation: ReservationViewModel) => void
 }
 
 /**
@@ -59,7 +62,7 @@ export interface PlaceDetailPanelProps {
  * reach, and its past stays below.
  */
 export function PlaceDetailPanel(props: PlaceDetailPanelProps) {
-  const { place, stay, reservation, orders, onBack, onHold, onWalkIn } = props
+  const { place, stay, reservation, orders, onBack, onHold, onWalkIn, onEditReservation } = props
   const f = usePlaceDetailPanel(props)
   // Worked out here, not read off f, so TypeScript narrows the reservation and the seated booking with them
   const held = !f.running && reservation != null && isHolding(reservation)
@@ -270,6 +273,9 @@ export function PlaceDetailPanel(props: PlaceDetailPanelProps) {
                     <X />
                     {f.t('cancel')}
                   </Button>
+                  <Button variant='outline' disabled={f.actions.isBusy} onClick={() => onEditReservation(reservation)}>
+                    {f.t('edit')}
+                  </Button>
                   {f.timed && (
                     <Button
                       variant={reservation.startOnConfirm ? 'default' : 'outline'}
@@ -301,6 +307,7 @@ export function PlaceDetailPanel(props: PlaceDetailPanelProps) {
                   <CheckCircle2 className='size-7 text-green-500' />
                 </div>
                 <p className='font-medium'>{f.t('available')}</p>
+                <NextReservation reservation={reservation} onEdit={onEditReservation} />
                 {place.description && f.localized(place.description) && (
                   <p className='text-muted-foreground max-w-sm text-center text-sm'>{f.localized(place.description)}</p>
                 )}

@@ -181,6 +181,65 @@ public class Reservation : Entity, IAggregateRoot
     }
 
     /// <summary>
+    /// The staff put right a reservation that was taken down wrong: another
+    /// place, another time, the size of the party, the note. Only while
+    /// nobody has sat down. <paramref name="for"/> null keeps the time it has.
+    /// A customer's own reservation lapses from its new time.
+    /// </summary>
+    public void Change(Place place, DateTime? @for, int? partySize, string? notes, DateTime now)
+    {
+        ArgumentNullException.ThrowIfNull(place);
+        if (!IsOpen)
+            throw new SpacesDomainException("Only a reservation nobody has sat down on can be changed");
+        if (partySize is <= 0)
+            throw new SpacesDomainException("A party has at least one person");
+        if (@for is { } at && at != For && at <= now)
+            throw new SpacesDomainException("A reservation is for later");
+
+        if (place.Id != PlaceId)
+        {
+            if (!place.CanReserve)
+                throw new SpacesDomainException("This place cannot be reserved");
+            if (place.BranchId != BranchId)
+                throw new SpacesDomainException("Pick a place at the same branch");
+            PlaceId = place.Id;
+            Place = place;
+            // The clock is the tariff's business: a plain table has none, and a rate the new place lacks is dropped
+            StartOnConfirm = StartOnConfirm && place.IsTimed;
+            RequestedOptionCode = StartOnConfirm ? place.Tariff!.Find(RequestedOptionCode)?.Code : null;
+        }
+
+        if (@for is { } moved && moved != For)
+        {
+            For = moved;
+            if (ExpiresAt is not null) ExpiresAt = moved.AddMinutes(GraceMinutes);
+        }
+        PartySize = partySize;
+        Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
+    }
+
+    /// <summary>The name typed for a party with no account was wrong: the staff retype it, while it is open.</summary>
+    public void RenameGuest(string? customerName)
+    {
+        if (!IsOpen)
+            throw new SpacesDomainException("Can only rename an open reservation");
+        if (CustomerId is not null)
+            throw new SpacesDomainException("This reservation is a customer's; their name is their account's");
+        CustomerName = string.IsNullOrWhiteSpace(customerName) ? null : customerName.Trim();
+    }
+
+    /// <summary>The reservation was put under the wrong customer: the staff name the right one, while it is open.</summary>
+    public void ChangeCustomer(string customerId, string? customerName)
+    {
+        if (string.IsNullOrWhiteSpace(customerId))
+            throw new SpacesDomainException("Customer ID is required");
+        if (!IsOpen)
+            throw new SpacesDomainException("Can only change the customer of an open reservation");
+        CustomerId = customerId;
+        CustomerName = customerName;
+    }
+
+    /// <summary>
     /// The customer renamed themselves: a reservation still to come, or the
     /// party sitting on it now, says the new name. One that is over keeps the
     /// name it was made under. Whether anything changed.

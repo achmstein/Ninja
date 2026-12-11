@@ -13,6 +13,7 @@ export {
   deletePlaceMutation,
   endStayMutation,
   removeStayMemberMutation,
+  changeReservationMutation,
   reservePlaceMutation,
   seatReservationMutation,
   setPlaceActiveMutation,

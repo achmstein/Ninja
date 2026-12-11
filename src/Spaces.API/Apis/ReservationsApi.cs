@@ -1,7 +1,9 @@
 using System.ComponentModel;
 using Ninja.Spaces.API.Application.Commands;
 using Ninja.Spaces.API.Application.Queries;
+using Ninja.Spaces.Domain.AggregatesModel.PlaceAggregate;
 using Ninja.Spaces.Domain.AggregatesModel.ReservationAggregate;
+using Ninja.Spaces.Domain.AggregatesModel.StayAggregate;
 using Ninja.Spaces.Domain.Exceptions;
 using Ninja.ServiceDefaults;
 using MediatR;
@@ -54,6 +56,10 @@ public static class ReservationsApi
             .RequireAuthorization("Pos");
         reservations.MapPost("/{id:int}/assign-customer", AssignCustomer).WithName("AssignReservationCustomer")
             .WithSummary("Name the customer on a reservation the till made for an unnamed party (staff)")
+            .RequireAuthorization("Pos");
+        reservations.MapPut("/{id:int}", Change).WithName("ChangeReservation")
+            .WithSummary("Put right an open reservation: its place, time, party size, note or customer (staff)")
+            .WithDescription("While nobody has sat down. A time left out keeps the one it has; a customer left out keeps the one it has. Refused when the place is taken at that time.")
             .RequireAuthorization("Pos");
         reservations.MapPost("/{id:int}/cancel", Cancel).WithName("CancelReservation")
             .WithSummary("Give up a reservation before anyone sat down (staff)")
@@ -152,6 +158,46 @@ public static class ReservationsApi
         SeatReservationRequest? request = null)
         => RunSeat(mediator, new SeatReservationCommand(id, request?.OptionCode));
 
+    public static async Task<Results<Ok, NotFound, BadRequest<ProblemDetails>>> Change(
+        [FromServices] IReservationRepository reservations,
+        [FromServices] IPlaceRepository places,
+        [FromServices] IStayRepository stays,
+        [Description("The reservation ID")] int id,
+        ChangeReservationRequest request)
+    {
+        var reservation = await reservations.GetAsync(id);
+        if (reservation is null) return TypedResults.NotFound();
+        try
+        {
+            var place = await places.GetAsync(request.PlaceId)
+                ?? throw new SpacesDomainException($"Place {request.PlaceId} not found");
+            var now = DateTime.UtcNow;
+            var moves = place.Id != reservation.PlaceId;
+            var at = request.For ?? reservation.For;
+            if (moves || at != reservation.For)
+            {
+                // For now on another place: that place has to be free now
+                if (at is null && moves && (!place.IsPhysicallyAvailable() || await stays.HasOpenStayAsync(place.Id)))
+                    throw new SpacesDomainException("This place is not available");
+                if (await reservations.HasConflictAsync(place.Id, at ?? now, reservation.Id))
+                    throw new SpacesDomainException("This place is already reserved for that time");
+            }
+
+            reservation.Change(place, request.For, request.PartySize, request.Notes, now);
+            if (!string.IsNullOrWhiteSpace(request.CustomerId) && request.CustomerId != reservation.CustomerId)
+                reservation.ChangeCustomer(request.CustomerId, request.CustomerName);
+            else if (request.CustomerName is not null && reservation.CustomerId is null)
+                reservation.RenameGuest(request.CustomerName);
+            reservations.Update(reservation);
+            await reservations.UnitOfWork.SaveEntitiesAsync();
+            return TypedResults.Ok();
+        }
+        catch (SpacesDomainException ex)
+        {
+            return TypedResults.BadRequest<ProblemDetails>(new() { Detail = ex.Message });
+        }
+    }
+
     public static async Task<Results<Ok, NotFound, BadRequest<ProblemDetails>>> AssignCustomer(
         [FromServices] IReservationRepository reservations,
         [Description("The reservation ID")] int id,
@@ -216,6 +262,17 @@ public static class ReservationsApi
 
 /// <param name="For">When the party is expected; leave it out to reserve for now.</param>
 /// <param name="OptionCode">On a timed place: the rate to start at when the clock starts on Confirm; one of the place's tariff options.</param>
+/// <param name="For">The new time; left out, the reservation keeps the one it has.</param>
+/// <param name="CustomerId">Another customer to put it under; left out, it keeps the one it has.</param>
+/// <param name="CustomerName">With a customer, their name; alone, the retyped name of a party with no account.</param>
+public record ChangeReservationRequest(
+    int PlaceId,
+    DateTime? For = null,
+    int? PartySize = null,
+    string? Notes = null,
+    string? CustomerId = null,
+    string? CustomerName = null);
+
 public record ReservePlaceRequest(
     int PlaceId,
     DateTime? For = null,

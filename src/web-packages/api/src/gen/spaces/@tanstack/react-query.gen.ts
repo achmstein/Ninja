@@ -4,8 +4,8 @@ import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanst
 import type { AxiosError } from 'axios';
 
 import { client } from '../client.gen';
-import { addStayMember, assignReservationCustomer, assignStayCustomer, cancelMyReservation, cancelReservation, cancelStay, changeStayOption, completeReservation, confirmReservation, createPlace, deletePlace, endStay, getAvailablePlaces, getMyReservations, getMyStays, getOpenReservations, getOpenStays, getPlace, getPlaceReservationHistory, getPlaceStayHistory, getReservation, getReservationHistory, getStay, getStayHistory, getStayStats, joinStay, leaveStay, listPlaces, type Options, removeStayMember, reservePlace, scanPlace, seatReservation, setPlaceActive, setPlaceReservable, setPlaceStatus, setPlaceTariff, startWalkIn, updatePlace } from '../sdk.gen';
-import type { AddStayMemberData, AddStayMemberError, AssignReservationCustomerData, AssignReservationCustomerError, AssignStayCustomerData, AssignStayCustomerError, CancelMyReservationData, CancelMyReservationError, CancelReservationData, CancelReservationError, CancelStayData, CancelStayError, ChangeStayOptionData, ChangeStayOptionError, CompleteReservationData, CompleteReservationError, ConfirmReservationData, ConfirmReservationError, ConfirmReservationResponse, CreatePlaceData, CreatePlaceError, CreatePlaceResponse, DeletePlaceData, DeletePlaceError, EndStayData, EndStayError, GetAvailablePlacesData, GetAvailablePlacesResponse, GetMyReservationsData, GetMyReservationsResponse, GetMyStaysData, GetMyStaysResponse, GetOpenReservationsData, GetOpenReservationsResponse, GetOpenStaysData, GetOpenStaysResponse, GetPlaceData, GetPlaceReservationHistoryData, GetPlaceReservationHistoryResponse, GetPlaceResponse, GetPlaceStayHistoryData, GetPlaceStayHistoryResponse, GetReservationData, GetReservationHistoryData, GetReservationHistoryResponse, GetReservationResponse, GetStayData, GetStayHistoryData, GetStayHistoryResponse, GetStayResponse, GetStayStatsData, GetStayStatsResponse, JoinStayData, JoinStayError, JoinStayResponse, LeaveStayData, LeaveStayError, ListPlacesData, ListPlacesResponse, RemoveStayMemberData, RemoveStayMemberError, ReservePlaceData, ReservePlaceError, ReservePlaceResponse, ScanPlaceData, ScanPlaceResponse, SeatReservationData, SeatReservationError, SeatReservationResponse, SetPlaceActiveData, SetPlaceReservableData, SetPlaceReservableError, SetPlaceStatusData, SetPlaceStatusError, SetPlaceTariffData, SetPlaceTariffError, StartWalkInData, StartWalkInError, StartWalkInResponse, UpdatePlaceData, UpdatePlaceError } from '../types.gen';
+import { addStayMember, assignReservationCustomer, assignStayCustomer, cancelMyReservation, cancelReservation, cancelStay, changeReservation, changeStayOption, completeReservation, confirmReservation, createPlace, deletePlace, endStay, getAvailablePlaces, getMyReservations, getMyStays, getOpenReservations, getOpenStays, getPlace, getPlaceReservationHistory, getPlaceStayHistory, getReservation, getReservationHistory, getStay, getStayHistory, getStayStats, joinStay, leaveStay, listPlaces, type Options, removeStayMember, reservePlace, scanPlace, seatReservation, setPlaceActive, setPlaceReservable, setPlaceStatus, setPlaceTariff, startWalkIn, updatePlace } from '../sdk.gen';
+import type { AddStayMemberData, AddStayMemberError, AssignReservationCustomerData, AssignReservationCustomerError, AssignStayCustomerData, AssignStayCustomerError, CancelMyReservationData, CancelMyReservationError, CancelReservationData, CancelReservationError, CancelStayData, CancelStayError, ChangeReservationData, ChangeReservationError, ChangeStayOptionData, ChangeStayOptionError, CompleteReservationData, CompleteReservationError, ConfirmReservationData, ConfirmReservationError, ConfirmReservationResponse, CreatePlaceData, CreatePlaceError, CreatePlaceResponse, DeletePlaceData, DeletePlaceError, EndStayData, EndStayError, GetAvailablePlacesData, GetAvailablePlacesResponse, GetMyReservationsData, GetMyReservationsResponse, GetMyStaysData, GetMyStaysResponse, GetOpenReservationsData, GetOpenReservationsResponse, GetOpenStaysData, GetOpenStaysResponse, GetPlaceData, GetPlaceReservationHistoryData, GetPlaceReservationHistoryResponse, GetPlaceResponse, GetPlaceStayHistoryData, GetPlaceStayHistoryResponse, GetReservationData, GetReservationHistoryData, GetReservationHistoryResponse, GetReservationResponse, GetStayData, GetStayHistoryData, GetStayHistoryResponse, GetStayResponse, GetStayStatsData, GetStayStatsResponse, JoinStayData, JoinStayError, JoinStayResponse, LeaveStayData, LeaveStayError, ListPlacesData, ListPlacesResponse, RemoveStayMemberData, RemoveStayMemberError, ReservePlaceData, ReservePlaceError, ReservePlaceResponse, ScanPlaceData, ScanPlaceResponse, SeatReservationData, SeatReservationError, SeatReservationResponse, SetPlaceActiveData, SetPlaceReservableData, SetPlaceReservableError, SetPlaceStatusData, SetPlaceStatusError, SetPlaceTariffData, SetPlaceTariffError, StartWalkInData, StartWalkInError, StartWalkInResponse, UpdatePlaceData, UpdatePlaceError } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseURL' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -403,6 +403,25 @@ export const getReservationOptions = (options: Options<GetReservationData>) => q
     },
     queryKey: getReservationQueryKey(options)
 });
+
+/**
+ * Put right an open reservation: its place, time, party size, note or customer (staff)
+ *
+ * While nobody has sat down. A time left out keeps the one it has; a customer left out keeps the one it has. Refused when the place is taken at that time.
+ */
+export const changeReservationMutation = (options?: Partial<Options<ChangeReservationData>>): UseMutationOptions<unknown, AxiosError<ChangeReservationError>, Options<ChangeReservationData>> => {
+    const mutationOptions: UseMutationOptions<unknown, AxiosError<ChangeReservationError>, Options<ChangeReservationData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await changeReservation({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
 
 /**
  * Acknowledge a reservation (staff)

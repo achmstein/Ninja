@@ -177,4 +177,34 @@ public sealed class ReservationTests
         Assert.AreEqual(0, r.DomainEvents!.Count, "nothing to bill, nobody to tell");
         Assert.ThrowsExactly<SpacesDomainException>(r.Expire);
     }
+
+    [TestMethod]
+    public void A_reservation_taken_down_wrong_is_put_right_while_nobody_has_sat_down()
+    {
+        var now = DateTime.UtcNow;
+        var table = BookableTable();
+        var r = new Reservation(table, "c1", "Ahmed", @for: now.AddHours(3), partySize: 2, notes: "window");
+
+        var later = now.AddHours(5);
+        r.Change(table, later, 6, "  birthday  ", now);
+        Assert.AreEqual(later, r.For);
+        Assert.AreEqual(later.AddMinutes(Reservation.GraceMinutes), r.ExpiresAt, "a customer's reservation lapses from its new time");
+        Assert.AreEqual(6, r.PartySize);
+        Assert.AreEqual("birthday", r.Notes);
+
+        r.Change(table, null, 6, null, now);
+        Assert.AreEqual(later, r.For, "a time left out keeps the one it has");
+        Assert.IsNull(r.Notes);
+
+        Assert.ThrowsExactly<SpacesDomainException>(() => r.Change(table, now.AddMinutes(-5), 6, null, now), "the past is not a time to book");
+        Assert.ThrowsExactly<SpacesDomainException>(() => r.Change(table, null, 0, null, now));
+
+        r.ChangeCustomer("c2", "Mona");
+        Assert.AreEqual("c2", r.CustomerId);
+        Assert.AreEqual("Mona", r.CustomerName);
+
+        r.Seat();
+        Assert.ThrowsExactly<SpacesDomainException>(() => r.Change(table, null, 4, null, now), "once seated it is the floor's, not the book's");
+        Assert.ThrowsExactly<SpacesDomainException>(() => r.ChangeCustomer("c3", "Omar"));
+    }
 }

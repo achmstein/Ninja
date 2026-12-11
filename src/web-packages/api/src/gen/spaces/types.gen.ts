@@ -14,6 +14,15 @@ export type AssignCustomerRequest = {
     customerName: null | string;
 };
 
+export type ChangeReservationRequest = {
+    placeId: number | string;
+    for?: null | string;
+    partySize?: null | number | string;
+    notes?: null | string;
+    customerId?: null | string;
+    customerName?: null | string;
+};
+
 export type ChangeStayOptionRequest = {
     optionCode: string;
 };
@@ -992,6 +1001,46 @@ export type GetReservationResponses = {
 };
 
 export type GetReservationResponse = GetReservationResponses[keyof GetReservationResponses];
+
+export type ChangeReservationData = {
+    body: ChangeReservationRequest;
+    path: {
+        /**
+         * The reservation ID
+         */
+        id: number;
+    };
+    query?: never;
+    url: '/api/reservations/{id}';
+};
+
+export type ChangeReservationErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type ChangeReservationError = ChangeReservationErrors[keyof ChangeReservationErrors];
+
+export type ChangeReservationResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
 
 export type ConfirmReservationData = {
     body?: null | SeatReservationRequest;

@@ -25,6 +25,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { EmptyState } from '@/components/empty-state'
 import { Main } from '@/components/layout/main'
+import { EditReservationDialog } from './components/edit-reservation-dialog'
 import { HoldDialog } from './components/hold-dialog'
 import { PlaceDetailPanel } from './components/place-detail-panel'
 import { PlaceDialog } from './components/place-dialog'
@@ -95,6 +96,7 @@ export function PlacesManagement() {
   const [editPlace, setEditPlace] = useState<PlaceViewModel | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<PlaceViewModel | null>(null)
   const [holdPlace, setHoldPlace] = useState<PlaceViewModel | null>(null)
+  const [editingReservation, setEditingReservation] = useState<ReservationViewModel | null>(null)
   const [walkInPlace, setWalkInPlace] = useState<PlaceViewModel | null>(null)
   const [startHeld, setStartHeld] = useState<{
     reservation: ReservationViewModel
@@ -289,6 +291,7 @@ export function PlacesManagement() {
                 onBack={() => select(undefined)}
                 onHold={() => setHoldPlace(selectedPlace)}
                 onWalkIn={() => setWalkInPlace(selectedPlace)}
+                onEditReservation={setEditingReservation}
                 onStartHeld={(reservation, mode) =>
                   setStartHeld({
                     reservation,
@@ -310,6 +313,14 @@ export function PlacesManagement() {
         place={holdPlace}
         onOpenChange={(open) => {
           if (!open) setHoldPlace(null)
+        }}
+      />
+
+      <EditReservationDialog
+        reservation={editingReservation}
+        places={places}
+        onOpenChange={(open) => {
+          if (!open) setEditingReservation(null)
         }}
       />
 
