@@ -99,6 +99,7 @@ public static class Extensions
 [JsonSerializable(typeof(CatalogOptionStockChangedIntegrationEvent))]
 [JsonSerializable(typeof(StockLowIntegrationEvent))]
 [JsonSerializable(typeof(PurchaseReceivedIntegrationEvent))]
+[JsonSerializable(typeof(PurchaseVoidedIntegrationEvent))]
 [JsonSerializable(typeof(StockConsumedIntegrationEvent))]
 public partial class InventoryIntegrationEventContext : JsonSerializerContext
 {

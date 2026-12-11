@@ -2743,6 +2743,25 @@
           "recordedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "voidedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "voidedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "voidReason": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

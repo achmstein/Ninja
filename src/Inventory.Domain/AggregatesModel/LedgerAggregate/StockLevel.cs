@@ -45,4 +45,22 @@ public class StockLevel
 
         return Math.Round((onHand * avgUnitCost + quantity * unitCost) / (onHand + quantity), 4, MidpointRounding.AwayFromZero);
     }
+
+    /// <summary>
+    /// The average once <paramref name="quantity"/> that came in at <paramref name="unitCost"/>
+    /// is taken back out again (a voided receipt): <see cref="NextAverageCost"/> undone. When
+    /// nothing is left to price, or the stock has moved on so far that the sum no longer
+    /// works out to a price, the average stays as it is.
+    /// </summary>
+    public static decimal AverageCostWithout(decimal onHand, decimal avgUnitCost, decimal quantity, decimal unitCost)
+    {
+        var left = onHand - quantity;
+
+        if (quantity <= 0 || left <= 0)
+            return avgUnitCost;
+
+        var without = (onHand * avgUnitCost - quantity * unitCost) / left;
+
+        return without > 0 ? Math.Round(without, 4, MidpointRounding.AwayFromZero) : avgUnitCost;
+    }
 }

@@ -238,6 +238,9 @@ export type SupplierEntryView = {
     source: FinanceSource;
     recordedBy: string;
     recordedAt: string;
+    voidedAt?: null | string;
+    voidedBy?: null | string;
+    voidReason?: null | string;
 };
 
 export type SupplierLedgerView = {

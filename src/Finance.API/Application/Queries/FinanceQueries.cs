@@ -120,7 +120,7 @@ public class FinanceQueries(FinanceContext context, IBranchDays days) : IFinance
     /// <summary>What the branch owes each supplier: invoices less payments and credits.</summary>
     private Task<Dictionary<int, decimal>> SupplierBalancesAsync(int branchId)
         => context.SupplierEntries.AsNoTracking()
-            .Where(e => e.BranchId == branchId)
+            .Where(e => e.BranchId == branchId && e.VoidedAt == null)
             .GroupBy(e => e.SupplierId)
             .Select(g => new { g.Key, Balance = g.Sum(e => e.Type == SupplierEntryType.Invoice ? e.Amount : -e.Amount) })
             .ToDictionaryAsync(x => x.Key, x => x.Balance);
@@ -136,7 +136,7 @@ public class FinanceQueries(FinanceContext context, IBranchDays days) : IFinance
             .ToListAsync();
 
         return new SupplierLedgerView(supplierId, entries.Sum(e => e.Signed),
-            entries.Select(e => new SupplierEntryView(e.Id, e.SupplierId, e.BranchId, e.Type, e.Amount, e.Signed, e.Date, e.Note, e.Reference, e.Source, e.RecordedBy, e.RecordedAt)).ToList());
+            entries.Select(e => new SupplierEntryView(e.Id, e.SupplierId, e.BranchId, e.Type, e.Amount, e.Signed, e.Date, e.Note, e.Reference, e.Source, e.RecordedBy, e.RecordedAt, e.VoidedAt, e.VoidedBy, e.VoidReason)).ToList());
     }
 
     public async Task<IReadOnlyList<PartnerView>> GetPartnersAsync(int branchId, bool includeInactive)

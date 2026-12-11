@@ -8,6 +8,9 @@ namespace Ninja.Inventory.Domain.Services;
 /// unit cost, for a receipt or an opening-stock adjustment; null keeps the
 /// branch's average. <paramref name="OccurredAt"/> is when it happened, when
 /// that is not now (a late sale, a sale given back on its own day).
+/// <paramref name="Voids"/> marks the movement that takes an earlier one
+/// back: going out, it may carry the cost the stock came in at, and the
+/// average is worked back to what it was without that stock.
 /// </summary>
 public record MovementDraft(
     int StockItemId,
@@ -16,7 +19,8 @@ public record MovementDraft(
     string? Reference = null,
     string? Reason = null,
     decimal? UnitCost = null,
-    DateTime? OccurredAt = null);
+    DateTime? OccurredAt = null,
+    bool Voids = false);
 
 /// <summary>
 /// What posting did to one level: the figures before and after. A draft
@@ -36,6 +40,9 @@ public interface IStockLedger
 
     /// <summary>Whether any movement carries this reference: the redelivery guard.</summary>
     Task<bool> HasReferenceAsync(string reference);
+
+    /// <summary>Marks every movement under the reference as taken back.</summary>
+    Task MarkVoidAsync(string reference);
 
     /// <summary>The movements a document posted (an order's sale, one per ingredient).</summary>
     Task<IReadOnlyList<StockMovement>> GetByReferenceAsync(string reference);

@@ -54,6 +54,9 @@ export const sharedMessages = {
 
   // Dashboard
   undo: { en: 'Undo', ar: 'تراجع' },
+  voidAction: { en: 'Void', ar: 'إلغاء القيد' },
+  voidedLabel: { en: 'Voided', ar: 'ملغى' },
+  voidedByName: { en: 'Voided by {name}', ar: 'ألغاه {name}' },
   cannotBeUndone: { en: 'This action cannot be undone.', ar: 'لا يمكن التراجع عن هذا الإجراء.' },
   billedHoursFormat: {
     plural: 'hours',

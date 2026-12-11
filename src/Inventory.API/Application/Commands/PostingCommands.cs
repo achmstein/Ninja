@@ -66,6 +66,51 @@ public class ReceivePurchaseIdentifiedCommandHandler(
 }
 
 /// <summary>
+/// Take a receipt back: one keyed with the wrong price, quantity, item or
+/// supplier, or booked twice. Each line's stock goes out again at the price
+/// it came in at, so the average cost returns to what it was without it;
+/// the receipt stays on the list marked void, and Finance takes its invoice
+/// off the supplier's account. The right figures are then received afresh.
+/// </summary>
+public record VoidPurchaseCommand(int BranchId, int PurchaseId, string Reason, string VoidedBy) : IRequest<bool>;
+
+public class VoidPurchaseCommandHandler(
+    IPurchaseRepository purchases,
+    IStockLedger ledger,
+    IStockPostingService posting,
+    IInventoryIntegrationEventService integrationEvents) : IRequestHandler<VoidPurchaseCommand, bool>
+{
+    public async Task<bool> Handle(VoidPurchaseCommand command, CancellationToken cancellationToken)
+    {
+        var purchase = await purchases.GetAsync(command.PurchaseId);
+
+        if (purchase is null || purchase.BranchId != command.BranchId)
+            throw new InventoryDomainException("Receipt not found.");
+
+        purchase.Void(command.Reason, command.VoidedBy);
+
+        var reference = $"purchase:{purchase.Id}";
+
+        await posting.PostAsync(
+            purchase.BranchId,
+            purchase.Lines
+                .Select(l => new MovementDraft(l.StockItemId, MovementType.Purchase, -l.Quantity, $"{reference}:void", purchase.VoidReason, UnitCost: l.UnitCost, Voids: true))
+                .ToList(),
+            command.VoidedBy);
+
+        await purchases.UnitOfWork.SaveEntitiesAsync(cancellationToken);
+
+        // The receipt's own movements, now that their other half is written
+        await ledger.MarkVoidAsync(reference);
+
+        await integrationEvents.AddAndSaveEventAsync(new PurchaseVoidedIntegrationEvent(
+            purchase.Id, purchase.BranchId, purchase.VoidReason!, command.VoidedBy));
+
+        return true;
+    }
+}
+
+/// <summary>
 /// A line of a count. <paramref name="UnitCost"/> is what a base unit was
 /// bought for, for stock the branch has no cost for yet: the count a
 /// business opens with says what is on the shelf and what it paid for it.

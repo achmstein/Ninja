@@ -44,10 +44,17 @@ public class StockMovement : Entity
     /// </summary>
     public decimal? AvgUnitCostAfter { get; private set; }
 
+    /// <summary>
+    /// A movement that was taken back, or the movement that took it back.
+    /// Both stay on the ledger and cancel in every sum; a list shows them
+    /// struck through, and what stock cost is never read from them.
+    /// </summary>
+    public bool IsVoid { get; private set; }
+
     protected StockMovement() { }
 
     public StockMovement(int branchId, int stockItemId, MovementType type, decimal quantity, decimal unitCost, string? reference, string? reason, string recordedBy,
-        DateTime? occurredAt = null, decimal? avgUnitCostAfter = null)
+        DateTime? occurredAt = null, decimal? avgUnitCostAfter = null, bool isVoid = false)
     {
         if (quantity == 0)
             throw new InventoryDomainException("A movement moves something.");
@@ -63,6 +70,7 @@ public class StockMovement : Entity
         RecordedAt = DateTime.UtcNow;
         OccurredAt = occurredAt is { } at ? Utc(at) : RecordedAt;
         AvgUnitCostAfter = avgUnitCostAfter;
+        IsVoid = isVoid;
     }
 
     private static DateTime Utc(DateTime at) => at.Kind switch

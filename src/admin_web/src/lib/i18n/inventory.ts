@@ -366,4 +366,12 @@ export const inventoryMessages = {
     en: 'Can be changed only while the item has no stock history and no recipe uses it.',
     ar: 'يمكن تغييرها فقط ما دام الصنف بلا حركة مخزون ولا تستخدمه أي وصفة.',
   },
+  voidPurchase: { en: 'Void receipt', ar: 'إلغاء الاستلام' },
+  voidPurchaseQuestion: { en: 'Void this receipt?', ar: 'إلغاء هذا الاستلام؟' },
+  voidPurchaseConsequence: {
+    en: 'Its stock comes off the shelf again, the average cost goes back to what it was, and the supplier is no longer owed for it. Receive it again with the right figures.',
+    ar: 'تُسحب كميته من المخزون، ويعود متوسط التكلفة إلى ما كان عليه، ولا يبقى للمورد شيء عنه. استلمه من جديد بالأرقام الصحيحة.',
+  },
+  purchaseVoided: { en: 'Receipt voided', ar: 'تم إلغاء الاستلام' },
+  failedToVoidPurchase: { en: 'Could not void the receipt', ar: 'تعذّر إلغاء الاستلام' },
 } satisfies Record<string, Message>

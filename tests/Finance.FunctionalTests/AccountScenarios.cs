@@ -1,4 +1,7 @@
 using System.Net;
+using Microsoft.Extensions.DependencyInjection;
+using Ninja.EventBus.Abstractions;
+using Ninja.Finance.API.Application.IntegrationEvents.Events;
 using Ninja.Finance.Domain.AggregatesModel.ExpenseAggregate;
 using Ninja.Finance.Domain.AggregatesModel.PartnerAggregate;
 using Ninja.Finance.Domain.AggregatesModel.SupplierAggregate;
@@ -9,7 +12,7 @@ namespace Ninja.Finance.FunctionalTests;
 /// <summary>What the apps read off the wire; named here so a change in the API's shape fails a test.</summary>
 public record SupplierListView(int Id, string Name, string? Phone, string? Notes, bool IsActive, decimal Balance);
 public record SupplierLedgerView(int SupplierId, decimal Balance, List<SupplierEntryView> Entries);
-public record SupplierEntryView(int Id, int SupplierId, int BranchId, SupplierEntryType Type, decimal Amount, decimal Signed, DateOnly Date, string? Note, string? Reference, FinanceSource Source, string RecordedBy);
+public record SupplierEntryView(int Id, int SupplierId, int BranchId, SupplierEntryType Type, decimal Amount, decimal Signed, DateOnly Date, string? Note, string? Reference, FinanceSource Source, string RecordedBy, DateTime? VoidedAt = null, string? VoidReason = null);
 public record PartnerShareView(int BranchId, decimal Percent);
 public record PartnerListView(int Id, string Name, string? Phone, string? UserId, List<int> BranchIds, List<PartnerShareView> Shares, bool IsActive, decimal Balance);
 public record PartnerLedgerView(int PartnerId, decimal Balance, List<PartnerEntryView> Entries);
@@ -84,6 +87,35 @@ public sealed class AccountScenarios
         var elsewhere = await Suite.BackOfficeAt(Suite.NewBranch()).GetAsync<SupplierLedgerView>(Suite.Url($"/suppliers/{roastery}/ledger"));
         Assert.AreEqual(0m, elsewhere.Balance, "another branch owes this supplier nothing yet");
         Assert.IsEmpty(elsewhere.Entries);
+    }
+
+    [TestMethod]
+    public async Task A_delivery_taken_back_is_no_longer_owed_for()
+    {
+        var branch = Suite.NewBranch();
+        var books = Suite.BackOfficeAt(branch);
+        var grocer = await ASupplierAsync(books, $"The grocer {branch}");
+        var bus = Suite.Finance.Services.GetRequiredService<IEventBus>();
+        var purchase = branch * 1000 + 7;
+
+        await bus.PublishAsync(new PurchaseReceivedIntegrationEvent
+        {
+            PurchaseId = purchase, BranchId = branch, SupplierId = grocer, InvoiceRef = "INV-77", Total = 50000m,
+            ReceivedAt = new DateTime(2026, 3, 4, 10, 0, 0, DateTimeKind.Utc), ReceivedBy = "Admin",
+        });
+        await ServiceUnderTest<Program>.EventuallyAsync(async () =>
+            (await books.GetAsync<SupplierLedgerView>(Suite.Url($"/suppliers/{grocer}/ledger"))).Balance == 50000m, "the delivery is on the account");
+
+        await bus.PublishAsync(new PurchaseVoidedIntegrationEvent { PurchaseId = purchase, BranchId = branch, Reason = "Price keyed wrong", VoidedBy = "Admin" });
+        await ServiceUnderTest<Program>.EventuallyAsync(async () =>
+            (await books.GetAsync<SupplierLedgerView>(Suite.Url($"/suppliers/{grocer}/ledger"))).Balance == 0m, "and off it again");
+
+        var ledger = await books.GetAsync<SupplierLedgerView>(Suite.Url($"/suppliers/{grocer}/ledger"));
+        var invoice = ledger.Entries.Single();
+        Assert.IsNotNull(invoice.VoidedAt, "the line stays, marked");
+        Assert.AreEqual("Price keyed wrong", invoice.VoidReason);
+        Assert.AreEqual(0m, invoice.Signed);
+        Assert.AreEqual(0m, (await books.GetAsync<List<SupplierListView>>(Suite.Url("/suppliers"))).Single(s => s.Id == grocer).Balance);
     }
 
     [TestMethod]

@@ -3,8 +3,9 @@ namespace Ninja.Inventory.Domain.AggregatesModel.PurchaseAggregate;
 
 /// <summary>
 /// Stock received into a branch: who it came from, what it cost, line by
-/// line. Posted in one go and never edited; a mistake is fixed with an
-/// adjustment, the way every Chillax document works. Its id is its number.
+/// line. Posted in one go and never edited: a receipt keyed wrong is voided
+/// (it stays on the list, struck through, with who and why) and received
+/// again. Its id is its number.
 /// </summary>
 public class Purchase : Entity, IAggregateRoot
 {
@@ -25,6 +26,14 @@ public class Purchase : Entity, IAggregateRoot
     public IReadOnlyCollection<PurchaseLine> Lines => _lines.AsReadOnly();
 
     public decimal Total => _lines.Sum(l => l.Total);
+
+    public DateTime? VoidedAt { get; private set; }
+
+    public string? VoidedBy { get; private set; }
+
+    public string? VoidReason { get; private set; }
+
+    public bool IsVoided => VoidedAt is not null;
 
     protected Purchase() { }
 
@@ -52,5 +61,19 @@ public class Purchase : Entity, IAggregateRoot
         };
         purchase._lines.AddRange(list);
         return purchase;
+    }
+
+    /// <summary>Takes the receipt back. The caller posts the stock and tells Finance; this is the mark on the paper.</summary>
+    public void Void(string reason, string by)
+    {
+        if (IsVoided)
+            throw new InventoryDomainException("This receipt is already voided.");
+
+        if (string.IsNullOrWhiteSpace(reason))
+            throw new InventoryDomainException("Voiding a receipt needs a reason.");
+
+        VoidedAt = DateTime.UtcNow;
+        VoidedBy = by;
+        VoidReason = reason.Trim();
     }
 }

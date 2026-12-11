@@ -151,7 +151,8 @@ public record MovementView(
     string? Reason,
     string RecordedBy,
     DateTime RecordedAt,
-    DateTime? OccurredAt = null);
+    DateTime? OccurredAt = null,
+    bool IsVoid = false);
 
 public record PagedResult<T>(IReadOnlyList<T> Items, int TotalCount);
 
@@ -166,7 +167,10 @@ public record PurchaseView(
     DateTime ReceivedAt,
     decimal Total,
     IReadOnlyList<PurchaseLineView> Lines,
-    int? SupplierId = null);
+    int? SupplierId = null,
+    DateTime? VoidedAt = null,
+    string? VoidedBy = null,
+    string? VoidReason = null);
 
 public record StockCountLineView(int StockItemId, LocalizedText Name, string Unit, decimal Expected, decimal Counted, decimal Variance);
 

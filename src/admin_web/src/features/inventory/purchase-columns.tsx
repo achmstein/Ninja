@@ -1,7 +1,9 @@
 import { type PurchaseView } from '@ninja/api/inventory'
 import { type TranslateParams, type TranslationKey } from '@/lib/i18n'
 import { formatEgp } from '@/lib/money'
+import { cn } from '@/lib/utils'
 import { createAppColumnHelper } from '@/components/data-table'
+import { StatusChip } from '@/components/status-chip'
 import { When } from '@/components/when'
 
 type Translate = (key: TranslationKey, params?: TranslateParams) => string
@@ -24,7 +26,16 @@ export function getPurchaseColumns({ t }: PurchaseColumnsContext) {
     columnHelper.accessor('supplier', {
       id: 'supplier',
       header: t('supplier'),
-      cell: (info) => <span className='font-medium'>{info.getValue()}</span>,
+      cell: (info) => (
+        <span className='flex items-center gap-2 font-medium'>
+          {info.getValue()}
+          {info.row.original.voidedAt != null && (
+            <StatusChip tone='danger' dot={false}>
+              {t('voidedLabel')}
+            </StatusChip>
+          )}
+        </span>
+      ),
     }),
     columnHelper.accessor('invoiceRef', {
       id: 'invoiceRef',
@@ -41,7 +52,11 @@ export function getPurchaseColumns({ t }: PurchaseColumnsContext) {
       meta: { align: 'end' },
       id: 'total',
       header: () => <div className='text-end'>{t('total')}</div>,
-      cell: (info) => <div className='text-end font-medium tabular-nums'>{formatEgp(info.getValue())}</div>,
+      cell: (info) => (
+        <div className={cn('text-end font-medium tabular-nums', info.row.original.voidedAt != null && 'line-through')}>
+          {formatEgp(info.getValue())}
+        </div>
+      ),
     }),
   ])
 }

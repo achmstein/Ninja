@@ -49,6 +49,7 @@ public static class KnownEvents
         new("PlaceReserved", "Spaces", ["Notification"]),
         new("ProductPriceChanged", "Catalog", []),                      // dead publisher
         new("PurchaseReceived", "Inventory", ["Finance"]),
+        new("PurchaseVoided", "Inventory", ["Finance"]),
         new("ReservationCancelled", "Spaces", ["Sales", "Notification"]),
         new("ReservationCompleted", "Spaces", ["Notification"]),
         new("ReservationSeated", "Spaces", ["Notification"]),

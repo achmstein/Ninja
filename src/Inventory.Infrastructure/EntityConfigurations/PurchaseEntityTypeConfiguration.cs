@@ -13,10 +13,13 @@ class PurchaseEntityTypeConfiguration : IEntityTypeConfiguration<Purchase>
 
         builder.Ignore(p => p.DomainEvents);
         builder.Ignore(p => p.Total);
+        builder.Ignore(p => p.IsVoided);
 
         builder.Property(p => p.Supplier).HasMaxLength(200);
         builder.Property(p => p.InvoiceRef).HasMaxLength(100);
         builder.Property(p => p.ReceivedBy).HasMaxLength(64).IsRequired();
+        builder.Property(p => p.VoidedBy).HasMaxLength(64);
+        builder.Property(p => p.VoidReason).HasMaxLength(500);
 
         builder.HasMany(p => p.Lines)
             .WithOne()

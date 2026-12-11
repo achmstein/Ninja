@@ -85,6 +85,7 @@ public static class Extensions
         builder.AddRabbitMqEventBus("eventbus")
             .AddSubscription<CashMovedIntegrationEvent, CashMovedIntegrationEventHandler>()
             .AddSubscription<PurchaseReceivedIntegrationEvent, PurchaseReceivedIntegrationEventHandler>()
+            .AddSubscription<PurchaseVoidedIntegrationEvent, PurchaseVoidedIntegrationEventHandler>()
             // The profit projection's feeds: the till, the storeroom, payroll
             .AddSubscription<TicketSettledIntegrationEvent, TicketSettledIntegrationEventHandler>()
             .AddSubscription<TicketRefundedIntegrationEvent, TicketRefundedIntegrationEventHandler>()
@@ -101,6 +102,7 @@ public static class Extensions
 
 [JsonSerializable(typeof(CashMovedIntegrationEvent))]
 [JsonSerializable(typeof(PurchaseReceivedIntegrationEvent))]
+[JsonSerializable(typeof(PurchaseVoidedIntegrationEvent))]
 [JsonSerializable(typeof(TicketSettledIntegrationEvent))]
 [JsonSerializable(typeof(TicketRefundedIntegrationEvent))]
 [JsonSerializable(typeof(StockConsumedIntegrationEvent))]

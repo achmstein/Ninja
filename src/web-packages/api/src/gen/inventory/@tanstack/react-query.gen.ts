@@ -4,8 +4,8 @@ import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanst
 import type { AxiosError } from 'axios';
 
 import { client } from '../client.gen';
-import { adviseMenu, createStockItem, getKitchenRecipe, getKitchenRecipeItems, getPurchase, getPurchases, getRecipe, getRecipeCosts, getRecipes, getStockCount, getStockCounts, getStockItem, getStockItemCosts, getStockItems, getStockLevels, getStockMovements, getTransfer, getTransfers, getUsageReport, getVarianceReport, type Options, postStockAdjustment, postStockCount, proposeRecipes, rebuildStockLevels, receivePurchase, removeRecipe, replaceStockItem, scanReceipt, setRecipe, setReorderLevel, trackByUnit, transferStock, updateStockItem } from '../sdk.gen';
-import type { AdviseMenuData, AdviseMenuError, AdviseMenuResponse, CreateStockItemData, CreateStockItemError, CreateStockItemResponse, GetKitchenRecipeData, GetKitchenRecipeItemsData, GetKitchenRecipeItemsResponse, GetKitchenRecipeResponse, GetPurchaseData, GetPurchaseResponse, GetPurchasesData, GetPurchasesResponse, GetRecipeCostsData, GetRecipeCostsResponse, GetRecipeData, GetRecipeResponse, GetRecipesData, GetRecipesResponse, GetStockCountData, GetStockCountResponse, GetStockCountsData, GetStockCountsResponse, GetStockItemCostsData, GetStockItemCostsResponse, GetStockItemData, GetStockItemResponse, GetStockItemsData, GetStockItemsResponse, GetStockLevelsData, GetStockLevelsResponse, GetStockMovementsData, GetStockMovementsResponse, GetTransferData, GetTransferResponse, GetTransfersData, GetTransfersResponse, GetUsageReportData, GetUsageReportError, GetUsageReportResponse, GetVarianceReportData, GetVarianceReportError, GetVarianceReportResponse, PostStockAdjustmentData, PostStockAdjustmentError, PostStockCountData, PostStockCountError, PostStockCountResponse, ProposeRecipesData, ProposeRecipesError, ProposeRecipesResponse, RebuildStockLevelsData, RebuildStockLevelsResponse, ReceivePurchaseData, ReceivePurchaseError, ReceivePurchaseResponse, RemoveRecipeData, RemoveRecipeResponse, ReplaceStockItemData, ReplaceStockItemError, ReplaceStockItemResponse, ScanReceiptData, ScanReceiptError, ScanReceiptResponse, SetRecipeData, SetRecipeError, SetReorderLevelData, SetReorderLevelError, TrackByUnitData, TrackByUnitError, TrackByUnitResponse, TransferStockData, TransferStockError, TransferStockResponse, UpdateStockItemData, UpdateStockItemError } from '../types.gen';
+import { adviseMenu, createStockItem, getKitchenRecipe, getKitchenRecipeItems, getPurchase, getPurchases, getRecipe, getRecipeCosts, getRecipes, getStockCount, getStockCounts, getStockItem, getStockItemCosts, getStockItems, getStockLevels, getStockMovements, getTransfer, getTransfers, getUsageReport, getVarianceReport, type Options, postStockAdjustment, postStockCount, proposeRecipes, rebuildStockLevels, receivePurchase, removeRecipe, replaceStockItem, scanReceipt, setRecipe, setReorderLevel, trackByUnit, transferStock, updateStockItem, voidPurchase } from '../sdk.gen';
+import type { AdviseMenuData, AdviseMenuError, AdviseMenuResponse, CreateStockItemData, CreateStockItemError, CreateStockItemResponse, GetKitchenRecipeData, GetKitchenRecipeItemsData, GetKitchenRecipeItemsResponse, GetKitchenRecipeResponse, GetPurchaseData, GetPurchaseResponse, GetPurchasesData, GetPurchasesResponse, GetRecipeCostsData, GetRecipeCostsResponse, GetRecipeData, GetRecipeResponse, GetRecipesData, GetRecipesResponse, GetStockCountData, GetStockCountResponse, GetStockCountsData, GetStockCountsResponse, GetStockItemCostsData, GetStockItemCostsResponse, GetStockItemData, GetStockItemResponse, GetStockItemsData, GetStockItemsResponse, GetStockLevelsData, GetStockLevelsResponse, GetStockMovementsData, GetStockMovementsResponse, GetTransferData, GetTransferResponse, GetTransfersData, GetTransfersResponse, GetUsageReportData, GetUsageReportError, GetUsageReportResponse, GetVarianceReportData, GetVarianceReportError, GetVarianceReportResponse, PostStockAdjustmentData, PostStockAdjustmentError, PostStockCountData, PostStockCountError, PostStockCountResponse, ProposeRecipesData, ProposeRecipesError, ProposeRecipesResponse, RebuildStockLevelsData, RebuildStockLevelsResponse, ReceivePurchaseData, ReceivePurchaseError, ReceivePurchaseResponse, RemoveRecipeData, RemoveRecipeResponse, ReplaceStockItemData, ReplaceStockItemError, ReplaceStockItemResponse, ScanReceiptData, ScanReceiptError, ScanReceiptResponse, SetRecipeData, SetRecipeError, SetReorderLevelData, SetReorderLevelError, TrackByUnitData, TrackByUnitError, TrackByUnitResponse, TransferStockData, TransferStockError, TransferStockResponse, UpdateStockItemData, UpdateStockItemError, VoidPurchaseData, VoidPurchaseError } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseURL' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -265,6 +265,25 @@ export const getPurchaseOptions = (options: Options<GetPurchaseData>) => queryOp
     },
     queryKey: getPurchaseQueryKey(options)
 });
+
+/**
+ * Take a receipt back
+ *
+ * For a receipt keyed wrong or booked twice: its stock goes out again at the price it came in at, the average cost returns to what it was, and the supplier is no longer owed for it. The receipt stays on the list, marked void with the reason.
+ */
+export const voidPurchaseMutation = (options?: Partial<Options<VoidPurchaseData>>): UseMutationOptions<unknown, AxiosError<VoidPurchaseError>, Options<VoidPurchaseData>> => {
+    const mutationOptions: UseMutationOptions<unknown, AxiosError<VoidPurchaseError>, Options<VoidPurchaseData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await voidPurchase({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
 
 /**
  * Read a receipt photo into proposed purchase lines

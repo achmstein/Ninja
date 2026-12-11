@@ -16,5 +16,6 @@ export {
   trackByUnitMutation,
   transferStockMutation,
   updateStockItemMutation,
+  voidPurchaseMutation,
 } from '@ninja/api/inventory/@tanstack/react-query.gen'
 export { getStockMovements } from '@ninja/api/inventory'

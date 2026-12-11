@@ -130,7 +130,7 @@ public class InventoryQueries(InventoryContext context) : IInventoryQueries
             .Take(pageSize)
             .Join(context.StockItems.AsNoTracking(), m => m.StockItemId, s => s.Id, (m, s) => new MovementView(
                 m.Id, m.StockItemId, s.Name, s.Unit, m.Type.ToString(), m.Quantity, m.UnitCost,
-                m.Reference, m.Reason, m.RecordedBy, m.RecordedAt, m.OccurredAt))
+                m.Reference, m.Reason, m.RecordedBy, m.RecordedAt, m.OccurredAt, m.IsVoid))
             .ToListAsync();
 
         return new PagedResult<MovementView>(rows, total);
@@ -427,7 +427,7 @@ public class InventoryQueries(InventoryContext context) : IInventoryQueries
             .FromSqlInterpolated($"""
                 SELECT DISTINCT ON ("StockItemId") *
                 FROM inventory.stock_movements
-                WHERE "BranchId" = {branchId} AND "Type" = {nameof(MovementType.Purchase)}
+                WHERE "BranchId" = {branchId} AND "Type" = {nameof(MovementType.Purchase)} AND NOT "IsVoid"
                 ORDER BY "StockItemId", "RecordedAt" DESC, "Id" DESC
                 """)
             .AsNoTracking()
@@ -440,7 +440,7 @@ public class InventoryQueries(InventoryContext context) : IInventoryQueries
     {
         var receipts = await context.StockMovements
             .AsNoTracking()
-            .Where(m => m.BranchId == branchId && m.StockItemId == stockItemId && m.Type == MovementType.Purchase)
+            .Where(m => m.BranchId == branchId && m.StockItemId == stockItemId && m.Type == MovementType.Purchase && !m.IsVoid)
             .OrderByDescending(m => m.RecordedAt).ThenByDescending(m => m.Id)
             .Take(take)
             .Select(m => new { m.RecordedAt, m.Reference, m.Quantity, m.UnitCost })
@@ -504,7 +504,7 @@ public class InventoryQueries(InventoryContext context) : IInventoryQueries
     private static PurchaseView ToView(Purchase p, Dictionary<int, StockItem> names)
         => new(p.Id, p.BranchId, p.Supplier, p.InvoiceRef, p.ReceivedBy, p.ReceivedAt, p.Total,
             p.Lines.Select(l => new PurchaseLineView(l.StockItemId, Name(names, l.StockItemId), Unit(names, l.StockItemId), l.Quantity, l.UnitCost, l.Total)).ToList(),
-            p.SupplierId);
+            p.SupplierId, p.VoidedAt, p.VoidedBy, p.VoidReason);
 
     private static StockCountView ToView(StockCount c, Dictionary<int, StockItem> names)
         => new(c.Id, c.BranchId, c.Note, c.CountedBy, c.CountedAt, c.Lines.Count, c.Differences.Count(),

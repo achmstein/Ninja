@@ -70,6 +70,15 @@ public class SupplierEntry : Entity, IAggregateRoot
 
     public DateTime RecordedAt { get; private set; }
 
+    /// <summary>A line taken back stays on the account, struck through, and counts for nothing.</summary>
+    public DateTime? VoidedAt { get; private set; }
+
+    public string? VoidedBy { get; private set; }
+
+    public string? VoidReason { get; private set; }
+
+    public bool IsVoided => VoidedAt is not null;
+
     protected SupplierEntry() { }
 
     public SupplierEntry(int supplierId, int branchId, SupplierEntryType type, decimal amount, DateOnly date, string? note, string recordedBy,
@@ -96,8 +105,21 @@ public class SupplierEntry : Entity, IAggregateRoot
         RecordedAt = DateTime.UtcNow;
     }
 
-    /// <summary>The line's effect on what the business owes: an invoice raises it, the rest lower it.</summary>
-    public decimal Signed => Type == SupplierEntryType.Invoice ? Amount : -Amount;
+    /// <summary>The line's effect on what the business owes: an invoice raises it, the rest lower it; a voided line has none.</summary>
+    public decimal Signed => IsVoided ? 0 : Type == SupplierEntryType.Invoice ? Amount : -Amount;
+
+    public void Void(string reason, string by)
+    {
+        if (IsVoided)
+            throw new FinanceDomainException("This line is already voided.");
+
+        if (string.IsNullOrWhiteSpace(reason))
+            throw new FinanceDomainException("Voiding a line needs a reason.");
+
+        VoidedAt = DateTime.UtcNow;
+        VoidedBy = by;
+        VoidReason = reason.Trim();
+    }
 }
 
 public interface ISupplierRepository : IRepository<Supplier>

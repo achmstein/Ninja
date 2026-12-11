@@ -30,7 +30,8 @@ public static class Suite
 /// <summary>What the apps read off the wire; named here so a change in the API's shape fails a test.</summary>
 public record ItemView(int Id, LocalizedView Name, string Unit, decimal? PackSize, string? PackName, bool AutoSoldOut, bool IsActive);
 public record LevelView(int StockItemId, LocalizedView Name, string Unit, decimal OnHand, decimal? ReorderLevel, decimal AvgUnitCost, bool IsLow, decimal Value, decimal? LastCost);
-public record MovementView(int StockItemId, string Type, decimal Quantity, string? Reason, string? Reference = null, DateTime? RecordedAt = null, DateTime? OccurredAt = null);
+public record MovementView(int StockItemId, string Type, decimal Quantity, string? Reason, string? Reference = null, DateTime? RecordedAt = null, DateTime? OccurredAt = null, bool IsVoid = false);
+public record VoidedReceiptView(int Id, decimal Total, DateTime? VoidedAt, string? VoidedBy, string? VoidReason);
 public record PageView<T>(List<T> Items, int TotalCount);
 public record CreatedView(int Id);
 public record LocalizedView(string En, string? Ar);
@@ -121,6 +122,51 @@ public sealed class StoreroomScenarios
         Assert.AreEqual(20m, after.OnHand);
         Assert.AreEqual(350m, after.AvgUnitCost, "ten at three hundred and ten at four");
         Assert.AreEqual(400m, after.LastCost, "and the last price paid is remembered on its own");
+    }
+
+    [TestMethod]
+    public async Task A_delivery_keyed_wrong_is_taken_back_and_the_shelf_is_as_it_was()
+    {
+        var id = await AnItemAsync("Sugar", "kg");
+
+        await BackOffice.PostAsync<CreatedView>(Url("/purchases"), new
+        {
+            supplier = "The wholesaler",
+            lines = new[] { new { stockItemId = id, quantity = 10m, unitCost = 30m } },
+        });
+
+        // Ten bags at 5000 each, which should have read 50
+        var wrong = await BackOffice.PostAsync<CreatedView>(Url("/purchases"), new
+        {
+            supplier = "The wholesaler",
+            invoiceRef = "INV-77",
+            lines = new[] { new { stockItemId = id, quantity = 10m, unitCost = 5000m } },
+        });
+        Assert.AreEqual(2515m, (await LevelAsync(id)).AvgUnitCost, "the mistake is in the average");
+
+        var (noReason, _) = await BackOffice.RefusedAsync(HttpMethod.Post, Url($"/purchases/{wrong.Id}/void"), new { reason = " " });
+        Assert.AreEqual(HttpStatusCode.BadRequest, noReason, "a receipt is taken back for a reason");
+
+        var (voided, detail) = await BackOffice.RefusedAsync(HttpMethod.Post, Url($"/purchases/{wrong.Id}/void"), new { reason = "Price keyed wrong" });
+        Assert.AreEqual(HttpStatusCode.OK, voided, detail);
+
+        var level = await LevelAsync(id);
+        Assert.AreEqual(10m, level.OnHand, "its stock is off the shelf again");
+        Assert.AreEqual(30m, level.AvgUnitCost, "and the shelf is worth what it was before it");
+        Assert.AreEqual(30m, level.LastCost, "the last price paid is the last one that stands");
+
+        var receipt = await BackOffice.GetAsync<VoidedReceiptView>(Url($"/purchases/{wrong.Id}"));
+        Assert.IsNotNull(receipt.VoidedAt, "the receipt stays on the list, marked");
+        Assert.AreEqual("Price keyed wrong", receipt.VoidReason);
+        Assert.AreEqual("Admin", receipt.VoidedBy);
+
+        var ledger = await LedgerAsync(id);
+        Assert.AreEqual(0m, ledger.Where(m => m.Reference!.StartsWith($"purchase:{wrong.Id}")).Sum(m => m.Quantity), "both halves stay on the ledger and cancel");
+        Assert.IsTrue(ledger.Where(m => m.Reference!.StartsWith($"purchase:{wrong.Id}")).All(m => m.IsVoid));
+
+        var (twice, why) = await BackOffice.RefusedAsync(HttpMethod.Post, Url($"/purchases/{wrong.Id}/void"), new { reason = "Again" });
+        Assert.AreEqual(HttpStatusCode.BadRequest, twice, "a receipt is taken back once");
+        Assert.Contains("already voided", why);
     }
 
     [TestMethod]

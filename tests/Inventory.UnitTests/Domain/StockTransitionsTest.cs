@@ -38,4 +38,15 @@ public class StockTransitionsTest
         Assert.AreEqual(11m, StockLevel.NextAverageCost(onHand: 5, avgUnitCost: 10, quantity: 5, unitCost: 12));
         Assert.AreEqual(10m, StockLevel.NextAverageCost(onHand: 5, avgUnitCost: 10, quantity: -2, unitCost: 99), "stock going out never changes the average");
     }
+
+    [TestMethod]
+    public void A_receipt_taken_back_leaves_the_average_where_it_was_without_it()
+    {
+        var blended = StockLevel.NextAverageCost(onHand: 10, avgUnitCost: 30, quantity: 10, unitCost: 5000);
+        Assert.AreEqual(30m, StockLevel.AverageCostWithout(onHand: 20, avgUnitCost: blended, quantity: 10, unitCost: 5000));
+
+        Assert.AreEqual(12m, StockLevel.AverageCostWithout(onHand: 5, avgUnitCost: 12, quantity: 5, unitCost: 12), "nothing left to price keeps the last price");
+        Assert.AreEqual(12m, StockLevel.AverageCostWithout(onHand: 3, avgUnitCost: 12, quantity: 5, unitCost: 12), "nor does stock already sold on");
+        Assert.AreEqual(40m, StockLevel.AverageCostWithout(onHand: 6, avgUnitCost: 40, quantity: 5, unitCost: 5000), "a sum that no longer works out to a price is not a price");
+    }
 }

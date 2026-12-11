@@ -81,6 +81,11 @@ public static class InventoryApi
             .WithSummary("Receive stock into the branch")
             .WithDescription("Quantities are in each item's base unit; the unit cost sets the branch's moving average.");
 
+        api.MapPost("/purchases/{id:int}/void", VoidPurchase)
+            .WithName("VoidPurchase")
+            .WithSummary("Take a receipt back")
+            .WithDescription("For a receipt keyed wrong or booked twice: its stock goes out again at the price it came in at, the average cost returns to what it was, and the supplier is no longer owed for it. The receipt stays on the list, marked void with the reason.");
+
         api.MapPost("/purchases/scan", ScanReceipt)
             .WithName("ScanReceipt")
             .WithSummary("Read a receipt photo into proposed purchase lines")
@@ -359,6 +364,25 @@ public static class InventoryApi
                 branchId, request.Supplier, request.InvoiceRef, request.Lines, httpContext.GetActor(), request.SupplierId));
 
             return TypedResults.Ok(new CreatedResponse(id));
+        }
+        catch (InventoryDomainException ex)
+        {
+            return TypedResults.BadRequest(ex.Message);
+        }
+    }
+
+    public static async Task<Results<Ok, BadRequest<string>>> VoidPurchase(
+        int id,
+        VoidRequest request,
+        HttpContext httpContext,
+        [FromServices] IMediator mediator)
+    {
+        var branchId = httpContext.GetRequiredBranchId();
+
+        try
+        {
+            await mediator.Send(new VoidPurchaseCommand(branchId, id, request.Reason, httpContext.GetActor()));
+            return TypedResults.Ok();
         }
         catch (InventoryDomainException ex)
         {
@@ -655,6 +679,9 @@ public record CreatedResponse(int Id);
 public record StockItemRequest(LocalizedText Name, string Unit, decimal? PackSize, LocalizedText? PackName, bool AutoSoldOut, bool? IsActive = null);
 
 public record ReorderLevelRequest(decimal? ReorderLevel);
+
+/// <summary>Why something already posted is being taken back; shown beside it from then on.</summary>
+public record VoidRequest(string Reason);
 
 /// <param name="ReplacementId">The stock item every recipe takes instead.</param>
 /// <param name="Retire">Retire this one once nothing uses it.</param>

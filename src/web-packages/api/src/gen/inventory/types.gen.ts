@@ -105,6 +105,7 @@ export type MovementView = {
     recordedBy: string;
     recordedAt: string;
     occurredAt?: null | string;
+    isVoid?: boolean;
 };
 
 export type PagedResultOfMovementView = {
@@ -209,6 +210,9 @@ export type PurchaseView = {
     total: number | string;
     lines: Array<PurchaseLineView>;
     supplierId?: null | number | string;
+    voidedAt?: null | string;
+    voidedBy?: null | string;
+    voidReason?: null | string;
 };
 
 export type RebuildResponse = {
@@ -465,6 +469,10 @@ export type VarianceRow = {
     closingValue: number | string;
     variancePercent: null | number | string;
     valuedAtCurrentAverage?: boolean;
+};
+
+export type VoidRequest = {
+    reason: string;
 };
 
 export type GetStockItemsData = {
@@ -893,6 +901,39 @@ export type GetPurchaseResponses = {
 };
 
 export type GetPurchaseResponse = GetPurchaseResponses[keyof GetPurchaseResponses];
+
+export type VoidPurchaseData = {
+    body: VoidRequest;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/inventory/purchases/{id}/void';
+};
+
+export type VoidPurchaseErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type VoidPurchaseError = VoidPurchaseErrors[keyof VoidPurchaseErrors];
+
+export type VoidPurchaseResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
 
 export type ScanReceiptData = {
     body: {

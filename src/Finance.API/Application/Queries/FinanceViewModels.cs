@@ -58,7 +58,10 @@ public record SupplierEntryView(
     string? Reference,
     FinanceSource Source,
     string RecordedBy,
-    DateTime RecordedAt);
+    DateTime RecordedAt,
+    DateTime? VoidedAt = null,
+    string? VoidedBy = null,
+    string? VoidReason = null);
 
 public record SupplierLedgerView(int SupplierId, decimal Balance, IReadOnlyList<SupplierEntryView> Entries);
 

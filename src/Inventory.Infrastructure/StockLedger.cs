@@ -28,7 +28,7 @@ public class StockLedger(InventoryContext context) : IStockLedger
             if (draft.Quantity == 0)
                 continue;
 
-            if (draft.UnitCost is { } && draft.Quantity < 0)
+            if (draft.UnitCost is { } && draft.Quantity < 0 && !draft.Voids)
                 throw new InventoryDomainException("A unit cost goes with stock coming in, not out.");
 
             await context.Database.ExecuteSqlInterpolatedAsync($"""
@@ -48,8 +48,12 @@ public class StockLedger(InventoryContext context) : IStockLedger
 
             var pre = level.OnHand;
             var post = pre + draft.Quantity;
+            // Stock taken back out at the price it came in at leaves the average
+            // where it would have been without it
             var avg = draft.UnitCost is { } cost
-                ? StockLevel.NextAverageCost(pre, level.AvgUnitCost, draft.Quantity, cost)
+                ? draft.Quantity < 0
+                    ? StockLevel.AverageCostWithout(pre, level.AvgUnitCost, -draft.Quantity, cost)
+                    : StockLevel.NextAverageCost(pre, level.AvgUnitCost, draft.Quantity, cost)
                 : level.AvgUnitCost;
 
             await context.StockLevels
@@ -70,7 +74,8 @@ public class StockLedger(InventoryContext context) : IStockLedger
                 draft.Reason,
                 actor,
                 draft.OccurredAt,
-                avg));
+                avg,
+                draft.Voids));
 
             changes.Add(new LevelChange(draft.StockItemId, pre, post, level.ReorderLevel, avg));
         }
@@ -80,6 +85,11 @@ public class StockLedger(InventoryContext context) : IStockLedger
 
     public Task<bool> HasReferenceAsync(string reference)
         => context.StockMovements.AnyAsync(m => m.Reference == reference);
+
+    public Task MarkVoidAsync(string reference)
+        => context.StockMovements
+            .Where(m => m.Reference == reference)
+            .ExecuteUpdateAsync(s => s.SetProperty(m => m.IsVoid, true));
 
     public async Task<IReadOnlyList<StockMovement>> GetByReferenceAsync(string reference)
         => await context.StockMovements.AsNoTracking().Where(m => m.Reference == reference).ToListAsync();

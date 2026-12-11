@@ -26,12 +26,15 @@ import {
   trackByUnitMutation,
   transferStockMutation,
   updateStockItemMutation,
+  voidPurchaseMutation,
 } from './api/mutations'
 import {
+  getPurchaseQueryKey,
   getPurchasesQueryKey,
   getRecipeQueryKey,
   getRecipesQueryKey,
   getStockCountsQueryKey,
+  getStockItemCostsQueryKey,
   getStockItemQueryKey,
   getStockItemsQueryKey,
   getStockLevelsQueryKey,
@@ -69,6 +72,18 @@ export function useInventoryActions() {
       toast.success(t('purchaseReceived'))
     },
     onError: (error) => toast.error(domainMessage(error, t('failedToReceivePurchase'))),
+  })
+
+  // A receipt taken back: its stock, the cost it gave the shelf and the
+  // supplier's invoice all go with it
+  const voidPurchase = useMutation({
+    ...voidPurchaseMutation(),
+    onSuccess: () => {
+      invalidateLevels()
+      refresh(getPurchasesQueryKey, getPurchaseQueryKey, getStockItemCostsQueryKey)
+      toast.success(t('purchaseVoided'))
+    },
+    onError: (error) => toast.error(domainMessage(error, t('failedToVoidPurchase'))),
   })
 
   const postCount = useMutation({
@@ -178,6 +193,8 @@ export function useInventoryActions() {
   })
 
   return {
+    voidPurchase: (id: number, reason: string) => voidPurchase.mutateAsync({ path: { id }, body: { reason } }),
+    isVoidingPurchase: voidPurchase.isPending,
     receivePurchase: (body: PurchaseRequest) =>
       receivePurchase.mutateAsync({
         body,
