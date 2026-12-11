@@ -14,7 +14,12 @@ import {
   restoreCustomizationMutation,
   updateCustomizationMutation,
 } from '../api/mutations'
-import { getItemCustomizationsOptions, getItemCustomizationsQueryKey, listItemsQueryKey } from '../api/queries'
+import {
+  getItemCustomizationsOptions,
+  getItemCustomizationsQueryKey,
+  getPriceChangesQueryKey,
+  listItemsQueryKey,
+} from '../api/queries'
 import { bodyFromDraft, fromProposal, type DraftGroup } from './customization-draft'
 import { type CustomizationsSectionProps, bodyFromDto } from './customizations-section'
 
@@ -67,6 +72,7 @@ export function useCustomizationsSection({ item }: CustomizationsSectionProps) {
       queryKey: allOf(getItemCustomizationsQueryKey),
     })
     queryClient.invalidateQueries({ queryKey: listItemsQueryKey() })
+    queryClient.invalidateQueries({ queryKey: allOf(getPriceChangesQueryKey) })
   }
 
   // A removed choice is kept with its options, so the toast can put it back

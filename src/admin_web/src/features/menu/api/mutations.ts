@@ -15,6 +15,7 @@ export {
   reorderItemsMutation,
   restoreCustomizationMutation,
   restoreItemMutation,
+  revertPriceChangeMutation,
   restorePreviousItemPictureMutation,
   scanMenuMutation,
   setBranchItemOverrideMutation,

@@ -31,6 +31,7 @@ public class CatalogContext : DbContext
     public required DbSet<PromoRedemption> PromoRedemptions { get; set; }
     public required DbSet<Promotion> Promotions { get; set; }
     public required DbSet<MenuImport> MenuImports { get; set; }
+    public required DbSet<PriceChange> PriceChanges { get; set; }
     public required DbSet<ComposedItemRequest> ComposedItemRequests { get; set; }
     public required DbSet<Talabat.TalabatSettings> TalabatSettings { get; set; }
     public required DbSet<Talabat.TalabatTask> TalabatTasks { get; set; }
@@ -38,12 +39,14 @@ public class CatalogContext : DbContext
     /// <summary>What Talabat should hear about this save is queued inside it (Talabat.TalabatChanges).</summary>
     public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
+        Infrastructure.PriceChanges.Capture(this);
         await Talabat.TalabatChanges.CaptureAsync(this, cancellationToken);
         return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
     }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
+        Infrastructure.PriceChanges.Capture(this);
         Talabat.TalabatChanges.CaptureAsync(this, CancellationToken.None).GetAwaiter().GetResult();
         return base.SaveChanges(acceptAllChangesOnSuccess);
     }
@@ -67,6 +70,17 @@ public class CatalogContext : DbContext
         builder.ApplyConfiguration(new PromoRedemptionEntityTypeConfiguration());
         builder.ApplyConfiguration(new ComposedItemRequestEntityTypeConfiguration());
         builder.ApplyConfiguration(new PromotionEntityTypeConfiguration());
+
+        builder.Entity<PriceChange>(b =>
+        {
+            b.ToTable("PriceChanges");
+            b.Property(p => p.Kind).HasConversion<string>().HasMaxLength(10);
+            b.Property(p => p.Was).HasPrecision(18, 2);
+            b.Property(p => p.Now).HasPrecision(18, 2);
+            b.Property(p => p.By).HasMaxLength(200);
+            b.HasIndex(p => new { p.CatalogItemId, p.At });
+        });
+        builder.Entity<MenuImport>(b => b.Property(i => i.By).HasMaxLength(200));
 
         // Add the outbox table to this context
         builder.UseIntegrationEventLogs();

@@ -8,6 +8,8 @@ export {
   getItemCustomizationsOptions,
   getLastMenuImportOptions,
   getLastMenuImportQueryKey,
+  getPriceChangesOptions,
+  getPriceChangesQueryKey,
   getItemCustomizationsQueryKey,
   listCategoriesOptions,
   listCategoriesQueryKey,

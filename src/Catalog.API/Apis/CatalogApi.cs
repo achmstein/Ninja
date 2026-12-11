@@ -20,6 +20,7 @@ public static class CatalogApi
         api.MapPromoApi();
         api.MapPromotionApi();
         api.MapMenuImportApi();
+        api.MapPriceHistoryApi();
         api.MapComposeItemApi();
         api.MapPriceCheckApi();
 

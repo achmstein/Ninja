@@ -18,6 +18,8 @@ public static class Extensions
         // rate limiter middleware needs its services even when only the
         // OpenAPI document is being generated.
         builder.AddAIServices();
+        // A price change names who made it
+        builder.Services.AddHttpContextAccessor();
         builder.Services.AddSingleton<MenuLocalizer>();
         builder.Services.AddFakeAgentScript(MenuLocalizer.AgentKey, MenuLocalizerFake.Respond);
         builder.Services.AddSingleton<FormFiller>();

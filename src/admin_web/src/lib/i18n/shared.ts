@@ -95,6 +95,10 @@ export const sharedMessages = {
     ar: { '=1': 'تم التراجع: نُقل صنف واحد إلى المحذوفة', other: 'تم التراجع: نُقل {count} صنفًا إلى المحذوفة' },
   },
   failedToUndoScan: { en: 'Could not undo the scan', ar: 'تعذّر التراجع عن المسح' },
+  priceHistory: { en: 'Price changes', ar: 'تغييرات السعر' },
+  putItBack: { en: 'Put it back', ar: 'إرجاعه' },
+  pricePutBack: { en: 'Price put back', ar: 'تم إرجاع السعر' },
+  noOffer: { en: 'no offer', ar: 'بدون عرض' },
   keptInDeletedList: {
     en: 'It moves to the Deleted list and can be restored from there.',
     ar: 'يُنقل إلى قائمة المحذوفة ويمكن استعادته منها.',

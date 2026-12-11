@@ -11,6 +11,7 @@ import { BranchOverrideSection } from './branch-override-section'
 import { CustomizationsSection } from './customizations-section'
 import { ItemDetailsForm } from './item-details-form'
 import { PairingsSection } from './pairings-section'
+import { PriceHistory } from './price-history'
 import { StockRuleSection } from './stock-rule-section'
 
 export type ItemSheetState = { mode: 'edit'; itemId: number } | { mode: 'create'; categoryId?: number } | null
@@ -90,6 +91,7 @@ export function ItemSheet({ state, items, categories, onStateChange, onDelete }:
         {item ? (
           <>
             <ItemDetailsForm key={String(item.id)} item={item} categories={categories} onSaved={() => {}} />
+            <PriceHistory itemId={Number(item.id)} />
             <SheetActions side='start'>
               <Button
                 type='button'

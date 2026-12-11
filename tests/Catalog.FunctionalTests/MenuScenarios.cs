@@ -35,6 +35,7 @@ public record CategoryView(int Id, LocalizedView Name, int DisplayOrder);
 public record PageView<T>(int PageIndex, int PageSize, long Count, List<T> Data);
 public record LocalizedView(string En, string? Ar);
 public record ImportView(int CategoriesCreated, List<int> ItemIds, Guid ImportId);
+public record PriceChangeView(int Id, string Kind, decimal? Was, decimal? Now, string? By);
 public record LastImportView(Guid Id, int ItemsLeft);
 public record UndoneView(int ItemsRemoved, int CategoriesRemoved);
 public record OptionView(int Id, LocalizedView Name, decimal PriceAdjustment, bool IsDefault, int DisplayOrder);
@@ -253,6 +254,56 @@ public sealed class MenuScenarios
         var back = (await Customer.GetAsync<List<ItemView>>(Items())).Single(i => i.Id == item.Id);
         Assert.IsFalse(back.IsOnOffer);
         Assert.AreEqual(40m, back.EffectivePrice);
+    }
+
+    [TestMethod]
+    public async Task A_price_keyed_wrong_shows_what_it_was_and_is_put_back()
+    {
+        var categoryId = await ACategoryAsync();
+        var item = await Admin.PostAsync<ItemView>(Items(), NewItem("Flat white", 55m, categoryId), HttpStatusCode.Created);
+        object Edit(decimal price) => new
+        {
+            name = new { en = "Flat white", ar = "Flat white" },
+            description = new { en = "", ar = "" },
+            price,
+            catalogTypeId = categoryId,
+            isAvailable = true,
+        };
+        string History(string tail = "") => Items($"/{item.Id}/price-changes{tail}");
+
+        Assert.AreEqual(0, (await Admin.GetAsync<List<PriceChangeView>>(History())).Count, "a new item has no history");
+
+        // 550 keyed for 55.5; the same save changes nothing else, so only the price is on record
+        await Admin.RefusedAsync(HttpMethod.Put, Items($"/{item.Id}"), Edit(550m));
+        var changes = await Admin.GetAsync<List<PriceChangeView>>(History());
+        var wrong = changes.Single();
+        Assert.AreEqual("Price", wrong.Kind);
+        Assert.AreEqual(55m, wrong.Was);
+        Assert.AreEqual(550m, wrong.Now);
+
+        var (putBack, _) = await Admin.RefusedAsync(HttpMethod.Post, History($"/{wrong.Id}/revert"));
+        Assert.AreEqual(HttpStatusCode.NoContent, putBack);
+        Assert.AreEqual(55m, (await Customer.GetAsync<ItemView>(Items($"/{item.Id}"))).Price);
+        Assert.AreEqual(2, (await Admin.GetAsync<List<PriceChangeView>>(History())).Count, "putting it back is on record too");
+
+        // An offer set and ended is a change of its own
+        var (offered, _) = await Admin.RefusedAsync(HttpMethod.Put, Items($"/{item.Id}"), new
+        {
+            name = new { en = "Flat white", ar = "Flat white" },
+            description = new { en = "", ar = "" },
+            price = 55m,
+            catalogTypeId = categoryId,
+            isAvailable = true,
+            isOnOffer = true,
+            offerPrice = 40m,
+        });
+        Assert.AreEqual(HttpStatusCode.OK, offered);
+        var offer = (await Admin.GetAsync<List<PriceChangeView>>(History())).First();
+        Assert.AreEqual("Offer", offer.Kind);
+        Assert.IsNull(offer.Was);
+        Assert.AreEqual(40m, offer.Now);
+        await Admin.RefusedAsync(HttpMethod.Post, History($"/{offer.Id}/revert"));
+        Assert.IsFalse((await Customer.GetAsync<ItemView>(Items($"/{item.Id}"))).IsOnOffer);
     }
 
     [TestMethod]

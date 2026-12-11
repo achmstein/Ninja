@@ -339,6 +339,17 @@ export type PaginatedItemsDtoOfCatalogItemDto = {
     data: Array<CatalogItemDto>;
 };
 
+export type PriceChangeDto = {
+    id: number | string;
+    kind: string;
+    optionId: null | number | string;
+    optionName: null | LocalizedText;
+    was: null | number | string;
+    now: null | number | string;
+    at: string;
+    by: null | string;
+};
+
 export type PriceCheckLine = {
     itemId: number | string;
     optionIds: null | Array<number | string>;
@@ -1638,6 +1649,89 @@ export type UndoMenuImportResponses = {
 };
 
 export type UndoMenuImportResponse = UndoMenuImportResponses[keyof UndoMenuImportResponses];
+
+export type GetPriceChangesData = {
+    body?: never;
+    path: {
+        /**
+         * The menu item id
+         */
+        id: number;
+    };
+    query?: {
+        /**
+         * How many, newest first; 20 at most
+         */
+        take?: number | string;
+    };
+    url: '/api/catalog/items/{id}/price-changes';
+};
+
+export type GetPriceChangesErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type GetPriceChangesResponses = {
+    /**
+     * OK
+     */
+    200: Array<PriceChangeDto>;
+};
+
+export type GetPriceChangesResponse = GetPriceChangesResponses[keyof GetPriceChangesResponses];
+
+export type RevertPriceChangeData = {
+    body?: never;
+    path: {
+        /**
+         * The menu item id
+         */
+        id: number;
+        /**
+         * The change to take back
+         */
+        changeId: number;
+    };
+    query?: never;
+    url: '/api/catalog/items/{id}/price-changes/{changeId}/revert';
+};
+
+export type RevertPriceChangeErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type RevertPriceChangeError = RevertPriceChangeErrors[keyof RevertPriceChangeErrors];
+
+export type RevertPriceChangeResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type RevertPriceChangeResponse = RevertPriceChangeResponses[keyof RevertPriceChangeResponses];
 
 export type ComposeItemData = {
     body: ComposeItemRequest;
