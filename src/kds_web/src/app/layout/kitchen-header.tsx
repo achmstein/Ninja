@@ -1,5 +1,5 @@
 import { StationSwitcher } from '@/app/layout/station-switcher'
-import { Download, Languages, LogOut, Maximize, Minimize, Moon, Settings, Sun, VolumeX } from 'lucide-react'
+import { CloudOff, Download, Languages, LogOut, Maximize, Minimize, Moon, Settings, Sun, VolumeX } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
 import { Button } from '@ninja/ui/button'
 import {
@@ -17,6 +17,7 @@ import { useFullscreen } from '@/hooks/use-fullscreen'
 import { BranchSwitcher } from '@/components/layout/branch-switcher'
 import { BoardTally } from '@/features/board/board-tally'
 import { HistoryDialog } from '@/features/board/history-dialog'
+import { useWaitingToSend } from '@/features/board/kitchen-outbox'
 import { useSoundUnlock } from '@/features/board/use-sound-unlock'
 
 /**
@@ -34,6 +35,8 @@ export function KitchenHeader() {
   const fullscreen = useFullscreen()
   const installPrompt = useInstallPrompt()
   const soundUnlocked = useSoundUnlock()
+  // Presses the server has not had yet: the board is ahead of it until the line is back
+  const waiting = useWaitingToSend()
 
   // Chromium: the native prompt. iPad: no prompt exists, only the hint.
   // Installed already, or a browser that offers neither: nothing to show.
@@ -52,6 +55,12 @@ export function KitchenHeader() {
       <BranchSwitcher />
       <StationSwitcher />
       <div className='ms-auto flex items-center gap-1'>
+        {waiting > 0 && (
+          <span className='type-body text-muted-foreground flex items-center gap-1.5 px-2'>
+            <CloudOff className='size-5' />
+            {t('waitingToSend', { count: waiting })}
+          </span>
+        )}
         <BoardTally />
         {/* Browsers keep audio muted until a tap; the crossed speaker is
             that tap, and it leaves once sound is unlocked */}

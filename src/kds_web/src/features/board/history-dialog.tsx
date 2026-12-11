@@ -19,7 +19,7 @@ export function HistoryDialog() {
   const [open, setOpen] = useState(false)
   const nowMs = useNowMs()
   const { orders } = useKitchenOrders()
-  const { setReady, actingOrderNumber } = useReady()
+  const { setReady } = useReady()
 
   const finished = useMemo(
     () =>
@@ -54,7 +54,6 @@ export function HistoryDialog() {
                     <OrderCard
                       order={order}
                       nowMs={nowMs}
-                      isActing={actingOrderNumber === id}
                       onBringBack={() => {
                         setReady(id, false)
                         setOpen(false)

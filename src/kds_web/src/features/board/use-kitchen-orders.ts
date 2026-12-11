@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { serverNow } from '@/lib/server-clock'
 import { boardQueries } from './api/queries'
+import { useKitchenPresses } from './kitchen-outbox'
+import { overlay } from './outbox'
 import { useStation } from './use-station'
 
 /**
@@ -11,18 +13,20 @@ import { useStation } from './use-station'
  * the orders with a part there, with only its lines and its part's ready
  * time. SignalR is the primary update path (see use-kitchen-notifications);
  * the poll is only a fallback, and a short one, because a card that is not
- * there yet is a customer waiting.
+ * there yet is a customer waiting. This screen's own presses are laid over
+ * the server's board (kitchen-outbox.ts), so they show at once and stay.
  */
 export function useKitchenOrders() {
   const { stationId } = useStation()
   const query = useQuery(boardQueries.orders(stationId))
+  const presses = useKitchenPresses(query.dataUpdatedAt)
 
   const orders = useMemo(
     () =>
-      [...(query.data ?? [])].sort(
+      overlay([...(query.data ?? [])], presses, stationId).sort(
         (a, b) => new Date(a.confirmedAt ?? a.date ?? 0).getTime() - new Date(b.confirmedAt ?? b.date ?? 0).getTime()
       ),
-    [query.data]
+    [query.data, presses, stationId]
   )
 
   return { orders, isLoading: query.isLoading }

@@ -44,14 +44,12 @@ const platformLogos: Record<string, string> = {
 export function OrderCard({
   order,
   nowMs,
-  isActing,
   onReady,
   onBringBack,
   showParts = false,
 }: {
   order: KitchenOrder
   nowMs: number
-  isActing: boolean
   onReady?: () => void
   onBringBack?: () => void
   /** The pass: which stations the order is split between */
@@ -246,22 +244,17 @@ export function OrderCard({
       {(onReady || onBringBack) && (
         <footer className='mt-auto px-3 pt-0.5 pb-3'>
           {onBringBack ? (
-            <Button
-              variant='outline'
-              className='type-action h-11 w-full gap-2'
-              disabled={isActing}
-              onClick={onBringBack}
-            >
+            <Button variant='outline' className='type-action h-11 w-full gap-2' onClick={onBringBack}>
               <Undo2 className='size-4' />
               {t('bringBack')}
             </Button>
           ) : isCancelled ? (
             // The same call as Ready: it takes the ticket off this screen
-            <Button variant='outline' className='type-action h-11 w-full' disabled={isActing} onClick={onReady}>
+            <Button variant='outline' className='type-action h-11 w-full' onClick={onReady}>
               {t('cancelledRemove')}
             </Button>
           ) : (
-            <Button className='type-action h-11 w-full' disabled={isActing} onClick={onReady}>
+            <Button className='type-action h-11 w-full' onClick={onReady}>
               {t('ready')}
             </Button>
           )}

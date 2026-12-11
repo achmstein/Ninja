@@ -834,6 +834,7 @@ export type RiderView = {
 
 export type SetOrderReadyRequest = {
     ready: boolean;
+    at?: null | string;
 };
 
 export type ShareLocationRequest = {

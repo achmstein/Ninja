@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ChefHat } from 'lucide-react'
 import { useT } from '@/lib/i18n'
+import { useKitchenOutbox } from './kitchen-outbox'
 import { OrderCard, OrderCardSkeleton } from './order-card'
 import { useKitchenOrders, useNowMs } from './use-kitchen-orders'
 import { useReady } from './use-ready'
@@ -19,7 +20,8 @@ export function Board() {
   const t = useT()
   const nowMs = useNowMs()
   const { orders, isLoading } = useKitchenOrders()
-  const { setReady, actingOrderNumber } = useReady()
+  const { setReady } = useReady()
+  useKitchenOutbox()
   const { stationId } = useStation()
 
   const open = useMemo(() => orders.filter((order) => order.readyAt == null), [orders])
@@ -46,7 +48,6 @@ export function Board() {
                       key={id}
                       order={order}
                       nowMs={nowMs}
-                      isActing={actingOrderNumber === id}
                       onReady={() => setReady(id, true)}
                       showParts={stationId == null}
                     />

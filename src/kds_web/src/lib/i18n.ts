@@ -82,6 +82,7 @@ const dictionary = {
   // Errors / generic
   somethingWentWrong: { en: 'Something went wrong!', ar: 'حدث خطأ ما!' },
   contentNotFound: { en: 'Content not found.', ar: 'المحتوى غير موجود.' },
+  waitingToSend: { en: '{count} waiting to send', ar: '{count} بانتظار الإرسال' },
   sessionExpired: { en: 'Session expired!', ar: 'انتهت الجلسة!' },
 } satisfies Record<string, Message>
 
