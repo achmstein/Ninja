@@ -104,11 +104,41 @@ function OverrideForm({
   const [onOffer, setOnOffer] = useState(initial.onOffer === true)
   const [offerPrice, setOfferPrice] = useState(initial.offerPrice)
 
+  // The branch's prices as they were before this change, sent again from the toast's Undo
+  const path = { branchId, itemId: catalogItemId }
+  const before = {
+    isAvailable,
+    priceOverride: initial.price.trim() === '' ? null : parseFloat(initial.price),
+    isOnOfferOverride: initial.onOffer === true ? true : null,
+    offerPriceOverride:
+      initial.onOffer === true && initial.offerPrice.trim() !== '' ? parseFloat(initial.offerPrice) : null,
+  }
+  const putBackSet = useMutation({
+    ...setBranchItemOverrideMutation(),
+    onSuccess: async () => {
+      await onChanged()
+      toast.success(t('restored'))
+    },
+    onError: () => toast.error(t('failedToRestore')),
+  })
+  const putBackClear = useMutation({
+    ...removeBranchItemOverrideMutation(),
+    onSuccess: async () => {
+      await onChanged()
+      toast.success(t('restored'))
+    },
+    onError: () => toast.error(t('failedToRestore')),
+  })
+  const undo = {
+    label: t('undo'),
+    onClick: () => (hasOverride ? putBackSet.mutate({ path, body: before }) : putBackClear.mutate({ path })),
+  }
+
   const setOverride = useMutation({
     ...setBranchItemOverrideMutation(),
     onSuccess: async () => {
       await onChanged()
-      toast.success(t('branchPriceSaved'))
+      toast.success(t('branchPriceSaved'), { action: undo, duration: 10000 })
     },
     onError: () => toast.error(t('somethingWentWrong')),
   })
@@ -116,11 +146,11 @@ function OverrideForm({
     ...removeBranchItemOverrideMutation(),
     onSuccess: async () => {
       await onChanged()
-      toast.success(t('branchPriceCleared'))
+      toast.success(t('branchPriceCleared'), { action: undo, duration: 10000 })
     },
     onError: () => toast.error(t('somethingWentWrong')),
   })
-  const isPending = setOverride.isPending || clearOverride.isPending
+  const isPending = setOverride.isPending || clearOverride.isPending || putBackSet.isPending || putBackClear.isPending
 
   const dirty = price !== initial.price || onOffer !== (initial.onOffer === true) || offerPrice !== initial.offerPrice
 
