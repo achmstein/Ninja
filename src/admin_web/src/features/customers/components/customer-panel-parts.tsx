@@ -185,7 +185,11 @@ export function LoyaltySection({ customer }: { customer: Customer }) {
         </div>
       }
     >
-      <LoyaltyTransactionList transactions={transactions.data} isLoading={transactions.isLoading} />
+      <LoyaltyTransactionList
+        transactions={transactions.data}
+        isLoading={transactions.isLoading}
+        userId={customer.id}
+      />
 
       <EarnPointsDialog open={earnOpen} onOpenChange={setEarnOpen} userId={customer.id} />
       <AdjustPointsDialog

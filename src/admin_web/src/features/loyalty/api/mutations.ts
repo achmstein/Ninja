@@ -9,4 +9,5 @@ export {
   getTierInfo,
   getTransactions,
   listAccounts,
+  voidPointsAdjustment,
 } from '@ninja/api/loyalty/sdk.gen'

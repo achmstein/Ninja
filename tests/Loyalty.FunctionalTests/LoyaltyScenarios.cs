@@ -35,7 +35,7 @@ public static class Suite
 /// <summary>What the apps read off the wire; named here so a change in the API's shape fails a test.</summary>
 public record AccountView(int Id, string UserId, string? UserDisplayName, int PointsBalance, int LifetimePoints, string CurrentTier);
 public record BalanceView(int Balance, int LifetimePoints, string Tier);
-public record TransactionView(int Id, int Points, string Type, string? ReferenceId, string? Description);
+public record TransactionView(int Id, int Points, string Type, string? ReferenceId, string? Description, string? VoidReason = null);
 public record TierView(string Name, int PointsRequired, string Benefits);
 public record StatsView(int TotalAccounts, Dictionary<string, int> AccountsByTier, int PointsIssuedToday, int PointsOutstanding, DateTime? MonthStartsAt);
 
@@ -156,6 +156,23 @@ public sealed class LoyaltyScenarios
         var balance = await admin.GetAsync<BalanceView>($"/api/loyalty/accounts/{userId}/balance?api-version=1.0");
         Assert.AreEqual(300, balance.Balance);
         Assert.AreEqual(500, balance.LifetimePoints, "taking points back does not unmake what was earned");
+
+        // More than the card holds cannot be taken, and an adjustment says why
+        var (tooMany, _) = await admin.RefusedAsync(HttpMethod.Post, "/api/loyalty/transactions/adjust?api-version=1.0", new AdjustPointsRequest(userId, -5000, "Typo"));
+        Assert.AreEqual(HttpStatusCode.BadRequest, tooMany);
+        var (noReason, _) = await admin.RefusedAsync(HttpMethod.Post, "/api/loyalty/transactions/adjust?api-version=1.0", new AdjustPointsRequest(userId, 10, " "));
+        Assert.AreEqual(HttpStatusCode.BadRequest, noReason);
+
+        // 5000 keyed for 500: voided, and the card, its lifetime points and its tier are as before
+        var wrong = await admin.PostAsync<TransactionView>("/api/loyalty/transactions/adjust?api-version=1.0", new AdjustPointsRequest(userId, 5000, "Birthday gift"));
+        Assert.AreEqual(5500, (await admin.GetAsync<BalanceView>($"/api/loyalty/accounts/{userId}/balance?api-version=1.0")).LifetimePoints);
+        var voided = await admin.PostAsync<TransactionView>($"/api/loyalty/transactions/{wrong.Id}/void?api-version=1.0", new { reason = "Meant 500" });
+        Assert.AreEqual("Meant 500", voided.VoidReason);
+        var after = await admin.GetAsync<BalanceView>($"/api/loyalty/accounts/{userId}/balance?api-version=1.0");
+        Assert.AreEqual(300, after.Balance);
+        Assert.AreEqual(500, after.LifetimePoints);
+        var (twice, _) = await admin.RefusedAsync(HttpMethod.Post, $"/api/loyalty/transactions/{wrong.Id}/void?api-version=1.0", new { reason = "Again" });
+        Assert.AreEqual(HttpStatusCode.BadRequest, twice);
 
         var (status, _) = await admin.RefusedAsync(HttpMethod.Post, "/api/loyalty/transactions/adjust?api-version=1.0", new AdjustPointsRequest(NewCustomer(), 10, "nobody"));
         Assert.AreEqual(HttpStatusCode.NotFound, status);

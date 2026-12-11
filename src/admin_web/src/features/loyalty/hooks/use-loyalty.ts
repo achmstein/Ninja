@@ -87,6 +87,27 @@ export function useAdjustPoints() {
   })
 }
 
+/** Takes back a manual adjustment: the card, its lifetime points and tier are as before */
+export function useVoidAdjustment(userId: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: number; reason: string }) => loyaltyService.voidAdjustment(id, reason),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: loyaltyKeys.accounts() })
+      queryClient.invalidateQueries({ queryKey: loyaltyKeys.account(userId) })
+      queryClient.invalidateQueries({ queryKey: loyaltyKeys.transactions(userId) })
+      queryClient.invalidateQueries({ queryKey: loyaltyKeys.stats() })
+      toast.success(translate('adjustmentVoided'))
+    },
+    onError: (error: unknown) => {
+      // The server says why in words (the points were already spent, say)
+      const detail = (error as { detail?: unknown } | null)?.detail
+      toast.error(typeof detail === 'string' && detail ? detail : translate('failedToAdjustPoints'))
+    },
+  })
+}
+
 /** Opens a loyalty account for a customer who has none yet */
 export function useEnrolCustomer() {
   const queryClient = useQueryClient()

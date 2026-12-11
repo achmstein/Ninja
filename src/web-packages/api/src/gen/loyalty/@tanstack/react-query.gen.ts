@@ -4,8 +4,8 @@ import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanst
 import type { AxiosError } from 'axios';
 
 import { client } from '../client.gen';
-import { adjustPoints, createAccount, earnPoints, getAccount, getBalance, getPointsValue, getStats, getTierInfo, getTransactions, listAccounts, type Options } from '../sdk.gen';
-import type { AdjustPointsData, AdjustPointsError, AdjustPointsResponse, CreateAccountData, CreateAccountError, CreateAccountResponse, EarnPointsData, EarnPointsError, EarnPointsResponse, GetAccountData, GetAccountResponse, GetBalanceData, GetBalanceResponse, GetPointsValueData, GetPointsValueResponse, GetStatsData, GetStatsResponse, GetTierInfoData, GetTierInfoResponse, GetTransactionsData, GetTransactionsResponse, ListAccountsData, ListAccountsResponse } from '../types.gen';
+import { adjustPoints, createAccount, earnPoints, getAccount, getBalance, getPointsValue, getStats, getTierInfo, getTransactions, listAccounts, type Options, voidPointsAdjustment } from '../sdk.gen';
+import type { AdjustPointsData, AdjustPointsError, AdjustPointsResponse, CreateAccountData, CreateAccountError, CreateAccountResponse, EarnPointsData, EarnPointsError, EarnPointsResponse, GetAccountData, GetAccountResponse, GetBalanceData, GetBalanceResponse, GetPointsValueData, GetPointsValueResponse, GetStatsData, GetStatsResponse, GetTierInfoData, GetTierInfoResponse, GetTransactionsData, GetTransactionsResponse, ListAccountsData, ListAccountsResponse, VoidPointsAdjustmentData, VoidPointsAdjustmentError, VoidPointsAdjustmentResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseURL' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -167,6 +167,25 @@ export const adjustPointsMutation = (options?: Partial<Options<AdjustPointsData>
     const mutationOptions: UseMutationOptions<AdjustPointsResponse, AxiosError<AdjustPointsError>, Options<AdjustPointsData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await adjustPoints({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Take back a manual adjustment, with a reason (Admin only)
+ *
+ * The line stays on the statement, marked; the balance, the lifetime points it added and the tier are as before. Refused when the customer has already spent the points.
+ */
+export const voidPointsAdjustmentMutation = (options?: Partial<Options<VoidPointsAdjustmentData>>): UseMutationOptions<VoidPointsAdjustmentResponse, AxiosError<VoidPointsAdjustmentError>, Options<VoidPointsAdjustmentData>> => {
+    const mutationOptions: UseMutationOptions<VoidPointsAdjustmentResponse, AxiosError<VoidPointsAdjustmentError>, Options<VoidPointsAdjustmentData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await voidPointsAdjustment({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

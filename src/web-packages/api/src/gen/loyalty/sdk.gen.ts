@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AdjustPointsData, AdjustPointsErrors, AdjustPointsResponses, CreateAccountData, CreateAccountErrors, CreateAccountResponses, EarnPointsData, EarnPointsErrors, EarnPointsResponses, GetAccountData, GetAccountErrors, GetAccountResponses, GetBalanceData, GetBalanceErrors, GetBalanceResponses, GetPointsValueData, GetPointsValueResponses, GetStatsData, GetStatsErrors, GetStatsResponses, GetTierInfoData, GetTierInfoResponses, GetTransactionsData, GetTransactionsErrors, GetTransactionsResponses, ListAccountsData, ListAccountsErrors, ListAccountsResponses } from './types.gen';
+import type { AdjustPointsData, AdjustPointsErrors, AdjustPointsResponses, CreateAccountData, CreateAccountErrors, CreateAccountResponses, EarnPointsData, EarnPointsErrors, EarnPointsResponses, GetAccountData, GetAccountErrors, GetAccountResponses, GetBalanceData, GetBalanceErrors, GetBalanceResponses, GetPointsValueData, GetPointsValueResponses, GetStatsData, GetStatsErrors, GetStatsResponses, GetTierInfoData, GetTierInfoResponses, GetTransactionsData, GetTransactionsErrors, GetTransactionsResponses, ListAccountsData, ListAccountsErrors, ListAccountsResponses, VoidPointsAdjustmentData, VoidPointsAdjustmentErrors, VoidPointsAdjustmentResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -100,6 +100,21 @@ export const earnPoints = <ThrowOnError extends boolean = false>(options: Option
 export const adjustPoints = <ThrowOnError extends boolean = false>(options: Options<AdjustPointsData, ThrowOnError>): RequestResult<AdjustPointsResponses, AdjustPointsErrors, ThrowOnError> => (options.client ?? client).post<AdjustPointsResponses, AdjustPointsErrors, ThrowOnError>({
     responseType: 'json',
     url: '/api/loyalty/transactions/adjust',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Take back a manual adjustment, with a reason (Admin only)
+ *
+ * The line stays on the statement, marked; the balance, the lifetime points it added and the tier are as before. Refused when the customer has already spent the points.
+ */
+export const voidPointsAdjustment = <ThrowOnError extends boolean = false>(options: Options<VoidPointsAdjustmentData, ThrowOnError>): RequestResult<VoidPointsAdjustmentResponses, VoidPointsAdjustmentErrors, ThrowOnError> => (options.client ?? client).post<VoidPointsAdjustmentResponses, VoidPointsAdjustmentErrors, ThrowOnError>({
+    responseType: 'json',
+    url: '/api/loyalty/transactions/{id}/void',
     ...options,
     headers: {
         'Content-Type': 'application/json',

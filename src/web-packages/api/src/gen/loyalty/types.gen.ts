@@ -85,6 +85,14 @@ export type TransactionDto = {
     referenceId?: null | string;
     description?: null | string;
     createdAt?: string;
+    createdBy?: null | string;
+    voidedAt?: null | string;
+    voidedBy?: null | string;
+    voidReason?: null | string;
+};
+
+export type VoidAdjustmentRequest = {
+    reason: string;
 };
 
 export type ListAccountsData = {
@@ -334,6 +342,45 @@ export type AdjustPointsResponses = {
 };
 
 export type AdjustPointsResponse = AdjustPointsResponses[keyof AdjustPointsResponses];
+
+export type VoidPointsAdjustmentData = {
+    body: VoidAdjustmentRequest;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/loyalty/transactions/{id}/void';
+};
+
+export type VoidPointsAdjustmentErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type VoidPointsAdjustmentError = VoidPointsAdjustmentErrors[keyof VoidPointsAdjustmentErrors];
+
+export type VoidPointsAdjustmentResponses = {
+    /**
+     * OK
+     */
+    200: TransactionDto;
+};
+
+export type VoidPointsAdjustmentResponse = VoidPointsAdjustmentResponses[keyof VoidPointsAdjustmentResponses];
 
 export type GetTierInfoData = {
     body?: never;

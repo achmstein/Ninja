@@ -70,6 +70,13 @@ public static class LoyaltyApi
             .WithTags("Transactions")
             .RequireAuthorization("Admin");
 
+        api.MapPost("/transactions/{id:int}/void", VoidAdjustment)
+            .WithName("VoidPointsAdjustment")
+            .WithSummary("Take back a manual adjustment, with a reason (Admin only)")
+            .WithDescription("The line stays on the statement, marked; the balance, the lifetime points it added and the tier are as before. Refused when the customer has already spent the points.")
+            .WithTags("Transactions")
+            .RequireAuthorization("Admin");
+
         // Tier endpoints
         api.MapGet("/tiers", GetTierInfo)
             .WithName("GetTierInfo")
@@ -280,6 +287,7 @@ public static class LoyaltyApi
 
     public static async Task<Results<Ok<TransactionDto>, NotFound, BadRequest<ProblemDetails>>> AdjustPoints(
         LoyaltyContext context,
+        ClaimsPrincipal user,
         AdjustPointsRequest request)
     {
         var account = await context.Accounts
@@ -291,24 +299,44 @@ public static class LoyaltyApi
             return TypedResults.NotFound();
         }
 
-        var transaction = new PointsTransaction
+        PointsTransaction transaction;
+        try
         {
-            AccountId = account.Id,
-            Points = request.Points,
-            Type = TransactionType.Adjustment,
-            Description = request.Reason  // Only Adjustment type uses Description
-        };
-
-        account.PointsBalance += request.Points;
-        if (request.Points > 0)
-        {
-            account.LifetimePoints += request.Points;
+            transaction = account.Adjust(request.Points, request.Reason, user.GetUserName() ?? user.GetUserId() ?? "admin");
         }
-        account.UpdatedAt = DateTime.UtcNow;
+        catch (InvalidOperationException ex)
+        {
+            return TypedResults.BadRequest(new ProblemDetails { Detail = ex.Message });
+        }
 
-        context.Transactions.Add(transaction);
         await context.SaveChangesAsync();
 
+        return TypedResults.Ok(new TransactionDto(transaction));
+    }
+
+    public static async Task<Results<Ok<TransactionDto>, NotFound, BadRequest<ProblemDetails>>> VoidAdjustment(
+        LoyaltyContext context,
+        ClaimsPrincipal user,
+        int id,
+        VoidAdjustmentRequest request)
+    {
+        var transaction = await context.Transactions.FirstOrDefaultAsync(t => t.Id == id);
+        if (transaction is null)
+        {
+            return TypedResults.NotFound();
+        }
+
+        var account = await context.Accounts.FirstAsync(a => a.Id == transaction.AccountId);
+        try
+        {
+            account.VoidAdjustment(transaction, request.Reason, user.GetUserName() ?? user.GetUserId() ?? "admin");
+        }
+        catch (InvalidOperationException ex)
+        {
+            return TypedResults.BadRequest(new ProblemDetails { Detail = ex.Message });
+        }
+
+        await context.SaveChangesAsync();
         return TypedResults.Ok(new TransactionDto(transaction));
     }
 
@@ -392,6 +420,8 @@ public record CreateAccountRequest(string UserId, string? UserDisplayName = null
 public record EarnPointsRequest(string UserId, int Points, string Type, string? ReferenceId = null, string? Description = null, string? UserDisplayName = null);
 public record AdjustPointsRequest(string UserId, int Points, string Reason);
 
+public record VoidAdjustmentRequest(string Reason);
+
 public record AccountDto(
     int Id,
     string UserId,
@@ -422,10 +452,14 @@ public record TransactionDto(
     string Type,
     string? ReferenceId,
     string? Description,  // Only used for Adjustment type
-    DateTime CreatedAt)
+    DateTime CreatedAt,
+    string? CreatedBy = null,
+    DateTime? VoidedAt = null,
+    string? VoidedBy = null,
+    string? VoidReason = null)
 {
     public TransactionDto(PointsTransaction t) : this(
-        t.Id, t.Points, t.Type.ToString(), t.ReferenceId, t.Description, t.CreatedAt)
+        t.Id, t.Points, t.Type.ToString(), t.ReferenceId, t.Description, t.CreatedAt, t.CreatedBy, t.VoidedAt, t.VoidedBy, t.VoidReason)
     { }
 }
 

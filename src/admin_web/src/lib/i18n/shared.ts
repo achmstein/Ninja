@@ -56,6 +56,12 @@ export const sharedMessages = {
   undo: { en: 'Undo', ar: 'تراجع' },
   voidAction: { en: 'Void', ar: 'إلغاء القيد' },
   voidedLabel: { en: 'Voided', ar: 'ملغى' },
+  adjustmentVoided: { en: 'Adjustment voided', ar: 'تم إلغاء التعديل' },
+  voidAdjustmentQuestion: { en: 'Void this adjustment?', ar: 'إلغاء هذا التعديل؟' },
+  voidAdjustmentConsequence: {
+    en: 'It stays in the history, struck through. The balance, lifetime points and tier are as they were before it.',
+    ar: 'يبقى في السجل مشطوبًا، ويعود الرصيد والنقاط الإجمالية والمستوى كما كانت قبله.',
+  },
   voidedBecause: { en: 'Voided: {reason}', ar: 'ملغى: {reason}' },
   voidTabLineQuestion: { en: 'Void this line?', ar: 'إلغاء هذا القيد؟' },
   voidTabLineConsequence: {

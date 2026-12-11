@@ -179,6 +179,58 @@ public class LoyaltyAccount
         UpdateTier();
     }
 
+    /// <summary>
+    /// A manual adjustment by the back office, either way. Points given
+    /// count towards the tier; points taken cannot exceed what the card holds.
+    /// </summary>
+    public PointsTransaction Adjust(int points, string reason, string by)
+    {
+        if (points == 0) throw new InvalidOperationException("Say how many points to add or take.");
+        if (string.IsNullOrWhiteSpace(reason)) throw new InvalidOperationException("An adjustment needs a reason.");
+        if (PointsBalance + points < 0)
+            throw new InvalidOperationException($"The card holds {PointsBalance} points, so at most that many can be taken.");
+
+        PointsBalance += points;
+        if (points > 0) LifetimePoints += points;
+        UpdatedAt = DateTime.UtcNow;
+        UpdateTier();
+
+        var transaction = new PointsTransaction
+        {
+            AccountId = Id,
+            Points = points,
+            Type = TransactionType.Adjustment,
+            Description = reason.Trim(),
+            CreatedBy = by
+        };
+        Transactions.Add(transaction);
+        return transaction;
+    }
+
+    /// <summary>
+    /// A manual adjustment keyed wrong is taken back: the balance, the
+    /// lifetime points it added and the tier are as before. Points given by
+    /// mistake and already spent cannot be taken back.
+    /// </summary>
+    public void VoidAdjustment(PointsTransaction transaction, string reason, string by)
+    {
+        if (transaction.AccountId != Id || transaction.Type != TransactionType.Adjustment || transaction.ReferenceId is not null)
+            throw new InvalidOperationException("Only an adjustment keyed by hand can be voided here.");
+        if (transaction.VoidedAt is not null) throw new InvalidOperationException("This adjustment is already voided.");
+        if (string.IsNullOrWhiteSpace(reason)) throw new InvalidOperationException("Voiding an adjustment needs a reason.");
+        if (PointsBalance - transaction.Points < 0)
+            throw new InvalidOperationException($"The customer has spent some of these points: the card holds {PointsBalance}. Take back what is left with a new adjustment.");
+
+        PointsBalance -= transaction.Points;
+        if (transaction.Points > 0) LifetimePoints = Math.Max(0, LifetimePoints - transaction.Points);
+        UpdatedAt = DateTime.UtcNow;
+        UpdateTier();
+
+        transaction.VoidedAt = DateTime.UtcNow;
+        transaction.VoidedBy = by;
+        transaction.VoidReason = reason.Trim();
+    }
+
     private void UpdateTier()
     {
         CurrentTier = LifetimePoints switch

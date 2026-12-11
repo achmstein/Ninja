@@ -67,4 +67,17 @@ public class PointsTransaction
     /// When the transaction occurred
     /// </summary>
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    /// <summary>Who keyed a manual adjustment.</summary>
+    [MaxLength(200)]
+    public string? CreatedBy { get; set; }
+
+    /// <summary>A manual adjustment taken back: the line stays on the statement and counts for nothing.</summary>
+    public DateTime? VoidedAt { get; set; }
+
+    [MaxLength(200)]
+    public string? VoidedBy { get; set; }
+
+    [MaxLength(500)]
+    public string? VoidReason { get; set; }
 }

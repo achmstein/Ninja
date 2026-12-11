@@ -7,6 +7,7 @@ import {
   getTierInfo,
   getTransactions,
   listAccounts,
+  voidPointsAdjustment,
 } from '../api/mutations'
 import type {
   AdjustPointsRequest,
@@ -79,6 +80,11 @@ export const loyaltyService = {
   // Adjust points for a user (admin only)
   async adjustPoints(body: AdjustPointsRequest): Promise<void> {
     await adjustPoints({ body, throwOnError: true })
+  },
+
+  // Take back a manual adjustment keyed wrong
+  async voidAdjustment(id: number, reason: string): Promise<void> {
+    await voidPointsAdjustment({ path: { id }, body: { reason }, throwOnError: true })
   },
 
   // Create a new loyalty account

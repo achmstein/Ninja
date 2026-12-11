@@ -46,6 +46,10 @@ export interface PointsTransaction {
   referenceId?: string
   description: string
   createdAt: string
+  createdBy?: string | null
+  voidedAt?: string | null
+  voidedBy?: string | null
+  voidReason?: string | null
 }
 
 export interface EarnPointsRequest {
