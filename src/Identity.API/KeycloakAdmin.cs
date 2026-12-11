@@ -121,6 +121,13 @@ public sealed class KeycloakAdmin(IHttpClientFactory httpClientFactory, IConfigu
     public Task<HttpResponseMessage> AssignRealmRolesAsync(HttpClient client, string userId, IEnumerable<JsonObject> roles) =>
         client.PostAsJsonAsync($"{AdminUrl}/users/{userId}/role-mappings/realm", new JsonArray(roles.Select(r => (JsonNode)r.DeepClone()).ToArray()));
 
+    /// <summary>Takes realm roles off a user. Keycloak reads the roles from the body of a DELETE.</summary>
+    public Task<HttpResponseMessage> RemoveRealmRolesAsync(HttpClient client, string userId, IEnumerable<JsonObject> roles) =>
+        client.SendAsync(new HttpRequestMessage(HttpMethod.Delete, $"{AdminUrl}/users/{userId}/role-mappings/realm")
+        {
+            Content = JsonContent.Create(new JsonArray(roles.Select(r => (JsonNode)r.DeepClone()).ToArray())),
+        });
+
     public Task<HttpResponseMessage> CreateUserAsync(HttpClient client, object user) =>
         client.PostAsJsonAsync($"{AdminUrl}/users", user);
 

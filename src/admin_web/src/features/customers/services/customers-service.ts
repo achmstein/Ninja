@@ -97,6 +97,22 @@ export const customersService = {
     })
   },
 
+  // The role a staff account works in, and whether it owns the place (Owner). It is signed out, so
+  // its next sign-in carries the change; refused when it would leave the business without an owner
+  async setStaffRole(userId: string, role: string, isOwner: boolean): Promise<void> {
+    await apiClient.put(`/api/identity/users/${userId}/role`, { role, isOwner })
+  },
+
+  // The email a staff account signs in with (Owner)
+  async setStaffEmail(userId: string, email: string): Promise<void> {
+    await apiClient.put(`/api/identity/users/${userId}/email`, { email })
+  },
+
+  // Remove a staff account (Owner): off every list, signed out, its email free for a new account
+  async removeStaff(userId: string): Promise<void> {
+    await apiClient.delete(`/api/identity/users/${userId}/staff`)
+  },
+
   // Replace the branches a staff account may work in (Owner). The change
   // reaches the user's token on its next refresh. allBranches gives every
   // branch, those opened later too (a call centre's account).

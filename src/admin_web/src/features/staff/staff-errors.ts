@@ -10,14 +10,16 @@ import { type TranslationKey } from '@/lib/i18n'
 export function staffError(error: unknown): { key: TranslationKey } | { text: string } | null {
   if (!(error instanceof AxiosError) || !error.response) return null
   const { status, data } = error.response
-  if (status === 409) return { key: 'staffEmailTaken' }
-
   const body = (data ?? {}) as {
     message?: string
     detail?: string
     title?: string
   }
   const said = body.message || body.detail || body.title || ''
+  // The business keeps one owner who can sign in
+  if (/only owner/i.test(said)) return { key: 'staffLastOwner' }
+  if (status === 409) return { key: 'staffEmailTaken' }
+
   // Keycloak's password policy: "Registration failed: {"errorMessage":"invalidPassword…"}"
   if (/invalidPassword/i.test(said)) return { key: 'staffPasswordRejected' }
   if (/same email|email.*exists|exists.*email/i.test(said)) return { key: 'staffEmailTaken' }

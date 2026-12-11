@@ -1053,6 +1053,7 @@ static string[] SplitRoles(string? roles) =>
 
 app.MapCounterCustomers();
 app.MapCustomerMerge();
+app.MapStaffApi();
 
 app.Run();
 

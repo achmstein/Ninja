@@ -80,6 +80,10 @@ public sealed class FakeKeycloak : IAsyncDisposable
 
     public IReadOnlyList<string> RolesOf(string id) => _rolesOf.GetValueOrDefault(id) ?? [];
 
+    /// <summary>Everyone holding the role, as stored: a test may switch them off and back on.</summary>
+    public IReadOnlyList<JsonObject> Holding(string role) =>
+        _users.Where(u => RolesOf(u.Key).Contains(role)).Select(u => u.Value).ToList();
+
     private readonly ConcurrentDictionary<string, List<JsonObject>> _linksOf = new();
     private readonly ConcurrentDictionary<string, string> _mergeProofs = new();
 
@@ -209,7 +213,15 @@ public sealed class FakeKeycloak : IAsyncDisposable
 
         app.MapPost($"{admin}/users/{{id}}/role-mappings/realm", (string id, JsonArray roles) =>
         {
-            _rolesOf[id] = roles.Select(r => r?["name"]?.GetValue<string>() ?? "").Where(n => n.Length > 0).ToList();
+            // Keycloak adds to what the user holds
+            _rolesOf[id] = [.. RolesOf(id).Union(roles.Select(r => r?["name"]?.GetValue<string>() ?? "").Where(n => n.Length > 0))];
+            return Results.NoContent();
+        });
+
+        app.MapDelete($"{admin}/users/{{id}}/role-mappings/realm", ([Microsoft.AspNetCore.Mvc.FromBody] JsonArray roles, string id) =>
+        {
+            var gone = roles.Select(r => r?["name"]?.GetValue<string>() ?? "").ToHashSet();
+            _rolesOf[id] = [.. RolesOf(id).Where(r => !gone.Contains(r))];
             return Results.NoContent();
         });
     }

@@ -16,6 +16,21 @@ export const staffMessages = {
     en: 'Leave empty to keep the current password',
     ar: 'اتركه فارغًا للإبقاء على كلمة المرور الحالية',
   },
+  staffLastOwner: {
+    en: 'This is the only owner. Make someone else an owner first.',
+    ar: 'هذا هو المالك الوحيد. اجعل شخصًا آخر مالكًا أولًا.',
+  },
+  staffRoleChangeHint: {
+    en: 'Changing it signs them out; they sign in again with the new role.',
+    ar: 'تغييره يسجّل خروجه؛ ويدخل من جديد بالدور الجديد.',
+  },
+  removeStaffAccount: { en: 'Remove account', ar: 'إزالة الحساب' },
+  removeStaffQuestion: { en: 'Remove {name}?', ar: 'إزالة {name}؟' },
+  removeStaffConsequence: {
+    en: 'They are signed out and leave the staff list. What they did keeps their name, and their email can be used for a new account. To stop someone for a while, switch the account off instead.',
+    ar: 'يُسجَّل خروجه ويخرج من قائمة الموظفين. ما قام به يحتفظ باسمه، ويمكن استخدام بريده لحساب جديد. لإيقاف شخص مؤقتًا، أوقف الحساب بدلًا من ذلك.',
+  },
+  staffRemoved: { en: 'Account removed', ar: 'تمت إزالة الحساب' },
   staffEmailTaken: { en: "There's already an account with this email", ar: 'يوجد حساب بهذا البريد الإلكتروني بالفعل' },
   staffPasswordRejected: {
     en: "The password doesn't meet the sign-in rules: try a longer one with letters and numbers",

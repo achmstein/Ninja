@@ -19,7 +19,8 @@ public sealed record DirectoryUser(
     string PhoneNormalized = "",
     bool AllBranches = false,
     string? PhoneSearch = null,
-    string? MergedInto = null)
+    string? MergedInto = null,
+    bool RemovedStaff = false)
 {
     /// <summary>
     /// A duplicate folded into another customer (CustomerMergeApi): switched
@@ -77,7 +78,8 @@ public sealed class DirectorySnapshot(IReadOnlyList<DirectoryUser> users, DateTi
     /// </summary>
     public IEnumerable<DirectoryUser> Search(string? query, string[] includeRoles, string[] excludeRoles)
     {
-        IEnumerable<DirectoryUser> candidates = Users;
+        // A removed staff account is nobody: not staff, and not a customer either
+        IEnumerable<DirectoryUser> candidates = Users.Where(u => !u.RemovedStaff);
         if (includeRoles.Length > 0)
         {
             candidates = candidates.Where(u => u.RealmRoles.Any(includeRoles.Contains));
@@ -376,7 +378,8 @@ public sealed class UserDirectory(KeycloakAdmin keycloak, TenantCountry country,
             PhoneRules.Normalize(phone, country),
             UserAttributes.HoldsAllBranches(u.Attributes),
             PhoneRules.SearchDigits(phone, country),
-            UserAttributes.MergedIntoOf(u.Attributes));
+            UserAttributes.MergedIntoOf(u.Attributes),
+            UserAttributes.IsRemovedStaff(u.Attributes));
     }
 
     private async Task<List<T>> PageAsync<T>(HttpClient client, string url, CancellationToken ct)
@@ -411,6 +414,15 @@ public static class UserAttributes
 
     public static string? MergedIntoOf(Dictionary<string, string[]>? attributes) =>
         attributes?.GetValueOrDefault(MergedInto)?.FirstOrDefault() is { Length: > 0 } id ? id : null;
+
+    /// <summary>Set when an owner removed the staff account (StaffApi): when, as its `removedStaff` attribute.</summary>
+    public const string RemovedStaff = "removedStaff";
+
+    /// <summary>The address a removed staff account had, kept beside the parked one.</summary>
+    public const string RemovedEmail = "removedEmail";
+
+    public static bool IsRemovedStaff(Dictionary<string, string[]>? attributes) =>
+        attributes?.GetValueOrDefault(RemovedStaff)?.FirstOrDefault() is { Length: > 0 };
 
     /// <summary>The `branches` attribute as kept: "*" alone for every branch, otherwise the ids.</summary>
     public static string[] BranchValues(IEnumerable<int> branchIds, bool allBranches) =>

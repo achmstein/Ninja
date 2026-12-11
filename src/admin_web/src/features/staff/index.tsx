@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTable } from '@tanstack/react-table'
 import { getRealmRoles } from '@/config/oidc-config'
-import { Pencil, Store, UserPlus } from 'lucide-react'
+import { Pencil, Store, Trash2, UserPlus } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
 import { Switch } from '@ninja/ui/switch'
 import { staffKey } from '@/api/keys'
@@ -24,6 +24,7 @@ import { customersService, type Customer, getCustomerDisplayName } from '@/featu
 import { AddStaffDialog } from './components/add-staff-dialog'
 import { EditStaffDialog } from './components/edit-staff-dialog'
 import { ManageBranchesDialog } from './components/manage-branches-dialog'
+import { staffError } from './staff-errors'
 
 const columnHelper = createAppColumnHelper<Customer>()
 
@@ -41,6 +42,7 @@ export function StaffManagement() {
   const [editUser, setEditUser] = useState<Customer | null>(null)
   // Switching an account off signs the person out everywhere at once: asked first (on is not)
   const [switchingOff, setSwitchingOff] = useState<Customer | null>(null)
+  const [removing, setRemoving] = useState<Customer | null>(null)
 
   const isOwner = getRealmRoles(auth.user).includes('Owner')
 
@@ -63,6 +65,18 @@ export function StaffManagement() {
       toast.success(t('accountUpdated'))
     },
     onError: () => toast.error(t('failedToUpdateAccount')),
+  })
+
+  const removeStaff = useMutation({
+    mutationFn: (userId: string) => customersService.removeStaff(userId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: staffKey() })
+      toast.success(t('staffRemoved'))
+    },
+    onError: (e) => {
+      const why = staffError(e)
+      toast.error(why && 'key' in why ? t(why.key) : t('failedToUpdateAccount'))
+    },
   })
 
   const currentUserId = auth.user?.profile?.sub
@@ -120,6 +134,13 @@ export function StaffManagement() {
           icon: Store,
           hidden: !isOwner || (user.realmRoles ?? []).includes('Owner'),
           onSelect: () => setBranchesUser(user),
+        },
+        {
+          label: t('removeStaffAccount'),
+          icon: Trash2,
+          destructive: true,
+          hidden: !isOwner || user.id === currentUserId,
+          onSelect: () => setRemoving(user),
         },
       ]}
     />
@@ -218,6 +239,7 @@ export function StaffManagement() {
 
       <EditStaffDialog
         user={editUser}
+        isSelf={editUser?.id === currentUserId}
         onOpenChange={(open) => {
           if (!open) setEditUser(null)
         }}
@@ -227,6 +249,21 @@ export function StaffManagement() {
         user={branchesUser}
         onOpenChange={(open) => {
           if (!open) setBranchesUser(null)
+        }}
+      />
+
+      <ConfirmDialog
+        open={removing != null}
+        onOpenChange={(open) => {
+          if (!open) setRemoving(null)
+        }}
+        title={t('removeStaffQuestion', { name: removing ? getCustomerDisplayName(removing) : '' })}
+        desc={t('removeStaffConsequence')}
+        confirmText={t('remove')}
+        destructive
+        handleConfirm={() => {
+          if (removing) removeStaff.mutate(removing.id)
+          setRemoving(null)
         }}
       />
 

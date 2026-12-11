@@ -173,6 +173,68 @@ public sealed class DoorScenarios
     }
 
     [TestMethod]
+    public async Task A_staff_account_made_wrong_is_put_right_or_removed_and_one_owner_always_stays()
+    {
+        var email = AnEmail("nour");
+        var id = Suite.Keycloak.Given(email, "Nour", "Adel", phone: "+201222222222", role: "Cashier", branches: [1]);
+
+        var (byManager, _) = await Suite.BackOffice.RefusedAsync(HttpMethod.Put, Suite.Url($"/users/{id}/role"), new { role = "Admin" });
+        Assert.AreEqual(HttpStatusCode.Forbidden, byManager, "what someone may do is the owner's call");
+
+        // Owners other scenarios made are away for this one, so this account is the only owner there is
+        var others = Suite.Keycloak.Holding("Owner").Where(o => o["enabled"]?.GetValue<bool>() == true).ToList();
+        foreach (var o in others) o["enabled"] = false;
+
+        // Hired as a cashier by mistake: an admin, then an owner too
+        var (cashierOwner, why) = await Suite.Owner.RefusedAsync(HttpMethod.Put, Suite.Url($"/users/{id}/role"), new { role = "Cashier", isOwner = true });
+        Assert.AreEqual(HttpStatusCode.BadRequest, cashierOwner);
+        Assert.Contains("only an Admin can be made Owner", why);
+        var (promoted, _) = await Suite.Owner.RefusedAsync(HttpMethod.Put, Suite.Url($"/users/{id}/role"), new { role = "Admin", isOwner = true });
+        Assert.AreEqual(HttpStatusCode.OK, promoted);
+        CollectionAssert.AreEquivalent(new[] { "Admin", "Owner" }, Suite.Keycloak.RolesOf(id).ToArray());
+
+        // The only owner Keycloak knows keeps the key until someone else holds one
+        var (lastOwner, told) = await Suite.Owner.RefusedAsync(HttpMethod.Put, Suite.Url($"/users/{id}/role"), new { role = "Admin" });
+        Assert.AreEqual(HttpStatusCode.Conflict, lastOwner);
+        Assert.Contains("only owner", told);
+        var (lastGone, _) = await Suite.Owner.RefusedAsync(HttpMethod.Delete, Suite.Url($"/users/{id}/staff"));
+        Assert.AreEqual(HttpStatusCode.Conflict, lastGone);
+
+        foreach (var o in others) o["enabled"] = true;
+        var other = Suite.Keycloak.Given(AnEmail("second-owner"), "Second", "Owner", role: "Owner");
+        var (demoted, demotedWhy) = await Suite.Owner.RefusedAsync(HttpMethod.Put, Suite.Url($"/users/{id}/role"), new { role = "Cashier" });
+        Assert.AreEqual(HttpStatusCode.OK, demoted, demotedWhy);
+        CollectionAssert.AreEqual(new[] { "Cashier" }, Suite.Keycloak.RolesOf(id).ToArray(), "the old roles go with the change");
+
+        // The address typed wrong: changed, unless it is somebody's already
+        var (taken, _) = await Suite.Owner.RefusedAsync(HttpMethod.Put, Suite.Url($"/users/{id}/email"), new { email = Suite.Keycloak.User(other)!["email"]!.GetValue<string>() });
+        Assert.AreEqual(HttpStatusCode.Conflict, taken);
+        var (notOne, _) = await Suite.Owner.RefusedAsync(HttpMethod.Put, Suite.Url($"/users/{id}/email"), new { email = "nour" });
+        Assert.AreEqual(HttpStatusCode.BadRequest, notOne);
+        var right = AnEmail("nour-right");
+        var (moved, _) = await Suite.Owner.RefusedAsync(HttpMethod.Put, Suite.Url($"/users/{id}/email"), new { email = right });
+        Assert.AreEqual(HttpStatusCode.OK, moved);
+        Assert.AreEqual(right, Suite.Keycloak.User(id)!["username"]!.GetValue<string>(), "they sign in with it");
+        Assert.AreEqual("+201222222222", Attribute(Suite.Keycloak.User(id)!, "phoneNumber"), "nothing else about them is lost");
+
+        // Removed: off every list, switched off, roles gone, and the address free for a new account
+        var (removed, _) = await Suite.Owner.RefusedAsync(HttpMethod.Delete, Suite.Url($"/users/{id}/staff"));
+        Assert.AreEqual(HttpStatusCode.NoContent, removed);
+        var gone = Suite.Keycloak.User(id)!;
+        Assert.IsFalse(gone["enabled"]!.GetValue<bool>());
+        Assert.IsEmpty(Suite.Keycloak.RolesOf(id));
+        Assert.IsNull(Suite.Keycloak.UserByEmail(right));
+        var again = await Suite.Owner.PostAsync<StaffCreatedView>(Suite.Url("/register-admin"), new
+        {
+            name = "Nour Adel", email = right, password = "a-good-password", role = "Cashier",
+        });
+        Assert.AreNotEqual(id, again.UserId);
+
+        var listed = await Suite.Owner.GetAsync<List<UserView>>(Suite.Url("/users?search=Nour"));
+        Assert.IsFalse(listed.Any(u => u.Id == id), "a removed account is on no list, staff or customers");
+    }
+
+    [TestMethod]
     public async Task Which_branches_someone_works_at_is_the_owners_to_set()
     {
         var id = Suite.Keycloak.Given(AnEmail("tarek"), "Tarek", "Selim", phone: "+201111111111", role: "Cashier", branches: [1]);
