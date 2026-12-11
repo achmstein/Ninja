@@ -331,8 +331,7 @@ public sealed class KeycloakRestAdmin(KeycloakAdminToken admin, IHttpClientFacto
         }
 
         // Offline sessions are how every app stays signed in: until signed out or switched off, with no
-        // end date, and dropped only after a year unused (a phone long lost). The admin app's own client
-        // shortens that to a month unused (EnsureWebSignInAsync)
+        // end date, and dropped only after a year unused (a phone long lost)
         var current = await client.GetFromJsonAsync<JsonObject>(admin, ct);
         if (current?["offlineSessionMaxLifespanEnabled"]?.GetValue<bool>() != false
             || current?["offlineSessionIdleTimeout"]?.GetValue<int>() != OfflineSessionIdle)

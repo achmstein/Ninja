@@ -1,6 +1,7 @@
 import axios, { type InternalAxiosRequestConfig } from 'axios'
 import { getStoredUser } from '@/config/oidc-config'
 import { registerApiClient } from '@ninja/api/runtime'
+import { keepSignedIn } from '@ninja/web-core/session-client'
 import { getActiveBranchId } from '@/stores/branch-store'
 import { noteServerDate } from './server-clock'
 
@@ -21,12 +22,12 @@ const apiClient = axios.create({
 // Every generated client (@ninja/api) sends through this instance
 registerApiClient(apiClient)
 
+// A live sign-in on every request: a token that ran out while the screen slept is renewed before it
+// goes, and a refused one renews once and is sent again, so a good session is never signed out
+keepSignedIn(apiClient, () => getStoredUser()?.access_token)
+
 apiClient.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    const token = getStoredUser()?.access_token
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`
-    }
     // Branch-scoped endpoints resolve the branch from this header; the
     // header branch switcher controls it.
     const branchId = getActiveBranchId()

@@ -36,15 +36,19 @@ const fresh = (expiresIn: number | undefined) => (expiresIn ?? 0) > 60
  * Renews the sign-in unless another tab just did. Resolves true with a
  * usable sign-in, false with none; rejects with the renewal's error (an
  * ErrorResponse when Keycloak refused it, by which time it is dropped).
+ * Given the token an API just refused, it renews even when that token still
+ * looks fresh here (a clock off, a key rotated), unless another tab already
+ * replaced it.
  */
-export async function renewSession(): Promise<boolean> {
+export async function renewSession(rejected?: string): Promise<boolean> {
   const um = manager
   if (!um) return false
   const run = async () => {
     // Read from storage, where another tab's renewal lands, and hand it to this tab
     const stored = await um.getUser(true)
     if (!stored) return false
-    if (!stored.expired && fresh(stored.expires_in)) return true
+    const refused = rejected !== undefined && stored.access_token === rejected
+    if (!refused && !stored.expired && fresh(stored.expires_in)) return true
     try {
       await um.signinSilent()
       return true
@@ -55,6 +59,28 @@ export async function renewSession(): Promise<boolean> {
   }
   const lock = `oidc-renew:${um.settings.authority}:${um.settings.client_id}`
   return navigator.locks ? navigator.locks.request(lock, run) : run()
+}
+
+/**
+ * The access token to send now, renewed first when it has run out or is
+ * about to: a laptop that slept or a tab left in the background wakes with a
+ * dead token, and its first requests must not go out with it (the API would
+ * refuse them and the app would sign out a sign-in that was still good).
+ * Null with no sign-in; the stored token when the renewal could not reach
+ * Keycloak (the request then fails on its own, and the next one tries again).
+ */
+export async function sessionToken(): Promise<string | null> {
+  const um = manager
+  if (!um) return null
+  const user = await um.getUser()
+  if (!user) return null
+  if (!user.expired && fresh(user.expires_in)) return user.access_token
+  try {
+    await renewSession()
+  } catch {
+    // Refused: dropped, and the API's 401 leads to sign-in. Offline: tried again on the next request
+  }
+  return (await um.getUser())?.access_token ?? null
 }
 
 /** Renews before the token runs out, and keeps this tab in step with the others */

@@ -26,6 +26,7 @@
     "./query-keys": "./src/query-keys.ts",
     "./urgency": "./src/urgency.ts",
     "./session": "./src/session.tsx",
+    "./session-client": "./src/session-client.ts",
     "./sound": "./src/sound.ts",
     "./staff-brand-theme": "./src/staff-brand-theme.ts",
     "./theme": "./src/theme.tsx",

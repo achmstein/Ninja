@@ -1,6 +1,7 @@
-import axios, { type InternalAxiosRequestConfig } from 'axios'
+import axios from 'axios'
 import { getStoredUser } from '@/config/oidc-config'
 import { registerApiClient } from '@ninja/api/runtime'
+import { keepSignedIn } from '@ninja/web-core/session-client'
 
 // Single axios instance. Every request goes through the same origin:
 // proxied to Control.API by the Vite dev server in development (see
@@ -13,13 +14,6 @@ export const apiClient = axios.create()
 // Every generated client (@ninja/api) sends through this instance
 registerApiClient(apiClient)
 
-apiClient.interceptors.request.use(
-  (config: InternalAxiosRequestConfig) => {
-    const token = getStoredUser()?.access_token
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`
-    }
-    return config
-  },
-  (error) => Promise.reject(error)
-)
+// A live sign-in on every request: a token that ran out while the screen slept is renewed before it
+// goes, and a refused one renews once and is sent again, so a good session is never signed out
+keepSignedIn(apiClient, () => getStoredUser()?.access_token)
