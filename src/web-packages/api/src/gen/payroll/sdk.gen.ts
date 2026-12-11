@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DeleteEmployeeData, DeleteEmployeeErrors, DeleteEmployeeResponses, DeletePayslipData, DeletePayslipErrors, DeletePayslipResponses, GeneratePayslipsData, GeneratePayslipsErrors, GeneratePayslipsResponses, GetAttendanceData, GetAttendanceErrors, GetAttendanceResponses, GetEmployeeData, GetEmployeeErrors, GetEmployeeLedgerData, GetEmployeeLedgerErrors, GetEmployeeLedgerResponses, GetEmployeeResponses, GetEmployeesData, GetEmployeesErrors, GetEmployeesResponses, GetPayslipData, GetPayslipErrors, GetPayslipResponses, GetPayslipsData, GetPayslipsErrors, GetPayslipsResponses, GetTillEmployeesData, GetTillEmployeesErrors, GetTillEmployeesResponses, HireEmployeeData, HireEmployeeErrors, HireEmployeeResponses, LeaveEmployeeData, LeaveEmployeeErrors, LeaveEmployeeResponses, MarkAttendanceData, MarkAttendanceErrors, MarkAttendanceResponses, PayPayslipData, PayPayslipErrors, PayPayslipResponses, PostLedgerEntryData, PostLedgerEntryErrors, PostLedgerEntryResponses, RehireEmployeeData, RehireEmployeeErrors, RehireEmployeeResponses, SetPayTermsData, SetPayTermsErrors, SetPayTermsResponses, UpdateEmployeeData, UpdateEmployeeErrors, UpdateEmployeeResponses } from './types.gen';
+import type { DeleteEmployeeData, DeleteEmployeeErrors, DeleteEmployeeResponses, DeletePayslipData, DeletePayslipErrors, DeletePayslipResponses, GeneratePayslipsData, GeneratePayslipsErrors, GeneratePayslipsResponses, GetAttendanceData, GetAttendanceErrors, GetAttendanceResponses, GetEmployeeData, GetEmployeeErrors, GetEmployeeLedgerData, GetEmployeeLedgerErrors, GetEmployeeLedgerResponses, GetEmployeeResponses, GetEmployeesData, GetEmployeesErrors, GetEmployeesResponses, GetPayslipData, GetPayslipErrors, GetPayslipResponses, GetPayslipsData, GetPayslipsErrors, GetPayslipsResponses, GetTillEmployeesData, GetTillEmployeesErrors, GetTillEmployeesResponses, HireEmployeeData, HireEmployeeErrors, HireEmployeeResponses, LeaveEmployeeData, LeaveEmployeeErrors, LeaveEmployeeResponses, MarkAttendanceData, MarkAttendanceErrors, MarkAttendanceResponses, PayPayslipData, PayPayslipErrors, PayPayslipResponses, PostLedgerEntryData, PostLedgerEntryErrors, PostLedgerEntryResponses, RehireEmployeeData, RehireEmployeeErrors, RehireEmployeeResponses, RemovePayTermsData, RemovePayTermsErrors, RemovePayTermsResponses, SetPayTermsData, SetPayTermsErrors, SetPayTermsResponses, UndoLeaveEmployeeData, UndoLeaveEmployeeErrors, UndoLeaveEmployeeResponses, UnpayPayslipData, UnpayPayslipErrors, UnpayPayslipResponses, UpdateEmployeeData, UpdateEmployeeErrors, UpdateEmployeeResponses, VoidLedgerEntryData, VoidLedgerEntryErrors, VoidLedgerEntryResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -59,6 +59,39 @@ export const getEmployee = <ThrowOnError extends boolean = false>(options: Optio
  */
 export const updateEmployee = <ThrowOnError extends boolean = false>(options: Options<UpdateEmployeeData, ThrowOnError>): RequestResult<UpdateEmployeeResponses, UpdateEmployeeErrors, ThrowOnError> => (options.client ?? client).put<UpdateEmployeeResponses, UpdateEmployeeErrors, ThrowOnError>({
     url: '/api/payroll/employees/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Marked as left by mistake: back on the register, start date untouched
+ */
+export const undoLeaveEmployee = <ThrowOnError extends boolean = false>(options: Options<UndoLeaveEmployeeData, ThrowOnError>): RequestResult<UndoLeaveEmployeeResponses, UndoLeaveEmployeeErrors, ThrowOnError> => (options.client ?? client).post<UndoLeaveEmployeeResponses, UndoLeaveEmployeeErrors, ThrowOnError>({ url: '/api/payroll/employees/{id}/leave/undo', ...options });
+
+/**
+ * Take back a line keyed by hand
+ *
+ * The line stays on the account, struck through with the reason, and counts for nothing. Refused for a line a paid payslip holds, and for lines the till or a payslip made.
+ */
+export const voidLedgerEntry = <ThrowOnError extends boolean = false>(options: Options<VoidLedgerEntryData, ThrowOnError>): RequestResult<VoidLedgerEntryResponses, VoidLedgerEntryErrors, ThrowOnError> => (options.client ?? client).post<VoidLedgerEntryResponses, VoidLedgerEntryErrors, ThrowOnError>({
+    url: '/api/payroll/employees/{id}/ledger/{entryId}/void',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Undo a payslip's payment
+ *
+ * Back to a draft; its payment is voided on the account with the reason. The latest paid payslip only.
+ */
+export const unpayPayslip = <ThrowOnError extends boolean = false>(options: Options<UnpayPayslipData, ThrowOnError>): RequestResult<UnpayPayslipResponses, UnpayPayslipErrors, ThrowOnError> => (options.client ?? client).post<UnpayPayslipResponses, UnpayPayslipErrors, ThrowOnError>({
+    url: '/api/payroll/payslips/{id}/unpay',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -192,6 +225,11 @@ export const setPayTerms = <ThrowOnError extends boolean = false>(options: Optio
         ...options.headers
     }
 });
+
+/**
+ * Take back a change of pay keyed by mistake, while no paid payslip used it (owner only)
+ */
+export const removePayTerms = <ThrowOnError extends boolean = false>(options: Options<RemovePayTermsData, ThrowOnError>): RequestResult<RemovePayTermsResponses, RemovePayTermsErrors, ThrowOnError> => (options.client ?? client).delete<RemovePayTermsResponses, RemovePayTermsErrors, ThrowOnError>({ url: '/api/payroll/employees/{id}/pay-terms/{effectiveFrom}', ...options });
 
 /**
  * The branch's current employees, for the till's pay-out picker

@@ -138,6 +138,82 @@ public sealed class PayScenarios
     }
 
     [TestMethod]
+    public async Task A_line_keyed_wrong_is_voided_and_a_payslip_paid_by_mistake_is_unpaid()
+    {
+        var branch = Suite.NewBranch();
+        var books = Suite.BackOfficeAt(branch);
+        var id = await Suite.HireAsync(books, branch, "Mona", PayScheme.Daily, 200m);
+
+        await PresentAsync(books, id, "2026-04-02", "2026-04-03");
+        var wrong = await PostAsync(books, id, LedgerEntryType.Advance, 5000m, "2026-04-04", "Meant 500");
+
+        var (noReason, _) = await books.RefusedAsync(HttpMethod.Post, Suite.Url($"/employees/{id}/ledger/{wrong.Id}/void"), new { reason = "" });
+        Assert.AreEqual(HttpStatusCode.BadRequest, noReason);
+
+        var (voided, detail) = await books.RefusedAsync(HttpMethod.Post, Suite.Url($"/employees/{id}/ledger/{wrong.Id}/void"), new { reason = "Keyed 5000 for 500" });
+        Assert.AreEqual(HttpStatusCode.OK, voided, detail);
+
+        var ledger = await LedgerAsync(books, id);
+        Assert.AreEqual(400m, ledger.Balance, "the advance counts for nothing; two days are owed");
+        var line = ledger.Entries.Single(e => e.Id == wrong.Id);
+        Assert.IsNotNull(line.VoidedAt, "and it stays on the account, marked");
+        Assert.AreEqual("Keyed 5000 for 500", line.VoidReason);
+        Assert.AreEqual(0m, line.Signed);
+
+        var slip = (await books.GetAsync<List<PayslipView>>(Suite.Url("/payslips") + "&from=2026-04-01&to=2026-04-30")).Single();
+        Assert.AreEqual(0m, slip.Advances, "the month's draft forgot it too");
+        Assert.AreEqual(400m, slip.AmountDue);
+
+        // Paid for the wrong amount
+        var (paid, why) = await books.RefusedAsync(HttpMethod.Post, Suite.Url($"/payslips/{slip.Id}/pay"), new { amount = 40m });
+        Assert.AreEqual(HttpStatusCode.OK, paid, why);
+
+        // A line inside a paid month waits for the payment to be undone
+        var late = await PostAsync(books, id, LedgerEntryType.Bonus, 10m, "2026-04-10");
+        var (frozen, frozenWhy) = await books.RefusedAsync(HttpMethod.Post, Suite.Url($"/employees/{id}/ledger/{late.Id}/void"), new { reason = "Not his" });
+        Assert.AreEqual(HttpStatusCode.BadRequest, frozen);
+        Assert.Contains("already paid", frozenWhy);
+
+        var (unpaid, unpaidWhy) = await books.RefusedAsync(HttpMethod.Post, Suite.Url($"/payslips/{slip.Id}/unpay"), new { reason = "Paid 40 for 400" });
+        Assert.AreEqual(HttpStatusCode.OK, unpaid, unpaidWhy);
+
+        var draft = await books.GetAsync<PayslipView>(Suite.Url($"/payslips/{slip.Id}"));
+        Assert.AreEqual(PayslipStatus.Draft, draft.Status);
+        Assert.IsNull(draft.PaidAmount);
+        var after = await LedgerAsync(books, id);
+        Assert.AreEqual(410m, after.Balance, "the forty are owed again, with the bonus");
+        Assert.IsNotNull(after.Entries.Single(e => e.Type == LedgerEntryType.Payment).VoidedAt, "the payment stays, voided");
+
+        // And it is paid again, properly
+        (paid, why) = await books.RefusedAsync(HttpMethod.Post, Suite.Url($"/payslips/{slip.Id}/pay"), new { amount = (decimal?)null });
+        Assert.AreEqual(HttpStatusCode.OK, paid, why);
+        Assert.AreEqual(0m, (await LedgerAsync(books, id)).Balance);
+    }
+
+    [TestMethod]
+    public async Task Someone_marked_as_left_by_mistake_is_back_without_a_new_start()
+    {
+        var branch = Suite.NewBranch();
+        var books = Suite.BackOfficeAt(branch);
+        var id = await Suite.HireAsync(books, branch, "Hany");
+        var started = (await books.GetAsync<List<EmployeeView>>(Suite.Url("/employees"))).Single().StartedOn;
+
+        var today = DateOnly.FromDateTime(DateTime.UtcNow).ToString("yyyy-MM-dd");
+        var (left, detail) = await books.RefusedAsync(HttpMethod.Post, Suite.Url($"/employees/{id}/leave"), new { endedOn = today });
+        Assert.AreEqual(HttpStatusCode.OK, left, detail);
+
+        var (undone, why) = await books.RefusedAsync(HttpMethod.Post, Suite.Url($"/employees/{id}/leave/undo"), new { });
+        Assert.AreEqual(HttpStatusCode.OK, undone, why);
+
+        var back = (await books.GetAsync<List<EmployeeView>>(Suite.Url("/employees"))).Single();
+        Assert.IsTrue(back.IsActive);
+        Assert.AreEqual(started, back.StartedOn, "the day they started is untouched");
+
+        var (twice, _) = await books.RefusedAsync(HttpMethod.Post, Suite.Url($"/employees/{id}/leave/undo"), new { });
+        Assert.AreEqual(HttpStatusCode.BadRequest, twice);
+    }
+
+    [TestMethod]
     public async Task A_draft_is_made_again_while_the_month_runs_and_dropped_if_it_was_never_right()
     {
         var branch = Suite.NewBranch();

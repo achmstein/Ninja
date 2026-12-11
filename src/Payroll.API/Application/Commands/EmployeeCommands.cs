@@ -160,6 +160,50 @@ public class LeaveCommandHandler(IEmployeeRepository employees) : IRequestHandle
     }
 }
 
+/// <summary>Marked as left by mistake: back on the register as if it had not happened.</summary>
+public record UndoLeaveCommand(int EmployeeId) : IRequest<bool>;
+
+public class UndoLeaveCommandHandler(IEmployeeRepository employees, IPayslipGenerator generator) : IRequestHandler<UndoLeaveCommand, bool>
+{
+    public async Task<bool> Handle(UndoLeaveCommand command, CancellationToken cancellationToken)
+    {
+        var employee = await employees.GetAsync(command.EmployeeId)
+            ?? throw new PayrollDomainException("Employee not found.");
+
+        employee.UndoLeave();
+        await employees.UnitOfWork.SaveEntitiesAsync(cancellationToken);
+
+        await generator.RefreshCurrentAsync([employee], EmployeeCommands.Today(), "system");
+        return true;
+    }
+}
+
+/// <summary>Take back a change of pay keyed by mistake, while no paid payslip used it.</summary>
+public record RemovePayTermsCommand(int EmployeeId, DateOnly EffectiveFrom) : IRequest<bool>;
+
+public class RemovePayTermsCommandHandler(
+    IEmployeeRepository employees,
+    IPayslipRepository payslips,
+    IPayslipGenerator generator) : IRequestHandler<RemovePayTermsCommand, bool>
+{
+    public async Task<bool> Handle(RemovePayTermsCommand command, CancellationToken cancellationToken)
+    {
+        var employee = await employees.GetAsync(command.EmployeeId)
+            ?? throw new PayrollDomainException("Employee not found.");
+
+        if ((await payslips.GetForEmployeeAsync(employee.Id)).Any(p => p.IsPaid && p.PeriodEnd >= command.EffectiveFrom))
+            throw new PayrollDomainException("A payslip already paid used this pay. Set the right pay from a new date instead.");
+
+        employee.RemovePayTerms(command.EffectiveFrom);
+        await employees.UnitOfWork.SaveEntitiesAsync(cancellationToken);
+
+        await generator.RefreshCurrentAsync([employee], command.EffectiveFrom, "system");
+        if (command.EffectiveFrom.Month != EmployeeCommands.Today().Month || command.EffectiveFrom.Year != EmployeeCommands.Today().Year)
+            await generator.RefreshCurrentAsync([employee], EmployeeCommands.Today(), "system");
+        return true;
+    }
+}
+
 public record RehireCommand(int EmployeeId, DateOnly StartedOn) : IRequest<bool>;
 
 public class RehireCommandHandler(IEmployeeRepository employees) : IRequestHandler<RehireCommand, bool>

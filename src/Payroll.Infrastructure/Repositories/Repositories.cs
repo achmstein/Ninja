@@ -66,6 +66,8 @@ public class LedgerRepository(PayrollContext context) : ILedgerRepository
     public Task<LedgerEntry?> FindByReferenceAsync(string reference)
         => context.Ledger.FirstOrDefaultAsync(l => l.Reference == reference);
 
+    public Task<LedgerEntry?> GetAsync(int id) => context.Ledger.FirstOrDefaultAsync(l => l.Id == id);
+
     public void Remove(LedgerEntry entry) => context.Ledger.Remove(entry);
 }
 

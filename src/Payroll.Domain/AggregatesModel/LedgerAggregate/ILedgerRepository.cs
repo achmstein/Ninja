@@ -9,5 +9,7 @@ public interface ILedgerRepository : IRepository<LedgerEntry>
 
     Task<LedgerEntry?> FindByReferenceAsync(string reference);
 
+    Task<LedgerEntry?> GetAsync(int id);
+
     void Remove(LedgerEntry entry);
 }

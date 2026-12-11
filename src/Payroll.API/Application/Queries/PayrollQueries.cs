@@ -63,7 +63,7 @@ public class PayrollQueries(PayrollContext context) : IPayrollQueries
         var all = context.Ledger.AsNoTracking().Where(l => l.EmployeeId == employeeId);
 
         // The balance is always the whole ledger; the range only trims the list
-        var balance = await all.SumAsync(l => l.Type == LedgerEntryType.Earned || l.Type == LedgerEntryType.Bonus ? l.Amount : -l.Amount);
+        var balance = await all.Where(l => l.VoidedAt == null).SumAsync(l => l.Type == LedgerEntryType.Earned || l.Type == LedgerEntryType.Bonus ? l.Amount : -l.Amount);
 
         var ranged = all;
         if (from is { } f) ranged = ranged.Where(l => l.Date >= f);
@@ -126,7 +126,7 @@ public class PayrollQueries(PayrollContext context) : IPayrollQueries
         if (ids.Count == 0) return new();
 
         var rows = await context.Ledger.AsNoTracking()
-            .Where(l => ids.Contains(l.EmployeeId))
+            .Where(l => ids.Contains(l.EmployeeId) && l.VoidedAt == null)
             .GroupBy(l => l.EmployeeId)
             .Select(g => new { EmployeeId = g.Key, Balance = g.Sum(l => l.Type == LedgerEntryType.Earned || l.Type == LedgerEntryType.Bonus ? l.Amount : -l.Amount) })
             .ToListAsync();
@@ -157,7 +157,7 @@ public class PayrollQueries(PayrollContext context) : IPayrollQueries
     private static PayTermsView ToView(PayTerms t) => new(t.EffectiveFrom, t.Scheme, t.Rate);
 
     private static LedgerEntryView ToView(LedgerEntry l)
-        => new(l.Id, l.EmployeeId, l.Type, l.Amount, l.Signed, l.Date, l.Note, l.Reference, l.Source, l.RecordedBy, l.RecordedAt);
+        => new(l.Id, l.EmployeeId, l.Type, l.Amount, l.Signed, l.Date, l.Note, l.Reference, l.Source, l.RecordedBy, l.RecordedAt, l.VoidedAt, l.VoidedBy, l.VoidReason);
 
     private static PayslipView ToView(Payslip p, string employeeName, decimal balance)
         => new(p.Id, p.EmployeeId, employeeName, p.BranchId, p.PeriodStart, p.PeriodEnd, p.Scheme, p.Rate, p.TermsChangedOn, p.DaysWorked, p.PaidOffDays,

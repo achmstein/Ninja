@@ -181,7 +181,7 @@ public static class PayCalculator
             }
         }
 
-        var lines = ledger.Where(l => l.EmployeeId == employee.Id).ToList();
+        var lines = ledger.Where(l => l.EmployeeId == employee.Id && !l.IsVoided).ToList();
         var inPeriod = lines.Where(l => l.Date >= periodStart && l.Date <= periodEnd).ToList();
 
         var bonuses = inPeriod.Where(l => l.Type == LedgerEntryType.Bonus).Sum(l => l.Amount);

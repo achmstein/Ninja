@@ -13,6 +13,9 @@ class LedgerEntryEntityTypeConfiguration : IEntityTypeConfiguration<LedgerEntry>
 
         builder.Ignore(l => l.DomainEvents);
         builder.Ignore(l => l.Signed);
+        builder.Ignore(l => l.IsVoided);
+        builder.Property(l => l.VoidedBy).HasMaxLength(200);
+        builder.Property(l => l.VoidReason).HasMaxLength(500);
 
         builder.Property(l => l.Amount).HasPrecision(18, 2);
         builder.Property(l => l.Note).HasMaxLength(500);

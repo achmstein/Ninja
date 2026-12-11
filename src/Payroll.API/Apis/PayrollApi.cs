@@ -45,6 +45,28 @@ public static class PayrollApi
             .WithName("SetPayTerms")
             .WithSummary("New pay from a date; earlier terms stay as history (owner only)");
 
+        app.NewVersionedApi("Payroll")
+            .MapGroup("api/payroll")
+            .HasApiVersion(1.0)
+            .RequireAuthorization("Owner")
+            .MapDelete("/employees/{id:int}/pay-terms/{effectiveFrom}", RemovePayTerms)
+            .WithName("RemovePayTerms")
+            .WithSummary("Take back a change of pay keyed by mistake, while no paid payslip used it (owner only)");
+
+        api.MapPost("/employees/{id:int}/leave/undo", UndoLeave)
+            .WithName("UndoLeaveEmployee")
+            .WithSummary("Marked as left by mistake: back on the register, start date untouched");
+
+        api.MapPost("/employees/{id:int}/ledger/{entryId:int}/void", VoidLedgerEntry)
+            .WithName("VoidLedgerEntry")
+            .WithSummary("Take back a line keyed by hand")
+            .WithDescription("The line stays on the account, struck through with the reason, and counts for nothing. Refused for a line a paid payslip holds, and for lines the till or a payslip made.");
+
+        api.MapPost("/payslips/{id:int}/unpay", UnpayPayslip)
+            .WithName("UnpayPayslip")
+            .WithSummary("Undo a payslip's payment")
+            .WithDescription("Back to a draft; its payment is voided on the account with the reason. The latest paid payslip only.");
+
         api.MapPost("/employees/{id:int}/leave", Leave)
             .WithName("LeaveEmployee")
             .WithSummary("Record that someone left; the ledger and payslips stay");
@@ -186,6 +208,32 @@ public static class PayrollApi
         try
         {
             await mediator.Send(new LeaveCommand(id, request.EndedOn));
+            return TypedResults.Ok();
+        }
+        catch (PayrollDomainException ex)
+        {
+            return TypedResults.BadRequest(ex.Message);
+        }
+    }
+
+    public static Task<Results<Ok, BadRequest<string>>> UndoLeave(int id, [FromServices] IMediator mediator)
+        => Done(mediator, new UndoLeaveCommand(id));
+
+    public static Task<Results<Ok, BadRequest<string>>> RemovePayTerms(int id, DateOnly effectiveFrom, [FromServices] IMediator mediator)
+        => Done(mediator, new RemovePayTermsCommand(id, effectiveFrom));
+
+    public static Task<Results<Ok, BadRequest<string>>> VoidLedgerEntry(int id, int entryId, VoidRequest request, HttpContext httpContext, [FromServices] IMediator mediator)
+        => Done(mediator, new VoidLedgerEntryCommand(id, entryId, request.Reason, httpContext.GetActor()));
+
+    public static Task<Results<Ok, BadRequest<string>>> UnpayPayslip(int id, VoidRequest request, HttpContext httpContext, [FromServices] IMediator mediator)
+        => Done(mediator, new UnpayPayslipCommand(id, request.Reason, httpContext.GetActor()));
+
+    /// <summary>A correction either happens or says why not.</summary>
+    private static async Task<Results<Ok, BadRequest<string>>> Done(IMediator mediator, IRequest<bool> command)
+    {
+        try
+        {
+            await mediator.Send(command);
             return TypedResults.Ok();
         }
         catch (PayrollDomainException ex)
@@ -384,6 +432,9 @@ public record PayTermsRequest(PayScheme Scheme, decimal Rate, DateOnly Effective
 public record LeaveRequest(DateOnly EndedOn);
 
 public record RehireRequest(DateOnly StartedOn);
+
+/// <summary>Why something already recorded is being taken back; shown beside it from then on.</summary>
+public record VoidRequest(string Reason);
 
 public record MarkAttendanceRequest(IReadOnlyList<AttendanceMark> Marks);
 

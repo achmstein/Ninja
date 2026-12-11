@@ -23,8 +23,12 @@ import {
   payPayslipMutation,
   postLedgerEntryMutation,
   rehireEmployeeMutation,
+  removePayTermsMutation,
   setPayTermsMutation,
+  undoLeaveEmployeeMutation,
+  unpayPayslipMutation,
   updateEmployeeMutation,
+  voidLedgerEntryMutation,
 } from './api/mutations'
 import {
   getAttendanceQueryKey,
@@ -115,6 +119,42 @@ export function usePayrollActions() {
     onError: fail('failedToSaveEmployee'),
   })
 
+  const undoLeave = useMutation({
+    ...undoLeaveEmployeeMutation(),
+    onSuccess: () => {
+      invalidateEmployees()
+      toast.success(t('employeeRehired'))
+    },
+    onError: fail('failedToSaveEmployee'),
+  })
+
+  const removeTerms = useMutation({
+    ...removePayTermsMutation(),
+    onSuccess: () => {
+      invalidateEmployees()
+      toast.success(t('payChangeRemoved'))
+    },
+    onError: fail('failedToSaveEmployee'),
+  })
+
+  const voidEntry = useMutation({
+    ...voidLedgerEntryMutation(),
+    onSuccess: () => {
+      invalidateEmployees()
+      toast.success(t('ledgerEntryVoided'))
+    },
+    onError: fail('failedToVoidLedgerEntry'),
+  })
+
+  const unpay = useMutation({
+    ...unpayPayslipMutation(),
+    onSuccess: () => {
+      invalidatePayslips()
+      toast.success(t('payslipUnpaid'))
+    },
+    onError: fail('failedToUnpayPayslip'),
+  })
+
   const mark = useMutation({
     ...markAttendanceMutation(),
     onSuccess: () => {
@@ -178,6 +218,12 @@ export function usePayrollActions() {
     generatePayslips: (body: GeneratePayslipsRequest) => generate.mutateAsync({ body, ...idempotent() }),
     payPayslip: (id: number, body: PayPayslipRequest) => pay.mutateAsync({ path: { id }, body, ...idempotent() }),
     deletePayslip: (id: number) => remove.mutateAsync({ path: { id } }),
+    undoLeave: (id: number) => undoLeave.mutateAsync({ path: { id } }),
+    removePayTerms: (id: number, effectiveFrom: string) => removeTerms.mutateAsync({ path: { id, effectiveFrom } }),
+    voidLedgerEntry: (id: number, entryId: number, reason: string) =>
+      voidEntry.mutateAsync({ path: { id, entryId }, body: { reason } }),
+    unpayPayslip: (id: number, reason: string) => unpay.mutateAsync({ path: { id }, body: { reason } }),
+    isCorrecting: undoLeave.isPending || removeTerms.isPending || voidEntry.isPending || unpay.isPending,
     isPending:
       hire.isPending ||
       update.isPending ||

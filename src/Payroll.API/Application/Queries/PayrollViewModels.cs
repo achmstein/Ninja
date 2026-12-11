@@ -32,7 +32,10 @@ public record LedgerEntryView(
     string? Reference,
     LedgerSource Source,
     string RecordedBy,
-    DateTime RecordedAt);
+    DateTime RecordedAt,
+    DateTime? VoidedAt = null,
+    string? VoidedBy = null,
+    string? VoidReason = null);
 
 public record LedgerView(int EmployeeId, decimal Balance, IReadOnlyList<LedgerEntryView> Entries);
 

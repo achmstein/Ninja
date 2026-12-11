@@ -4,8 +4,8 @@ import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanst
 import type { AxiosError } from 'axios';
 
 import { client } from '../client.gen';
-import { deleteEmployee, deletePayslip, generatePayslips, getAttendance, getEmployee, getEmployeeLedger, getEmployees, getPayslip, getPayslips, getTillEmployees, hireEmployee, leaveEmployee, markAttendance, type Options, payPayslip, postLedgerEntry, rehireEmployee, setPayTerms, updateEmployee } from '../sdk.gen';
-import type { DeleteEmployeeData, DeleteEmployeeError, DeletePayslipData, DeletePayslipError, GeneratePayslipsData, GeneratePayslipsError, GeneratePayslipsResponse, GetAttendanceData, GetAttendanceResponse, GetEmployeeData, GetEmployeeLedgerData, GetEmployeeLedgerResponse, GetEmployeeResponse, GetEmployeesData, GetEmployeesResponse, GetPayslipData, GetPayslipResponse, GetPayslipsData, GetPayslipsResponse, GetTillEmployeesData, GetTillEmployeesResponse, HireEmployeeData, HireEmployeeError, HireEmployeeResponse, LeaveEmployeeData, LeaveEmployeeError, MarkAttendanceData, MarkAttendanceError, PayPayslipData, PayPayslipError, PostLedgerEntryData, PostLedgerEntryError, PostLedgerEntryResponse, RehireEmployeeData, RehireEmployeeError, SetPayTermsData, SetPayTermsError, UpdateEmployeeData, UpdateEmployeeError } from '../types.gen';
+import { deleteEmployee, deletePayslip, generatePayslips, getAttendance, getEmployee, getEmployeeLedger, getEmployees, getPayslip, getPayslips, getTillEmployees, hireEmployee, leaveEmployee, markAttendance, type Options, payPayslip, postLedgerEntry, rehireEmployee, removePayTerms, setPayTerms, undoLeaveEmployee, unpayPayslip, updateEmployee, voidLedgerEntry } from '../sdk.gen';
+import type { DeleteEmployeeData, DeleteEmployeeError, DeletePayslipData, DeletePayslipError, GeneratePayslipsData, GeneratePayslipsError, GeneratePayslipsResponse, GetAttendanceData, GetAttendanceResponse, GetEmployeeData, GetEmployeeLedgerData, GetEmployeeLedgerResponse, GetEmployeeResponse, GetEmployeesData, GetEmployeesResponse, GetPayslipData, GetPayslipResponse, GetPayslipsData, GetPayslipsResponse, GetTillEmployeesData, GetTillEmployeesResponse, HireEmployeeData, HireEmployeeError, HireEmployeeResponse, LeaveEmployeeData, LeaveEmployeeError, MarkAttendanceData, MarkAttendanceError, PayPayslipData, PayPayslipError, PostLedgerEntryData, PostLedgerEntryError, PostLedgerEntryResponse, RehireEmployeeData, RehireEmployeeError, RemovePayTermsData, RemovePayTermsError, SetPayTermsData, SetPayTermsError, UndoLeaveEmployeeData, UndoLeaveEmployeeError, UnpayPayslipData, UnpayPayslipError, UpdateEmployeeData, UpdateEmployeeError, VoidLedgerEntryData, VoidLedgerEntryError } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseURL' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -117,6 +117,61 @@ export const updateEmployeeMutation = (options?: Partial<Options<UpdateEmployeeD
     const mutationOptions: UseMutationOptions<unknown, AxiosError<UpdateEmployeeError>, Options<UpdateEmployeeData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await updateEmployee({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Marked as left by mistake: back on the register, start date untouched
+ */
+export const undoLeaveEmployeeMutation = (options?: Partial<Options<UndoLeaveEmployeeData>>): UseMutationOptions<unknown, AxiosError<UndoLeaveEmployeeError>, Options<UndoLeaveEmployeeData>> => {
+    const mutationOptions: UseMutationOptions<unknown, AxiosError<UndoLeaveEmployeeError>, Options<UndoLeaveEmployeeData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await undoLeaveEmployee({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Take back a line keyed by hand
+ *
+ * The line stays on the account, struck through with the reason, and counts for nothing. Refused for a line a paid payslip holds, and for lines the till or a payslip made.
+ */
+export const voidLedgerEntryMutation = (options?: Partial<Options<VoidLedgerEntryData>>): UseMutationOptions<unknown, AxiosError<VoidLedgerEntryError>, Options<VoidLedgerEntryData>> => {
+    const mutationOptions: UseMutationOptions<unknown, AxiosError<VoidLedgerEntryError>, Options<VoidLedgerEntryData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await voidLedgerEntry({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Undo a payslip's payment
+ *
+ * Back to a draft; its payment is voided on the account with the reason. The latest paid payslip only.
+ */
+export const unpayPayslipMutation = (options?: Partial<Options<UnpayPayslipData>>): UseMutationOptions<unknown, AxiosError<UnpayPayslipError>, Options<UnpayPayslipData>> => {
+    const mutationOptions: UseMutationOptions<unknown, AxiosError<UnpayPayslipError>, Options<UnpayPayslipData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await unpayPayslip({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -325,6 +380,23 @@ export const setPayTermsMutation = (options?: Partial<Options<SetPayTermsData>>)
     const mutationOptions: UseMutationOptions<unknown, AxiosError<SetPayTermsError>, Options<SetPayTermsData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await setPayTerms({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Take back a change of pay keyed by mistake, while no paid payslip used it (owner only)
+ */
+export const removePayTermsMutation = (options?: Partial<Options<RemovePayTermsData>>): UseMutationOptions<unknown, AxiosError<RemovePayTermsError>, Options<RemovePayTermsData>> => {
+    const mutationOptions: UseMutationOptions<unknown, AxiosError<RemovePayTermsError>, Options<RemovePayTermsData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await removePayTerms({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

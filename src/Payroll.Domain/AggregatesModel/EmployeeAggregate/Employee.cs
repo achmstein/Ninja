@@ -97,6 +97,30 @@ public class Employee : Entity, IAggregateRoot
         EndedOn = endedOn;
     }
 
+    /// <summary>Marked as left by mistake: still here, from the day they started.</summary>
+    public void UndoLeave()
+    {
+        if (EndedOn is null)
+            throw new PayrollDomainException("This person has not left.");
+
+        EndedOn = null;
+    }
+
+    /// <summary>
+    /// Takes back a change of pay keyed by mistake. The pay someone started
+    /// on stays: no day of theirs is left without terms.
+    /// </summary>
+    public void RemovePayTerms(DateOnly effectiveFrom)
+    {
+        var terms = _terms.FirstOrDefault(t => t.EffectiveFrom == effectiveFrom)
+            ?? throw new PayrollDomainException("No pay starts on that day.");
+
+        if (_terms.Min(t => t.EffectiveFrom) == effectiveFrom)
+            throw new PayrollDomainException("This is the pay the person started on. Change it instead of removing it.");
+
+        _terms.Remove(terms);
+    }
+
     public void Rehire(DateOnly startedOn)
     {
         StartedOn = startedOn;

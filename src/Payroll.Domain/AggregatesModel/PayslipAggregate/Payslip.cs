@@ -164,4 +164,20 @@ public class Payslip : Entity, IAggregateRoot
         PaidBy = by;
         Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
     }
+
+    /// <summary>
+    /// Marked paid by mistake, or for the wrong amount: a draft again, to be
+    /// refreshed, dropped or paid properly. The caller voids the payment.
+    /// </summary>
+    public void Unpay()
+    {
+        if (!IsPaid)
+            throw new PayrollDomainException("This payslip is not paid.");
+
+        Status = PayslipStatus.Draft;
+        PaidAmount = null;
+        PaidAt = null;
+        PaidBy = null;
+        Note = null;
+    }
 }

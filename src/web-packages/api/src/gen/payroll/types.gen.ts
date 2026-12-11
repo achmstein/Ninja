@@ -91,6 +91,9 @@ export type LedgerEntryView = {
     source: LedgerSource;
     recordedBy: string;
     recordedAt: string;
+    voidedAt?: null | string;
+    voidedBy?: null | string;
+    voidReason?: null | string;
 };
 
 export type LedgerSource = number;
@@ -182,6 +185,10 @@ export type UpdateEmployeeRequest = {
     userId: null | string;
     paidDaysOff?: null | number | string;
     startedOn?: null | string;
+};
+
+export type VoidRequest = {
+    reason: string;
 };
 
 export type GetEmployeesData = {
@@ -346,6 +353,106 @@ export type UpdateEmployeeErrors = {
 export type UpdateEmployeeError = UpdateEmployeeErrors[keyof UpdateEmployeeErrors];
 
 export type UpdateEmployeeResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type UndoLeaveEmployeeData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/payroll/employees/{id}/leave/undo';
+};
+
+export type UndoLeaveEmployeeErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type UndoLeaveEmployeeError = UndoLeaveEmployeeErrors[keyof UndoLeaveEmployeeErrors];
+
+export type UndoLeaveEmployeeResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type VoidLedgerEntryData = {
+    body: VoidRequest;
+    path: {
+        id: number;
+        entryId: number;
+    };
+    query?: never;
+    url: '/api/payroll/employees/{id}/ledger/{entryId}/void';
+};
+
+export type VoidLedgerEntryErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type VoidLedgerEntryError = VoidLedgerEntryErrors[keyof VoidLedgerEntryErrors];
+
+export type VoidLedgerEntryResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type UnpayPayslipData = {
+    body: VoidRequest;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/payroll/payslips/{id}/unpay';
+};
+
+export type UnpayPayslipErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type UnpayPayslipError = UnpayPayslipErrors[keyof UnpayPayslipErrors];
+
+export type UnpayPayslipResponses = {
     /**
      * OK
      */
@@ -754,6 +861,40 @@ export type SetPayTermsErrors = {
 export type SetPayTermsError = SetPayTermsErrors[keyof SetPayTermsErrors];
 
 export type SetPayTermsResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type RemovePayTermsData = {
+    body?: never;
+    path: {
+        id: number;
+        effectiveFrom: string;
+    };
+    query?: never;
+    url: '/api/payroll/employees/{id}/pay-terms/{effectiveFrom}';
+};
+
+export type RemovePayTermsErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type RemovePayTermsError = RemovePayTermsErrors[keyof RemovePayTermsErrors];
+
+export type RemovePayTermsResponses = {
     /**
      * OK
      */

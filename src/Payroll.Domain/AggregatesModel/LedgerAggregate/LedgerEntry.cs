@@ -29,6 +29,14 @@ public class LedgerEntry : Entity, IAggregateRoot
 
     public DateTime RecordedAt { get; private set; }
 
+    public DateTime? VoidedAt { get; private set; }
+
+    public string? VoidedBy { get; private set; }
+
+    public string? VoidReason { get; private set; }
+
+    public bool IsVoided => VoidedAt is not null;
+
     protected LedgerEntry() { }
 
     public LedgerEntry(int employeeId, LedgerEntryType type, decimal amount, DateOnly date, string? note, string recordedBy,
@@ -54,5 +62,26 @@ public class LedgerEntry : Entity, IAggregateRoot
     public static bool Credits(LedgerEntryType type) => type is LedgerEntryType.Earned or LedgerEntryType.Bonus;
 
     /// <summary>The line's effect on the balance: what the business owes goes up or down.</summary>
-    public decimal Signed => Credits(Type) ? Amount : -Amount;
+    public decimal Signed => IsVoided ? 0 : Credits(Type) ? Amount : -Amount;
+
+    /// <summary>
+    /// Keyed wrong: taken back with the reason. The line stays on the
+    /// account, struck through, and counts for nothing. A line that holds a
+    /// reference gives it up (<paramref name="freedReference"/>), so what
+    /// produced it can post again.
+    /// </summary>
+    public void Void(string reason, string by, string? freedReference = null)
+    {
+        if (IsVoided)
+            throw new PayrollDomainException("This line is already voided.");
+
+        if (string.IsNullOrWhiteSpace(reason))
+            throw new PayrollDomainException("Voiding a line needs a reason.");
+
+        VoidedAt = DateTime.UtcNow;
+        VoidedBy = by;
+        VoidReason = reason.Trim();
+        if (freedReference is not null)
+            Reference = freedReference;
+    }
 }

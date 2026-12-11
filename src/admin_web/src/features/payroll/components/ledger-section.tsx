@@ -16,6 +16,7 @@ import { DatePicker } from '@/components/date-picker'
 import { ErrorState } from '@/components/error-state'
 import { Money } from '@/components/money'
 import { MoneyInput } from '@/components/unit-input'
+import { VoidDialog } from '@/components/void-dialog'
 import { LEDGER_SOURCE, LEDGER_TYPE, ledgerTypeLabel, MANUAL_LEDGER_TYPES, readableDay } from '../format'
 import { ledgerQueryOptions } from '../queries'
 import { usePayrollActions } from '../use-payroll-actions'
@@ -38,7 +39,8 @@ export function LedgerSection({
   const locale = useLocale()
   const employeeId = toNumber(employee.id)
   const ledger = useQuery(ledgerQueryOptions(employeeId))
-  const { postLedgerEntry, isPending } = usePayrollActions()
+  const { postLedgerEntry, voidLedgerEntry, isCorrecting, isPending } = usePayrollActions()
+  const [voiding, setVoiding] = useState<number | null>(null)
 
   const [adding, setAdding] = useState(false)
   const [type, setType] = useState(String(LEDGER_TYPE.advance))
@@ -149,23 +151,62 @@ export function LedgerSection({
       ) : (
         <ul className='divide-border/60 divide-y text-sm'>
           {ledger.data!.entries.map((entry) => {
-            const signed = toNumber(entry.signed)
+            const voided = entry.voidedAt != null
+            // A voided line shows what it was, struck through; it counts for nothing
+            const signed = voided
+              ? toNumber(entry.amount) * (toNumber(entry.type) <= LEDGER_TYPE.bonus ? 1 : -1)
+              : toNumber(entry.signed)
+            const byHand = toNumber(entry.source) === LEDGER_SOURCE.manual
             return (
               <li key={String(entry.id)} className='flex items-start justify-between gap-3 py-2.5'>
                 <div className='min-w-0'>
-                  <div className='font-medium'>{ledgerTypeLabel(entry.type, t)}</div>
+                  <div className={cn('font-medium', voided && 'text-muted-foreground line-through')}>
+                    {ledgerTypeLabel(entry.type, t)}
+                  </div>
                   <div className='text-muted-foreground mt-0.5 text-xs'>
                     {readableDay(entry.date, locale, t)}
                     {entry.note && ` · ${entry.note}`}
                     {toNumber(entry.source) === LEDGER_SOURCE.tillPayOut && ` · ${t('fromTill')}`}
                   </div>
+                  {voided && (
+                    <div className='text-destructive mt-0.5 text-xs'>
+                      {t('voidedBecause', { reason: entry.voidReason ?? '' })}
+                    </div>
+                  )}
                 </div>
-                <Money value={signed} signed className={cn('shrink-0', signed < 0 && 'text-muted-foreground')} />
+                <div className='flex shrink-0 items-center gap-1'>
+                  <Money
+                    value={signed}
+                    signed
+                    className={cn((signed < 0 || voided) && 'text-muted-foreground', voided && 'line-through')}
+                  />
+                  {byHand && !voided && (
+                    <Button
+                      type='button'
+                      variant='ghost'
+                      size='sm'
+                      className='text-muted-foreground hover:text-destructive h-7 px-2'
+                      onClick={() => setVoiding(toNumber(entry.id))}
+                    >
+                      {t('voidAction')}
+                    </Button>
+                  )}
+                </div>
               </li>
             )
           })}
         </ul>
       )}
+
+      <VoidDialog
+        open={voiding != null}
+        onOpenChange={(open) => !open && setVoiding(null)}
+        title={t('voidLedgerEntryQuestion')}
+        consequence={t('voidLedgerEntryConsequence')}
+        confirmText={t('voidAction')}
+        isLoading={isCorrecting}
+        onVoid={(reason) => voidLedgerEntry(employeeId, voiding ?? 0, reason)}
+      />
     </div>
   )
 }

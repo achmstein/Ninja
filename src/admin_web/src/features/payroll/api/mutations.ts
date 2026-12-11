@@ -10,6 +10,10 @@ export {
   payPayslipMutation,
   postLedgerEntryMutation,
   rehireEmployeeMutation,
+  removePayTermsMutation,
   setPayTermsMutation,
+  undoLeaveEmployeeMutation,
+  unpayPayslipMutation,
   updateEmployeeMutation,
+  voidLedgerEntryMutation,
 } from '@ninja/api/payroll/@tanstack/react-query.gen'

@@ -141,3 +141,41 @@ public class DeletePayslipCommandHandler(
         return true;
     }
 }
+
+/// <summary>
+/// A payslip marked paid by mistake, or for the wrong amount: a draft
+/// again, and its payment voided on the account with the reason. Then it
+/// is refreshed, dropped or paid properly. The latest paid payslip only:
+/// the ones after it carried its balance forward.
+/// </summary>
+public record UnpayPayslipCommand(int PayslipId, string Reason, string By) : IRequest<bool>;
+
+public class UnpayPayslipCommandHandler(
+    IPayslipRepository payslips,
+    ILedgerRepository ledger) : IRequestHandler<UnpayPayslipCommand, bool>
+{
+    public async Task<bool> Handle(UnpayPayslipCommand command, CancellationToken cancellationToken)
+    {
+        var payslip = await payslips.GetAsync(command.PayslipId)
+            ?? throw new PayrollDomainException("Payslip not found.");
+
+        if (string.IsNullOrWhiteSpace(command.Reason))
+            throw new PayrollDomainException("Undoing a payment needs a reason.");
+
+        var later = (await payslips.GetForEmployeeAsync(payslip.EmployeeId))
+            .Where(p => p.IsPaid && p.PeriodStart > payslip.PeriodStart)
+            .MinBy(p => p.PeriodStart);
+        if (later is not null)
+            throw new PayrollDomainException($"The payslip for {later.PeriodStart:yyyy-MM-dd} to {later.PeriodEnd:yyyy-MM-dd} is paid too, and carried this one's balance. Undo that payment first.");
+
+        payslip.Unpay();
+
+        // The payment gives its reference up, so paying again posts a new line
+        var paymentReference = $"{payslip.Reference}:payment";
+        if (await ledger.FindByReferenceAsync(paymentReference) is { } payment)
+            payment.Void(command.Reason, command.By, $"{paymentReference}:void:{payment.Id}");
+
+        await payslips.UnitOfWork.SaveEntitiesAsync(cancellationToken);
+        return true;
+    }
+}

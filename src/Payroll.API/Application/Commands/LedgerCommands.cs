@@ -49,3 +49,43 @@ public class PostLedgerEntryIdentifiedCommandHandler(
     protected override Task<int> CreateResultForDuplicateRequestAsync(PostLedgerEntryCommand command, CancellationToken cancellationToken)
         => Task.FromResult(0);
 }
+
+/// <summary>
+/// Take back a line keyed by hand: an advance against the wrong person, a
+/// bonus with a slipped figure. It stays on the account, struck through
+/// with the reason, and counts for nothing. A line the till or a payslip
+/// made is taken back where it was made.
+/// </summary>
+public record VoidLedgerEntryCommand(int EmployeeId, int EntryId, string Reason, string VoidedBy) : IRequest<bool>;
+
+public class VoidLedgerEntryCommandHandler(
+    IEmployeeRepository employees,
+    ILedgerRepository ledger,
+    IPayslipRepository payslips,
+    IPayslipGenerator generator) : IRequestHandler<VoidLedgerEntryCommand, bool>
+{
+    public async Task<bool> Handle(VoidLedgerEntryCommand command, CancellationToken cancellationToken)
+    {
+        var employee = await employees.GetAsync(command.EmployeeId)
+            ?? throw new PayrollDomainException("Employee not found.");
+
+        var entry = await ledger.GetAsync(command.EntryId);
+        if (entry is null || entry.EmployeeId != employee.Id)
+            throw new PayrollDomainException("Line not found.");
+
+        if (entry.Source == LedgerSource.TillPayOut)
+            throw new PayrollDomainException("This was paid from the till's drawer. Void the cash movement on its shift, and it leaves this account with it.");
+
+        if (entry.Source == LedgerSource.Payslip)
+            throw new PayrollDomainException("This line comes from a payslip. Undo the payslip's payment, or delete the draft, instead.");
+
+        if (await payslips.FindPaidCoveringAsync(employee.Id, entry.Date) is { } paid)
+            throw new PayrollDomainException($"This line is in the payslip for {paid.PeriodStart:yyyy-MM-dd} to {paid.PeriodEnd:yyyy-MM-dd}, which is already paid. Undo that payment first, then void the line.");
+
+        entry.Void(command.Reason, command.VoidedBy);
+        await ledger.UnitOfWork.SaveEntitiesAsync(cancellationToken);
+
+        await generator.RefreshCurrentAsync([employee], entry.Date, command.VoidedBy);
+        return true;
+    }
+}

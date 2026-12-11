@@ -247,4 +247,26 @@ export const payrollMessages = {
     en: 'Add the people who work here and how they are paid; their payslips are made from it.',
     ar: 'أضف من يعملون هنا وطريقة دفع أجورهم؛ تُنشأ كشوفهم منها.',
   },
+  // Corrections
+  payChangeRemoved: { en: 'Pay change removed', ar: 'تم حذف تغيير الأجر' },
+  removePayChange: { en: 'Remove this pay change', ar: 'حذف تغيير الأجر' },
+  ledgerEntryVoided: { en: 'Line voided', ar: 'تم إلغاء القيد' },
+  failedToVoidLedgerEntry: { en: 'Could not void the line', ar: 'تعذّر إلغاء القيد' },
+  voidLedgerEntryQuestion: { en: 'Void this line?', ar: 'إلغاء هذا القيد؟' },
+  voidLedgerEntryConsequence: {
+    en: 'It stays on the account, struck through, and no longer counts in what is owed.',
+    ar: 'يبقى في الحساب مشطوبًا ولا يُحتسب فيما هو مستحق.',
+  },
+  voidedBecause: { en: 'Voided: {reason}', ar: 'ملغى: {reason}' },
+  undoPayment: { en: 'Undo payment', ar: 'التراجع عن الدفع' },
+  undoPaymentQuestion: { en: 'Undo this payment?', ar: 'التراجع عن هذا الدفع؟' },
+  undoPaymentConsequence: {
+    en: 'The payslip becomes a draft again and its payment is voided on the account. Then refresh it, delete it or pay it again.',
+    ar: 'تعود القسيمة مسودة ويُلغى دفعها في الحساب. بعدها حدّثها أو احذفها أو ادفعها من جديد.',
+  },
+  payslipUnpaid: { en: 'Payment undone', ar: 'تم التراجع عن الدفع' },
+  failedToUnpayPayslip: { en: 'Could not undo the payment', ar: 'تعذّر التراجع عن الدفع' },
+  undoLeaving: { en: 'Undo leaving', ar: 'التراجع عن المغادرة' },
+  changeLastDay: { en: 'Change last day', ar: 'تغيير آخر يوم' },
+  changeLastDayQuestion: { en: 'Which was the last day?', ar: 'ما آخر يوم عمل؟' },
 } satisfies Record<string, Message>

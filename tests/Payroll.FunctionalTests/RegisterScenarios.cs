@@ -96,7 +96,7 @@ public record EmployeeView(
 
 public record TillEmployeeView(int Id, string Name, string? JobTitle, PayScheme Scheme, decimal? Balance);
 public record AttendanceView(int EmployeeId, DateOnly Date, int BranchId, AttendanceStatus Status, decimal OvertimeHours, string? Note, string MarkedBy);
-public record LedgerEntryView(int Id, int EmployeeId, LedgerEntryType Type, decimal Amount, decimal Signed, DateOnly Date, string? Note, string? Reference, LedgerSource Source, string RecordedBy);
+public record LedgerEntryView(int Id, int EmployeeId, LedgerEntryType Type, decimal Amount, decimal Signed, DateOnly Date, string? Note, string? Reference, LedgerSource Source, string RecordedBy, DateTime? VoidedAt = null, string? VoidedBy = null, string? VoidReason = null);
 public record LedgerView(int EmployeeId, decimal Balance, List<LedgerEntryView> Entries);
 
 public record PayslipView(

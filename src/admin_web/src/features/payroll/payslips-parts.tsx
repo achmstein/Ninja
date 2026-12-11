@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Banknote, RefreshCw, Trash2 } from 'lucide-react'
+import { Banknote, RefreshCw, Trash2, Undo2 } from 'lucide-react'
 import { type PayslipView } from '@ninja/api/payroll'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@ninja/ui/dialog'
 import { Input } from '@ninja/ui/input'
@@ -16,6 +16,7 @@ import { InfoTip } from '@/components/info-tip'
 import { Money } from '@/components/money'
 import { RowActions } from '@/components/row-actions'
 import { MoneyInput } from '@/components/unit-input'
+import { VoidDialog } from '@/components/void-dialog'
 import { LEDGER_SOURCE, LEDGER_TYPE, PAY_SCHEME, payslipState, readableDay } from './format'
 import { PayslipChip } from './payslips'
 import { ledgerQueryOptions } from './queries'
@@ -73,55 +74,81 @@ export function PayslipSheet({
   const state = p ? payslipState(p) : 'nothing'
   const draft = p !== null && state !== 'paid'
   const remaining = toNumber(p?.remaining)
+  const { unpayPayslip, isCorrecting } = usePayrollActions()
+  const [undoing, setUndoing] = useState(false)
 
   return (
-    <EntitySheet
-      open={p !== null}
-      onOpenChange={(next) => !next && onClose()}
-      title={
-        p ? (
-          <span className='flex items-center gap-3'>
-            <EntityAvatar name={p.employeeName ?? ''} />
-            {p.employeeName}
-          </span>
-        ) : (
-          '…'
-        )
-      }
-      subtitle={job ? `${job} · ${monthLabel}` : monthLabel}
-      status={p ? <PayslipChip payslip={p} /> : undefined}
-      headerAction={
-        draft ? (
-          <RowActions
-            actions={[
-              {
-                label: t('refreshPayslip'),
-                icon: RefreshCw,
-                disabled: busy,
-                onSelect: onRefresh,
-              },
-              {
-                label: t('deletePayslip'),
-                icon: Trash2,
-                destructive: true,
-                disabled: busy,
-                onSelect: onDelete,
-              },
-            ]}
-          />
-        ) : undefined
-      }
-      actions={
-        draft ? (
-          <Button onClick={onPay} disabled={busy}>
-            <Banknote />
-            {remaining > 0 ? t('payAmountAction', { amount: formatEgp(remaining) }) : t('markPaidAction')}
-          </Button>
-        ) : undefined
-      }
-    >
-      {p && <PayslipBreakdown payslip={p} />}
-    </EntitySheet>
+    <>
+      <EntitySheet
+        open={p !== null}
+        onOpenChange={(next) => !next && onClose()}
+        title={
+          p ? (
+            <span className='flex items-center gap-3'>
+              <EntityAvatar name={p.employeeName ?? ''} />
+              {p.employeeName}
+            </span>
+          ) : (
+            '…'
+          )
+        }
+        subtitle={job ? `${job} · ${monthLabel}` : monthLabel}
+        status={p ? <PayslipChip payslip={p} /> : undefined}
+        headerAction={
+          draft ? (
+            <RowActions
+              actions={[
+                {
+                  label: t('refreshPayslip'),
+                  icon: RefreshCw,
+                  disabled: busy,
+                  onSelect: onRefresh,
+                },
+                {
+                  label: t('deletePayslip'),
+                  icon: Trash2,
+                  destructive: true,
+                  disabled: busy,
+                  onSelect: onDelete,
+                },
+              ]}
+            />
+          ) : p !== null && state === 'paid' ? (
+            <RowActions
+              actions={[
+                {
+                  label: t('undoPayment'),
+                  icon: Undo2,
+                  destructive: true,
+                  disabled: busy,
+                  onSelect: () => setUndoing(true),
+                },
+              ]}
+            />
+          ) : undefined
+        }
+        actions={
+          draft ? (
+            <Button onClick={onPay} disabled={busy}>
+              <Banknote />
+              {remaining > 0 ? t('payAmountAction', { amount: formatEgp(remaining) }) : t('markPaidAction')}
+            </Button>
+          ) : undefined
+        }
+      >
+        {p && <PayslipBreakdown payslip={p} />}
+      </EntitySheet>
+
+      <VoidDialog
+        open={undoing}
+        onOpenChange={setUndoing}
+        title={t('undoPaymentQuestion')}
+        consequence={t('undoPaymentConsequence')}
+        confirmText={t('undoPayment')}
+        isLoading={isCorrecting}
+        onVoid={(reason) => unpayPayslip(toNumber(p?.id), reason)}
+      />
+    </>
   )
 }
 
