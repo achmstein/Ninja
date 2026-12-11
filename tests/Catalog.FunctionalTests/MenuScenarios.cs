@@ -180,11 +180,15 @@ public sealed class MenuScenarios
         var (deleted, _) = await Admin.RefusedAsync(HttpMethod.Delete, Groups($"/{made.Id}"));
         Assert.AreEqual(HttpStatusCode.NoContent, deleted);
         Assert.AreEqual(0, (await Customer.GetAsync<List<GroupView>>(Groups())).Count);
+        var listed = (await Admin.GetAsync<List<GroupView>>(Groups("/deleted"))).Single();
+        Assert.AreEqual(made.Id, listed.Id, "the removed choice is listed to put back after its toast has gone");
+        Assert.AreEqual(2, listed.Options.Count, "with the options it had, not Oat's earlier removal twice");
         var (restored, _) = await Admin.RefusedAsync(HttpMethod.Post, Groups($"/{made.Id}/restore"));
         Assert.AreEqual(HttpStatusCode.OK, restored);
         var back = (await Customer.GetAsync<List<GroupView>>(Groups())).Single();
         Assert.AreEqual(made.Id, back.Id);
         Assert.AreEqual(2, back.Options.Count);
+        Assert.AreEqual(0, (await Admin.GetAsync<List<GroupView>>(Groups("/deleted"))).Count, "back on the item, gone from the list");
 
         // Deleted and made again by hand under the same name: still the same choice and options
         await Admin.RefusedAsync(HttpMethod.Delete, Groups($"/{made.Id}"));

@@ -28,6 +28,8 @@ type DeletedListSheetProps = {
   onRestore: (row: DeletedRow) => void
   /** Leave out where a thing is never removed for good */
   onPurge?: (row: DeletedRow) => void
+  /** Every row removed for good, one after the other; asked once first */
+  onEmpty?: (rows: DeletedRow[]) => Promise<void>
 }
 
 /**
@@ -44,13 +46,33 @@ export function DeletedListSheet({
   isActing,
   onRestore,
   onPurge,
+  onEmpty,
 }: DeletedListSheetProps) {
   const t = useT()
   const [purging, setPurging] = useState<DeletedRow | null>(null)
+  const [emptying, setEmptying] = useState<'ask' | 'busy' | null>(null)
 
   return (
     <>
-      <EntitySheet open={open} onOpenChange={onOpenChange} title={title} subtitle={t('deletedListHint')}>
+      <EntitySheet
+        open={open}
+        onOpenChange={onOpenChange}
+        title={title}
+        subtitle={t('deletedListHint')}
+        actions={
+          onEmpty && rows.length > 1 ? (
+            <Button
+              variant='ghost'
+              className='text-destructive hover:text-destructive'
+              disabled={isActing || emptying === 'busy'}
+              onClick={() => setEmptying('ask')}
+            >
+              <Trash2 />
+              {t('emptyDeletedList')}
+            </Button>
+          ) : undefined
+        }
+      >
         {isLoading ? (
           <div className='space-y-3'>
             {Array.from({ length: 4 }).map((_, i) => (
@@ -105,6 +127,24 @@ export function DeletedListSheet({
         handleConfirm={() => {
           if (purging) onPurge?.(purging)
           setPurging(null)
+        }}
+      />
+
+      <ConfirmDialog
+        open={emptying !== null}
+        onOpenChange={(next) => !next && emptying !== 'busy' && setEmptying(null)}
+        title={t('emptyDeletedListQuestion', { count: rows.length })}
+        desc={t('cannotBeUndone')}
+        confirmText={t('emptyDeletedList')}
+        destructive
+        isLoading={emptying === 'busy'}
+        handleConfirm={async () => {
+          setEmptying('busy')
+          try {
+            await onEmpty?.(rows)
+          } finally {
+            setEmptying(null)
+          }
         }}
       />
     </>

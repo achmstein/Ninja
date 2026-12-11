@@ -2897,6 +2897,38 @@ export type UpdateCustomizationResponses = {
 
 export type UpdateCustomizationResponse = UpdateCustomizationResponses[keyof UpdateCustomizationResponses];
 
+export type GetDeletedCustomizationsData = {
+    body?: never;
+    path: {
+        /**
+         * The menu item id
+         */
+        id: number;
+    };
+    query?: never;
+    url: '/api/catalog/items/{id}/customizations/deleted';
+};
+
+export type GetDeletedCustomizationsErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type GetDeletedCustomizationsResponses = {
+    /**
+     * OK
+     */
+    200: Array<ItemCustomizationDto>;
+};
+
+export type GetDeletedCustomizationsResponse = GetDeletedCustomizationsResponses[keyof GetDeletedCustomizationsResponses];
+
 export type RestoreCustomizationData = {
     body?: never;
     path: {

@@ -13,6 +13,7 @@ import { NinjaMark } from '@/components/ninja-mark'
 import { ChoiceGlyph, DraftCard, formatAdjustment } from './customization-draft'
 import { DraftActions } from './draft-actions'
 import { GroupEditor } from './group-editor'
+import { RemovedChoices } from './removed-choices'
 import { useCustomizationsSection } from './use-customizations-section'
 
 export type CustomizationsSectionProps = {
@@ -330,6 +331,7 @@ export function CustomizationsSection(props: CustomizationsSectionProps) {
             disabled={assist.isPending}
           />
         )}
+        <RemovedChoices itemId={itemId} />
       </div>
 
       <ConfirmDialog

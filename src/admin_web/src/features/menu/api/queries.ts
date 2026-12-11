@@ -3,6 +3,8 @@
 export {
   getBranchOverridesOptions,
   getBranchOverridesQueryKey,
+  getDeletedCustomizationsOptions,
+  getDeletedCustomizationsQueryKey,
   getDeletedItemsOptions,
   getDeletedItemsQueryKey,
   getItemCustomizationsOptions,

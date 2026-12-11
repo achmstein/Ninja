@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { purgeEach } from '@/lib/empty-deleted'
 import { useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { toast } from '@/lib/toast'
 import { DeletedListSheet } from '@/components/deleted-list-sheet'
-import { purgePromoMutation, restorePromoMutation } from '../api/mutations'
+import { purgePromo, purgePromoMutation, restorePromoMutation } from '../api/mutations'
 import { listPromosOptions, listPromosQueryKey } from '../api/queries'
 
 /** Promo codes that were deleted: each comes back with its use count, or is removed for good */
@@ -45,6 +46,15 @@ export function DeletedCodesSheet({ onOpenChange }: { onOpenChange: (open: boole
       }))}
       onRestore={(row) => restore.mutate({ path: { id: row.id } })}
       onPurge={(row) => purge.mutate({ path: { id: row.id } })}
+      onEmpty={async (rows) => {
+        const done = await purgeEach(
+          rows.map((row) => row.id),
+          (id) => purgePromo({ path: { id }, throwOnError: true })
+        )
+        refresh()
+        if (done === rows.length) toast.success(t('deletedListEmptied', { count: done }))
+        else toast.warning(t('deletedListPartlyEmptied', { count: done, total: rows.length }))
+      }}
     />
   )
 }

@@ -34,5 +34,5 @@ export {
   trackByUnitMutation,
 } from '@ninja/api/inventory/@tanstack/react-query.gen'
 export { drawItemPhoto, restageItemPhoto } from '@ninja/api/catalog'
-export { deleteItem, restoreItem } from '@ninja/api/catalog/sdk.gen'
+export { deleteItem, purgeItem, restoreItem } from '@ninja/api/catalog/sdk.gen'
 export { deleteStockItem, removeRecipe } from '@ninja/api/inventory/sdk.gen'

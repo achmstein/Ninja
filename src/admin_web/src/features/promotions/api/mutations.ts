@@ -16,3 +16,4 @@ export {
   uploadPromotionPictureMutation,
 } from '@ninja/api/catalog/@tanstack/react-query.gen'
 export { designPromotion } from '@ninja/api/catalog'
+export { purgePromo, purgePromotion } from '@ninja/api/catalog/sdk.gen'

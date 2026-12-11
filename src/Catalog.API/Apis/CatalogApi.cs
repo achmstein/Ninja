@@ -237,6 +237,12 @@ public static class CatalogApi
             .WithTags("Customizations")
             .RequireAuthorization("Admin");
 
+        api.MapGet("/items/{id:int}/customizations/deleted", GetDeletedCustomizations)
+            .WithName("GetDeletedCustomizations")
+            .WithSummary("The choices removed from an item, newest first, with the options they had (Admin only)")
+            .WithTags("Customizations")
+            .RequireAuthorization("Admin");
+
         api.MapPost("/items/{id:int}/customizations/{customizationId:int}/restore", RestoreCustomization)
             .WithName("RestoreCustomization")
             .WithSummary("Put a removed choice back on its item, with its options (Admin only)")
@@ -1404,6 +1410,19 @@ public static class CatalogApi
             existing.IsDefault = option.IsDefault;
             existing.DisplayOrder = option.DisplayOrder;
         }
+    }
+
+    public static async Task<Ok<List<ItemCustomizationDto>>> GetDeletedCustomizations(
+        [AsParameters] CatalogServices services,
+        [Description("The menu item id")] int id)
+    {
+        // Each with the options it had when it went: those removed before stay out
+        var removed = await services.Context.ItemCustomizations.IgnoreQueryFilters()
+            .Include(c => c.Options.Where(o => o.DeletedAt == null).OrderBy(o => o.DisplayOrder))
+            .Where(c => c.CatalogItemId == id && c.DeletedAt != null)
+            .OrderByDescending(c => c.DeletedAt)
+            .ToListAsync();
+        return TypedResults.Ok(removed.ToDtoList());
     }
 
     public static async Task<Results<Ok<ItemCustomizationDto>, NotFound>> RestoreCustomization(
