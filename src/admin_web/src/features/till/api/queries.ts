@@ -17,5 +17,7 @@ export {
   getTabPaymentsQueryKey,
   getTicketHistoryOptions,
   getTicketOptions,
+  getTicketQueryKey,
+  getPaymentsQueryKey,
 } from '@ninja/api/sales/@tanstack/react-query.gen'
 export { getBranchesOptions } from '@ninja/api/tenant/@tanstack/react-query.gen'

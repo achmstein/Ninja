@@ -153,6 +153,13 @@ export const tillMessages = {
   noRefundsInRange: { en: 'No refunds in this window.', ar: 'لا توجد مرتجعات في هذه الفترة.' },
   noClosedShifts: { en: 'No closed shifts yet.', ar: 'لا توجد ورديات مغلقة بعد.' },
   shiftHash: { en: 'Shift #', ar: 'وردية #' },
+  changeAction: { en: 'Change', ar: 'تغيير' },
+  changePaymentMethodQuestion: { en: 'Change the payment method?', ar: 'تغيير طريقة الدفع؟' },
+  changePaymentMethodConsequence: {
+    en: "For a payment rung up under the wrong method. If the bill's shift is already closed, its expected cash and over/short follow.",
+    ar: 'لدفعة سُجّلت بطريقة خاطئة. إن كانت وردية الفاتورة مغلقة، يُعاد حساب المتوقع والزيادة أو العجز.',
+  },
+  paymentMethodChanged: { en: 'Payment method changed', ar: 'تم تغيير طريقة الدفع' },
   voidRefund: { en: 'Void refund', ar: 'إلغاء المرتجع' },
   voidRefundQuestion: { en: 'Void credit note #{number}?', ar: 'إلغاء إشعار الدائن #\u200F{number}؟' },
   voidRefundConsequence: {

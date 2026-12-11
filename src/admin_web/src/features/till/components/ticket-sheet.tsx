@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/empty-state'
 import { EntitySheet } from '@/components/entity-sheet'
 import { StatusChip } from '@/components/status-chip'
 import { getTicketOptions } from '../api/queries'
+import { PaymentMethodChange } from './payment-method-change'
 import { ticketStatusKey, ticketTypeKey } from './tender'
 import { TenderBadge } from './tender-badge'
 import { ticketTitle } from './ticket-title'
@@ -283,7 +284,12 @@ export function TicketSheet({ ticketId, onOpenChange }: TicketSheetProps) {
                         {[payment.customerName, formatAt(payment.recordedAt)].filter(Boolean).join(' · ')}
                       </span>
                     </div>
-                    <span className='font-medium tabular-nums'>{formatEgp(payment.amount)}</span>
+                    <span className='flex shrink-0 items-center gap-1'>
+                      <span className='font-medium tabular-nums'>{formatEgp(payment.amount)}</span>
+                      {isSettled && refunds.length === 0 && (
+                        <PaymentMethodChange ticketId={toNumber(ticket?.id)} payment={payment} />
+                      )}
+                    </span>
                   </div>
                 ))}
               </div>
