@@ -18,6 +18,13 @@ public class StayRepository : IStayRepository
 
     public async Task<Stay?> GetAsync(int stayId) => await _context.Stays.FindAsync(stayId);
 
+    public async Task<Stay?> GetWholeAsync(int stayId)
+        => await _context.Stays
+            .Include(s => s.Place)
+            .Include(s => s.Members)
+            .Include(s => s.Segments)
+            .FirstOrDefaultAsync(s => s.Id == stayId);
+
     public async Task<Stay?> GetWithPlaceAsync(int stayId)
         => await _context.Stays.Include(s => s.Place).FirstOrDefaultAsync(s => s.Id == stayId);
 

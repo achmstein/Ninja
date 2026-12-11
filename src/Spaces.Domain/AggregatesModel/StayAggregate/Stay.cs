@@ -154,6 +154,50 @@ public class Stay : Entity, IAggregateRoot
         AddDomainEvent(new StayEndedDomainEvent(this));
     }
 
+    /// <summary>
+    /// The clock was started at the wrong moment: the party sat down earlier
+    /// (or later) than the tap. Only while it runs, within the last day, and
+    /// never past the first change of rate.
+    /// </summary>
+    public void CorrectStart(DateTime startedAt, DateTime now)
+    {
+        if (Status != StayStatus.Running)
+            throw new SpacesDomainException("Only a running stay's start can be corrected");
+        if (startedAt >= now)
+            throw new SpacesDomainException("The stay started before now");
+        if (startedAt < now.AddHours(-24))
+            throw new SpacesDomainException("A stay's start is corrected within a day");
+
+        var first = _segments.OrderBy(s => s.StartTime).First();
+        if (first.EndTime is { } switched && startedAt >= switched)
+            throw new SpacesDomainException("The start has to be before the rate was first changed");
+
+        first.MoveStart(startedAt);
+        StartedAt = startedAt;
+        AddDomainEvent(new StayStartCorrectedDomainEvent(this));
+    }
+
+    /// <summary>
+    /// The stay was ended by mistake and nobody has paid for it: the clock
+    /// runs on as if it never stopped, on the rate it was on. Whether the
+    /// place is still free is the caller's to check.
+    /// </summary>
+    public void Reopen()
+    {
+        if (Status != StayStatus.Ended)
+            throw new SpacesDomainException("Only an ended stay can be reopened");
+        if (ReceiptNumber is not null || PaidAt is not null)
+            throw new SpacesDomainException("This stay has been paid for; it cannot be reopened");
+
+        var last = _segments.OrderBy(s => s.StartTime).Last();
+        last.Reopen();
+        CurrentOptionCode = last.OptionCode;
+        EndedAt = null;
+        TotalCost = null;
+        Status = StayStatus.Running;
+        AddDomainEvent(new StayReopenedDomainEvent(this));
+    }
+
     /// <summary>Cut a running stay short; nothing is billed.</summary>
     public void Cancel()
     {
@@ -298,6 +342,29 @@ public class Stay : Entity, IAggregateRoot
             changed |= member.Rename(customerName);
         }
         return changed;
+    }
+
+    /// <summary>
+    /// The stay was put under the wrong customer: the staff name the right
+    /// one. The one named by mistake leaves the party; the right one owns it.
+    /// </summary>
+    public void ChangeCustomer(string customerId, string? customerName)
+    {
+        if (string.IsNullOrWhiteSpace(customerId))
+            throw new SpacesDomainException("Customer ID is required");
+        if (!IsOpen)
+            throw new SpacesDomainException("Can only change the customer of a running stay");
+        if (CustomerId == customerId)
+            return;
+
+        var wrong = CustomerId;
+        _members.RemoveAll(m => m.CustomerId == wrong || m.CustomerId == customerId);
+        CustomerId = customerId;
+        CustomerName = customerName;
+        _members.Add(new StayMember(Id, customerId, customerName, StayMemberRole.Owner));
+
+        AddDomainEvent(new StayMemberJoinedDomainEvent(this, customerId));
+        AddDomainEvent(new StayCustomerAssignedDomainEvent(this, customerId));
     }
 
     /// <summary>Give an unclaimed stay its owner (the till's action).</summary>

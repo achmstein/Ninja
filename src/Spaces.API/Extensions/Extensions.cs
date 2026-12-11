@@ -91,6 +91,7 @@ public static class Extensions
 [JsonSerializable(typeof(ReservationCancelledIntegrationEvent))]
 [JsonSerializable(typeof(SessionCompletedIntegrationEvent))]
 [JsonSerializable(typeof(SessionStartedIntegrationEvent))]
+[JsonSerializable(typeof(SessionReopenedIntegrationEvent))]
 [JsonSerializable(typeof(SessionEndedIntegrationEvent))]
 [JsonSerializable(typeof(SessionMemberJoinedIntegrationEvent))]
 [JsonSerializable(typeof(SessionCustomerAssignedIntegrationEvent))]

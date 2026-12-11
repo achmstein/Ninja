@@ -27,6 +27,10 @@ export type ChangeStayOptionRequest = {
     optionCode: string;
 };
 
+export type CorrectStayStartRequest = {
+    startedAt: string;
+};
+
 export type CreatePlaceRequest = {
     kind: PlaceKind;
     name: LocalizedText;
@@ -1595,6 +1599,126 @@ export type AssignStayCustomerErrors = {
 export type AssignStayCustomerError = AssignStayCustomerErrors[keyof AssignStayCustomerErrors];
 
 export type AssignStayCustomerResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type CorrectStayStartData = {
+    body: CorrectStayStartRequest;
+    path: {
+        /**
+         * The stay ID
+         */
+        id: number;
+    };
+    query?: never;
+    url: '/api/stays/{id}/start';
+};
+
+export type CorrectStayStartErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type CorrectStayStartError = CorrectStayStartErrors[keyof CorrectStayStartErrors];
+
+export type CorrectStayStartResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type ChangeStayCustomerData = {
+    body: AssignCustomerRequest;
+    path: {
+        /**
+         * The stay ID
+         */
+        id: number;
+    };
+    query?: never;
+    url: '/api/stays/{id}/customer';
+};
+
+export type ChangeStayCustomerErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type ChangeStayCustomerError = ChangeStayCustomerErrors[keyof ChangeStayCustomerErrors];
+
+export type ChangeStayCustomerResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type ReopenStayData = {
+    body?: never;
+    path: {
+        /**
+         * The stay ID
+         */
+        id: number;
+    };
+    query?: never;
+    url: '/api/stays/{id}/reopen';
+};
+
+export type ReopenStayErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type ReopenStayError = ReopenStayErrors[keyof ReopenStayErrors];
+
+export type ReopenStayResponses = {
     /**
      * OK
      */

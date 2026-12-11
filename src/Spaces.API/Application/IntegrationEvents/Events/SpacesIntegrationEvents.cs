@@ -46,6 +46,19 @@ public record SessionStartedIntegrationEvent(
     string? OptionCode,
     int BranchId = 0) : IntegrationEvent;
 
+/// <summary>
+/// A stay ended by mistake is running again (ReservationId is the stay's id,
+/// as on every session event). Sales takes the time it billed back off the
+/// session's ticket, or opens the ticket again when it was thrown away empty.
+/// </summary>
+public record SessionReopenedIntegrationEvent(
+    int ReservationId,
+    int PlaceId,
+    string PlaceKind,
+    LocalizedText PlaceName,
+    string? CustomerId,
+    int BranchId = 0) : IntegrationEvent;
+
 /// <summary>The clock stopped; the party's devices drop their stay notification.</summary>
 public record SessionEndedIntegrationEvent(
     int ReservationId,

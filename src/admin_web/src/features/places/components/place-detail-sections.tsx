@@ -7,6 +7,7 @@ import { formatEgp } from '@/features/orders/public'
 import { ReservationOutcome } from '../reservations-history'
 import { findOption, formatBillingHours, formatDuration, STAY_CANCELLED, stayBilledHours } from '../status'
 import { displayName, HISTORY_PAGE } from './place-detail-panel-model'
+import { ReopenStayButton } from './stay-corrections'
 import type { usePlaceDetailPanel } from './use-place-detail'
 
 type F = { f: Omit<ReturnType<typeof usePlaceDetailPanel>, `${string}Ref`> }
@@ -132,9 +133,11 @@ export function PlaceHistory({ f }: F) {
             <p className='text-muted-foreground py-4 text-sm'>{f.t('noTimeYet')}</p>
           ) : (
             <>
-              {f.history.map((item) => {
+              {f.history.map((item, index) => {
                 const start = item.startedAt ?? item.createdAt
                 const cancelled = Number(item.status) === STAY_CANCELLED
+                // Ended by mistake: the last stay, unpaid, while nobody else has the place
+                const reopenable = index === 0 && !cancelled && !item.paidAt && !f.running && !f.held && !f.seated
                 const billed = stayBilledHours(item)
                 return (
                   <div
@@ -148,6 +151,7 @@ export function PlaceHistory({ f }: F) {
                     <span className={`min-w-0 flex-1 truncate ${item.customerName ? '' : 'text-muted-foreground'}`}>
                       {item.customerName || f.t('walkIn')}
                     </span>
+                    {reopenable && <ReopenStayButton stayId={Number(item.id)} />}
                     {cancelled ? (
                       <span className='text-destructive text-xs'>{f.t('cancelled')}</span>
                     ) : (

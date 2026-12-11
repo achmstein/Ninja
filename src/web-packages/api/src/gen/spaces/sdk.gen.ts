@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddStayMemberData, AddStayMemberErrors, AddStayMemberResponses, AssignReservationCustomerData, AssignReservationCustomerErrors, AssignReservationCustomerResponses, AssignStayCustomerData, AssignStayCustomerErrors, AssignStayCustomerResponses, CancelMyReservationData, CancelMyReservationErrors, CancelMyReservationResponses, CancelReservationData, CancelReservationErrors, CancelReservationResponses, CancelStayData, CancelStayErrors, CancelStayResponses, ChangeReservationData, ChangeReservationErrors, ChangeReservationResponses, ChangeStayOptionData, ChangeStayOptionErrors, ChangeStayOptionResponses, CompleteReservationData, CompleteReservationErrors, CompleteReservationResponses, ConfirmReservationData, ConfirmReservationErrors, ConfirmReservationResponses, CreatePlaceData, CreatePlaceErrors, CreatePlaceResponses, DeletePlaceData, DeletePlaceErrors, DeletePlaceResponses, EndStayData, EndStayErrors, EndStayResponses, GetAvailablePlacesData, GetAvailablePlacesResponses, GetMyReservationsData, GetMyReservationsErrors, GetMyReservationsResponses, GetMyStaysData, GetMyStaysErrors, GetMyStaysResponses, GetOpenReservationsData, GetOpenReservationsErrors, GetOpenReservationsResponses, GetOpenStaysData, GetOpenStaysErrors, GetOpenStaysResponses, GetPlaceData, GetPlaceErrors, GetPlaceReservationHistoryData, GetPlaceReservationHistoryErrors, GetPlaceReservationHistoryResponses, GetPlaceResponses, GetPlaceStayHistoryData, GetPlaceStayHistoryErrors, GetPlaceStayHistoryResponses, GetReservationData, GetReservationErrors, GetReservationHistoryData, GetReservationHistoryErrors, GetReservationHistoryResponses, GetReservationResponses, GetStayData, GetStayErrors, GetStayHistoryData, GetStayHistoryErrors, GetStayHistoryResponses, GetStayResponses, GetStayStatsData, GetStayStatsErrors, GetStayStatsResponses, JoinStayData, JoinStayErrors, JoinStayResponses, LeaveStayData, LeaveStayErrors, LeaveStayResponses, ListPlacesData, ListPlacesResponses, RemoveStayMemberData, RemoveStayMemberErrors, RemoveStayMemberResponses, ReservePlaceData, ReservePlaceErrors, ReservePlaceResponses, ScanPlaceData, ScanPlaceErrors, ScanPlaceResponses, SeatReservationData, SeatReservationErrors, SeatReservationResponses, SetPlaceActiveData, SetPlaceActiveErrors, SetPlaceActiveResponses, SetPlaceReservableData, SetPlaceReservableErrors, SetPlaceReservableResponses, SetPlaceStatusData, SetPlaceStatusErrors, SetPlaceStatusResponses, SetPlaceTariffData, SetPlaceTariffErrors, SetPlaceTariffResponses, StartWalkInData, StartWalkInErrors, StartWalkInResponses, UpdatePlaceData, UpdatePlaceErrors, UpdatePlaceResponses } from './types.gen';
+import type { AddStayMemberData, AddStayMemberErrors, AddStayMemberResponses, AssignReservationCustomerData, AssignReservationCustomerErrors, AssignReservationCustomerResponses, AssignStayCustomerData, AssignStayCustomerErrors, AssignStayCustomerResponses, CancelMyReservationData, CancelMyReservationErrors, CancelMyReservationResponses, CancelReservationData, CancelReservationErrors, CancelReservationResponses, CancelStayData, CancelStayErrors, CancelStayResponses, ChangeReservationData, ChangeReservationErrors, ChangeReservationResponses, ChangeStayCustomerData, ChangeStayCustomerErrors, ChangeStayCustomerResponses, ChangeStayOptionData, ChangeStayOptionErrors, ChangeStayOptionResponses, CompleteReservationData, CompleteReservationErrors, CompleteReservationResponses, ConfirmReservationData, ConfirmReservationErrors, ConfirmReservationResponses, CorrectStayStartData, CorrectStayStartErrors, CorrectStayStartResponses, CreatePlaceData, CreatePlaceErrors, CreatePlaceResponses, DeletePlaceData, DeletePlaceErrors, DeletePlaceResponses, EndStayData, EndStayErrors, EndStayResponses, GetAvailablePlacesData, GetAvailablePlacesResponses, GetMyReservationsData, GetMyReservationsErrors, GetMyReservationsResponses, GetMyStaysData, GetMyStaysErrors, GetMyStaysResponses, GetOpenReservationsData, GetOpenReservationsErrors, GetOpenReservationsResponses, GetOpenStaysData, GetOpenStaysErrors, GetOpenStaysResponses, GetPlaceData, GetPlaceErrors, GetPlaceReservationHistoryData, GetPlaceReservationHistoryErrors, GetPlaceReservationHistoryResponses, GetPlaceResponses, GetPlaceStayHistoryData, GetPlaceStayHistoryErrors, GetPlaceStayHistoryResponses, GetReservationData, GetReservationErrors, GetReservationHistoryData, GetReservationHistoryErrors, GetReservationHistoryResponses, GetReservationResponses, GetStayData, GetStayErrors, GetStayHistoryData, GetStayHistoryErrors, GetStayHistoryResponses, GetStayResponses, GetStayStatsData, GetStayStatsErrors, GetStayStatsResponses, JoinStayData, JoinStayErrors, JoinStayResponses, LeaveStayData, LeaveStayErrors, LeaveStayResponses, ListPlacesData, ListPlacesResponses, RemoveStayMemberData, RemoveStayMemberErrors, RemoveStayMemberResponses, ReopenStayData, ReopenStayErrors, ReopenStayResponses, ReservePlaceData, ReservePlaceErrors, ReservePlaceResponses, ScanPlaceData, ScanPlaceErrors, ScanPlaceResponses, SeatReservationData, SeatReservationErrors, SeatReservationResponses, SetPlaceActiveData, SetPlaceActiveErrors, SetPlaceActiveResponses, SetPlaceReservableData, SetPlaceReservableErrors, SetPlaceReservableResponses, SetPlaceStatusData, SetPlaceStatusErrors, SetPlaceStatusResponses, SetPlaceTariffData, SetPlaceTariffErrors, SetPlaceTariffResponses, StartWalkInData, StartWalkInErrors, StartWalkInResponses, UpdatePlaceData, UpdatePlaceErrors, UpdatePlaceResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -379,6 +379,41 @@ export const assignStayCustomer = <ThrowOnError extends boolean = false>(options
         ...options.headers
     }
 });
+
+/**
+ * Put right when a running stay started (Admin)
+ *
+ * The clock was tapped late or early. Within the last day, before now, and before the rate was first changed.
+ */
+export const correctStayStart = <ThrowOnError extends boolean = false>(options: Options<CorrectStayStartData, ThrowOnError>): RequestResult<CorrectStayStartResponses, CorrectStayStartErrors, ThrowOnError> => (options.client ?? client).put<CorrectStayStartResponses, CorrectStayStartErrors, ThrowOnError>({
+    url: '/api/stays/{id}/start',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Put a running stay under another customer (staff)
+ *
+ * The one named by mistake leaves the party; the right one owns it.
+ */
+export const changeStayCustomer = <ThrowOnError extends boolean = false>(options: Options<ChangeStayCustomerData, ThrowOnError>): RequestResult<ChangeStayCustomerResponses, ChangeStayCustomerErrors, ThrowOnError> => (options.client ?? client).put<ChangeStayCustomerResponses, ChangeStayCustomerErrors, ThrowOnError>({
+    url: '/api/stays/{id}/customer',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * A stay ended by mistake runs again (Admin)
+ *
+ * While nobody has paid for it and its place is still free. The clock runs on as if it never stopped; the time already on its bill comes off and lands again when it really ends.
+ */
+export const reopenStay = <ThrowOnError extends boolean = false>(options: Options<ReopenStayData, ThrowOnError>): RequestResult<ReopenStayResponses, ReopenStayErrors, ThrowOnError> => (options.client ?? client).post<ReopenStayResponses, ReopenStayErrors, ThrowOnError>({ url: '/api/stays/{id}/reopen', ...options });
 
 /**
  * Name someone in the party (staff)

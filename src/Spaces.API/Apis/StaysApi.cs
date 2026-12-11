@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Ninja.Spaces.API.Application.Commands;
 using Ninja.Spaces.API.Application.Queries;
+using Ninja.Spaces.Domain.AggregatesModel.ReservationAggregate;
 using Ninja.Spaces.Domain.AggregatesModel.StayAggregate;
 using Ninja.Spaces.Domain.Exceptions;
 using Ninja.ServiceDefaults;
@@ -50,6 +51,18 @@ public static class StaysApi
         stays.MapPost("/{id:int}/assign-customer", AssignCustomer).WithName("AssignStayCustomer")
             .WithSummary("Give an unclaimed walk-in its owner (staff)")
             .RequireAuthorization("Pos");
+        stays.MapPut("/{id:int}/start", CorrectStayStart).WithName("CorrectStayStart")
+            .WithSummary("Put right when a running stay started (Admin)")
+            .WithDescription("The clock was tapped late or early. Within the last day, before now, and before the rate was first changed.")
+            .RequireAuthorization("Admin");
+        stays.MapPut("/{id:int}/customer", ChangeStayCustomer).WithName("ChangeStayCustomer")
+            .WithSummary("Put a running stay under another customer (staff)")
+            .WithDescription("The one named by mistake leaves the party; the right one owns it.")
+            .RequireAuthorization("Pos");
+        stays.MapPost("/{id:int}/reopen", ReopenStay).WithName("ReopenStay")
+            .WithSummary("A stay ended by mistake runs again (Admin)")
+            .WithDescription("While nobody has paid for it and its place is still free. The clock runs on as if it never stopped; the time already on its bill comes off and lands again when it really ends.")
+            .RequireAuthorization("Admin");
         stays.MapPost("/{id:int}/members", AddMember).WithName("AddStayMember")
             .WithSummary("Name someone in the party (staff)")
             .WithDescription("Allowed on a running or ended stay: after the clock stops this still names who was there, so their share can go on their tab at settle")
@@ -142,6 +155,58 @@ public static class StaysApi
         return await PlacesApi.Run(mediator, new LeaveStayCommand(id, customerId));
     }
 
+    private static async Task<Results<Ok, NotFound, BadRequest<ProblemDetails>>> Correct(
+        IStayRepository stays, int id, Func<Stay, Task> change)
+    {
+        var stay = await stays.GetWholeAsync(id);
+        if (stay is null) return TypedResults.NotFound();
+        try
+        {
+            await change(stay);
+            stays.Update(stay);
+            await stays.UnitOfWork.SaveEntitiesAsync();
+            return TypedResults.Ok();
+        }
+        catch (SpacesDomainException ex)
+        {
+            return TypedResults.BadRequest<ProblemDetails>(new() { Detail = ex.Message });
+        }
+    }
+
+    public static Task<Results<Ok, NotFound, BadRequest<ProblemDetails>>> CorrectStayStart(
+        [FromServices] IStayRepository stays,
+        [Description("The stay ID")] int id,
+        CorrectStayStartRequest request)
+        => Correct(stays, id, stay =>
+        {
+            stay.CorrectStart(request.StartedAt.ToUniversalTime(), DateTime.UtcNow);
+            return Task.CompletedTask;
+        });
+
+    public static Task<Results<Ok, NotFound, BadRequest<ProblemDetails>>> ChangeStayCustomer(
+        [FromServices] IStayRepository stays,
+        [Description("The stay ID")] int id,
+        AssignCustomerRequest request)
+        => Correct(stays, id, stay =>
+        {
+            stay.ChangeCustomer(request.CustomerId, request.CustomerName);
+            return Task.CompletedTask;
+        });
+
+    public static Task<Results<Ok, NotFound, BadRequest<ProblemDetails>>> ReopenStay(
+        [FromServices] IStayRepository stays,
+        [FromServices] IReservationRepository reservations,
+        [Description("The stay ID")] int id)
+        => Correct(stays, id, async stay =>
+        {
+            // Someone else may have the place by now
+            if (await stays.HasOpenStayAsync(stay.PlaceId))
+                throw new SpacesDomainException("This place has a stay running now");
+            if (await reservations.IsHeldAsync(stay.PlaceId, DateTime.UtcNow))
+                throw new SpacesDomainException("This place is held for a reservation now");
+            stay.Reopen();
+        });
+
     public static async Task<Results<Ok, NotFound, BadRequest<ProblemDetails>>> AssignCustomer(
         [FromServices] IStayRepository stays,
         [Description("The stay ID")] int id,
@@ -204,6 +269,8 @@ public static class StaysApi
 }
 
 public record ChangeStayOptionRequest(string OptionCode);
+
+public record CorrectStayStartRequest(DateTime StartedAt);
 
 public record AssignCustomerRequest(string CustomerId, string? CustomerName);
 

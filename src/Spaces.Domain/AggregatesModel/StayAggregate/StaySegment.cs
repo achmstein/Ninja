@@ -24,5 +24,11 @@ public class StaySegment : Entity
         EndTime = endTime;
     }
 
+    /// <summary>The clock was started late (or early) by mistake: this is when the party really sat down.</summary>
+    internal void MoveStart(DateTime startTime) => StartTime = startTime;
+
+    /// <summary>The stay was ended by mistake: the segment runs on as if it never stopped.</summary>
+    internal void Reopen() => EndTime = null;
+
     public double Minutes => ((EndTime ?? DateTime.UtcNow) - StartTime).TotalMinutes;
 }

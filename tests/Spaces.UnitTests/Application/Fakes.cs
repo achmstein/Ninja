@@ -116,6 +116,7 @@ internal sealed class InMemorySpaces : IUnitOfWork
         public Task<bool> HasOpenStayAsync(int placeId) => Task.FromResult(Running.Any(s => s.PlaceId == placeId));
         public Task<Stay?> GetWithMembersAsync(int id) => GetAsync(id);
         public Task<Stay?> GetWithSegmentsAsync(int id) => GetAsync(id);
+        public Task<Stay?> GetWholeAsync(int id) => GetAsync(id);
         public Task<Stay?> GetRunningStayForPlaceAsync(int placeId) => Task.FromResult(Running.FirstOrDefault(s => s.PlaceId == placeId));
     }
 }

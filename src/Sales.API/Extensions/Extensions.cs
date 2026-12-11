@@ -110,6 +110,8 @@ public static class Extensions
             .AddSubscription<SessionMemberJoinedIntegrationEvent, SessionMemberJoinedIntegrationEventHandler>()
             .AddSubscription<SessionCustomerAssignedIntegrationEvent, SessionCustomerAssignedIntegrationEventHandler>()
             .AddSubscription<SessionCompletedIntegrationEvent, SessionCompletedIntegrationEventHandler>()
+            // A session ended by mistake runs again: its time comes back off the bill
+            .AddSubscription<SessionReopenedIntegrationEvent, SessionReopenedIntegrationEventHandler>()
             .AddSubscription<ReservationCancelledIntegrationEvent, ReservationCancelledIntegrationEventHandler>()
             .AddSubscription<OrderStatusChangedToConfirmedIntegrationEvent, OrderStatusChangedToConfirmedIntegrationEventHandler>()
             .AddSubscription<OrderCustomerAssignedIntegrationEvent, OrderCustomerAssignedIntegrationEventHandler>()
@@ -137,6 +139,7 @@ public static class Extensions
 [JsonSerializable(typeof(SessionMemberJoinedIntegrationEvent))]
 [JsonSerializable(typeof(SessionCustomerAssignedIntegrationEvent))]
 [JsonSerializable(typeof(SessionCompletedIntegrationEvent))]
+[JsonSerializable(typeof(SessionReopenedIntegrationEvent))]
 [JsonSerializable(typeof(OrderStatusChangedToConfirmedIntegrationEvent))]
 [JsonSerializable(typeof(OrderCustomerAssignedIntegrationEvent))]
 [JsonSerializable(typeof(OrderDeliveryChangedIntegrationEvent))]

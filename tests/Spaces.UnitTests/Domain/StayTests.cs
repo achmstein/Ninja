@@ -198,4 +198,59 @@ public sealed class StayTests
         var start = typeof(StaySegment).GetProperty(nameof(StaySegment.StartTime), BindingFlags.Public | BindingFlags.Instance)!;
         start.SetValue(segment, segment.StartTime.AddMinutes(-minutes));
     }
+
+    [TestMethod]
+    public void A_clock_tapped_late_is_put_back_to_when_the_party_sat_down()
+    {
+        var stay = Stay.CreateWalkIn(1, RoomTariff());
+        var now = DateTime.UtcNow;
+
+        var sat = now.AddMinutes(-40);
+        stay.CorrectStart(sat, now);
+        Assert.AreEqual(sat, stay.StartedAt);
+        Assert.AreEqual(sat, stay.Segments.Single().StartTime, "the time billed runs from then");
+
+        Assert.ThrowsExactly<SpacesDomainException>(() => stay.CorrectStart(now.AddMinutes(5), now), "not in the future");
+        Assert.ThrowsExactly<SpacesDomainException>(() => stay.CorrectStart(now.AddDays(-2), now), "not days back");
+
+        stay.End();
+        Assert.ThrowsExactly<SpacesDomainException>(() => stay.CorrectStart(sat, DateTime.UtcNow), "an ended stay's time is on a bill");
+    }
+
+    [TestMethod]
+    public void A_stay_ended_by_mistake_runs_on_as_if_it_never_stopped_until_it_is_paid()
+    {
+        var stay = Stay.CreateWalkIn(1, RoomTariff(), optionCode: "Multi");
+        Assert.ThrowsExactly<SpacesDomainException>(stay.Reopen, "a running stay has nothing to reopen");
+
+        stay.End();
+        stay.Reopen();
+        Assert.IsTrue(stay.IsOpen);
+        Assert.IsNull(stay.EndedAt);
+        Assert.IsNull(stay.TotalCost);
+        Assert.AreEqual("Multi", stay.CurrentOptionCode, ignoreCase: true);
+        Assert.IsNull(stay.Segments.Single().EndTime, "one unbroken stretch, not two");
+
+        stay.End();
+        stay.MarkPaid(12, "Cash", DateTime.UtcNow);
+        Assert.ThrowsExactly<SpacesDomainException>(stay.Reopen, "paid time is not taken back");
+    }
+
+    [TestMethod]
+    public void A_stay_put_under_the_wrong_customer_goes_to_the_right_one()
+    {
+        var stay = Stay.CreateWalkIn(1, RoomTariff());
+        stay.AssignCustomer("wrong", "Wrong Person");
+        stay.AddMember("friend", "A Friend");
+
+        stay.ChangeCustomer("right", "Right Person");
+        Assert.AreEqual("right", stay.CustomerId);
+        Assert.AreEqual("Right Person", stay.CustomerName);
+        Assert.IsFalse(stay.HasMember("wrong"), "the one named by mistake leaves the party");
+        Assert.IsTrue(stay.HasMember("friend"));
+        Assert.AreEqual(StayMemberRole.Owner, stay.GetMemberRole("right"));
+
+        stay.End();
+        Assert.ThrowsExactly<SpacesDomainException>(() => stay.ChangeCustomer("other", "Other"));
+    }
 }

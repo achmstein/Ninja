@@ -63,6 +63,7 @@ public static class KnownEvents
         new("SessionEnded", "Spaces", ["Notification"]),
         new("SessionMemberJoined", "Spaces", ["Notification"]),
         new("SessionPaid", "Spaces", ["Notification"]),
+        new("SessionReopened", "Spaces", ["Sales"]),
         new("SessionStarted", "Spaces", ["Sales", "Notification"]),
         new("ShiftClosed", "Sales", ["Tenant"]),
         new("ShiftOpened", "Sales", ["Tenant", "Payroll"]),

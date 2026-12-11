@@ -37,6 +37,7 @@ import {
 import { NextReservation } from './next-reservation'
 import { PlaceDialogs, PlaceHistory } from './place-detail-sections'
 import { RateOptionToggle } from './rate-option-toggle'
+import { StayCorrections } from './stay-corrections'
 import { usePlaceDetailPanel } from './use-place-detail'
 
 export interface PlaceDetailPanelProps {
@@ -104,6 +105,7 @@ export function PlaceDetailPanel(props: PlaceDetailPanelProps) {
                   </p>
                 )}
 
+                <StayCorrections stay={stay} disabled={f.actions.isBusy} />
                 {hasOptions(stay.tariff) && (
                   <RateOptionToggle
                     className='w-full max-w-xs'

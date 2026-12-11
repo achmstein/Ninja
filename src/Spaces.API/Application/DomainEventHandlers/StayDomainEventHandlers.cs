@@ -93,6 +93,25 @@ public class StayEndedDomainEventHandler(ISpacesIntegrationEventService outbox, 
     }
 }
 
+public class StayReopenedDomainEventHandler(ISpacesIntegrationEventService outbox, ILogger<StayReopenedDomainEventHandler> logger)
+    : INotificationHandler<StayReopenedDomainEvent>
+{
+    public async Task Handle(StayReopenedDomainEvent notification, CancellationToken cancellationToken)
+    {
+        var stay = notification.Stay;
+        logger.LogInformation("Stay reopened: {StayId} at place {PlaceId}", stay.Id, stay.PlaceId);
+
+        // The bill gives back the time it was charged; it lands again when the stay really ends
+        await outbox.AddAndSaveEventAsync(new SessionReopenedIntegrationEvent(
+            stay.Id,
+            stay.PlaceId,
+            stay.PlaceKind(),
+            stay.PlaceName(),
+            stay.CustomerId,
+            stay.BranchId()));
+    }
+}
+
 public class StayCancelledDomainEventHandler(ISpacesIntegrationEventService outbox, ILogger<StayCancelledDomainEventHandler> logger)
     : INotificationHandler<StayCancelledDomainEvent>
 {

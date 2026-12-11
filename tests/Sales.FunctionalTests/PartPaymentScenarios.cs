@@ -474,6 +474,33 @@ public sealed class PartPaymentScenarios
     }
 
     [TestMethod]
+    public async Task A_room_ended_by_mistake_gives_its_time_back_and_is_charged_once_when_it_really_ends()
+    {
+        var branch = NewBranch();
+        var till = TillAt(branch);
+        await OpenShiftAsync(till, 0m);
+        var (session, bill) = await ARoomAsync(branch);
+
+        await TheClockStopsAsync(branch, session, 120m);
+        Assert.AreEqual(120m, (await TicketAsync(till, bill)).Total);
+
+        // Ended by mistake: Spaces runs the stay again and says so
+        async Task ReopenedAsync()
+        {
+            using var scope = Suite.Sales.Services.CreateScope();
+            await ActivatorUtilities.CreateInstance<SessionReopenedIntegrationEventHandler>(scope.ServiceProvider).Handle(
+                new SessionReopenedIntegrationEvent(session, PlaceId: session, PlaceKind: "Room", PlaceName: new("Room 3", "غرفة ٣"), BranchId: branch));
+        }
+        await ReopenedAsync();
+        Assert.AreEqual(0m, (await TicketAsync(till, bill)).Total, "the time came off the bill");
+        await ReopenedAsync();
+        Assert.AreEqual("Open", (await TicketAsync(till, bill)).Status, "said twice, it changes nothing more");
+
+        await TheClockStopsAsync(branch, session, 180m);
+        Assert.AreEqual(180m, (await TicketAsync(till, bill)).Total, "the whole stay, charged once");
+    }
+
+    [TestMethod]
     public async Task The_same_request_twice_takes_the_money_once()
     {
         var branch = NewBranch();

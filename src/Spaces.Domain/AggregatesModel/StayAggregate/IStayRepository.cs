@@ -21,6 +21,9 @@ public interface IStayRepository : IRepository<Stay>
     Task<Stay?> GetWithMembersAsync(int stayId);
     Task<Stay?> GetWithSegmentsAsync(int stayId);
 
+    /// <summary>The stay with its place, its party and its clock: what a correction needs.</summary>
+    Task<Stay?> GetWholeAsync(int stayId);
+
     /// <summary>The running stay at a place, members loaded.</summary>
     Task<Stay?> GetRunningStayForPlaceAsync(int placeId);
 }

@@ -8,6 +8,12 @@ public record class StayStartedDomainEvent(Stay Stay) : INotification;
 /// <summary>The clock stopped; the cost is known.</summary>
 public record class StayEndedDomainEvent(Stay Stay) : INotification;
 
+/// <summary>A stay ended by mistake runs again; the time already put on its bill comes off.</summary>
+public record class StayReopenedDomainEvent(Stay Stay) : INotification;
+
+/// <summary>A running stay's start was put right; the screens showing its clock read it again.</summary>
+public record class StayStartCorrectedDomainEvent(Stay Stay) : INotification;
+
 /// <summary>A running stay was cut short; nothing is billed.</summary>
 public record class StayCancelledDomainEvent(Stay Stay) : INotification;
 

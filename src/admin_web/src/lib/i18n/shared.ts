@@ -104,6 +104,22 @@ export const sharedMessages = {
     en: 'Undone for {count} of {total}. The rest have stock history by now and were kept.',
     ar: 'تم التراجع عن {count} من {total}. الباقي له حركة مخزون الآن فتم الإبقاء عليه.',
   },
+  correctStayStart: { en: 'Correct start', ar: 'تصحيح وقت البدء' },
+  correctStayStartHint: {
+    en: 'When the party really sat down. The time billed runs from then.',
+    ar: 'متى جلس الحضور فعلًا. يُحسب الوقت من وقتها.',
+  },
+  stayStartedAt: { en: 'Started at', ar: 'بدأ في' },
+  stayStartCorrected: { en: 'Start corrected', ar: 'تم تصحيح وقت البدء' },
+  failedToCorrectStay: { en: 'Could not change the stay', ar: 'تعذر تعديل الجلسة' },
+  changeStayCustomer: { en: 'Change customer', ar: 'تغيير العميل' },
+  reopenStay: { en: 'Reopen', ar: 'إعادة فتح' },
+  reopenStayQuestion: { en: 'Reopen this stay?', ar: 'إعادة فتح هذه الجلسة؟' },
+  reopenStayConsequence: {
+    en: 'The clock runs on as if it never stopped. The time already on its bill comes off and is charged once when it really ends.',
+    ar: 'يستمر العدّاد كأنه لم يتوقف. الوقت المسجل على الفاتورة يُزال ويُحسب مرة واحدة عند الانتهاء الفعلي.',
+  },
+  stayReopened: { en: 'Stay reopened', ar: 'تمت إعادة فتح الجلسة' },
   editReservation: { en: 'Edit reservation', ar: 'تعديل الحجز' },
   editReservationHint: {
     en: 'Its place, time, party size, note or customer, until the party sits down.',

@@ -506,6 +506,23 @@ public class Ticket : Entity, IAggregateRoot
         Touch();
     }
 
+    /// <summary>
+    /// The session was ended by mistake and runs again: the time it was
+    /// billed comes off, and the ticket follows the session once more. The
+    /// time lands again, whole, when the session really ends.
+    /// </summary>
+    public void ReopenSession()
+    {
+        if (!HasSession)
+            throw new SalesDomainException("Only a ticket with a session follows one.");
+
+        EnsureOpen();
+        _lines.RemoveAll(l => l.Source == TicketLineSource.SessionTime);
+        SessionEndedAt = null;
+
+        Touch();
+    }
+
     public void AddManualLine(LocalizedText description, decimal qty, decimal unitPrice, decimal discount, string addedBy, string? customerName = null)
     {
         EnsureOpen();
