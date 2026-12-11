@@ -13,5 +13,8 @@ class PromotionEntityTypeConfiguration : IEntityTypeConfiguration<Promotion>
         builder.Property(p => p.Link).HasConversion<string>().HasMaxLength(12);
 
         builder.HasIndex(p => p.IsActive);
+
+        builder.HasQueryFilter(p => p.DeletedAt == null);
+        builder.Property(p => p.DeletedBy).HasMaxLength(200);
     }
 }

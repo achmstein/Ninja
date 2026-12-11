@@ -14,6 +14,9 @@ class PromoCodeEntityTypeConfiguration : IEntityTypeConfiguration<PromoCode>
         builder.Property(p => p.MinSubtotal).HasPrecision(18, 2);
 
         builder.HasIndex(p => p.Code).IsUnique();
+
+        builder.HasQueryFilter(p => p.DeletedAt == null);
+        builder.Property(p => p.DeletedBy).HasMaxLength(200);
     }
 }
 

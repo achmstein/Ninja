@@ -20,9 +20,10 @@ import { PageHeader } from '@/components/page-header'
 import { RowActions } from '@/components/row-actions'
 import { StatusChip } from '@/components/status-chip'
 import { MenuTabs } from '@/features/menu/public'
-import { deletePromoMutation, setPromoActiveMutation } from '../api/mutations'
+import { deletePromoMutation, restorePromoMutation, setPromoActiveMutation } from '../api/mutations'
 import { listPromosOptions, listPromosQueryKey } from '../api/queries'
 import { PromoDialog } from './components/promo-dialog'
+import { DeletedCodesSheet } from './deleted-codes-sheet'
 import { PROMO_KIND } from './promo-kind'
 
 const columnHelper = createAppColumnHelper<PromoCodeDto>()
@@ -38,6 +39,7 @@ export function PromoCodesManagement() {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<PromoCodeDto | null>(null)
   const [deleting, setDeleting] = useState<PromoCodeDto | null>(null)
+  const [deletedOpen, setDeletedOpen] = useState(false)
 
   const promosQuery = useQuery(listPromosOptions())
   const promos = useMemo(() => promosQuery.data ?? [], [promosQuery.data])
@@ -50,11 +52,22 @@ export function PromoCodesManagement() {
     onError: () => toast.error(t('failedToSavePromo')),
   })
 
-  const remove = useMutation({
-    ...deletePromoMutation(),
+  // Deleting moves it to the Deleted list, so the toast can take it back
+  const restore = useMutation({
+    ...restorePromoMutation(),
     onSuccess: () => {
       invalidate()
-      toast.success(t('promoDeleted'))
+      toast.success(t('restored'))
+    },
+    onError: () => toast.error(t('failedToRestore')),
+  })
+  const remove = useMutation({
+    ...deletePromoMutation(),
+    onSuccess: (_data, variables) => {
+      invalidate()
+      toast.success(t('promoDeleted'), {
+        action: { label: t('undo'), onClick: () => restore.mutate({ path: variables.path }) },
+      })
       setDeleting(null)
     },
     onError: () => toast.error(t('failedToSavePromo')),
@@ -193,16 +206,28 @@ export function PromoCodesManagement() {
         <PageHeader
           title={t('menu')}
           actions={
-            <Button
-              size='sm'
-              onClick={() => {
-                setEditing(null)
-                setDialogOpen(true)
-              }}
-            >
-              <Plus />
-              {t('newPromoCode')}
-            </Button>
+            <>
+              <Button
+                size='sm'
+                onClick={() => {
+                  setEditing(null)
+                  setDialogOpen(true)
+                }}
+              >
+                <Plus />
+                {t('newPromoCode')}
+              </Button>
+              <Button
+                variant='outline'
+                size='icon'
+                className='size-8'
+                aria-label={t('deletedList')}
+                title={t('deletedList')}
+                onClick={() => setDeletedOpen(true)}
+              >
+                <Trash2 className='h-4 w-4' />
+              </Button>
+            </>
           }
         >
           <MenuTabs value='offers' />
@@ -254,10 +279,13 @@ export function PromoCodesManagement() {
 
       <PromoDialog open={dialogOpen} onOpenChange={setDialogOpen} promo={editing} />
 
+      {deletedOpen && <DeletedCodesSheet onOpenChange={setDeletedOpen} />}
+
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
         destructive
+        desc={t('keptInDeletedList')}
         title={t('deletePromoCodeQuestion')}
         confirmText={t('delete')}
         isLoading={remove.isPending}

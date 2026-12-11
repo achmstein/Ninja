@@ -137,5 +137,36 @@ public sealed class PromotionScenarios
         using var deleted = await Admin.RawAsync(HttpMethod.Delete, Promotions($"/{made.Id}"));
         Assert.AreEqual(HttpStatusCode.NoContent, deleted.StatusCode);
         Assert.IsNull(await LiveAtAsync(branch));
+
+        // Deleted is a list: it waits there with its picture, and comes back live
+        Assert.IsFalse((await Admin.GetAsync<List<PromotionView>>(Promotions())).Any(p => p.Id == made.Id));
+        Assert.IsTrue((await Admin.GetAsync<List<PromotionView>>(Promotions("", "&deleted=true"))).Any(p => p.Id == made.Id));
+        using var restored = await Admin.RawAsync(HttpMethod.Post, Promotions($"/{made.Id}/restore"));
+        Assert.AreEqual(HttpStatusCode.NoContent, restored.StatusCode);
+        Assert.AreEqual(made.Id, (await LiveAtAsync(branch))?.Id);
+
+        // Only from the Deleted list is it removed for good
+        using var notYet = await Admin.RawAsync(HttpMethod.Delete, Promotions($"/{made.Id}/permanent"));
+        Assert.AreEqual(HttpStatusCode.NotFound, notYet.StatusCode);
+        using var again = await Admin.RawAsync(HttpMethod.Delete, Promotions($"/{made.Id}"));
+        using var purged = await Admin.RawAsync(HttpMethod.Delete, Promotions($"/{made.Id}/permanent"));
+        Assert.AreEqual(HttpStatusCode.NoContent, purged.StatusCode);
+        Assert.IsFalse((await Admin.GetAsync<List<PromotionView>>(Promotions("", "&deleted=true"))).Any(p => p.Id == made.Id));
+
+        // A promo code the same way, and its name is not free while it waits in the Deleted list
+        const string promos = "/api/catalog/promos";
+        var code = $"T{Guid.NewGuid():N}"[..10].ToUpperInvariant();
+        var promo = await Admin.PostAsync<PromoView>($"{promos}?api-version=1.0", new { code, kind = 0, value = 10m }, HttpStatusCode.Created);
+        using var promoDeleted = await Admin.RawAsync(HttpMethod.Delete, $"{promos}/{promo.Id}?api-version=1.0");
+        Assert.AreEqual(HttpStatusCode.NoContent, promoDeleted.StatusCode);
+        Assert.IsFalse((await Admin.GetAsync<List<PromoView>>($"{promos}?api-version=1.0")).Any(p => p.Id == promo.Id));
+        Assert.IsTrue((await Admin.GetAsync<List<PromoView>>($"{promos}?deleted=true&api-version=1.0")).Any(p => p.Id == promo.Id));
+        using var taken = await Admin.RawAsync(HttpMethod.Post, $"{promos}?api-version=1.0", new { code, kind = 0, value = 10m });
+        Assert.AreEqual(HttpStatusCode.BadRequest, taken.StatusCode);
+        using var promoRestored = await Admin.RawAsync(HttpMethod.Post, $"{promos}/{promo.Id}/restore?api-version=1.0");
+        Assert.AreEqual(HttpStatusCode.NoContent, promoRestored.StatusCode);
+        Assert.IsTrue((await Admin.GetAsync<List<PromoView>>($"{promos}?api-version=1.0")).Any(p => p.Id == promo.Id));
     }
 }
+
+public record PromoView(int Id, string Code, int Uses);

@@ -53,6 +53,18 @@ public static class PromoApi
             .WithTags("Promos")
             .RequireAuthorization("Admin");
 
+        api.MapPost("/promos/{id:int}/restore", RestorePromo)
+            .WithName("RestorePromo")
+            .WithSummary("Put a deleted promo code back, with its use count (Admin only)")
+            .WithTags("Promos")
+            .RequireAuthorization("Admin");
+
+        api.MapDelete("/promos/{id:int}/permanent", PurgePromo)
+            .WithName("PurgePromo")
+            .WithSummary("Remove a promo code from the Deleted list for good (Admin only)")
+            .WithTags("Promos")
+            .RequireAuthorization("Admin");
+
         return api;
     }
 
@@ -79,9 +91,14 @@ public static class PromoApi
         return TypedResults.Ok(promo.Evaluate(subtotal, used, DateTime.UtcNow));
     }
 
-    public static async Task<Ok<List<PromoCodeDto>>> ListPromos(CatalogContext context)
+    public static async Task<Ok<List<PromoCodeDto>>> ListPromos(
+        CatalogContext context,
+        [Description("The Deleted list instead: codes deleted and not yet removed for good")] bool deleted = false)
     {
-        var promos = await context.PromoCodes.AsNoTracking()
+        var all = deleted
+            ? context.PromoCodes.IgnoreQueryFilters().Where(p => p.DeletedAt != null)
+            : context.PromoCodes;
+        var promos = await all.AsNoTracking()
             .OrderByDescending(p => p.Id)
             .Select(p => p.ToDto())
             .ToListAsync();
@@ -100,6 +117,8 @@ public static class PromoApi
         var code = PromoCode.Normalize(request.Code);
         if (await context.PromoCodes.AnyAsync(p => p.Code == code))
             return TypedResults.BadRequest<ProblemDetails>(new() { Detail = "That code already exists." });
+        if (await context.PromoCodes.IgnoreQueryFilters().AnyAsync(p => p.Code == code))
+            return TypedResults.BadRequest<ProblemDetails>(new() { Detail = "That code is in the Deleted list. Restore it from there, or remove it for good first." });
 
         var promo = new PromoCode { Code = code };
         request.ApplyTo(promo);
@@ -152,15 +171,41 @@ public static class PromoApi
 
     public static async Task<Results<NoContent, NotFound>> DeletePromo(
         CatalogContext context,
+        ClaimsPrincipal user,
         [Description("The promo code id")] int id)
     {
         var promo = await context.PromoCodes.FindAsync(id);
         if (promo is null)
             return TypedResults.NotFound();
 
-        context.PromoCodes.Remove(promo);
+        // Kept with its use count: who already used it still counts when it comes back
+        promo.DeletedAt = DateTime.UtcNow;
+        promo.DeletedBy = user.GetUserName() ?? user.GetUserId();
         await context.SaveChangesAsync();
 
+        return TypedResults.NoContent();
+    }
+
+    public static async Task<Results<NoContent, NotFound>> RestorePromo(CatalogContext context, int id)
+    {
+        var promo = await context.PromoCodes.IgnoreQueryFilters().FirstOrDefaultAsync(p => p.Id == id && p.DeletedAt != null);
+        if (promo is null)
+            return TypedResults.NotFound();
+
+        promo.DeletedAt = null;
+        promo.DeletedBy = null;
+        await context.SaveChangesAsync();
+        return TypedResults.NoContent();
+    }
+
+    public static async Task<Results<NoContent, NotFound>> PurgePromo(CatalogContext context, int id)
+    {
+        var promo = await context.PromoCodes.IgnoreQueryFilters().FirstOrDefaultAsync(p => p.Id == id && p.DeletedAt != null);
+        if (promo is null)
+            return TypedResults.NotFound();
+
+        context.PromoCodes.Remove(promo);
+        await context.SaveChangesAsync();
         return TypedResults.NoContent();
     }
 
@@ -194,7 +239,7 @@ public static class PromoApi
     }
 
     private static PromoCodeDto ToDto(this PromoCode p) => new(
-        p.Id, p.Code, p.Kind, p.Value, p.MinSubtotal, p.StartsAt, p.EndsAt, p.MaxUses, p.OncePerCustomer, p.IsActive, p.Uses);
+        p.Id, p.Code, p.Kind, p.Value, p.MinSubtotal, p.StartsAt, p.EndsAt, p.MaxUses, p.OncePerCustomer, p.IsActive, p.Uses, p.DeletedAt, p.DeletedBy);
 }
 
 public record PromoCodeDto(
@@ -208,7 +253,9 @@ public record PromoCodeDto(
     int? MaxUses,
     bool OncePerCustomer,
     bool IsActive,
-    int Uses);
+    int Uses,
+    DateTime? DeletedAt = null,
+    string? DeletedBy = null);
 
 public record PromoCodeRequest(
     string Code,

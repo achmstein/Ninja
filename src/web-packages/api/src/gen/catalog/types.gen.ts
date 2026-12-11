@@ -370,6 +370,8 @@ export type PromoCodeDto = {
     oncePerCustomer: boolean;
     isActive: boolean;
     uses: number | string;
+    deletedAt?: null | string;
+    deletedBy?: null | string;
 };
 
 export type PromoCodeRequest = {
@@ -412,6 +414,8 @@ export type PromotionDto = {
     isActive: boolean;
     isLive: boolean;
     updatedAt: string;
+    deletedAt?: null | string;
+    deletedBy?: null | string;
 };
 
 export type PromotionRequest = {
@@ -854,7 +858,12 @@ export type QuotePromoResponse = QuotePromoResponses[keyof QuotePromoResponses];
 export type ListPromosData = {
     body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * The Deleted list instead: codes deleted and not yet removed for good
+         */
+        deleted?: boolean;
+    };
     url: '/api/catalog/promos';
 };
 
@@ -1025,6 +1034,72 @@ export type SetPromoActiveResponses = {
 
 export type SetPromoActiveResponse = SetPromoActiveResponses[keyof SetPromoActiveResponses];
 
+export type RestorePromoData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/catalog/promos/{id}/restore';
+};
+
+export type RestorePromoErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type RestorePromoResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type RestorePromoResponse = RestorePromoResponses[keyof RestorePromoResponses];
+
+export type PurgePromoData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/catalog/promos/{id}/permanent';
+};
+
+export type PurgePromoErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type PurgePromoResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PurgePromoResponse = PurgePromoResponses[keyof PurgePromoResponses];
+
 export type GetLivePromotionData = {
     body?: never;
     path?: never;
@@ -1155,7 +1230,12 @@ export type UploadPromotionPictureResponse = UploadPromotionPictureResponses[key
 export type ListPromotionsData = {
     body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * The Deleted list instead: promotions deleted and not yet removed for good
+         */
+        deleted?: boolean;
+    };
     url: '/api/catalog/promotions';
 };
 
@@ -1289,6 +1369,72 @@ export type UpdatePromotionResponses = {
 };
 
 export type UpdatePromotionResponse = UpdatePromotionResponses[keyof UpdatePromotionResponses];
+
+export type RestorePromotionData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/catalog/promotions/{id}/restore';
+};
+
+export type RestorePromotionErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type RestorePromotionResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type RestorePromotionResponse = RestorePromotionResponses[keyof RestorePromotionResponses];
+
+export type PurgePromotionData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/catalog/promotions/{id}/permanent';
+};
+
+export type PurgePromotionErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type PurgePromotionResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PurgePromotionResponse = PurgePromotionResponses[keyof PurgePromotionResponses];
 
 export type DesignPromotionData = {
     body: {

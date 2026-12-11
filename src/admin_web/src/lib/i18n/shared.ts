@@ -65,6 +65,14 @@ export const sharedMessages = {
   deleteForGood: { en: 'Delete for good', ar: 'حذف نهائي' },
   deleteForGoodQuestion: { en: 'Delete "{name}" for good?', ar: 'حذف "{name}" نهائيًا؟' },
   deletedForGood: { en: 'Deleted for good', ar: 'تم الحذف نهائيًا' },
+  deletedPromoCodes: { en: 'Deleted codes', ar: 'الأكواد المحذوفة' },
+  deletedPromotions: { en: 'Deleted popups', ar: 'الإعلانات المحذوفة' },
+  promoUsedTimes: {
+    plural: 'count',
+    en: { '=0': 'Never used', '=1': 'Used once', other: 'Used {count} times' },
+    ar: { '=0': 'لم يُستخدم', '=1': 'استُخدم مرة واحدة', other: 'استُخدم {count} مرة' },
+  },
+  deletedItems: { en: 'Deleted items', ar: 'الأصناف المحذوفة' },
   keptInDeletedList: {
     en: 'It moves to the Deleted list and can be restored from there.',
     ar: 'يُنقل إلى قائمة المحذوفة ويمكن استعادته منها.',

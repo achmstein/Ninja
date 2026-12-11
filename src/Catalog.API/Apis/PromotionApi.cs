@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Ninja.AI;
@@ -23,7 +24,9 @@ public sealed record PromotionDto(
     TimeOnly? ShowTo,
     bool IsActive,
     bool IsLive,
-    DateTime UpdatedAt);
+    DateTime UpdatedAt,
+    DateTime? DeletedAt = null,
+    string? DeletedBy = null);
 
 /// <summary>A promotion as the owner sets it; its picture is uploaded on its own</summary>
 public sealed record PromotionRequest(
@@ -93,6 +96,18 @@ public static class PromotionApi
             .WithTags("Promotions")
             .RequireAuthorization("Admin");
 
+        api.MapPost("/promotions/{id:int}/restore", RestorePromotion)
+            .WithName("RestorePromotion")
+            .WithSummary("Put a deleted promotion back as it was (Admin only)")
+            .WithTags("Promotions")
+            .RequireAuthorization("Admin");
+
+        api.MapDelete("/promotions/{id:int}/permanent", PurgePromotion)
+            .WithName("PurgePromotion")
+            .WithSummary("Remove a promotion and its picture from the Deleted list for good (Admin only)")
+            .WithTags("Promotions")
+            .RequireAuthorization("Admin");
+
         api.MapPost("/promotions/{id:int}/pic", UploadPromotionPicture)
             .WithName("UploadPromotionPicture")
             .WithSummary("Set a promotion's picture: the owner's own design, or one the image model made (Admin only)")
@@ -150,7 +165,8 @@ public static class PromotionApi
         [Description("A narrower copy: 320, 640 or 1280 px wide")] int? w = null,
         [Description("The picture's version, as its pictureUri carries it")] string? v = null)
     {
-        var promotion = await context.Promotions.FindAsync(id);
+        // Read past the Deleted list: its rows show the picture too
+        var promotion = await context.Promotions.IgnoreQueryFilters().AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
         if (promotion?.PictureFileName is not { } fileName)
             return TypedResults.NotFound();
         var path = CatalogApi.GetFullPath(environment.ContentRootPath, fileName);
@@ -164,9 +180,15 @@ public static class PromotionApi
         return TypedResults.PhysicalFile(path, "image/webp", lastModified: File.GetLastWriteTimeUtc(path), entityTag: etag);
     }
 
-    public static async Task<Ok<List<PromotionDto>>> ListPromotions(CatalogContext context, HttpContext http)
+    public static async Task<Ok<List<PromotionDto>>> ListPromotions(
+        CatalogContext context,
+        HttpContext http,
+        [Description("The Deleted list instead: promotions deleted and not yet removed for good")] bool deleted = false)
     {
-        var promotions = await context.Promotions.AsNoTracking().OrderByDescending(p => p.Id).ToListAsync();
+        var all = deleted
+            ? context.Promotions.IgnoreQueryFilters().Where(p => p.DeletedAt != null)
+            : context.Promotions;
+        var promotions = await all.AsNoTracking().OrderByDescending(p => p.Id).ToListAsync();
         var baseUrl = BaseUrl(http);
         var (utc, local) = (DateTime.UtcNow, TenantClock.Now);
         // Live as the app would see it at some branch: the newest one live there wins, so one may be outrun
@@ -210,10 +232,36 @@ public static class PromotionApi
 
     public static async Task<Results<NoContent, NotFound>> DeletePromotion(
         CatalogContext context,
-        IWebHostEnvironment environment,
+        ClaimsPrincipal user,
         [Description("The promotion id")] int id)
     {
         var promotion = await context.Promotions.FindAsync(id);
+        if (promotion is null)
+            return TypedResults.NotFound();
+        // Off the app at once, kept with its picture until removed for good
+        promotion.DeletedAt = DateTime.UtcNow;
+        promotion.DeletedBy = user.GetUserName() ?? user.GetUserId();
+        await context.SaveChangesAsync();
+        return TypedResults.NoContent();
+    }
+
+    public static async Task<Results<NoContent, NotFound>> RestorePromotion(CatalogContext context, int id)
+    {
+        var promotion = await context.Promotions.IgnoreQueryFilters().FirstOrDefaultAsync(p => p.Id == id && p.DeletedAt != null);
+        if (promotion is null)
+            return TypedResults.NotFound();
+        promotion.DeletedAt = null;
+        promotion.DeletedBy = null;
+        await context.SaveChangesAsync();
+        return TypedResults.NoContent();
+    }
+
+    public static async Task<Results<NoContent, NotFound>> PurgePromotion(
+        CatalogContext context,
+        IWebHostEnvironment environment,
+        int id)
+    {
+        var promotion = await context.Promotions.IgnoreQueryFilters().FirstOrDefaultAsync(p => p.Id == id && p.DeletedAt != null);
         if (promotion is null)
             return TypedResults.NotFound();
         DeletePicture(environment.ContentRootPath, promotion.PictureFileName);
@@ -356,8 +404,10 @@ public static class PromotionApi
         p.ShowFrom,
         p.ShowTo,
         p.IsActive,
-        live,
-        p.UpdatedAt);
+        live && p.DeletedAt == null,
+        p.UpdatedAt,
+        p.DeletedAt,
+        p.DeletedBy);
 
     private static string BaseUrl(HttpContext http) => CatalogApi.PublicBaseUrl(http);
 

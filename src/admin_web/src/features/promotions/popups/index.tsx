@@ -15,9 +15,10 @@ import { PageHeader } from '@/components/page-header'
 import { RowActions } from '@/components/row-actions'
 import { StatusChip } from '@/components/status-chip'
 import { MenuTabs, promotionPictureUrl } from '@/features/menu/public'
-import { deletePromotionMutation, updatePromotionMutation } from '../api/mutations'
+import { deletePromotionMutation, restorePromotionMutation, updatePromotionMutation } from '../api/mutations'
 import { listPromotionsOptions, listPromotionsQueryKey } from '../api/queries'
 import { PromotionSheet } from './components/promotion-sheet'
+import { DeletedPopupsSheet } from './deleted-popups-sheet'
 
 /** The request that saves a promotion as it is, with only its switch changed */
 const asRequest = (p: PromotionDto, isActive: boolean): PromotionRequest => ({
@@ -50,6 +51,7 @@ export function PromotionsManagement() {
   const [now] = useState(() => Date.now())
   const [editing, setEditing] = useState<PromotionDto | null>(null)
   const [deleting, setDeleting] = useState<PromotionDto | null>(null)
+  const [deletedOpen, setDeletedOpen] = useState(false)
 
   const query = useQuery(listPromotionsOptions())
   const invalidate = () => queryClient.invalidateQueries({ queryKey: listPromotionsQueryKey() })
@@ -59,11 +61,22 @@ export function PromotionsManagement() {
     onSuccess: invalidate,
     onError: () => toast.error(t('failedToSavePromotion')),
   })
-  const remove = useMutation({
-    ...deletePromotionMutation(),
+  // Deleting moves it to the Deleted list, so the toast can take it back
+  const restore = useMutation({
+    ...restorePromotionMutation(),
     onSuccess: () => {
       invalidate()
-      toast.success(t('promotionDeleted'))
+      toast.success(t('restored'))
+    },
+    onError: () => toast.error(t('failedToRestore')),
+  })
+  const remove = useMutation({
+    ...deletePromotionMutation(),
+    onSuccess: (_data, variables) => {
+      invalidate()
+      toast.success(t('promotionDeleted'), {
+        action: { label: t('undo'), onClick: () => restore.mutate({ path: variables.path }) },
+      })
       setDeleting(null)
     },
     onError: () => toast.error(t('failedToSavePromotion')),
@@ -86,16 +99,28 @@ export function PromotionsManagement() {
         <PageHeader
           title={t('menu')}
           actions={
-            <Button
-              size='sm'
-              onClick={() => {
-                setEditing(null)
-                setOpen(true)
-              }}
-            >
-              <Plus />
-              {t('newPromotion')}
-            </Button>
+            <>
+              <Button
+                size='sm'
+                onClick={() => {
+                  setEditing(null)
+                  setOpen(true)
+                }}
+              >
+                <Plus />
+                {t('newPromotion')}
+              </Button>
+              <Button
+                variant='outline'
+                size='icon'
+                className='size-8'
+                aria-label={t('deletedList')}
+                title={t('deletedList')}
+                onClick={() => setDeletedOpen(true)}
+              >
+                <Trash2 className='h-4 w-4' />
+              </Button>
+            </>
           }
         >
           <MenuTabs value='promotions' />
@@ -192,10 +217,13 @@ export function PromotionsManagement() {
 
       <PromotionSheet open={open} onOpenChange={setOpen} promotion={editing} />
 
+      {deletedOpen && <DeletedPopupsSheet onOpenChange={setDeletedOpen} />}
+
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(o) => !o && setDeleting(null)}
         destructive
+        desc={t('keptInDeletedList')}
         title={t('deletePromotionQuestion')}
         confirmText={t('delete')}
         isLoading={remove.isPending}

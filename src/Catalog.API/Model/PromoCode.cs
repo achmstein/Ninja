@@ -20,6 +20,14 @@ public class PromoCode
 
     public int Id { get; set; }
 
+    /// <summary>
+    /// When the back office deleted it: out of use and out of the list, kept
+    /// in the Deleted list until it is restored or removed for good.
+    /// </summary>
+    public DateTime? DeletedAt { get; set; }
+
+    public string? DeletedBy { get; set; }
+
     /// <summary>Upper-case letters and digits; compared case-insensitively.</summary>
     public string Code { get; set; } = string.Empty;
 
