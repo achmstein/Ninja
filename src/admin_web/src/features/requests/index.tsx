@@ -76,9 +76,23 @@ export function ServiceRequests() {
     onError: () => toast.error(t('somethingWentWrong')),
   })
 
+  const reopen = useMutation({
+    mutationFn: (id: number) => serviceRequestsService.reopen(id),
+    onSuccess: invalidate,
+    onError: () => toast.error(t('somethingWentWrong')),
+  })
+
+  // Done is one tap and takes the card off the page, so the toast that says
+  // so can bring it back
   const complete = useMutation({
     mutationFn: (id: number) => serviceRequestsService.complete(id),
-    onSuccess: invalidate,
+    onSuccess: (_, id) => {
+      invalidate()
+      toast.success(t('requestDone'), {
+        action: { label: t('undo'), onClick: () => reopen.mutate(id) },
+        duration: 8000,
+      })
+    },
     onError: () => toast.error(t('somethingWentWrong')),
   })
 

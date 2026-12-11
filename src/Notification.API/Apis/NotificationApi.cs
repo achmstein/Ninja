@@ -172,6 +172,13 @@ public static class NotificationApi
             .WithTags("Service Requests")
             .RequireAuthorization("Pos");
 
+        api.MapPut("/service-requests/{id}/reopen", ReopenServiceRequest)
+            .WithName("ReopenServiceRequest")
+            .WithSummary("Reopen a completed service request")
+            .WithDescription("Take back a request completed by mistake: it is open again, as it stood before")
+            .WithTags("Service Requests")
+            .RequireAuthorization("Pos");
+
         // Notification preferences endpoints
         api.MapGet("/preferences", GetNotificationPreferences)
             .WithName("GetNotificationPreferences")
@@ -190,6 +197,13 @@ public static class NotificationApi
             .WithName("SendAnnouncement")
             .WithSummary("Send an announcement")
             .WithDescription("Push an announcement to every opted-in customer device (Admin/Owner only)")
+            .WithTags("Announcements")
+            .RequireAuthorization(policy => policy.RequireRole("Admin", "Owner"));
+
+        api.MapGet("/announcements/reach", GetAnnouncementReach)
+            .WithName("GetAnnouncementReach")
+            .WithSummary("How many phones an announcement reaches")
+            .WithDescription("The number of customer devices an announcement sent now would go to (Admin/Owner only)")
             .WithTags("Announcements")
             .RequireAuthorization(policy => policy.RequireRole("Admin", "Owner"));
 
@@ -214,25 +228,7 @@ public static class NotificationApi
             return TypedResults.BadRequest("Title and body are required");
         }
 
-        // Customer devices only, excluding users who opted out of promotions
-        var optedOutUsers = await context.Preferences
-            .Where(p => !p.PromotionsAndOffers)
-            .Select(p => p.UserId)
-            .ToListAsync();
-
-        var customerTypes = new[]
-        {
-            SubscriptionType.RoomAvailability,
-            SubscriptionType.UserOrderNotification,
-            SubscriptionType.UserSessionNotification,
-        };
-
-        var tokens = await context.Subscriptions
-            .Where(s => customerTypes.Contains(s.Type))
-            .Where(s => !optedOutUsers.Contains(s.UserId))
-            .Select(s => s.FcmToken)
-            .Distinct()
-            .ToListAsync();
+        var tokens = await AnnouncementTokens(context).ToListAsync();
 
         var result = await fcmService.SendBatchNotificationsAsync(
             tokens,
@@ -270,6 +266,30 @@ public static class NotificationApi
             announcement.SentAt,
             announcement.RecipientCount));
     }
+
+    /// <summary>
+    /// The devices an announcement goes to: customers' phones only, less the
+    /// customers who turned promotions off. The send and the count shown
+    /// before it read the same list.
+    /// </summary>
+    private static IQueryable<string> AnnouncementTokens(NotificationContext context)
+    {
+        var customerTypes = new[]
+        {
+            SubscriptionType.RoomAvailability,
+            SubscriptionType.UserOrderNotification,
+            SubscriptionType.UserSessionNotification,
+        };
+
+        return context.Subscriptions
+            .Where(s => customerTypes.Contains(s.Type))
+            .Where(s => !context.Preferences.Any(p => p.UserId == s.UserId && !p.PromotionsAndOffers))
+            .Select(s => s.FcmToken)
+            .Distinct();
+    }
+
+    public static async Task<Ok<AnnouncementReachResponse>> GetAnnouncementReach(NotificationContext context)
+        => TypedResults.Ok(new AnnouncementReachResponse(await AnnouncementTokens(context).CountAsync()));
 
     public static async Task<Ok<List<AnnouncementResponse>>> GetAnnouncements(
         NotificationContext context,
@@ -1073,6 +1093,35 @@ public static class NotificationApi
         return TypedResults.Ok(ToResponse(request));
     }
 
+    /// <summary>
+    /// A request completed by mistake is open again: seen, if staff had
+    /// answered it, waiting otherwise. Only a completed one comes back; one
+    /// its customer cancelled stays cancelled.
+    /// </summary>
+    public static async Task<Results<Ok<ServiceRequestResponse>, NotFound, Conflict<string>>> ReopenServiceRequest(
+        NotificationContext context,
+        IHubContext<NotificationHub> hub,
+        [Description("The service request ID")] int id)
+    {
+        var request = await context.ServiceRequests.FindAsync(id);
+
+        if (request == null)
+        {
+            return TypedResults.NotFound();
+        }
+
+        if (request.Status != ServiceRequestStatus.Completed)
+        {
+            return TypedResults.Conflict("Only a completed request can be reopened");
+        }
+
+        request.Status = request.AcknowledgedAt is null ? ServiceRequestStatus.Pending : ServiceRequestStatus.Acknowledged;
+        await context.SaveChangesAsync();
+        await PushChangedAsync(hub, request);
+
+        return TypedResults.Ok(ToResponse(request));
+    }
+
     // Notification preferences handlers
     public static async Task<Ok<NotificationPreferencesResponse>> GetNotificationPreferences(
         NotificationContext context,
@@ -1189,6 +1238,8 @@ public record SendAnnouncementRequest(
     [property: Description("Notification title")] string Title,
     [property: Description("Notification body")] string Body
 );
+
+public record AnnouncementReachResponse(int Devices);
 
 public record AnnouncementResponse(
     int Id,

@@ -53,6 +53,7 @@ export const sharedMessages = {
   printQrSheet: { en: 'Print QR sheet', ar: 'اطبع ورقة الرموز' },
 
   // Dashboard
+  undo: { en: 'Undo', ar: 'تراجع' },
   cannotBeUndone: { en: 'This action cannot be undone.', ar: 'لا يمكن التراجع عن هذا الإجراء.' },
   billedHoursFormat: {
     plural: 'hours',
@@ -172,6 +173,10 @@ export const sharedMessages = {
   talabatNav: { en: 'Talabat', ar: 'طلبات' },
   counter: { en: 'Counter', ar: 'الكاونتر' },
   keepOrder: { en: 'Keep order', ar: 'الإبقاء على الطلب' },
+  cancelledOrderStaysCancelled: {
+    en: 'A cancelled order cannot be brought back; the customer would have to order again.',
+    ar: 'الطلب الملغى لا يمكن استرجاعه، وعلى العميل أن يطلب من جديد.',
+  },
   notes: { en: 'Notes', ar: 'ملاحظات' },
   remove: { en: 'Remove', ar: 'إزالة' },
   selectAll: { en: 'Select all', ar: 'تحديد الكل' },

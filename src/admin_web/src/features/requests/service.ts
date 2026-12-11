@@ -38,4 +38,10 @@ export const serviceRequestsService = {
     const response = await apiClient.put<ServiceRequest>(`/api/notifications/service-requests/${id}/complete`)
     return response.data
   },
+
+  /** Takes back a request completed by mistake */
+  async reopen(id: number): Promise<ServiceRequest> {
+    const response = await apiClient.put<ServiceRequest>(`/api/notifications/service-requests/${id}/reopen`)
+    return response.data
+  },
 }

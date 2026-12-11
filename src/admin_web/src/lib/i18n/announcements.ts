@@ -39,6 +39,29 @@ export const announcementsMessages = {
       other: '{count} جهاز',
     },
   },
+  sendAnnouncementQuestion: { en: 'Send this to every customer?', ar: 'إرسال هذا إلى كل العملاء؟' },
+  sendAnnouncementToQuestion: {
+    plural: 'count',
+    en: {
+      '=0': 'No customer phone would get this',
+      '=1': 'Send this to 1 customer phone?',
+      other: 'Send this to {count} customer phones?',
+    },
+    ar: {
+      zero: 'لن يصل هذا إلى أي هاتف',
+      one: 'إرسال هذا إلى هاتف عميل واحد؟',
+      two: 'إرسال هذا إلى هاتفَي عميلين؟',
+      few: 'إرسال هذا إلى {count} هواتف عملاء؟',
+      many: 'إرسال هذا إلى {count} هاتف عميل؟',
+      other: 'إرسال هذا إلى {count} هاتف عميل؟',
+    },
+  },
+  announcementCannotBeRecalled: {
+    en: 'It reaches their phones at once and cannot be called back.',
+    ar: 'يصل إلى هواتفهم فورًا ولا يمكن سحبه بعد الإرسال.',
+  },
+  sendNow: { en: 'Send now', ar: 'أرسل الآن' },
+  keepEditing: { en: 'Keep editing', ar: 'متابعة التعديل' },
   newAnnouncement: { en: 'New announcement', ar: 'إعلان جديد' },
   announcementsDescription: {
     en: "Send a message to every customer's phone at once.",

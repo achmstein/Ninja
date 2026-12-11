@@ -96,6 +96,11 @@ public sealed class ServiceRequestScenarios
         var done = await till.PutAsync<ServiceRequestView>($"/api/notifications/service-requests/{raised.Id}/complete{Version}");
         Assert.AreEqual(ServiceRequestStatus.Completed, done.Status);
         Assert.IsFalse((await till.GetAsync<List<ServiceRequestView>>($"/api/notifications/service-requests/pending{Version}")).Any(r => r.Id == raised.Id));
+
+        // Done by mistake: it comes back as it stood, already seen
+        var back = await till.PutAsync<ServiceRequestView>($"/api/notifications/service-requests/{raised.Id}/reopen{Version}");
+        Assert.AreEqual(ServiceRequestStatus.Acknowledged, back.Status);
+        Assert.AreEqual(raised.Id, (await guest.GetAsync<List<ServiceRequestView>>($"/api/notifications/service-requests/mine{Version}")).Single().Id);
     }
 
     [TestMethod]

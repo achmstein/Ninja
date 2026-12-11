@@ -17,6 +17,12 @@ export const announcementsService = {
     return response.data
   },
 
+  /** How many customer phones an announcement sent now would reach */
+  async reach(): Promise<number> {
+    const response = await apiClient.get<{ devices: number }>('/api/notifications/announcements/reach')
+    return response.data.devices
+  },
+
   async send(title: string, body: string): Promise<Announcement> {
     const response = await apiClient.post<Announcement>('/api/notifications/announcements', { title, body })
     return response.data

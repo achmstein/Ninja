@@ -7,8 +7,8 @@ import { useT } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { EmptyState } from '@/components/empty-state'
 import { EntitySheet } from '@/components/entity-sheet'
 import { ErrorState } from '@/components/error-state'
@@ -20,8 +20,9 @@ import { When } from '@/components/when'
 import { announcementsService } from './service'
 
 /**
- * A word to every customer's phone: written in a sheet, sent to all at
- * once, and the ones already sent listed newest first.
+ * A word to every customer's phone: written in a sheet, read back once with
+ * the number of phones it goes to (a sent one cannot be called back), sent
+ * to all at once, and the ones already sent listed newest first.
  */
 export function AnnouncementsManagement() {
   const t = useT()
@@ -30,12 +31,21 @@ export function AnnouncementsManagement() {
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
   const [error, setError] = useState('')
+  const [reviewing, setReviewing] = useState(false)
 
   const query = useQuery({
     queryKey: announcementsKey(),
     queryFn: () => announcementsService.list(),
   })
   const announcements = query.data ?? []
+
+  // Asked for when the message is read back, so the number is the one it would go to now
+  const reach = useQuery({
+    queryKey: announcementsKey('reach'),
+    queryFn: () => announcementsService.reach(),
+    enabled: reviewing,
+    staleTime: 0,
+  })
 
   const send = useMutation({
     mutationFn: () => announcementsService.send(title.trim(), body.trim()),
@@ -44,9 +54,13 @@ export function AnnouncementsManagement() {
       toast.success(t('announcementSentTo', { count: announcement.recipientCount }))
       setTitle('')
       setBody('')
+      setReviewing(false)
       setOpen(false)
     },
-    onError: () => toast.error(t('failedToSendAnnouncement')),
+    onError: () => {
+      setReviewing(false)
+      toast.error(t('failedToSendAnnouncement'))
+    },
   })
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -56,7 +70,7 @@ export function AnnouncementsManagement() {
       return
     }
     setError('')
-    send.mutate()
+    setReviewing(true)
   }
 
   const newButton = (
@@ -118,8 +132,8 @@ export function AnnouncementsManagement() {
             <Button variant='outline' onClick={() => setOpen(false)}>
               {t('cancel')}
             </Button>
-            <Button type='submit' form='announcement-form' disabled={send.isPending}>
-              {send.isPending ? <Spinner /> : <Send className='rtl:-scale-x-100' />}
+            <Button type='submit' form='announcement-form'>
+              <Send className='rtl:-scale-x-100' />
               {t('sendToAllCustomers')}
             </Button>
           </>
@@ -147,6 +161,27 @@ export function AnnouncementsManagement() {
           </Field>
         </form>
       </EntitySheet>
+
+      <ConfirmDialog
+        open={reviewing}
+        onOpenChange={(next) => !send.isPending && setReviewing(next)}
+        title={
+          reach.data === undefined
+            ? t('sendAnnouncementQuestion')
+            : t('sendAnnouncementToQuestion', { count: reach.data })
+        }
+        desc={t('announcementCannotBeRecalled')}
+        confirmText={t('sendNow')}
+        cancelBtnText={t('keepEditing')}
+        handleConfirm={() => send.mutate()}
+        isLoading={send.isPending}
+        disabled={reach.data === 0}
+      >
+        <div className='bg-muted/50 grid gap-1 rounded-lg px-3 py-2.5 text-start'>
+          <p className='text-sm font-medium break-words'>{title.trim()}</p>
+          <p className='text-muted-foreground text-sm break-words whitespace-pre-wrap'>{body.trim()}</p>
+        </div>
+      </ConfirmDialog>
     </Main>
   )
 }
