@@ -29,13 +29,11 @@ export const ordersMessages = {
   rating: { en: 'Rating', ar: 'التقييم' },
 
   // Order deletion (cancelled orders only — cleanup for duplicates)
-  deletedList: { en: 'Deleted', ar: 'المحذوفة' },
   deletedListEmpty: { en: 'No deleted orders', ar: 'لا توجد طلبات محذوفة' },
   deleteOrderKept: {
     en: 'It moves to the Deleted list and can be restored from there.',
     ar: 'يُنقل إلى قائمة المحذوفة ويمكن استعادته منها.',
   },
-  deleteForGood: { en: 'Delete for good', ar: 'حذف نهائي' },
   deleteOrderForGoodQuestion: { en: 'Delete this order for good?', ar: 'حذف هذا الطلب نهائيًا؟' },
   deleteOrdersForGoodQuestion: { en: 'Delete the selected orders for good?', ar: 'حذف الطلبات المحددة نهائيًا؟' },
   ordersRestored: {

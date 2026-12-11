@@ -132,7 +132,26 @@ public static class CatalogApi
         api.MapDelete("/items/{id:int}", DeleteItemById)
             .WithName("DeleteItem")
             .WithSummary("Delete menu item")
-            .WithDescription("Delete the specified menu item (Admin only)")
+            .WithDescription("Moves the menu item to the Deleted list (Admin only): it leaves the menu and every list, and keeps its options, pairings and history until it is restored or removed for good")
+            .WithTags("Items")
+            .RequireAuthorization("Admin");
+
+        api.MapGet("/items/deleted", GetDeletedItems)
+            .WithName("GetDeletedItems")
+            .WithSummary("The Deleted list: menu items deleted and not yet removed for good (Admin only)")
+            .WithTags("Items")
+            .RequireAuthorization("Admin");
+
+        api.MapPost("/items/{id:int}/restore", RestoreItem)
+            .WithName("RestoreItem")
+            .WithSummary("Put a deleted menu item back on the menu, as it was (Admin only)")
+            .WithTags("Items")
+            .RequireAuthorization("Admin");
+
+        api.MapDelete("/items/{id:int}/permanent", PurgeItem)
+            .WithName("PurgeItem")
+            .WithSummary("Remove a menu item from the Deleted list for good (Admin only)")
+            .WithDescription("Only an item already in the Deleted list. Its options, pairings and favourites go with it; this cannot be undone.")
             .WithTags("Items")
             .RequireAuthorization("Admin");
 
@@ -610,6 +629,16 @@ public static class CatalogApi
             });
         }
 
+        // Items in the Deleted list still belong to it, and would have nowhere to come back to
+        var hasDeletedItems = await context.CatalogItems.IgnoreQueryFilters().AnyAsync(i => i.CatalogTypeId == id);
+        if (hasDeletedItems)
+        {
+            return TypedResults.Conflict<ProblemDetails>(new()
+            {
+                Detail = "This category still has items in the Deleted list. Restore them or remove them for good first."
+            });
+        }
+
         context.CatalogTypes.Remove(category);
         await context.SaveChangesAsync();
 
@@ -747,10 +776,70 @@ public static class CatalogApi
 
     public static async Task<Results<NoContent, NotFound>> DeleteItemById(
         [AsParameters] CatalogServices services,
+        ClaimsPrincipal user,
         [Description("The id of the menu item to delete")] int id)
     {
         var item = await services.Context.CatalogItems.SingleOrDefaultAsync(x => x.Id == id);
 
+        if (item is null)
+        {
+            return TypedResults.NotFound();
+        }
+
+        item.DeletedAt = DateTime.UtcNow;
+        item.DeletedBy = user.GetUserName() ?? user.GetUserId();
+        await services.Context.SaveChangesAsync();
+        return TypedResults.NoContent();
+    }
+
+    public static async Task<Ok<List<DeletedItemDto>>> GetDeletedItems(
+        [AsParameters] CatalogServices services,
+        HttpContext httpContext)
+    {
+        var baseUrl = GetBaseUrl(httpContext);
+        var items = await services.Context.CatalogItems
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .Include(i => i.CatalogType)
+            .Where(i => i.DeletedAt != null)
+            .OrderByDescending(i => i.DeletedAt)
+            .ToListAsync();
+
+        return TypedResults.Ok(items.Select(i => new DeletedItemDto(
+            i.Id,
+            i.Name,
+            i.Price,
+            string.IsNullOrEmpty(i.PictureFileName)
+                ? null
+                : $"{baseUrl}/api/catalog/items/{i.Id}/pic?v={Uri.EscapeDataString(i.PictureFileName)}",
+            i.CatalogType?.Name ?? new LocalizedText(),
+            i.DeletedAt!.Value,
+            i.DeletedBy)).ToList());
+    }
+
+    public static async Task<Results<NoContent, NotFound>> RestoreItem(
+        [AsParameters] CatalogServices services,
+        int id)
+    {
+        var item = await services.Context.CatalogItems.IgnoreQueryFilters()
+            .SingleOrDefaultAsync(x => x.Id == id && x.DeletedAt != null);
+        if (item is null)
+        {
+            return TypedResults.NotFound();
+        }
+
+        item.DeletedAt = null;
+        item.DeletedBy = null;
+        await services.Context.SaveChangesAsync();
+        return TypedResults.NoContent();
+    }
+
+    public static async Task<Results<NoContent, NotFound>> PurgeItem(
+        [AsParameters] CatalogServices services,
+        int id)
+    {
+        var item = await services.Context.CatalogItems.IgnoreQueryFilters()
+            .SingleOrDefaultAsync(x => x.Id == id && x.DeletedAt != null);
         if (item is null)
         {
             return TypedResults.NotFound();

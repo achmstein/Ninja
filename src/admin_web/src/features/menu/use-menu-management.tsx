@@ -11,11 +11,18 @@ import { useStockRuleBadges } from '@/features/inventory/public'
 import {
   deleteCategoryMutation,
   deleteItemMutation,
+  restoreItemMutation,
   reorderCategoriesMutation,
   reorderItemsMutation,
   toggleItemAvailabilityMutation,
 } from './api/mutations'
-import { listCategoriesOptions, listCategoriesQueryKey, listItemsOptions, listItemsQueryKey } from './api/queries'
+import {
+  getDeletedItemsQueryKey,
+  listCategoriesOptions,
+  listCategoriesQueryKey,
+  listItemsOptions,
+  listItemsQueryKey,
+} from './api/queries'
 import { type ItemSheetState } from './components/item-sheet'
 import { type Section } from './index'
 import { CATEGORIES_KEY, ITEMS_KEY, NO_CATEGORIES, NO_ITEMS, route } from './index-model'
@@ -48,6 +55,7 @@ export function useMenuManagement() {
   // Which items the storeroom tracks, and what a sale of each costs here
   const stockRules = useStockRuleBadges(items)
   const [trackOpen, setTrackOpen] = useState(false)
+  const [deletedOpen, setDeletedOpen] = useState(false)
   const untracked = useMemo(() => items.filter((item) => !stockRules.has(toNumber(item.id))), [items, stockRules])
   const categoriesQuery = useQuery(listCategoriesOptions())
   const categories = categoriesQuery.data ?? NO_CATEGORIES
@@ -107,11 +115,25 @@ export function useMenuManagement() {
     onSettled: () => invalidateItems(),
   })
 
-  const deleteItemMut = useMutation({
-    ...deleteItemMutation(),
+  // Deleting moves the item to the Deleted list, so the toast can take it back
+  const restoreItemMut = useMutation({
+    ...restoreItemMutation(),
     onSuccess: () => {
       invalidateItems()
-      toast.success(t('itemDeleted'))
+      queryClient.invalidateQueries({ queryKey: getDeletedItemsQueryKey() })
+      toast.success(t('restored'))
+    },
+    onError: () => toast.error(t('failedToRestore')),
+  })
+
+  const deleteItemMut = useMutation({
+    ...deleteItemMutation(),
+    onSuccess: (_data, variables) => {
+      invalidateItems()
+      queryClient.invalidateQueries({ queryKey: getDeletedItemsQueryKey() })
+      toast.success(t('itemDeleted'), {
+        action: { label: t('undo'), onClick: () => restoreItemMut.mutate({ path: variables.path }) },
+      })
       setDeleteItem(null)
       setSheet(null)
     },
@@ -221,6 +243,8 @@ export function useMenuManagement() {
     stockRules,
     trackOpen,
     setTrackOpen,
+    deletedOpen,
+    setDeletedOpen,
     untracked,
     categoriesQuery,
     categories,

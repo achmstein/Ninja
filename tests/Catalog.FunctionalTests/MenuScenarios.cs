@@ -30,6 +30,7 @@ public static class Suite
 
 /// <summary>What the apps read off the wire; named here so a change in the API's shape fails a test.</summary>
 public record ItemView(int Id, LocalizedView Name, LocalizedView Description, decimal Price, int CatalogTypeId, LocalizedView CatalogTypeName, bool IsAvailable, bool IsOnOffer, decimal? OfferPrice, decimal EffectivePrice, int? PreparationTimeMinutes, int DisplayOrder);
+public record DeletedItemView(int Id, LocalizedView Name, decimal Price, DateTime DeletedAt, string? DeletedBy);
 public record CategoryView(int Id, LocalizedView Name, int DisplayOrder);
 public record PageView<T>(int PageIndex, int PageSize, long Count, List<T> Data);
 public record LocalizedView(string En, string? Ar);
@@ -129,6 +130,28 @@ public sealed class MenuScenarios
         Assert.AreEqual(HttpStatusCode.NoContent, deleted);
         var (gone, _) = await Customer.RefusedAsync(HttpMethod.Get, Items($"/{created.Id}"));
         Assert.AreEqual(HttpStatusCode.NotFound, gone);
+
+        // Deleted is a list, not the end: the category cannot go while the item waits there
+        var inDeleted = await Admin.GetAsync<List<DeletedItemView>>(Items("/deleted"));
+        Assert.IsTrue(inDeleted.Any(i => i.Id == created.Id && i.Name.En == "Turkish coffee (double)"));
+        var (categoryKept, _) = await Admin.RefusedAsync(HttpMethod.Delete, $"/api/catalog/categories/{categoryId}?api-version=1.0");
+        Assert.AreEqual(HttpStatusCode.Conflict, categoryKept);
+
+        // Restored, it is back on the menu exactly as it was
+        var (restored, _) = await Admin.RefusedAsync(HttpMethod.Post, Items($"/{created.Id}/restore"));
+        Assert.AreEqual(HttpStatusCode.NoContent, restored);
+        var back = await Customer.GetAsync<ItemView>(Items($"/{created.Id}"));
+        Assert.AreEqual(45m, back.Price);
+        Assert.IsFalse((await Admin.GetAsync<List<DeletedItemView>>(Items("/deleted"))).Any(i => i.Id == created.Id));
+
+        // Only what sits in the Deleted list is removed for good
+        var (notYet, _) = await Admin.RefusedAsync(HttpMethod.Delete, Items($"/{created.Id}/permanent"));
+        Assert.AreEqual(HttpStatusCode.NotFound, notYet);
+        await Admin.RefusedAsync(HttpMethod.Delete, Items($"/{created.Id}"));
+        var (purged, _) = await Admin.RefusedAsync(HttpMethod.Delete, Items($"/{created.Id}/permanent"));
+        Assert.AreEqual(HttpStatusCode.NoContent, purged);
+        var (tillRefused, _) = await Customer.RefusedAsync(HttpMethod.Get, Items("/deleted"));
+        Assert.AreNotEqual(HttpStatusCode.OK, tillRefused, "the Deleted list is the back office's");
     }
 
     [TestMethod]

@@ -19,6 +19,9 @@ class CatalogItemPairingEntityTypeConfiguration : IEntityTypeConfiguration<Catal
             .HasForeignKey(p => p.PairedItemId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        // An item in the Deleted list is not suggested; restored, its pairings are back
+        builder.HasQueryFilter(p => p.PairedItem.DeletedAt == null);
+
         builder.HasIndex(p => new { p.CatalogItemId, p.PairedItemId }).IsUnique();
         builder.HasIndex(p => new { p.CatalogItemId, p.DisplayOrder });
     }

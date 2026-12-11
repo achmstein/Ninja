@@ -49,6 +49,9 @@ public record CatalogItemDto
 }
 
 /// <summary>The item as the chain defines it, before any branch override.</summary>
+/// <summary>A menu item in the Deleted list: enough to recognise it and put it back.</summary>
+public record DeletedItemDto(int Id, LocalizedText Name, decimal Price, string? PictureUri, LocalizedText CatalogTypeName, DateTime DeletedAt, string? DeletedBy);
+
 public record CatalogItemBaseDto(decimal Price, decimal? OfferPrice, bool IsOnOffer, bool IsAvailable, int? OfferWeekdays = null, string? OfferFrom = null, string? OfferTo = null);
 
 /// <summary>

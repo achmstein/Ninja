@@ -4,8 +4,8 @@ import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanst
 import type { AxiosError } from 'axios';
 
 import { client } from '../client.gen';
-import { addFavorite, batchGetItems, checkBranchPrices, composeItem, createCategory, createCustomization, createItem, createPromo, createPromotion, deleteCategory, deleteCustomization, deleteItem, deleteItemPicture, deletePromo, deletePromotion, designPromotion, drawItemPhoto, fillForm, getAvailableItems, getBranchOverrides, getCategory, getCustomerTopItems, getItem, getItemCustomizations, getItemPairings, getItemPicture, getItemsByName, getItemsByType, getLivePromotion, getLivePromotions, getMyTopItems, getPromotionPicture, getTalabat, getUserFavorites, getUserPreference, getUserPreferenceForCustomer, getUserPreferences, getUserPreferencesForItems, importMenu, listCategories, listItems, listPromos, listPromotions, localizeMenuText, type Options, previewTalabatMenu, pushTalabatMenu, quotePromo, removeBranchItemOverride, removeFavorite, reorderCategories, reorderItems, restageItemPhoto, saveTalabat, saveUserPreferences, saveUserPreferencesForCustomer, scanMenu, setBranchItemOverride, setItemOffer, setItemPairings, setPromoActive, suggestCustomizations, suggestPairings, toggleItemAvailability, updateCategory, updateCustomization, updateItem, updatePromo, updatePromotion, uploadItemPicture, uploadPromotionPicture } from '../sdk.gen';
-import type { AddFavoriteData, BatchGetItemsData, BatchGetItemsError, BatchGetItemsResponse, CheckBranchPricesData, CheckBranchPricesError, CheckBranchPricesResponse, ComposeItemData, ComposeItemError, ComposeItemResponse, CreateCategoryData, CreateCategoryError, CreateCategoryResponse, CreateCustomizationData, CreateCustomizationError, CreateCustomizationResponse, CreateItemData, CreateItemError, CreateItemResponse, CreatePromoData, CreatePromoError, CreatePromoResponse, CreatePromotionData, CreatePromotionError, CreatePromotionResponse, DeleteCategoryData, DeleteCategoryError, DeleteCategoryResponse, DeleteCustomizationData, DeleteCustomizationResponse, DeleteItemData, DeleteItemPictureData, DeleteItemPictureResponse, DeleteItemResponse, DeletePromoData, DeletePromoResponse, DeletePromotionData, DeletePromotionResponse, DesignPromotionData, DesignPromotionError, DesignPromotionResponse, DrawItemPhotoData, DrawItemPhotoError, FillFormData, FillFormError, FillFormResponse2, GetAvailableItemsData, GetAvailableItemsError, GetAvailableItemsResponse, GetBranchOverridesData, GetBranchOverridesResponse, GetCategoryData, GetCategoryResponse, GetCustomerTopItemsData, GetCustomerTopItemsResponse, GetItemCustomizationsData, GetItemCustomizationsResponse, GetItemData, GetItemError, GetItemPairingsData, GetItemPairingsResponse, GetItemPictureData, GetItemPictureResponse, GetItemResponse, GetItemsByNameData, GetItemsByNameError, GetItemsByNameResponse, GetItemsByTypeData, GetItemsByTypeError, GetItemsByTypeResponse, GetLivePromotionData, GetLivePromotionResponse, GetLivePromotionsData, GetLivePromotionsResponse, GetMyTopItemsData, GetMyTopItemsResponse, GetPromotionPictureData, GetPromotionPictureResponse, GetTalabatData, GetTalabatResponse, GetUserFavoritesData, GetUserFavoritesResponse, GetUserPreferenceData, GetUserPreferenceForCustomerData, GetUserPreferenceForCustomerResponse, GetUserPreferenceResponse, GetUserPreferencesData, GetUserPreferencesForItemsData, GetUserPreferencesForItemsResponse, GetUserPreferencesResponse, ImportMenuData, ImportMenuError, ImportMenuResponse, ListCategoriesData, ListCategoriesResponse, ListItemsData, ListItemsError, ListItemsResponse, ListPromosData, ListPromosResponse, ListPromotionsData, ListPromotionsResponse, LocalizeMenuTextData, LocalizeMenuTextError, LocalizeMenuTextResponse, PreviewTalabatMenuData, PreviewTalabatMenuResponse, PushTalabatMenuData, PushTalabatMenuError, QuotePromoData, QuotePromoError, QuotePromoResponse, RemoveBranchItemOverrideData, RemoveBranchItemOverrideResponse, RemoveFavoriteData, ReorderCategoriesData, ReorderItemsData, RestageItemPhotoData, RestageItemPhotoError, SaveTalabatData, SaveTalabatError, SaveTalabatResponse, SaveUserPreferencesData, SaveUserPreferencesForCustomerData, ScanMenuData, ScanMenuError, ScanMenuResponse, SetBranchItemOverrideData, SetBranchItemOverrideResponse, SetItemOfferData, SetItemOfferError, SetItemOfferResponse, SetItemPairingsData, SetItemPairingsError, SetItemPairingsResponse, SetPromoActiveData, SetPromoActiveResponse, SuggestCustomizationsData, SuggestCustomizationsError, SuggestCustomizationsResponse2, SuggestPairingsData, SuggestPairingsError, SuggestPairingsResponse2, ToggleItemAvailabilityData, ToggleItemAvailabilityError, ToggleItemAvailabilityResponse, UpdateCategoryData, UpdateCategoryError, UpdateCategoryResponse, UpdateCustomizationData, UpdateCustomizationError, UpdateCustomizationResponse, UpdateItemData, UpdateItemError, UpdatePromoData, UpdatePromoError, UpdatePromoResponse, UpdatePromotionData, UpdatePromotionError, UpdatePromotionResponse, UploadItemPictureData, UploadItemPictureError, UploadItemPictureResponse, UploadPromotionPictureData, UploadPromotionPictureError, UploadPromotionPictureResponse } from '../types.gen';
+import { addFavorite, batchGetItems, checkBranchPrices, composeItem, createCategory, createCustomization, createItem, createPromo, createPromotion, deleteCategory, deleteCustomization, deleteItem, deleteItemPicture, deletePromo, deletePromotion, designPromotion, drawItemPhoto, fillForm, getAvailableItems, getBranchOverrides, getCategory, getCustomerTopItems, getDeletedItems, getItem, getItemCustomizations, getItemPairings, getItemPicture, getItemsByName, getItemsByType, getLivePromotion, getLivePromotions, getMyTopItems, getPromotionPicture, getTalabat, getUserFavorites, getUserPreference, getUserPreferenceForCustomer, getUserPreferences, getUserPreferencesForItems, importMenu, listCategories, listItems, listPromos, listPromotions, localizeMenuText, type Options, previewTalabatMenu, purgeItem, pushTalabatMenu, quotePromo, removeBranchItemOverride, removeFavorite, reorderCategories, reorderItems, restageItemPhoto, restoreItem, saveTalabat, saveUserPreferences, saveUserPreferencesForCustomer, scanMenu, setBranchItemOverride, setItemOffer, setItemPairings, setPromoActive, suggestCustomizations, suggestPairings, toggleItemAvailability, updateCategory, updateCustomization, updateItem, updatePromo, updatePromotion, uploadItemPicture, uploadPromotionPicture } from '../sdk.gen';
+import type { AddFavoriteData, BatchGetItemsData, BatchGetItemsError, BatchGetItemsResponse, CheckBranchPricesData, CheckBranchPricesError, CheckBranchPricesResponse, ComposeItemData, ComposeItemError, ComposeItemResponse, CreateCategoryData, CreateCategoryError, CreateCategoryResponse, CreateCustomizationData, CreateCustomizationError, CreateCustomizationResponse, CreateItemData, CreateItemError, CreateItemResponse, CreatePromoData, CreatePromoError, CreatePromoResponse, CreatePromotionData, CreatePromotionError, CreatePromotionResponse, DeleteCategoryData, DeleteCategoryError, DeleteCategoryResponse, DeleteCustomizationData, DeleteCustomizationResponse, DeleteItemData, DeleteItemPictureData, DeleteItemPictureResponse, DeleteItemResponse, DeletePromoData, DeletePromoResponse, DeletePromotionData, DeletePromotionResponse, DesignPromotionData, DesignPromotionError, DesignPromotionResponse, DrawItemPhotoData, DrawItemPhotoError, FillFormData, FillFormError, FillFormResponse2, GetAvailableItemsData, GetAvailableItemsError, GetAvailableItemsResponse, GetBranchOverridesData, GetBranchOverridesResponse, GetCategoryData, GetCategoryResponse, GetCustomerTopItemsData, GetCustomerTopItemsResponse, GetDeletedItemsData, GetDeletedItemsResponse, GetItemCustomizationsData, GetItemCustomizationsResponse, GetItemData, GetItemError, GetItemPairingsData, GetItemPairingsResponse, GetItemPictureData, GetItemPictureResponse, GetItemResponse, GetItemsByNameData, GetItemsByNameError, GetItemsByNameResponse, GetItemsByTypeData, GetItemsByTypeError, GetItemsByTypeResponse, GetLivePromotionData, GetLivePromotionResponse, GetLivePromotionsData, GetLivePromotionsResponse, GetMyTopItemsData, GetMyTopItemsResponse, GetPromotionPictureData, GetPromotionPictureResponse, GetTalabatData, GetTalabatResponse, GetUserFavoritesData, GetUserFavoritesResponse, GetUserPreferenceData, GetUserPreferenceForCustomerData, GetUserPreferenceForCustomerResponse, GetUserPreferenceResponse, GetUserPreferencesData, GetUserPreferencesForItemsData, GetUserPreferencesForItemsResponse, GetUserPreferencesResponse, ImportMenuData, ImportMenuError, ImportMenuResponse, ListCategoriesData, ListCategoriesResponse, ListItemsData, ListItemsError, ListItemsResponse, ListPromosData, ListPromosResponse, ListPromotionsData, ListPromotionsResponse, LocalizeMenuTextData, LocalizeMenuTextError, LocalizeMenuTextResponse, PreviewTalabatMenuData, PreviewTalabatMenuResponse, PurgeItemData, PurgeItemResponse, PushTalabatMenuData, PushTalabatMenuError, QuotePromoData, QuotePromoError, QuotePromoResponse, RemoveBranchItemOverrideData, RemoveBranchItemOverrideResponse, RemoveFavoriteData, ReorderCategoriesData, ReorderItemsData, RestageItemPhotoData, RestageItemPhotoError, RestoreItemData, RestoreItemResponse, SaveTalabatData, SaveTalabatError, SaveTalabatResponse, SaveUserPreferencesData, SaveUserPreferencesForCustomerData, ScanMenuData, ScanMenuError, ScanMenuResponse, SetBranchItemOverrideData, SetBranchItemOverrideResponse, SetItemOfferData, SetItemOfferError, SetItemOfferResponse, SetItemPairingsData, SetItemPairingsError, SetItemPairingsResponse, SetPromoActiveData, SetPromoActiveResponse, SuggestCustomizationsData, SuggestCustomizationsError, SuggestCustomizationsResponse2, SuggestPairingsData, SuggestPairingsError, SuggestPairingsResponse2, ToggleItemAvailabilityData, ToggleItemAvailabilityError, ToggleItemAvailabilityResponse, UpdateCategoryData, UpdateCategoryError, UpdateCategoryResponse, UpdateCustomizationData, UpdateCustomizationError, UpdateCustomizationResponse, UpdateItemData, UpdateItemError, UpdatePromoData, UpdatePromoError, UpdatePromoResponse, UpdatePromotionData, UpdatePromotionError, UpdatePromotionResponse, UploadItemPictureData, UploadItemPictureError, UploadItemPictureResponse, UploadPromotionPictureData, UploadPromotionPictureError, UploadPromotionPictureResponse } from '../types.gen';
 
 /**
  * Fill in what a menu text is missing
@@ -563,7 +563,7 @@ export const batchGetItemsOptions = (options: Options<BatchGetItemsData>) => que
 /**
  * Delete menu item
  *
- * Delete the specified menu item (Admin only)
+ * Moves the menu item to the Deleted list (Admin only): it leaves the menu and every list, and keeps its options, pairings and history until it is restored or removed for good
  */
 export const deleteItemMutation = (options?: Partial<Options<DeleteItemData>>): UseMutationOptions<DeleteItemResponse, AxiosError<DefaultError>, Options<DeleteItemData>> => {
     const mutationOptions: UseMutationOptions<DeleteItemResponse, AxiosError<DefaultError>, Options<DeleteItemData>> = {
@@ -861,6 +861,60 @@ export const reorderItemsMutation = (options?: Partial<Options<ReorderItemsData>
     const mutationOptions: UseMutationOptions<unknown, AxiosError<DefaultError>, Options<ReorderItemsData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await reorderItems({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getDeletedItemsQueryKey = (options?: Options<GetDeletedItemsData>) => createQueryKey('getDeletedItems', options);
+
+/**
+ * The Deleted list: menu items deleted and not yet removed for good (Admin only)
+ */
+export const getDeletedItemsOptions = (options?: Options<GetDeletedItemsData>) => queryOptions<GetDeletedItemsResponse, AxiosError<DefaultError>, GetDeletedItemsResponse, ReturnType<typeof getDeletedItemsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getDeletedItems({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getDeletedItemsQueryKey(options)
+});
+
+/**
+ * Put a deleted menu item back on the menu, as it was (Admin only)
+ */
+export const restoreItemMutation = (options?: Partial<Options<RestoreItemData>>): UseMutationOptions<RestoreItemResponse, AxiosError<DefaultError>, Options<RestoreItemData>> => {
+    const mutationOptions: UseMutationOptions<RestoreItemResponse, AxiosError<DefaultError>, Options<RestoreItemData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await restoreItem({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Remove a menu item from the Deleted list for good (Admin only)
+ *
+ * Only an item already in the Deleted list. Its options, pairings and favourites go with it; this cannot be undone.
+ */
+export const purgeItemMutation = (options?: Partial<Options<PurgeItemData>>): UseMutationOptions<PurgeItemResponse, AxiosError<DefaultError>, Options<PurgeItemData>> => {
+    const mutationOptions: UseMutationOptions<PurgeItemResponse, AxiosError<DefaultError>, Options<PurgeItemData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await purgeItem({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

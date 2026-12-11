@@ -31,5 +31,9 @@ class CatalogItemEntityTypeConfiguration
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(ci => ci.IsAvailable);
+
+        // A deleted item is out of every read; the Deleted list and restore read past this
+        builder.HasQueryFilter(ci => ci.DeletedAt == null);
+        builder.Property(ci => ci.DeletedBy).HasMaxLength(200);
     }
 }

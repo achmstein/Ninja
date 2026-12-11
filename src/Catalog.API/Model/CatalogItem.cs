@@ -21,6 +21,15 @@ public class CatalogItem
 
     public decimal Price { get; set; }
 
+    /// <summary>
+    /// When the back office deleted the item: it is off the menu and out of
+    /// every list, with its options, pairings, favourites and history kept,
+    /// until it is restored or removed for good from the Deleted list.
+    /// </summary>
+    public DateTime? DeletedAt { get; set; }
+
+    public string? DeletedBy { get; set; }
+
     public string? PictureFileName { get; set; }
 
     public int CatalogTypeId { get; set; }

@@ -76,6 +76,10 @@ export function MenuManagement() {
                     {f.t('scanMenu')}
                   </DropdownMenuItem>
                 )}
+                <DropdownMenuItem onClick={() => f.setDeletedOpen(true)}>
+                  <Trash2 className='h-4 w-4' />
+                  {f.t('deletedItems')}
+                </DropdownMenuItem>
                 {f.features.inventory && (
                   <>
                     <DropdownMenuSeparator />

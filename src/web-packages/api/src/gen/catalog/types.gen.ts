@@ -32,6 +32,8 @@ export type CatalogItem = {
     name: LocalizedText;
     description?: LocalizedText;
     price?: number | string;
+    deletedAt?: null | string;
+    deletedBy?: null | string;
     pictureFileName?: null | string;
     catalogTypeId?: number | string;
     catalogType?: null | CatalogType;
@@ -161,6 +163,16 @@ export type CustomizationOptionDto = {
     isDefault?: boolean;
     displayOrder?: number | string;
     isOutOfStock?: boolean;
+};
+
+export type DeletedItemDto = {
+    id: number | string;
+    name: LocalizedText;
+    price: number | string;
+    pictureUri: null | string;
+    catalogTypeName: LocalizedText;
+    deletedAt: string;
+    deletedBy: null | string;
 };
 
 export type DrawItemPhotoRequest = {
@@ -2065,6 +2077,99 @@ export type ReorderItemsResponses = {
      */
     200: unknown;
 };
+
+export type GetDeletedItemsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/catalog/items/deleted';
+};
+
+export type GetDeletedItemsErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type GetDeletedItemsResponses = {
+    /**
+     * OK
+     */
+    200: Array<DeletedItemDto>;
+};
+
+export type GetDeletedItemsResponse = GetDeletedItemsResponses[keyof GetDeletedItemsResponses];
+
+export type RestoreItemData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/catalog/items/{id}/restore';
+};
+
+export type RestoreItemErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type RestoreItemResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type RestoreItemResponse = RestoreItemResponses[keyof RestoreItemResponses];
+
+export type PurgeItemData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/catalog/items/{id}/permanent';
+};
+
+export type PurgeItemErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type PurgeItemResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PurgeItemResponse = PurgeItemResponses[keyof PurgeItemResponses];
 
 export type ToggleItemAvailabilityData = {
     body?: null | SetAvailabilityRequest;

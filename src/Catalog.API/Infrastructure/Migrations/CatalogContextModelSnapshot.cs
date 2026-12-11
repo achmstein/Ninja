@@ -101,6 +101,13 @@ namespace Catalog.API.Infrastructure.Migrations
                     b.Property<int>("CatalogTypeId")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DeletedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
                     b.Property<int>("DisplayOrder")
                         .HasColumnType("integer");
 

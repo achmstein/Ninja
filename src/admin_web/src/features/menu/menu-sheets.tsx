@@ -1,5 +1,6 @@
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { CategoryDialog } from './components/category-dialog'
+import { DeletedItemsSheet } from './components/deleted-items-sheet'
 import { ItemSheet } from './components/item-sheet'
 import { MenuReviewSheet } from './components/menu-review-sheet'
 import { TrackItemsSheet } from './components/track-items-sheet'
@@ -21,6 +22,8 @@ export function MenuSheets({ f }: F) {
 
       {f.trackOpen && <TrackItemsSheet untracked={f.untracked} onOpenChange={f.setTrackOpen} />}
 
+      {f.deletedOpen && <DeletedItemsSheet onOpenChange={f.setDeletedOpen} />}
+
       {f.scan.proposal && (
         <MenuReviewSheet
           proposal={f.scan.proposal}
@@ -35,7 +38,7 @@ export function MenuSheets({ f }: F) {
         open={!!f.deleteItem}
         onOpenChange={() => f.setDeleteItem(null)}
         title={f.t('deleteItemTitle')}
-        desc={`${f.t('deleteItemConfirmation', { name: f.localized(f.deleteItem?.name) })} ${f.t('cannotBeUndone')}`}
+        desc={`${f.t('deleteItemConfirmation', { name: f.localized(f.deleteItem?.name) })} ${f.t('keptInDeletedList')}`}
         destructive
         confirmText={f.t('delete')}
         handleConfirm={() =>

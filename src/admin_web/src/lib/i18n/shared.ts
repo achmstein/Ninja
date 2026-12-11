@@ -54,6 +54,21 @@ export const sharedMessages = {
 
   // Dashboard
   restore: { en: 'Restore', ar: 'استعادة' },
+  restored: { en: 'Restored', ar: 'تمت الاستعادة' },
+  failedToRestore: { en: 'Could not restore', ar: 'تعذّرت الاستعادة' },
+  deletedList: { en: 'Deleted', ar: 'المحذوفة' },
+  deletedListHint: {
+    en: 'What you delete waits here until you remove it for good.',
+    ar: 'ما تحذفه يبقى هنا إلى أن تحذفه نهائيًا.',
+  },
+  nothingDeleted: { en: 'Nothing deleted', ar: 'لا يوجد شيء محذوف' },
+  deleteForGood: { en: 'Delete for good', ar: 'حذف نهائي' },
+  deleteForGoodQuestion: { en: 'Delete "{name}" for good?', ar: 'حذف "{name}" نهائيًا؟' },
+  deletedForGood: { en: 'Deleted for good', ar: 'تم الحذف نهائيًا' },
+  keptInDeletedList: {
+    en: 'It moves to the Deleted list and can be restored from there.',
+    ar: 'يُنقل إلى قائمة المحذوفة ويمكن استعادته منها.',
+  },
   undo: { en: 'Undo', ar: 'تراجع' },
   voidAction: { en: 'Void', ar: 'إلغاء القيد' },
   voidedLabel: { en: 'Voided', ar: 'ملغى' },
