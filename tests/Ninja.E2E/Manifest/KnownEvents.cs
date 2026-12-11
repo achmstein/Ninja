@@ -19,6 +19,8 @@ public static class KnownEvents
         new("CashMoved", "Sales", ["Finance"]),
         new("CashMovementVoided", "Sales", ["Payroll", "Finance"]),
         new("CashPaidOut", "Sales", ["Payroll"]),
+        new("TabPaymentVoided", "Sales", ["Accounts"]),
+        new("TicketRefundVoided", "Sales", ["Accounts", "Loyalty", "Ordering", "Finance"]),
         new("CatalogItemAvailabilityChanged", "Catalog", ["Notification"]),
         new("CatalogItemStockChanged", "Inventory", ["Catalog"]),
         new("CatalogOptionStockChanged", "Inventory", ["Catalog"]),

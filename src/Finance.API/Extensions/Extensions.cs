@@ -90,6 +90,7 @@ public static class Extensions
             // The profit projection's feeds: the till, the storeroom, payroll
             .AddSubscription<TicketSettledIntegrationEvent, TicketSettledIntegrationEventHandler>()
             .AddSubscription<TicketRefundedIntegrationEvent, TicketRefundedIntegrationEventHandler>()
+            .AddSubscription<TicketRefundVoidedIntegrationEvent, TicketRefundVoidedIntegrationEventHandler>()
             .AddSubscription<StockConsumedIntegrationEvent, StockConsumedIntegrationEventHandler>()
             .AddSubscription<EmployeeEarningsChangedIntegrationEvent, EmployeeEarningsChangedIntegrationEventHandler>()
             // When each branch's day starts, to date all of the above by
@@ -103,6 +104,7 @@ public static class Extensions
 
 [JsonSerializable(typeof(CashMovedIntegrationEvent))]
 [JsonSerializable(typeof(CashMovementVoidedIntegrationEvent))]
+[JsonSerializable(typeof(TicketRefundVoidedIntegrationEvent))]
 [JsonSerializable(typeof(PurchaseReceivedIntegrationEvent))]
 [JsonSerializable(typeof(PurchaseVoidedIntegrationEvent))]
 [JsonSerializable(typeof(TicketSettledIntegrationEvent))]

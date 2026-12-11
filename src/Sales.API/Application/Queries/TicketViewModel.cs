@@ -368,4 +368,7 @@ public record RefundSummary(
     string RefundedBy,
     DateTime RefundedAt,
     int? ShiftId,
-    int LineCount);
+    int LineCount,
+    DateTime? VoidedAt = null,
+    string? VoidedBy = null,
+    string? VoidReason = null);

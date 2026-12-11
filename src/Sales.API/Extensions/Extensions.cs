@@ -160,6 +160,8 @@ public static class Extensions
 [JsonSerializable(typeof(CashPaidOutIntegrationEvent))]
 [JsonSerializable(typeof(CashMovedIntegrationEvent))]
 [JsonSerializable(typeof(CashMovementVoidedIntegrationEvent))]
+[JsonSerializable(typeof(TicketRefundVoidedIntegrationEvent))]
+[JsonSerializable(typeof(TabPaymentVoidedIntegrationEvent))]
 [JsonSerializable(typeof(CourierFeeChargedIntegrationEvent))]
 public partial class SalesIntegrationEventContext : JsonSerializerContext
 {

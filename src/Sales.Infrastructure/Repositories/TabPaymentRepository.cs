@@ -23,8 +23,13 @@ public class TabPaymentRepository : ITabPaymentRepository
     public async Task<TabPayment?> GetAsync(int id)
         => await _context.TabPayments.FirstOrDefaultAsync(p => p.Id == id);
 
+    public Task<TabPayment?> GetAnyAsync(int id)
+        => _context.TabPayments.IgnoreQueryFilters().FirstOrDefaultAsync(p => p.Id == id);
+
     public async Task<int> GetLastNumberAsync(int branchId)
+        // Voided slips keep their numbers
         => await _context.TabPayments
+            .IgnoreQueryFilters()
             .Where(p => p.BranchId == branchId)
             .MaxAsync(p => (int?)p.Number) ?? 0;
 }

@@ -121,6 +121,27 @@ public class LoyaltyAccount
     /// points already spent are not a debt, so the deduction is capped at
     /// the balance and the amount actually taken is returned.
     /// </summary>
+    /// <summary>
+    /// Points taken back by mistake are returned to spend. Lifetime points
+    /// are left alone, as taking them back left them alone.
+    /// </summary>
+    public void ReturnDeductedPoints(int points, string referenceId, string? description = null)
+    {
+        if (points <= 0) return;
+
+        PointsBalance += points;
+        UpdatedAt = DateTime.UtcNow;
+
+        Transactions.Add(new PointsTransaction
+        {
+            AccountId = Id,
+            Points = points,
+            Type = TransactionType.Adjustment,
+            ReferenceId = referenceId,
+            Description = description
+        });
+    }
+
     public int DeductPoints(int points, string? referenceId = null, string? description = null)
     {
         var deducted = Math.Max(0, Math.Min(points, PointsBalance));

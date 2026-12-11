@@ -68,6 +68,25 @@ public class TicketRefundedIntegrationEventHandler(
         });
 }
 
+public class TicketRefundVoidedIntegrationEventHandler(
+    IProfitRepository facts,
+    FinanceTransaction transaction,
+    ILogger<TicketRefundVoidedIntegrationEventHandler> logger)
+    : IIntegrationEventHandler<TicketRefundVoidedIntegrationEvent>
+{
+    public Task Handle(TicketRefundVoidedIntegrationEvent @event)
+        => transaction.RunAsync(nameof(TicketRefundVoidedIntegrationEvent), async () =>
+        {
+            if (await facts.FindSalesByReferenceAsync($"refund:{@event.RefundId}") is not { Amount: > 0 } refund)
+                return;
+
+            refund.TakeBack();
+            await facts.UnitOfWork.SaveEntitiesAsync();
+
+            logger.LogInformation("Refund {RefundId} of {Amount} voided for branch {BranchId}", @event.RefundId, @event.Amount, @event.BranchId);
+        });
+}
+
 public class StockConsumedIntegrationEventHandler(
     IProfitRepository facts,
     IBranchDays days,

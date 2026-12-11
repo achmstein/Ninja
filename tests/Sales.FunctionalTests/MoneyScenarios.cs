@@ -208,6 +208,93 @@ public sealed class MoneyScenarios
         Assert.AreEqual(100m + 82.80m - 3m - 45.60m + 30m, shift.ExpectedInDrawer, "the drawer's formula is as it was");
     }
 
+    private sealed record RefundRow(int Id, int Number, decimal Amount, string? VoidReason);
+    private sealed record RefundPage(List<RefundRow> Items);
+    private sealed record SlipRow(int Id, int Number, decimal Amount, string? VoidReason);
+
+    [TestMethod]
+    public async Task A_refund_or_a_tab_payment_keyed_by_mistake_is_taken_back_by_a_manager()
+    {
+        var branch = NewBranch();
+        var till = TillAt(branch);
+        var owner = OwnerAt(branch);
+        var shiftId = await OpenShiftAsync(till, 200m);
+
+        // A 50 cash sale refunded in cash by mistake, and 30 cash keyed against the wrong tab
+        var bill = await ABillAsync(till, 50m);
+        await SettleAsync(till, bill, tender: 0, amount: 50m);
+        var line = (await TicketAsync(till, bill)).Lines.Single().Id;
+        var refundRequest = new { lines = new[] { new { lineId = line, qty = 1m } }, reason = "Wrong bill", tender = 0 };
+        await owner.PostAsync<RefundResultView>(Url($"/api/tickets/{bill}/refunds"), refundRequest);
+        var slip = await till.PostAsync<SlipRow>(Url("/api/tickets/tab-payments"), new { customerId = "user-void", customerName = "Salma", tender = 0, amount = 30m });
+
+        await till.PostAsync<MoneyShift>(Url($"/api/shifts/{shiftId}/close"), new { closingCount = 250m });
+        Assert.AreEqual(230m, (await ShiftAsync(till, shiftId)).ExpectedCash, "200 float, 50 in, 50 back out, 30 for the tab");
+
+        var window = $"&from={Utc(DateTime.UtcNow.AddHours(-1))}&to={Utc(DateTime.UtcNow.AddHours(1))}";
+        var refund = (await owner.GetAsync<RefundPage>(Url("/api/tickets/refunds", window))).Items.Single();
+
+        // Not the cashier's to take back
+        var (byCashier, _) = await till.RefusedAsync(HttpMethod.Post, Url($"/api/tickets/refunds/{refund.Id}/void"), new { reason = "Wrong bill" });
+        Assert.AreEqual(HttpStatusCode.Forbidden, byCashier);
+
+        var (voided, detail) = await owner.RefusedAsync(HttpMethod.Post, Url($"/api/tickets/refunds/{refund.Id}/void"), new { reason = "Refunded the wrong bill" });
+        Assert.AreEqual(HttpStatusCode.OK, voided, detail);
+        var afterRefund = await ShiftAsync(till, shiftId);
+        Assert.AreEqual(280m, afterRefund.ExpectedCash, "the 50 never left the drawer");
+        Assert.AreEqual(0m, afterRefund.CashRefunds);
+        Assert.AreEqual("Refunded the wrong bill", (await owner.GetAsync<RefundPage>(Url("/api/tickets/refunds", window))).Items.Single().VoidReason, "the note stays on the list, marked");
+
+        var (twice, _) = await owner.RefusedAsync(HttpMethod.Post, Url($"/api/tickets/refunds/{refund.Id}/void"), new { reason = "Again" });
+        Assert.AreEqual(HttpStatusCode.BadRequest, twice);
+
+        (voided, detail) = await owner.RefusedAsync(HttpMethod.Post, Url($"/api/tickets/tab-payments/{slip.Id}/void"), new { reason = "Wrong customer" });
+        Assert.AreEqual(HttpStatusCode.OK, voided, detail);
+        var afterSlip = await ShiftAsync(till, shiftId);
+        Assert.AreEqual(250m, afterSlip.ExpectedCash, "and the 30 was never taken");
+        Assert.AreEqual(0m, afterSlip.OverShort);
+        Assert.AreEqual(0m, afterSlip.LateCash);
+
+        // The bill is as it was before the refund, so the right refund can still be made
+        var again = await owner.PostAsync<RefundResultView>(Url($"/api/tickets/{bill}/refunds"), refundRequest);
+        Assert.AreEqual(50m, again.Amount);
+        Assert.AreEqual(2, again.Number, "under the next number: the voided note keeps its own");
+    }
+
+    private sealed record PaidTicket(int Id, List<PaidWith> Payments);
+    private sealed record PaidWith(int Id, string Tender, decimal Amount);
+
+    [TestMethod]
+    public async Task A_card_sale_rung_up_as_cash_is_put_right_after_the_close_by_a_manager()
+    {
+        var branch = NewBranch();
+        var till = TillAt(branch);
+        var owner = OwnerAt(branch);
+        var shiftId = await OpenShiftAsync(till, 500m);
+
+        // Paid by card, rung up as cash: the drawer comes up 80 short at the count
+        var bill = await ABillAsync(till, 80m);
+        await SettleAsync(till, bill, tender: 0, amount: 80m);
+        await till.PostAsync<MoneyShift>(Url($"/api/shifts/{shiftId}/close"), new { closingCount = 500m });
+        Assert.AreEqual(-80m, (await ShiftAsync(till, shiftId)).OverShort);
+
+        var payment = (await till.GetAsync<PaidTicket>(Url($"/api/tickets/{bill}"))).Payments.Single();
+
+        // The cashier cannot move a counted drawer's money
+        var (byCashier, why) = await till.RefusedAsync(HttpMethod.Post, Url($"/api/tickets/{bill}/payments/{payment.Id}/tender"), new { tender = "Card" });
+        Assert.AreEqual(HttpStatusCode.BadRequest, byCashier);
+        Assert.Contains("owner or admin", why);
+
+        var (changed, detail) = await owner.RefusedAsync(HttpMethod.Post, Url($"/api/tickets/{bill}/payments/{payment.Id}/tender"), new { tender = "Card" });
+        Assert.AreEqual(HttpStatusCode.OK, changed, detail);
+
+        var after = await ShiftAsync(till, shiftId);
+        Assert.AreEqual(500m, after.ExpectedCash, "the eighty was never cash");
+        Assert.AreEqual(0m, after.OverShort);
+        Assert.AreEqual(0m, after.LateCash, "and it is a correction, not cash that came in late");
+        Assert.AreEqual("Card", (await till.GetAsync<PaidTicket>(Url($"/api/tickets/{bill}"))).Payments.Single().Tender);
+    }
+
     [TestMethod]
     public async Task An_offline_sale_lands_in_the_shift_it_was_rung_up_in_even_after_that_closed()
     {

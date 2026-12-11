@@ -254,5 +254,5 @@ public class ShiftQueries(SalesContext context) : IShiftQueries
             .ToList();
 
     public static TabPaymentView ToView(TabPayment p)
-        => new(p.Id, p.Number, p.BranchId, p.CustomerId, p.CustomerName, p.Tender.ToString(), p.Amount, p.RecordedBy, p.RecordedAt, p.ShiftId);
+        => new(p.Id, p.Number, p.BranchId, p.CustomerId, p.CustomerName, p.Tender.ToString(), p.Amount, p.RecordedBy, p.RecordedAt, p.ShiftId, p.VoidedAt, p.VoidedBy, p.VoidReason);
 }

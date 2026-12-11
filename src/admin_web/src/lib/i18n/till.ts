@@ -153,6 +153,20 @@ export const tillMessages = {
   noRefundsInRange: { en: 'No refunds in this window.', ar: 'لا توجد مرتجعات في هذه الفترة.' },
   noClosedShifts: { en: 'No closed shifts yet.', ar: 'لا توجد ورديات مغلقة بعد.' },
   shiftHash: { en: 'Shift #', ar: 'وردية #' },
+  voidRefund: { en: 'Void refund', ar: 'إلغاء المرتجع' },
+  voidRefundQuestion: { en: 'Void credit note #{number}?', ar: 'إلغاء إشعار الدائن #\u200F{number}؟' },
+  voidRefundConsequence: {
+    en: "It stays on the list, struck through. The bill is as it was before the refund, and a credit on the customer's tab or points taken back are returned.",
+    ar: 'يبقى في القائمة مشطوبًا. تعود الفاتورة كما كانت قبل المرتجع، ويُعاد ما خُصم من حساب العميل أو من نقاطه.',
+  },
+  refundVoided: { en: 'Refund voided', ar: 'تم إلغاء المرتجع' },
+  voidTabPayment: { en: 'Void payment', ar: 'إلغاء الدفعة' },
+  voidTabPaymentQuestion: { en: 'Void this tab payment?', ar: 'إلغاء دفعة الحساب هذه؟' },
+  voidTabPaymentConsequence: {
+    en: 'It stays on the list, struck through, and the customer owes the money again.',
+    ar: 'تبقى في القائمة مشطوبة ويعود المبلغ مستحقًا على العميل.',
+  },
+  tabPaymentVoided: { en: 'Tab payment voided', ar: 'تم إلغاء دفعة الحساب' },
   correctShift: { en: 'Correct figures', ar: 'تصحيح الأرقام' },
   correctShiftConsequence: {
     en: 'The figures first keyed are kept beside the corrected ones. Expected cash and over/short follow.',

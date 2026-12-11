@@ -119,6 +119,7 @@ internal static class Extensions
         eventBus.AddSubscription<TicketDiscardedIntegrationEvent, TicketDiscardedIntegrationEventHandler>();
         eventBus.AddSubscription<TicketSettledIntegrationEvent, TicketSettledIntegrationEventHandler>();
         eventBus.AddSubscription<TicketRefundedIntegrationEvent, TicketRefundedIntegrationEventHandler>();
+        eventBus.AddSubscription<TicketRefundVoidedIntegrationEvent, TicketRefundVoidedIntegrationEventHandler>();
         eventBus.AddSubscription<TicketVoidedIntegrationEvent, TicketVoidedIntegrationEventHandler>();
         eventBus.AddSubscription<TicketLinesCancelledIntegrationEvent, TicketLinesCancelledIntegrationEventHandler>();
 

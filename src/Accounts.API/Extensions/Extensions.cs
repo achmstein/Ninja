@@ -45,7 +45,9 @@ public static class Extensions
             .AddSubscription<CustomersMergedIntegrationEvent, CustomersMergedIntegrationEventHandler>()
             .AddSubscription<TicketSettledIntegrationEvent, TicketSettledIntegrationEventHandler>()
             .AddSubscription<TicketRefundedIntegrationEvent, TicketRefundedIntegrationEventHandler>()
-            .AddSubscription<TabPaymentRecordedIntegrationEvent, TabPaymentRecordedIntegrationEventHandler>();
+            .AddSubscription<TabPaymentRecordedIntegrationEvent, TabPaymentRecordedIntegrationEventHandler>()
+            .AddSubscription<TicketRefundVoidedIntegrationEvent, TicketRefundVoidedIntegrationEventHandler>()
+            .AddSubscription<TabPaymentVoidedIntegrationEvent, TabPaymentVoidedIntegrationEventHandler>();
     }
 }
 
@@ -54,6 +56,8 @@ public static class Extensions
 [JsonSerializable(typeof(TicketSettledIntegrationEvent))]
 [JsonSerializable(typeof(TicketRefundedIntegrationEvent))]
 [JsonSerializable(typeof(TabPaymentRecordedIntegrationEvent))]
+[JsonSerializable(typeof(TicketRefundVoidedIntegrationEvent))]
+[JsonSerializable(typeof(TabPaymentVoidedIntegrationEvent))]
 partial class AccountsIntegrationEventContext : JsonSerializerContext
 {
 }

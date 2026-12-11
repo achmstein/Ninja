@@ -99,9 +99,14 @@ public class TicketRepository : ITicketRepository
     }
 
     public async Task<int> GetLastRefundNumberAsync(int branchId)
+        // Voided notes keep their numbers
         => await _context.Refunds
+            .IgnoreQueryFilters()
             .Where(r => r.BranchId == branchId)
             .MaxAsync(r => (int?)r.Number) ?? 0;
+
+    public Task<Refund?> GetRefundAsync(int refundId)
+        => _context.Refunds.IgnoreQueryFilters().FirstOrDefaultAsync(r => r.Id == refundId);
 
     public async Task<IReadOnlyCollection<Refund>> GetRefundsForTicketAsync(int ticketId)
         => await _context.Refunds

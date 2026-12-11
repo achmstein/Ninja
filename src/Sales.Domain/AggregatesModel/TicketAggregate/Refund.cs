@@ -54,6 +54,29 @@ public class Refund : Entity, IAggregateRoot
     private readonly List<RefundLine> _lines = [];
     public IReadOnlyCollection<RefundLine> Lines => _lines.AsReadOnly();
 
+    /// <summary>Issued by mistake and taken back: the credit note stays on record and counts for nothing.</summary>
+    public DateTime? VoidedAt { get; private set; }
+
+    public string? VoidedBy { get; private set; }
+
+    public string? VoidReason { get; private set; }
+
+    public void Void(string reason, string by)
+    {
+        if (VoidedAt is not null)
+            throw new SalesDomainException("This credit note is already voided.");
+
+        if (string.IsNullOrWhiteSpace(reason))
+            throw new SalesDomainException("Voiding a credit note needs a reason.");
+
+        if (Tender == PaymentTender.Online)
+            throw new SalesDomainException("This refund went back to the customer's card through the payment provider and cannot be taken back here.");
+
+        VoidedAt = DateTime.UtcNow;
+        VoidedBy = by;
+        VoidReason = reason.Trim();
+    }
+
     protected Refund() { }
 
     public static Refund Issue(

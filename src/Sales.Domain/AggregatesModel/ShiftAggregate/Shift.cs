@@ -213,6 +213,23 @@ public class Shift : Entity, IAggregateRoot
     }
 
     /// <summary>
+    /// A bill of this closed shift had its payment method put right after
+    /// the count: the cash the drawer should have held moves by the
+    /// difference, and the verdict with it. Noted as a correction.
+    /// </summary>
+    public void MoveExpectedCash(decimal by, string note, string correctedBy)
+    {
+        if (Status != ShiftStatus.Closed || ExpectedCash is not { } expected || by == 0)
+            return;
+
+        ExpectedCash = expected + by;
+        OverShort = ClosingCount - ExpectedCash;
+        CorrectedAt = DateTime.UtcNow;
+        CorrectedBy = correctedBy;
+        CorrectionReason = note;
+    }
+
+    /// <summary>
     /// Closed by mistake: the shift is open again as it was, and is counted
     /// afresh when it closes. The handler checks no later shift has opened.
     /// </summary>

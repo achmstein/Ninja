@@ -75,4 +75,7 @@ public interface ITicketRepository : IRepository<Ticket>
     Task<int> GetLastRefundNumberAsync(int branchId);
 
     Task<IReadOnlyCollection<Refund>> GetRefundsForTicketAsync(int ticketId);
+
+    /// <summary>The credit note, voided or not, tracked for a change.</summary>
+    Task<Refund?> GetRefundAsync(int refundId);
 }

@@ -74,6 +74,19 @@ public class SalesFact : Entity, IAggregateRoot
         Vat = VatShare(Amount, sale.Amount, sale.Vat);
     }
 
+    /// <summary>
+    /// The refund was voided at the till: the fact stays under its reference
+    /// (a redelivered refund must not post again) and counts for nothing.
+    /// </summary>
+    public void TakeBack()
+    {
+        if (Kind != SalesFactKind.Refund)
+            throw new FinanceDomainException("Only a refund is taken back.");
+
+        Amount = 0;
+        Vat = 0;
+    }
+
     /// <summary>The VAT inside <paramref name="amount"/> of a sale that took <paramref name="saleTotal"/> with <paramref name="saleVat"/> in it.</summary>
     public static decimal VatShare(decimal amount, decimal saleTotal, decimal saleVat)
         => saleTotal <= 0 || saleVat <= 0
@@ -317,6 +330,8 @@ public interface IProfitRepository
     LabourFact Add(LabourFact fact);
 
     Task<bool> HasSalesReferenceAsync(string reference);
+
+    Task<SalesFact?> FindSalesByReferenceAsync(string reference);
 
     Task<bool> HasCostReferenceAsync(string reference);
 

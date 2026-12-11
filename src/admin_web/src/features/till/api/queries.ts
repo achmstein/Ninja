@@ -12,7 +12,9 @@ export {
   getRangeReportOptions,
   getRangeReportQueryKey,
   getRefundsOptions,
+  getRefundsQueryKey,
   getTabPaymentsOptions,
+  getTabPaymentsQueryKey,
   getTicketHistoryOptions,
   getTicketOptions,
 } from '@ninja/api/sales/@tanstack/react-query.gen'

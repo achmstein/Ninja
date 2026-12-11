@@ -84,6 +84,9 @@ public class ProfitRepository(FinanceContext context) : IProfitRepository
     public Task<bool> HasSalesReferenceAsync(string reference)
         => context.SalesFacts.AnyAsync(f => f.Reference == reference);
 
+    public Task<SalesFact?> FindSalesByReferenceAsync(string reference)
+        => context.SalesFacts.FirstOrDefaultAsync(f => f.Reference == reference);
+
     public Task<bool> HasCostReferenceAsync(string reference)
         => context.CostFacts.AnyAsync(f => f.Reference == reference);
 

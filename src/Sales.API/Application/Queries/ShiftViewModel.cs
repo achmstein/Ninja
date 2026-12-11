@@ -132,7 +132,10 @@ public record TabPaymentView(
     decimal Amount,
     string RecordedBy,
     DateTime RecordedAt,
-    int? ShiftId);
+    int? ShiftId,
+    DateTime? VoidedAt = null,
+    string? VoidedBy = null,
+    string? VoidReason = null);
 
 public record CashMovementView(string Type, decimal Amount, string Reason, string RecordedBy, DateTime RecordedAt, string Kind = "Other", int? EmployeeId = null, string? EmployeeName = null,
     int? SupplierId = null, string? SupplierName = null, int? PartnerId = null, string? PartnerName = null, int? CategoryId = null,

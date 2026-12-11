@@ -96,12 +96,30 @@ public class CustomerAccount : Entity, IAggregateRoot
             ?? throw new AccountsDomainException("Line not found.");
 
         if (transaction.Source != TransactionSource.Manual)
-            throw new AccountsDomainException("This line came from the till. Correct it on its bill (a refund, or voiding the tab payment) and the tab follows.");
+            throw new AccountsDomainException("This line came from the till. Void the tab payment or the refund in the till's lists, and the tab follows.");
 
         transaction.Void(reason, by);
 
         Balance += transaction.Type == TransactionType.Charge ? -transaction.Amount : transaction.Amount;
         UpdatedAt = DateTime.UtcNow;
+    }
+
+    /// <summary>
+    /// The till took back what it had posted here (a tab payment, a refund
+    /// onto the tab): the line under that reference is voided and the
+    /// balance is as it was. False when there is no such line standing.
+    /// </summary>
+    public bool VoidFromSource(string reference, string reason, string by)
+    {
+        var transaction = _transactions.FirstOrDefault(t => t.Reference == reference);
+        if (transaction is null || transaction.VoidedAt is not null)
+            return false;
+
+        transaction.Void(reason, by);
+
+        Balance += transaction.Type == TransactionType.Charge ? -transaction.Amount : transaction.Amount;
+        UpdatedAt = DateTime.UtcNow;
+        return true;
     }
 
     public void UpdateCustomerName(string? customerName)

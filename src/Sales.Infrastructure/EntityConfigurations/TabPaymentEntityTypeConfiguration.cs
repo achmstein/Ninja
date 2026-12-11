@@ -29,6 +29,13 @@ class TabPaymentEntityTypeConfiguration : IEntityTypeConfiguration<TabPayment>
         // Slips number per branch like receipts do: the unique index is what
         // settles a numbering race, the loser retries. Insert-only rows, so
         // no concurrency token.
+        builder.Property(p => p.VoidedBy).HasMaxLength(64);
+        builder.Property(p => p.VoidReason).HasMaxLength(500);
+
+        // A voided slip counts for nothing; the lists that show it struck
+        // through ask for it by name (IgnoreQueryFilters)
+        builder.HasQueryFilter(p => p.VoidedAt == null);
+
         builder.HasIndex(p => new { p.BranchId, p.Number }).IsUnique();
         builder.HasIndex(p => p.ShiftId);
         builder.HasIndex(p => new { p.BranchId, p.RecordedAt });

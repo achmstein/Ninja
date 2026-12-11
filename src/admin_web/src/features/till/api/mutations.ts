@@ -4,4 +4,6 @@ export {
   correctShiftMutation,
   reopenShiftMutation,
   voidCashMovementMutation,
+  voidRefundMutation,
+  voidTabPaymentMutation,
 } from '@ninja/api/sales/@tanstack/react-query.gen'

@@ -957,7 +957,9 @@ public class TicketQueries(SalesContext context) : ITicketQueries
 
     public async Task<PagedResult<TabPaymentView>> GetTabPaymentsAsync(int branchId, DateTime from, DateTime to, int pageIndex, int pageSize)
     {
+        // Voided slips stay on the list, marked
         var slips = context.TabPayments
+            .IgnoreQueryFilters()
             .AsNoTracking()
             .Where(p => p.BranchId == branchId && p.RecordedAt >= from && p.RecordedAt < to);
 
@@ -974,13 +976,15 @@ public class TicketQueries(SalesContext context) : ITicketQueries
 
     public async Task<TabPaymentView?> GetTabPaymentAsync(int id)
     {
-        var slip = await context.TabPayments.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
+        var slip = await context.TabPayments.IgnoreQueryFilters().AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
         return slip is null ? null : ShiftQueries.ToView(slip);
     }
 
     public async Task<PagedResult<RefundSummary>> GetRefundsAsync(int branchId, DateTime from, DateTime to, int pageIndex, int pageSize)
     {
+        // Voided credit notes stay on the list, marked
         var refunds = context.Refunds
+            .IgnoreQueryFilters()
             .AsNoTracking()
             .Where(r => r.BranchId == branchId && r.RefundedAt >= from && r.RefundedAt < to);
 
@@ -1005,6 +1009,9 @@ public class TicketQueries(SalesContext context) : ITicketQueries
                 r.RefundedBy,
                 r.RefundedAt,
                 r.ShiftId,
+                r.VoidedAt,
+                r.VoidedBy,
+                r.VoidReason,
                 LineCount = r.Lines.Count(),
             })
             .ToListAsync();
@@ -1022,7 +1029,10 @@ public class TicketQueries(SalesContext context) : ITicketQueries
                 r.RefundedBy,
                 r.RefundedAt,
                 r.ShiftId,
-                r.LineCount))
+                r.LineCount,
+                r.VoidedAt,
+                r.VoidedBy,
+                r.VoidReason))
             .ToList();
 
         return new PagedResult<RefundSummary>(rows, totalCount, pageIndex, pageSize);

@@ -9,8 +9,10 @@ public record OrderRefund(int OrderNumber, decimal Amount);
 /// the same reason as <see cref="MarkOrdersPaidCommand"/>.
 /// </summary>
 [DataContract]
+/// <param name="TakenBack">True when the credit note was voided: the amounts come off the orders again.</param>
 public record RecordOrderRefundsCommand(
-    [property: DataMember] IReadOnlyCollection<OrderRefund> Refunds) : IRequest<bool>;
+    [property: DataMember] IReadOnlyCollection<OrderRefund> Refunds,
+    [property: DataMember] bool TakenBack = false) : IRequest<bool>;
 
 public class RecordOrderRefundsCommandHandler(
     IOrderRepository orderRepository,
@@ -28,6 +30,12 @@ public class RecordOrderRefundsCommandHandler(
                 logger.LogInformation("Refunded order {OrderNumber} is not known to Ordering - skipped", refund.OrderNumber);
                 continue;
             }
+            if (command.TakenBack)
+            {
+                order.TakeBackRefund(refund.Amount);
+                continue;
+            }
+
             order.RecordRefund(refund.Amount);
             await PaymentNotice.QueueAsync(order, "Refunded", buyerRepository, integrationEvents);
         }

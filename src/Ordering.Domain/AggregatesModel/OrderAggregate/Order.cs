@@ -1209,6 +1209,14 @@ public class Order
         RefundedAmount = Math.Min(GetTotal(), RefundedAmount + amount);
     }
 
+    /// <summary>A refund recorded here was voided at the till: its amount comes off again.</summary>
+    public void TakeBackRefund(decimal amount)
+    {
+        if (amount <= 0)
+            return;
+        RefundedAmount = Math.Max(0, RefundedAmount - amount);
+    }
+
     /// <summary>
     /// How many loyalty points buy one unit of currency (100 points = 1 EGP).
     /// Mirrors Loyalty.API's RedemptionPointsPerUnit — services share no code,

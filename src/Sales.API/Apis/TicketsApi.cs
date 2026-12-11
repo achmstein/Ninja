@@ -189,6 +189,18 @@ public static class TicketsApi
             .WithDescription("Rates are fractions: 0.14 is 14%. Service applies to what is ordered at tables and rooms, never to counter sales or room time. Applies to tickets settled from now on; printed receipts keep their figures.")
             .RequireAuthorization("Owner");
 
+        api.MapPost("/refunds/{refundId:int}/void", VoidRefund)
+            .WithName("VoidRefund")
+            .WithSummary("Take back a credit note issued by mistake, with a reason (admin)")
+            .WithDescription("Cash or onto a tab; a refund that went to the customer's card online cannot be. The note stays on the list, marked; the bill can be refunded again; a tab credit, the points and the day's figures go back as they were.")
+            .RequireAuthorization("Admin");
+
+        api.MapPost("/tab-payments/{tabPaymentId:int}/void", VoidTabPayment)
+            .WithName("VoidTabPayment")
+            .WithSummary("Take back a tab payment keyed wrong, with a reason (admin)")
+            .WithDescription("The slip stays on the list, marked, and the customer owes the money again.")
+            .RequireAuthorization("Admin");
+
         api.MapDelete("/{id:int}", DiscardTicket)
             .WithName("DiscardTicket")
             .WithSummary("Discard an empty open ticket")
@@ -688,7 +700,34 @@ public static class TicketsApi
         try
         {
             await mediator.SendIdentified<ChangePaymentTenderCommand, bool>(
-                requestId, new ChangePaymentTenderCommand(id, paymentId, tender, httpContext.GetActor()));
+                requestId, new ChangePaymentTenderCommand(id, paymentId, tender, httpContext.GetActor(),
+                    ByManager: httpContext.User.IsInRole("Owner") || httpContext.User.IsInRole("Admin")));
+            return TypedResults.Ok();
+        }
+        catch (SalesDomainException ex)
+        {
+            return TypedResults.BadRequest(ex.Message);
+        }
+    }
+
+    public static async Task<Results<Ok, BadRequest<string>>> VoidRefund(int refundId, VoidTicketRequest request, HttpContext httpContext, [FromServices] IMediator mediator)
+    {
+        try
+        {
+            await mediator.Send(new VoidRefundCommand(refundId, httpContext.GetRequiredBranchId(), request.Reason, httpContext.GetActor()));
+            return TypedResults.Ok();
+        }
+        catch (SalesDomainException ex)
+        {
+            return TypedResults.BadRequest(ex.Message);
+        }
+    }
+
+    public static async Task<Results<Ok, BadRequest<string>>> VoidTabPayment(int tabPaymentId, VoidTicketRequest request, HttpContext httpContext, [FromServices] IMediator mediator)
+    {
+        try
+        {
+            await mediator.Send(new VoidTabPaymentCommand(tabPaymentId, httpContext.GetRequiredBranchId(), request.Reason, httpContext.GetActor()));
             return TypedResults.Ok();
         }
         catch (SalesDomainException ex)

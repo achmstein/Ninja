@@ -34,6 +34,14 @@ class RefundEntityTypeConfiguration : IEntityTypeConfiguration<Refund>
 
         // Credit notes number per branch like receipts do: the unique index
         // is what settles a numbering race, the loser retries
+        builder.Property(r => r.VoidedBy).HasMaxLength(64);
+        builder.Property(r => r.VoidReason).HasMaxLength(500);
+
+        // A voided credit note counts for nothing: every sum and every "already
+        // refunded" check leaves it out. The lists that show it struck through
+        // ask for it by name (IgnoreQueryFilters).
+        builder.HasQueryFilter(r => r.VoidedAt == null);
+
         builder.HasIndex(r => new { r.BranchId, r.Number }).IsUnique();
         builder.HasIndex(r => r.TicketId);
         builder.HasIndex(r => r.ShiftId);

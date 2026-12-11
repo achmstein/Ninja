@@ -44,6 +44,26 @@ public class TabPayment : Entity, IAggregateRoot
     /// </summary>
     public int? ShiftId { get; private set; }
 
+    /// <summary>Keyed wrong and taken back: the slip stays on record and counts for nothing.</summary>
+    public DateTime? VoidedAt { get; private set; }
+
+    public string? VoidedBy { get; private set; }
+
+    public string? VoidReason { get; private set; }
+
+    public void Void(string reason, string by)
+    {
+        if (VoidedAt is not null)
+            throw new SalesDomainException("This tab payment is already voided.");
+
+        if (string.IsNullOrWhiteSpace(reason))
+            throw new SalesDomainException("Voiding a tab payment needs a reason.");
+
+        VoidedAt = DateTime.UtcNow;
+        VoidedBy = by;
+        VoidReason = reason.Trim();
+    }
+
     protected TabPayment() { }
 
     public static TabPayment Record(

@@ -700,6 +700,9 @@ export type RefundSummary = {
     refundedAt: string;
     shiftId: null | number | string;
     lineCount: number | string;
+    voidedAt?: null | string;
+    voidedBy?: null | string;
+    voidReason?: null | string;
 };
 
 export type RefundView = {
@@ -863,6 +866,9 @@ export type TabPaymentView = {
     recordedBy: string;
     recordedAt: string;
     shiftId: null | number | string;
+    voidedAt?: null | string;
+    voidedBy?: null | string;
+    voidReason?: null | string;
 };
 
 export type TakerTotal = {
@@ -2097,6 +2103,72 @@ export type SetBranchPricingErrors = {
 export type SetBranchPricingError = SetBranchPricingErrors[keyof SetBranchPricingErrors];
 
 export type SetBranchPricingResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type VoidRefundData = {
+    body: VoidTicketRequest;
+    path: {
+        refundId: number;
+    };
+    query?: never;
+    url: '/api/tickets/refunds/{refundId}/void';
+};
+
+export type VoidRefundErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type VoidRefundError = VoidRefundErrors[keyof VoidRefundErrors];
+
+export type VoidRefundResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type VoidTabPaymentData = {
+    body: VoidTicketRequest;
+    path: {
+        tabPaymentId: number;
+    };
+    query?: never;
+    url: '/api/tickets/tab-payments/{tabPaymentId}/void';
+};
+
+export type VoidTabPaymentErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type VoidTabPaymentError = VoidTabPaymentErrors[keyof VoidTabPaymentErrors];
+
+export type VoidTabPaymentResponses = {
     /**
      * OK
      */

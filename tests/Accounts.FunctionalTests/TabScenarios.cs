@@ -266,8 +266,10 @@ public sealed class TabScenarios
         var customer = ACustomer();
         await ChargeAsync(customer, 500m, "Nour");
 
+        var creditNote = Random.Shared.Next(100_000, 999_999);
+        var slip = Random.Shared.Next(100_000, 999_999);
         await TellAsync(new TicketRefundedIntegrationEvent(
-            RefundId: Random.Shared.Next(100_000, 999_999),
+            RefundId: creditNote,
             Number: 12,
             TicketId: 4242,
             BranchId: Suite.Branch,
@@ -288,7 +290,7 @@ public sealed class TabScenarios
         Assert.AreEqual(12, credit.SourceNumber);
 
         await TellAsync(new TabPaymentRecordedIntegrationEvent(
-            TabPaymentId: Random.Shared.Next(100_000, 999_999),
+            TabPaymentId: slip,
             Number: 5,
             BranchId: Suite.Branch,
             CustomerId: customer,
@@ -309,6 +311,14 @@ public sealed class TabScenarios
         var tab = await TabAsync(customer);
         Assert.AreEqual("posTabPayment", tab.Transactions.First(t => t.Amount == 150m).Source);
         Assert.AreEqual(3, tab.Transactions.Count, "and the cash credit note is nowhere on the tab");
+
+        // Both were keyed against the wrong customer: the till takes them back, and the tab owes what it did
+        await TellAsync(new TabPaymentVoidedIntegrationEvent(slip, 5, Suite.Branch, customer, 150m, "Wrong customer", "Owner"));
+        await TellAsync(new TicketRefundVoidedIntegrationEvent(creditNote, 12, 4242, Suite.Branch, 100m, "Account", customer, "Wrong customer", "Owner"));
+        await ServiceUnderTest<Program>.EventuallyAsync(
+            async () => (await TabAsync(customer)).Balance == 500m,
+            "what the till took back is owed again");
+        Assert.AreEqual(2, (await TabAsync(customer)).Transactions.Count(t => t.VoidReason == "Wrong customer"), "and both lines stay, marked");
     }
 
     [TestMethod]
