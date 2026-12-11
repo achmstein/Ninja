@@ -41,6 +41,9 @@ public class Promotion
     /// <summary>The picture shown; a promotion with none is not shown</summary>
     public string? PictureFileName { get; set; }
 
+    /// <summary>The picture this one replaced, kept so a wrong upload can be taken back. Only one back.</summary>
+    public string? PreviousPictureFileName { get; set; }
+
     public PromotionLink Link { get; set; }
 
     /// <summary>The item or category the button opens, per <see cref="Link"/></summary>

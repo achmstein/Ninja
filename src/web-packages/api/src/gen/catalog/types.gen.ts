@@ -35,6 +35,7 @@ export type CatalogItem = {
     deletedAt?: null | string;
     deletedBy?: null | string;
     pictureFileName?: null | string;
+    previousPictureFileName?: null | string;
     catalogTypeId?: number | string;
     catalogType?: null | CatalogType;
     isAvailable?: boolean;
@@ -68,6 +69,7 @@ export type CatalogItemDto = {
     description?: LocalizedText;
     price?: number | string;
     pictureUri?: null | string;
+    hasPreviousPicture?: boolean;
     catalogTypeId?: number | string;
     catalogTypeName?: LocalizedText;
     isAvailable?: boolean;
@@ -416,6 +418,7 @@ export type PromotionDto = {
     updatedAt: string;
     deletedAt?: null | string;
     deletedBy?: null | string;
+    hasPreviousPicture?: boolean;
 };
 
 export type PromotionRequest = {
@@ -1435,6 +1438,48 @@ export type PurgePromotionResponses = {
 };
 
 export type PurgePromotionResponse = PurgePromotionResponses[keyof PurgePromotionResponses];
+
+export type RestorePreviousPromotionPictureData = {
+    body?: never;
+    path: {
+        /**
+         * The promotion id
+         */
+        id: number;
+    };
+    query?: never;
+    url: '/api/catalog/promotions/{id}/pic/previous';
+};
+
+export type RestorePreviousPromotionPictureErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type RestorePreviousPromotionPictureError = RestorePreviousPromotionPictureErrors[keyof RestorePreviousPromotionPictureErrors];
+
+export type RestorePreviousPromotionPictureResponses = {
+    /**
+     * OK
+     */
+    200: PromotionDto;
+};
+
+export type RestorePreviousPromotionPictureResponse = RestorePreviousPromotionPictureResponses[keyof RestorePreviousPromotionPictureResponses];
 
 export type DesignPromotionData = {
     body: {
@@ -2551,6 +2596,48 @@ export type SetItemPairingsResponses = {
 };
 
 export type SetItemPairingsResponse = SetItemPairingsResponses[keyof SetItemPairingsResponses];
+
+export type RestorePreviousItemPictureData = {
+    body?: never;
+    path: {
+        /**
+         * The menu item id
+         */
+        id: number;
+    };
+    query?: never;
+    url: '/api/catalog/items/{id}/pic/previous';
+};
+
+export type RestorePreviousItemPictureErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type RestorePreviousItemPictureError = RestorePreviousItemPictureErrors[keyof RestorePreviousItemPictureErrors];
+
+export type RestorePreviousItemPictureResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type RestorePreviousItemPictureResponse = RestorePreviousItemPictureResponses[keyof RestorePreviousItemPictureResponses];
 
 export type DeleteCustomizationData = {
     body?: never;

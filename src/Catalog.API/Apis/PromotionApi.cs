@@ -26,7 +26,8 @@ public sealed record PromotionDto(
     bool IsLive,
     DateTime UpdatedAt,
     DateTime? DeletedAt = null,
-    string? DeletedBy = null);
+    string? DeletedBy = null,
+    bool HasPreviousPicture = false);
 
 /// <summary>A promotion as the owner sets it; its picture is uploaded on its own</summary>
 public sealed record PromotionRequest(
@@ -114,6 +115,12 @@ public static class PromotionApi
             .WithTags("Promotions")
             .RequireAuthorization("Admin")
             .DisableAntiforgery();
+
+        api.MapPost("/promotions/{id:int}/pic/previous", RestorePreviousPromotionPicture)
+            .WithName("RestorePreviousPromotionPicture")
+            .WithSummary("Bring back the picture the current one replaced (Admin only)")
+            .WithTags("Promotions")
+            .RequireAuthorization("Admin");
 
         api.MapPost("/assist/promotion-design", DesignPromotion)
             .WithName("DesignPromotion")
@@ -245,6 +252,23 @@ public static class PromotionApi
         return TypedResults.NoContent();
     }
 
+    public static async Task<Results<Ok<PromotionDto>, NotFound, Conflict<ProblemDetails>>> RestorePreviousPromotionPicture(
+        CatalogContext context,
+        HttpContext http,
+        [Description("The promotion id")] int id)
+    {
+        var promotion = await context.Promotions.FindAsync(id);
+        if (promotion is null)
+            return TypedResults.NotFound();
+        if (string.IsNullOrEmpty(promotion.PreviousPictureFileName))
+            return TypedResults.Conflict<ProblemDetails>(new() { Detail = "There is no earlier picture to bring back." });
+
+        (promotion.PictureFileName, promotion.PreviousPictureFileName) = (promotion.PreviousPictureFileName, promotion.PictureFileName);
+        promotion.UpdatedAt = DateTime.UtcNow;
+        await context.SaveChangesAsync();
+        return TypedResults.Ok(promotion.ToDto(BaseUrl(http), promotion.IsLiveAt(null, DateTime.UtcNow, TenantClock.Now)));
+    }
+
     public static async Task<Results<NoContent, NotFound>> RestorePromotion(CatalogContext context, int id)
     {
         var promotion = await context.Promotions.IgnoreQueryFilters().FirstOrDefaultAsync(p => p.Id == id && p.DeletedAt != null);
@@ -265,6 +289,7 @@ public static class PromotionApi
         if (promotion is null)
             return TypedResults.NotFound();
         DeletePicture(environment.ContentRootPath, promotion.PictureFileName);
+        DeletePicture(environment.ContentRootPath, promotion.PreviousPictureFileName);
         context.Promotions.Remove(promotion);
         await context.SaveChangesAsync();
         return TypedResults.NoContent();
@@ -288,7 +313,9 @@ public static class PromotionApi
         if (webp is null)
             return TypedResults.BadRequest<ProblemDetails>(new() { Detail = error });
 
-        DeletePicture(environment.ContentRootPath, promotion.PictureFileName);
+        // The picture being replaced is kept, one back; the one before it goes
+        DeletePicture(environment.ContentRootPath, promotion.PreviousPictureFileName);
+        promotion.PreviousPictureFileName = promotion.PictureFileName;
         // A new name each time, so the app shows a new picture as a new promotion seen afresh
         var fileName = $"promo_{id}_{DateTimeOffset.UtcNow.Ticks}.webp";
         var saved = CatalogApi.GetFullPath(environment.ContentRootPath, fileName);
@@ -407,7 +434,8 @@ public static class PromotionApi
         live && p.DeletedAt == null,
         p.UpdatedAt,
         p.DeletedAt,
-        p.DeletedBy);
+        p.DeletedBy,
+        !string.IsNullOrEmpty(p.PreviousPictureFileName));
 
     private static string BaseUrl(HttpContext http) => CatalogApi.PublicBaseUrl(http);
 

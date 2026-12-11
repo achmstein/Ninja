@@ -25,6 +25,7 @@ export function ImageField({
   onFile,
   onRemove,
   assist,
+  extra,
   removeLabel,
   removeQuestion,
   contain,
@@ -41,6 +42,8 @@ export function ImageField({
   onRemove?: () => void
   /** An AiButton that makes the picture */
   assist?: ReactNode
+  /** One more thing beside Remove (Bring back the previous photo) */
+  extra?: ReactNode
   removeLabel?: string
   /** Where Remove takes the picture away there and then (not staged behind a Save), the question asked first */
   removeQuestion?: string
@@ -96,6 +99,7 @@ export function ImageField({
               {removeLabel ?? t('remove')}
             </Button>
           )}
+          {extra}
         </div>
         {hint && <p className='text-muted-foreground text-xs'>{hint}</p>}
       </div>

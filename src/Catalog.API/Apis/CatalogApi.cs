@@ -207,6 +207,13 @@ public static class CatalogApi
             .WithTags("Items")
             .RequireAuthorization("Admin");
 
+        api.MapPost("/items/{id:int}/pic/previous", RestorePreviousItemPicture)
+            .WithName("RestorePreviousItemPicture")
+            .WithSummary("Bring back the photo the current one replaced (Admin only)")
+            .WithDescription("Replacing or removing a menu photo keeps the one before it. This puts it back; the two change places, so calling it again undoes it.")
+            .WithTags("Items")
+            .RequireAuthorization("Admin");
+
         // Customization CRUD
         api.MapPost("/items/{id:int}/customizations", CreateCustomization)
             .WithName("CreateCustomization")
@@ -1172,7 +1179,9 @@ public static class CatalogApi
             return TypedResults.BadRequest<ProblemDetails>(new() { Detail = error });
         }
 
-        DeletePicture(environment.ContentRootPath, item.PictureFileName);
+        // The photo being replaced is kept, one back; the one before it goes
+        DeletePicture(environment.ContentRootPath, item.PreviousPictureFileName);
+        item.PreviousPictureFileName = item.PictureFileName;
 
         // Save file with timestamp to bust client caches
         var fileName = $"{id}_{DateTimeOffset.UtcNow.Ticks}.webp";
@@ -1201,11 +1210,28 @@ public static class CatalogApi
 
         if (!string.IsNullOrEmpty(item.PictureFileName))
         {
-            DeletePicture(environment.ContentRootPath, item.PictureFileName);
+            // Kept, one back, so a removal by mistake can be taken back
+            DeletePicture(environment.ContentRootPath, item.PreviousPictureFileName);
+            item.PreviousPictureFileName = item.PictureFileName;
             item.PictureFileName = null;
             await services.Context.SaveChangesAsync();
         }
 
+        return TypedResults.NoContent();
+    }
+
+    public static async Task<Results<NoContent, NotFound, Conflict<ProblemDetails>>> RestorePreviousItemPicture(
+        [AsParameters] CatalogServices services,
+        [Description("The menu item id")] int id)
+    {
+        var item = await services.Context.CatalogItems.FindAsync(id);
+        if (item is null) return TypedResults.NotFound();
+        if (string.IsNullOrEmpty(item.PreviousPictureFileName))
+            return TypedResults.Conflict<ProblemDetails>(new() { Detail = "There is no earlier photo to bring back." });
+
+        // The two change places, so bringing back is itself taken back the same way
+        (item.PictureFileName, item.PreviousPictureFileName) = (item.PreviousPictureFileName, item.PictureFileName);
+        await services.Context.SaveChangesAsync();
         return TypedResults.NoContent();
     }
 

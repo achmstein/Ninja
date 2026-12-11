@@ -8,6 +8,7 @@ export {
   purgePromoMutation,
   purgePromotionMutation,
   restorePromoMutation,
+  restorePreviousPromotionPictureMutation,
   restorePromotionMutation,
   setPromoActiveMutation,
   updatePromoMutation,

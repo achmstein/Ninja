@@ -16,6 +16,7 @@ import { MoneyInput } from '@/components/unit-input'
 import { hasText } from '@/features/assistant/public'
 import { DraftCard } from './customization-draft'
 import { PhotoStudio } from './photo-studio'
+import { PreviousPhotoButton } from './previous-photo-button'
 import { useItemDetailsForm } from './use-item-details-form'
 
 /** What the assistant filled in and the user has not edited since */
@@ -138,6 +139,10 @@ export function ItemDetailsForm(props: ItemDetailsFormProps) {
           removeLabel={t('removePhoto')}
           onFile={(file) => setPicture({ kind: 'file', file, url: URL.createObjectURL(file) })}
           onRemove={() => setPicture(picture.kind === 'file' ? { kind: 'keep' } : { kind: 'remove' })}
+          extra={
+            props.item?.hasPreviousPicture &&
+            picture.kind === 'keep' && <PreviousPhotoButton itemId={Number(props.item.id)} />
+          }
           assist={
             assist.available && (
               <AiButton onClick={() => setStudioOpen(true)} disabled={!nameForStudio} why={t('studioNameFirst')}>

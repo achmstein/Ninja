@@ -32,6 +32,9 @@ public class CatalogItem
 
     public string? PictureFileName { get; set; }
 
+    /// <summary>The photo this one replaced, kept so a wrong upload or removal can be taken back. Only one back.</summary>
+    public string? PreviousPictureFileName { get; set; }
+
     public int CatalogTypeId { get; set; }
 
     public CatalogType? CatalogType { get; set; }

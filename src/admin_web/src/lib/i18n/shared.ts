@@ -73,6 +73,8 @@ export const sharedMessages = {
     ar: { '=0': 'لم يُستخدم', '=1': 'استُخدم مرة واحدة', other: 'استُخدم {count} مرة' },
   },
   deletedItems: { en: 'Deleted items', ar: 'الأصناف المحذوفة' },
+  bringBackPreviousPhoto: { en: 'Bring back previous photo', ar: 'استعادة الصورة السابقة' },
+  previousPhotoBack: { en: 'Previous photo is back', ar: 'عادت الصورة السابقة' },
   keptInDeletedList: {
     en: 'It moves to the Deleted list and can be restored from there.',
     ar: 'يُنقل إلى قائمة المحذوفة ويمكن استعادته منها.',

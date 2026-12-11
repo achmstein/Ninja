@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Megaphone, Plus, Trash2 } from 'lucide-react'
+import { Megaphone, Plus, Trash2, Undo2 } from 'lucide-react'
 import { type PromotionDto, type PromotionRequest } from '@ninja/api/catalog'
 import { Switch } from '@ninja/ui/switch'
 import { useLocale, useLocalized, useT } from '@/lib/i18n'
@@ -15,7 +15,12 @@ import { PageHeader } from '@/components/page-header'
 import { RowActions } from '@/components/row-actions'
 import { StatusChip } from '@/components/status-chip'
 import { MenuTabs, promotionPictureUrl } from '@/features/menu/public'
-import { deletePromotionMutation, restorePromotionMutation, updatePromotionMutation } from '../api/mutations'
+import {
+  deletePromotionMutation,
+  restorePreviousPromotionPictureMutation,
+  restorePromotionMutation,
+  updatePromotionMutation,
+} from '../api/mutations'
 import { listPromotionsOptions, listPromotionsQueryKey } from '../api/queries'
 import { PromotionSheet } from './components/promotion-sheet'
 import { DeletedPopupsSheet } from './deleted-popups-sheet'
@@ -60,6 +65,15 @@ export function PromotionsManagement() {
     ...updatePromotionMutation(),
     onSuccess: invalidate,
     onError: () => toast.error(t('failedToSavePromotion')),
+  })
+  // A replaced picture is kept one back
+  const previousPicture = useMutation({
+    ...restorePreviousPromotionPictureMutation(),
+    onSuccess: () => {
+      invalidate()
+      toast.success(t('previousPhotoBack'))
+    },
+    onError: () => toast.error(t('failedToRestore')),
   })
   // Deleting moves it to the Deleted list, so the toast can take it back
   const restore = useMutation({
@@ -200,6 +214,12 @@ export function PromotionsManagement() {
                   />
                   <RowActions
                     actions={[
+                      {
+                        label: t('bringBackPreviousPhoto'),
+                        icon: Undo2,
+                        hidden: !p.hasPreviousPicture,
+                        onSelect: () => previousPicture.mutate({ path: { id: Number(p.id) } }),
+                      },
                       {
                         label: t('delete'),
                         icon: Trash2,

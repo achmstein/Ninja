@@ -432,5 +432,17 @@ public sealed class MenuScenarios
             StringAssert.Contains(versioned.Headers.CacheControl!.ToString(), "immutable");
         using (var bare = await Customer.Http.GetAsync(Items($"/{item.Id}/pic")))
             Assert.IsTrue(bare.Headers.CacheControl!.NoCache, "without its version a picture is revalidated");
+
+        // Removed by mistake: the photo is kept one back and comes back
+        var (nothingYet, _) = await Admin.RefusedAsync(HttpMethod.Post, Items($"/{item.Id}/pic/previous"));
+        Assert.AreEqual(HttpStatusCode.Conflict, nothingYet, "the first photo replaced nothing");
+        var (removed, _) = await Admin.RefusedAsync(HttpMethod.Delete, Items($"/{item.Id}/pic"));
+        Assert.AreEqual(HttpStatusCode.NoContent, removed);
+        using (var gone = await Customer.Http.GetAsync(Items($"/{item.Id}/pic")))
+            Assert.AreEqual(HttpStatusCode.NotFound, gone.StatusCode);
+        var (broughtBack, _) = await Admin.RefusedAsync(HttpMethod.Post, Items($"/{item.Id}/pic/previous"));
+        Assert.AreEqual(HttpStatusCode.NoContent, broughtBack);
+        Assert.AreEqual(("image/webp", 1600), await Picture(""));
+        Assert.AreEqual(("image/webp", 320), await Picture("&w=320"), "its smaller copies were kept with it");
     }
 }

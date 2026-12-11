@@ -12,6 +12,8 @@ public record CatalogItemDto
     public LocalizedText Description { get; init; } = new();
     public decimal Price { get; init; }
     public string? PictureUri { get; init; }
+    /// <summary>The photo before this one is still kept and can be brought back.</summary>
+    public bool HasPreviousPicture { get; init; }
     public int CatalogTypeId { get; init; }
     public LocalizedText CatalogTypeName { get; init; } = new();
     public bool IsAvailable { get; init; }

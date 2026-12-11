@@ -139,6 +139,9 @@ namespace Catalog.API.Infrastructure.Migrations
                     b.Property<int?>("PreparationTimeMinutes")
                         .HasColumnType("integer");
 
+                    b.Property<string>("PreviousPictureFileName")
+                        .HasColumnType("text");
+
                     b.Property<decimal>("Price")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
@@ -452,6 +455,10 @@ namespace Catalog.API.Infrastructure.Migrations
                         .HasColumnType("integer");
 
                     b.Property<string>("PictureFileName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("PreviousPictureFileName")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 

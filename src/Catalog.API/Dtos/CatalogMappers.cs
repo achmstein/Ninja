@@ -20,6 +20,7 @@ public static class CatalogMappers
             PictureUri = string.IsNullOrEmpty(item.PictureFileName)
                 ? null
                 : $"{baseUrl}/api/catalog/items/{item.Id}/pic?v={Uri.EscapeDataString(item.PictureFileName)}",
+            HasPreviousPicture = !string.IsNullOrEmpty(item.PreviousPictureFileName),
             CatalogTypeId = item.CatalogTypeId,
             CatalogTypeName = item.CatalogType?.Name ?? new LocalizedText(),
             IsAvailable = item.IsAvailable,
@@ -69,6 +70,7 @@ public static class CatalogMappers
             PictureUri = string.IsNullOrEmpty(item.PictureFileName)
                 ? null
                 : $"{baseUrl}/api/catalog/items/{item.Id}/pic?v={Uri.EscapeDataString(item.PictureFileName)}",
+            HasPreviousPicture = !string.IsNullOrEmpty(item.PreviousPictureFileName),
             CatalogTypeId = item.CatalogTypeId,
             CatalogTypeName = item.CatalogType?.Name ?? new LocalizedText(),
             // A branch can only restrict: a global sold-out always wins, and a

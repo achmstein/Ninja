@@ -10,6 +10,7 @@ class PromotionEntityTypeConfiguration : IEntityTypeConfiguration<Promotion>
 
         builder.OwnsOne(p => p.Headline, b => b.ToJson());
         builder.Property(p => p.PictureFileName).HasMaxLength(200);
+        builder.Property(p => p.PreviousPictureFileName).HasMaxLength(200);
         builder.Property(p => p.Link).HasConversion<string>().HasMaxLength(12);
 
         builder.HasIndex(p => p.IsActive);
