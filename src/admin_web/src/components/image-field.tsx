@@ -1,9 +1,10 @@
-import { useRef, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { ImagePlus, Upload, X } from 'lucide-react'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Field } from '@/components/field'
 
 const ACCEPT_PHOTO = 'image/png,image/jpeg,image/webp'
@@ -25,6 +26,7 @@ export function ImageField({
   onRemove,
   assist,
   removeLabel,
+  removeQuestion,
   contain,
 }: {
   label?: ReactNode
@@ -40,12 +42,15 @@ export function ImageField({
   /** An AiButton that makes the picture */
   assist?: ReactNode
   removeLabel?: string
+  /** Where Remove takes the picture away there and then (not staged behind a Save), the question asked first */
+  removeQuestion?: string
   /** A logo shows whole, never cropped; a photo fills its tile */
   contain?: boolean
 }) {
   const t = useT()
   const input = useRef<HTMLInputElement>(null)
   const pick = () => input.current?.click()
+  const [removing, setRemoving] = useState(false)
 
   const body = (
     <div className='flex items-center gap-4'>
@@ -85,7 +90,7 @@ export function ImageField({
               size='sm'
               className='text-destructive hover:text-destructive'
               disabled={busy}
-              onClick={onRemove}
+              onClick={removeQuestion ? () => setRemoving(true) : onRemove}
             >
               <X />
               {removeLabel ?? t('remove')}
@@ -105,6 +110,19 @@ export function ImageField({
           e.target.value = ''
         }}
       />
+      {removeQuestion && (
+        <ConfirmDialog
+          open={removing}
+          onOpenChange={setRemoving}
+          title={removeQuestion}
+          confirmText={removeLabel ?? t('remove')}
+          destructive
+          handleConfirm={() => {
+            setRemoving(false)
+            onRemove?.()
+          }}
+        />
+      )}
     </div>
   )
 

@@ -87,6 +87,7 @@ export function useBrandForm({ brand }: { brand: Brand }) {
       onFile={(file) => logoCleanup.pick(slot, file)}
       onRemove={() => deleteImage.mutate({ path: { slot } })}
       removeLabel={t('removeLogo')}
+      removeQuestion={t('removeBrandImageQuestion', { what: t(label) })}
     />
   )
 

@@ -22,6 +22,11 @@ export const placesMessages = {
   completed: { en: 'Completed', ar: 'اكتمل' },
   seatedSince: { en: 'Since {time}', ar: 'منذ الساعة {time}' },
   partyLeft: { en: 'Party left', ar: 'غادر العملاء' },
+  partyLeftQuestion: { en: 'Has the party left?', ar: 'هل غادر العملاء؟' },
+  partyLeftConsequence: {
+    en: 'The booking is closed and the place is free again.',
+    ar: 'يُغلق الحجز ويصبح المكان متاحًا من جديد.',
+  },
   tableCleared: { en: 'Table cleared', ar: 'تم إخلاء الطاولة' },
   failedToClearTable: { en: 'Failed to clear the table', ar: 'تعذّر إخلاء الطاولة' },
   noShow: { en: 'No-show', ar: 'لم يحضر' },

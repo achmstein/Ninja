@@ -5,6 +5,10 @@ export const brandMessages = {
   brandColor: { en: 'Brand color', ar: 'لون العلامة التجارية' },
   brandLogo: { en: 'Logo', ar: 'الشعار' },
   removeLogo: { en: 'Remove', ar: 'إزالة' },
+  removeBrandImageQuestion: {
+    en: 'Remove {what}? Customers stop seeing it at once.',
+    ar: 'إزالة {what}؟ يتوقف ظهوره للعملاء فورًا.',
+  },
   customerUrl: { en: 'Customer app URL', ar: 'رابط تطبيق العملاء' },
   customerOrdering: { en: 'Customer ordering', ar: 'طلبات العملاء' },
   features: { en: 'Features', ar: 'الميزات' },

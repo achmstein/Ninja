@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   ArrowLeft,
   CalendarClock,
@@ -22,6 +23,7 @@ import { formatWhen } from '@/lib/when'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { PendingOrderCard, formatEgp } from '@/features/orders/public'
 import {
   elapsedSeconds,
@@ -62,6 +64,8 @@ export function PlaceDetailPanel(props: PlaceDetailPanelProps) {
   // Worked out here, not read off f, so TypeScript narrows the reservation and the seated booking with them
   const held = !f.running && reservation != null && isHolding(reservation)
   const seated = f.seated
+  // The booking ends for good when the party is marked gone: asked first
+  const [leaving, setLeaving] = useState<number | null>(null)
   return (
     <div className='flex h-full flex-col'>
       {/* Header */}
@@ -219,7 +223,7 @@ export function PlaceDetailPanel(props: PlaceDetailPanelProps) {
                 <Button
                   className='mt-2'
                   disabled={f.actions.isBusy}
-                  onClick={() => f.actions.completeReservation(Number(seated.reservationId))}
+                  onClick={() => setLeaving(Number(seated.reservationId))}
                 >
                   <LogOut className='me-1 h-4 w-4 rtl:rotate-180' />
                   {f.t('partyLeft')}
@@ -357,6 +361,19 @@ export function PlaceDetailPanel(props: PlaceDetailPanelProps) {
         <PlaceHistory f={f} />
       </ScrollArea>
       <PlaceDialogs f={f} />
+      <ConfirmDialog
+        open={leaving != null}
+        onOpenChange={(open) => {
+          if (!open) setLeaving(null)
+        }}
+        title={f.t('partyLeftQuestion')}
+        desc={f.t('partyLeftConsequence')}
+        confirmText={f.t('partyLeft')}
+        handleConfirm={() => {
+          if (leaving != null) f.actions.completeReservation(leaving)
+          setLeaving(null)
+        }}
+      />
     </div>
   )
 }
