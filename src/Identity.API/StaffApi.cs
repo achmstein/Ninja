@@ -75,9 +75,7 @@ public static class StaffApi
             string userId, StaffEmailRequest request, KeycloakAdmin keycloak, CancellationToken ct) =>
         {
             var email = (request.Email ?? "").Trim().ToLowerInvariant();
-            var at = email.IndexOf('@');
-            if (at <= 0 || at != email.LastIndexOf('@') || at == email.Length - 1 || email.Any(char.IsWhiteSpace)
-                || CounterCustomer.IsStandInEmail(email) || email.EndsWith("@" + RemovedDomain, StringComparison.Ordinal))
+            if (!IsSignInEmail(email))
                 return Results.BadRequest(new { message = "That is not an email address." });
 
             var client = await keycloak.AuthorizedClientAsync();
@@ -125,6 +123,8 @@ public static class StaffApi
             attributes[UserAttributes.RemovedStaff] = new JsonArray(DateTime.UtcNow.ToString("O"));
             if ((string?)user["email"] is { Length: > 0 } was)
                 attributes[UserAttributes.RemovedEmail] = new JsonArray(was);
+            // What it was hired as, so bringing it back gives the same
+            attributes[UserAttributes.RemovedRoles] = new JsonArray(held.Select(r => (JsonNode)JsonValue.Create(r)!).ToArray());
             // The number is free again too: the till finds a customer by it
             attributes.Remove("phoneNumber");
             var parked = $"removed-{userId}@{RemovedDomain}";
@@ -149,6 +149,14 @@ public static class StaffApi
             await directory.RefreshAsync(ct);
             return Results.NoContent();
         }).RequireAuthorization("Owner");
+    }
+
+    /// <summary>An address a staff account can sign in with: one @, something either side, not a stand-in or a parked one.</summary>
+    internal static bool IsSignInEmail(string email)
+    {
+        var at = email.IndexOf('@');
+        return at > 0 && at == email.LastIndexOf('@') && at < email.Length - 1 && !email.Any(char.IsWhiteSpace)
+            && !CounterCustomer.IsStandInEmail(email) && !email.EndsWith("@" + RemovedDomain, StringComparison.Ordinal);
     }
 
     /// <summary>Whether someone else who can sign in is an owner. Read fresh: the answer guards the business's last key.</summary>

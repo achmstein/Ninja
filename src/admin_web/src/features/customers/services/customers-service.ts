@@ -114,6 +114,17 @@ export const customersService = {
     await apiClient.delete(`/api/identity/users/${userId}/staff`)
   },
 
+  // The staff accounts removed so far, newest first, with the email and roles each had (Owner)
+  async getRemovedStaff(): Promise<RemovedStaff[]> {
+    const { data } = await apiClient.get<RemovedStaff[]>('/api/identity/staff/removed')
+    return data
+  },
+
+  // Bring a removed staff account back (Owner): with the email and roles it had, or the ones given
+  async restoreStaff(userId: string, body: { role?: string; isOwner?: boolean; email?: string }): Promise<void> {
+    await apiClient.post(`/api/identity/users/${userId}/staff/restore`, body)
+  },
+
   // Replace the branches a staff account may work in (Owner). The change
   // reaches the user's token on its next refresh. allBranches gives every
   // branch, those opened later too (a call centre's account).
@@ -143,4 +154,14 @@ export const customersService = {
     )
     return response.data.count
   },
+}
+
+/** A removed staff account, as the owner brings one back from */
+export interface RemovedStaff {
+  id: string
+  firstName?: string | null
+  lastName?: string | null
+  email?: string | null
+  removedAt?: string | null
+  roles: string[]
 }

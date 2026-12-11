@@ -421,6 +421,9 @@ public static class UserAttributes
     /// <summary>The address a removed staff account had, kept beside the parked one.</summary>
     public const string RemovedEmail = "removedEmail";
 
+    /// <summary>The staff roles a removed account held, so bringing it back gives the same.</summary>
+    public const string RemovedRoles = "removedRoles";
+
     public static bool IsRemovedStaff(Dictionary<string, string[]>? attributes) =>
         attributes?.GetValueOrDefault(RemovedStaff)?.FirstOrDefault() is { Length: > 0 };
 

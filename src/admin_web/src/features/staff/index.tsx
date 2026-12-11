@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTable } from '@tanstack/react-table'
 import { getRealmRoles } from '@/config/oidc-config'
-import { Pencil, Store, Trash2, UserPlus } from 'lucide-react'
+import { ArchiveRestore, Pencil, Store, Trash2, UserPlus } from 'lucide-react'
 import { useAuth } from 'react-oidc-context'
 import { Switch } from '@ninja/ui/switch'
 import { staffKey } from '@/api/keys'
@@ -24,6 +24,7 @@ import { customersService, type Customer, getCustomerDisplayName } from '@/featu
 import { AddStaffDialog } from './components/add-staff-dialog'
 import { EditStaffDialog } from './components/edit-staff-dialog'
 import { ManageBranchesDialog } from './components/manage-branches-dialog'
+import { RemovedStaffSheet } from './components/removed-staff-sheet'
 import { staffError } from './staff-errors'
 
 const columnHelper = createAppColumnHelper<Customer>()
@@ -43,6 +44,7 @@ export function StaffManagement() {
   // Switching an account off signs the person out everywhere at once: asked first (on is not)
   const [switchingOff, setSwitchingOff] = useState<Customer | null>(null)
   const [removing, setRemoving] = useState<Customer | null>(null)
+  const [showRemoved, setShowRemoved] = useState(false)
 
   const isOwner = getRealmRoles(auth.user).includes('Owner')
 
@@ -204,10 +206,16 @@ export function StaffManagement() {
           title={t('staffAccounts')}
           actions={
             isOwner && (
-              <Button size='sm' onClick={() => setAddOpen(true)}>
-                <UserPlus />
-                {t('addStaff')}
-              </Button>
+              <>
+                <Button size='sm' variant='outline' onClick={() => setShowRemoved(true)}>
+                  <ArchiveRestore />
+                  {t('removedStaffTitle')}
+                </Button>
+                <Button size='sm' onClick={() => setAddOpen(true)}>
+                  <UserPlus />
+                  {t('addStaff')}
+                </Button>
+              </>
             )
           }
         />
@@ -235,6 +243,7 @@ export function StaffManagement() {
         )}
       </Main>
 
+      {isOwner && <RemovedStaffSheet open={showRemoved} onOpenChange={setShowRemoved} />}
       <AddStaffDialog open={addOpen} onOpenChange={setAddOpen} />
 
       <EditStaffDialog

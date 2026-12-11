@@ -31,6 +31,20 @@ export const staffMessages = {
     ar: 'يُسجَّل خروجه ويخرج من قائمة الموظفين. ما قام به يحتفظ باسمه، ويمكن استخدام بريده لحساب جديد. لإيقاف شخص مؤقتًا، أوقف الحساب بدلًا من ذلك.',
   },
   staffRemoved: { en: 'Account removed', ar: 'تمت إزالة الحساب' },
+  removedStaffTitle: { en: 'Removed accounts', ar: 'الحسابات المحذوفة' },
+  removedStaffHint: {
+    en: 'Accounts removed from the staff list. One removed by mistake, or someone who came back, is brought back here.',
+    ar: 'حسابات أُزيلت من قائمة الموظفين. ما أُزيل بالخطأ، أو من عاد للعمل، يُعاد من هنا.',
+  },
+  noRemovedStaff: { en: 'No removed accounts', ar: 'لا توجد حسابات محذوفة' },
+  removedOn: { en: 'Removed {when}', ar: 'أُزيل {when}' },
+  bringBackStaff: { en: 'Bring back', ar: 'إعادة' },
+  bringBackStaffTitle: { en: 'Bring back {name}?', ar: 'إعادة {name}؟' },
+  bringBackStaffHint: {
+    en: 'They can sign in again with this email, in this role. A password they forgot is set from Edit.',
+    ar: 'يمكنه تسجيل الدخول مجددًا بهذا البريد وبهذا الدور. كلمة المرور المنسية تُضبط من تعديل.',
+  },
+  staffBroughtBack: { en: 'Account brought back', ar: 'تمت إعادة الحساب' },
   staffEmailTaken: { en: "There's already an account with this email", ar: 'يوجد حساب بهذا البريد الإلكتروني بالفعل' },
   staffPasswordRejected: {
     en: "The password doesn't meet the sign-in rules: try a longer one with letters and numbers",

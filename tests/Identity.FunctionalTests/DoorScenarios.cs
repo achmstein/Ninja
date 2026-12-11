@@ -232,7 +232,29 @@ public sealed class DoorScenarios
 
         var listed = await Suite.Owner.GetAsync<List<UserView>>(Suite.Url("/users?search=Nour"));
         Assert.IsFalse(listed.Any(u => u.Id == id), "a removed account is on no list, staff or customers");
+
+        // But the owner sees it among the removed ones, with what it had
+        var removedList = await Suite.Owner.GetAsync<List<RemovedView>>(Suite.Url("/staff/removed"));
+        var parked = removedList.Single(r => r.Id == id);
+        Assert.AreEqual(right, parked.Email);
+        CollectionAssert.AreEqual(new[] { "Cashier" }, parked.Roles, "it was a cashier when it went");
+
+        // Brought back: its address went to the new account meanwhile, so it needs another
+        var (clash, clashWhy) = await Suite.Owner.RefusedAsync(HttpMethod.Post, Suite.Url($"/users/{id}/staff/restore"), new { });
+        Assert.AreEqual(HttpStatusCode.Conflict, clash, clashWhy);
+        var back = AnEmail("nour-back");
+        var (restored, restoredWhy) = await Suite.Owner.RefusedAsync(HttpMethod.Post, Suite.Url($"/users/{id}/staff/restore"), new { email = back });
+        Assert.AreEqual(HttpStatusCode.OK, restored, restoredWhy);
+        var returned = Suite.Keycloak.User(id)!;
+        Assert.IsTrue(returned["enabled"]!.GetValue<bool>(), "it can sign in again");
+        Assert.AreEqual(back, returned["username"]!.GetValue<string>());
+        CollectionAssert.AreEqual(new[] { "Cashier" }, Suite.Keycloak.RolesOf(id).ToArray(), "as what it was");
+        Assert.IsFalse((await Suite.Owner.GetAsync<List<RemovedView>>(Suite.Url("/staff/removed"))).Any(r => r.Id == id), "and it is off the removed list");
+        var (twice, _) = await Suite.Owner.RefusedAsync(HttpMethod.Post, Suite.Url($"/users/{id}/staff/restore"), new { });
+        Assert.AreEqual(HttpStatusCode.BadRequest, twice, "an account that is here is not brought back");
     }
+
+    private sealed record RemovedView(string Id, string? Email, string[] Roles);
 
     [TestMethod]
     public async Task Which_branches_someone_works_at_is_the_owners_to_set()
