@@ -19,3 +19,4 @@ export {
   getRemovedDeliveryZonesOptions,
   getRemovedDeliveryZonesQueryKey,
 } from '@ninja/api/tenant/@tanstack/react-query.gen'
+export { listPlacesOptions } from '@ninja/api/spaces/@tanstack/react-query.gen'

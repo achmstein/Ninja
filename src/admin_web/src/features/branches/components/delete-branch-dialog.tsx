@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { useMutation } from '@tanstack/react-query'
-import { listPlaces } from '@ninja/api/spaces'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { type BranchResponse } from '@ninja/api/tenant'
 import { useLocalized, useT } from '@/lib/i18n'
 import { refusalOf } from '@/lib/refusal'
 import { toast } from '@/lib/toast'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { deleteBranchMutation } from '../api/mutations'
+import { listPlacesOptions } from '../api/queries'
 
 /**
  * A branch made by mistake is deleted. Offered only for one that never
@@ -24,6 +24,7 @@ export function DeleteBranchDialog({
 }) {
   const t = useT()
   const localized = useLocalized()
+  const queryClient = useQueryClient()
   const [checking, setChecking] = useState(false)
   const remove = useMutation({
     ...deleteBranchMutation(),
@@ -40,9 +41,13 @@ export function DeleteBranchDialog({
     const id = Number(branch.id)
     setChecking(true)
     try {
-      const places = await listPlaces({ headers: { 'X-Branch-Id': String(id) }, throwOnError: true })
-      if ((places.data ?? []).length > 0) {
-        toast.error(t('branchHasPlaces', { count: (places.data ?? []).length }))
+      // Asked of that branch by name, and afresh: the answer decides a delete
+      const places = await queryClient.fetchQuery({
+        ...listPlacesOptions({ headers: { 'X-Branch-Id': String(id) } }),
+        staleTime: 0,
+      })
+      if (places.length > 0) {
+        toast.error(t('branchHasPlaces', { count: places.length }))
         return
       }
       remove.mutate({ path: { id } })
