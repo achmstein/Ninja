@@ -71,6 +71,8 @@ class BranchNotifier extends Notifier<BranchState> {
     );
   }
 
+  int _failures = 0;
+
   Future<void> _loadBranches() async {
     try {
       final repo = ref.read(branchRepositoryProvider);
@@ -100,9 +102,19 @@ class BranchNotifier extends Notifier<BranchState> {
         isLoading: false,
         guessed: firstVisit && branches.length > 1 ? true : null,
       );
+      _failures = 0;
     } catch (e) {
       debugPrint('Failed to load branches: $e');
       state = state.copyWith(isLoading: false, error: e.toString());
+      // Nothing opens without the branches (the menu is a branch's): asked again until they
+      // come, sooner at first, so one request lost on a poor network does not leave the app empty
+      if (state.branches.isEmpty) {
+        final wait = Duration(seconds: (2 << _failures.clamp(0, 3)).clamp(2, 15));
+        _failures++;
+        Future<void>.delayed(wait, () {
+          if (ref.mounted && state.branches.isEmpty) _loadBranches();
+        });
+      }
     }
   }
 

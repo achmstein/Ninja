@@ -17,6 +17,21 @@ const _uuid = Uuid();
 /// Marks a request already sent again after a token refresh
 const _retriedKey = 'ninja.retriedAfterRefresh';
 
+/// How many times a request has been sent again because the server could not be reached
+const _reconnectsKey = 'ninja.reconnects';
+
+/// How long the server gets to pick up. A network that loses the first packets of a connection
+/// (seen on a café's own line: one new connection in three never opened, while an open one
+/// answered in a tenth of a second) is beaten by asking again at once, not by waiting a minute.
+const _connectTimeout = Duration(seconds: 6);
+
+/// Tries after the first for a request that never reached the server
+const _reconnects = 3;
+
+/// One connection pool for every client of the app: a request to one service rides the
+/// connection another opened, so the app opens a handful of connections, not one a service.
+final HttpClientAdapter _sharedAdapter = HttpClientAdapter();
+
 /// Base API client with authentication interceptor and idempotency support.
 ///
 /// Every mutation carries an `x-requestid`. Callers that own a retry pass
@@ -37,11 +52,12 @@ class ApiClient {
     bool logInDebug = false,
   }) : _dio = Dio(BaseOptions(
           baseUrl: baseUrl,
-          connectTimeout: timeout,
+          connectTimeout: timeout < _connectTimeout ? timeout : _connectTimeout,
           receiveTimeout: timeout,
           headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
           queryParameters: {'api-version': '1.0'}, // Required by YARP BFF routes
         )) {
+    _dio.httpClientAdapter = _sharedAdapter;
     if (logInDebug && kDebugMode) {
       _dio.interceptors.add(LogInterceptor(
         requestHeader: false,
@@ -79,6 +95,20 @@ class ApiClient {
         return handler.next(response);
       },
       onError: (error, handler) async {
+        // The server was never reached: nothing was sent, so sending again is safe whatever the
+        // request does. A connection that broke on the way is asked again only for a read.
+        final reconnects = (error.requestOptions.extra[_reconnectsKey] as int?) ?? 0;
+        final neverSent = error.type == DioExceptionType.connectionTimeout;
+        final brokenRead = error.type == DioExceptionType.connectionError && error.requestOptions.method == 'GET';
+        if ((neverSent || brokenRead) && reconnects < _reconnects) {
+          if (brokenRead) await Future<void>.delayed(Duration(milliseconds: 300 * (reconnects + 1)));
+          final again = error.requestOptions..extra[_reconnectsKey] = reconnects + 1;
+          try {
+            return handler.resolve(await _dio.fetch<dynamic>(again));
+          } on DioException catch (e) {
+            return handler.next(e);
+          }
+        }
         if (NetworkStatus.isConnectionError(error)) {
           networkStatus.reportFailure();
         } else if (error.response != null) {
