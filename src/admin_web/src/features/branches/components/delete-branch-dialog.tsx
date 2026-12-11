@@ -5,13 +5,15 @@ import { useLocalized, useT } from '@/lib/i18n'
 import { refusalOf } from '@/lib/refusal'
 import { toast } from '@/lib/toast'
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { customersService } from '@/features/customers/public'
 import { deleteBranchMutation } from '../api/mutations'
 import { listPlacesOptions } from '../api/queries'
 
 /**
  * A branch made by mistake is deleted. Offered only for one that never
- * opened a shift (the server refuses any other); its tables and rooms are
- * looked for first, since they would be left without a branch.
+ * opened a shift (the server refuses any other); its tables and rooms, and
+ * staff who work only there, are looked for first, since they would be
+ * left without a branch.
  */
 export function DeleteBranchDialog({
   branch,
@@ -48,6 +50,19 @@ export function DeleteBranchDialog({
       })
       if (places.length > 0) {
         toast.error(t('branchHasPlaces', { count: places.length }))
+        return
+      }
+      // An owner holds every branch, and an account given all of them keeps the rest
+      const staff = await customersService.getCustomers({ role: 'Admin,Cashier,Kitchen,Rider', max: 200 })
+      const onlyHere = staff.filter(
+        (person) =>
+          !person.allBranches &&
+          !person.realmRoles?.includes('Owner') &&
+          (person.branches ?? []).length > 0 &&
+          (person.branches ?? []).every((b) => Number(b) === id)
+      )
+      if (onlyHere.length > 0) {
+        toast.error(t('branchHasStaff', { count: onlyHere.length }))
         return
       }
       remove.mutate({ path: { id } })

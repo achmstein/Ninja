@@ -210,6 +210,10 @@ export const branchesMessages = {
     ar: 'لم يفتح أي وردية، فلا توجد له مبيعات. مناطق التوصيل الخاصة به تُحذف معه. لا يمكن التراجع.',
   },
   branchDeleted: { en: 'Branch deleted', ar: 'تم حذف الفرع' },
+  branchHasStaff: {
+    en: '{count} staff work only in this branch. Give them another branch on the staff page first.',
+    ar: '{count} من الموظفين يعملون في هذا الفرع فقط. أعطهم فرعًا آخر من صفحة الموظفين أولًا.',
+  },
   branchHasPlaces: {
     en: 'This branch has {count} tables or rooms. Move or delete them first.',
     ar: 'هذا الفرع به {count} من الطاولات أو الغرف. انقلها أو احذفها أولًا.',

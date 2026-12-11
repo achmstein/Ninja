@@ -19,7 +19,7 @@ import { countAttendance } from './attendance-count'
 import { DayCell, OvertimePopover } from './attendance-parts'
 import { ATTENDANCE, monthRange, PAY_SCHEME, schemeLabel } from './format'
 import { PayrollTabs } from './payroll-tabs'
-import { attendanceQueryOptions, employeesQueryOptions } from './queries'
+import { attendanceQueryOptions, employeesQueryOptions, payslipsQueryOptions } from './queries'
 import { usePayrollActions } from './use-payroll-actions'
 
 const route = getRouteApi('/_authenticated/payroll/attendance')
@@ -50,6 +50,9 @@ export function Attendance() {
   const employees = useQuery(employeesQueryOptions(true))
   const attendanceOptions = attendanceQueryOptions(range.from, range.to)
   const attendance = useQuery(attendanceOptions)
+  // A day inside a paid payslip is settled: the server refuses to change
+  // it, so the grid shows it locked rather than letting a tap fail
+  const payslips = useQuery(payslipsQueryOptions(range.from, range.to))
   const [overtimeMode, setOvertimeMode] = useState(false)
 
   // Everyone employed on any day of the month, leavers included. The
@@ -68,8 +71,20 @@ export function Attendance() {
   })
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'narrow' })
 
+  const paid = (payslips.data ?? []).filter((p) => p.paidAt != null)
+  const isPaid = (employee: EmployeeView, iso: string) =>
+    paid.some(
+      (p) =>
+        toNumber(p.employeeId) === toNumber(employee.id) &&
+        iso >= p.periodStart.slice(0, 10) &&
+        iso <= p.periodEnd.slice(0, 10)
+    )
+
   const canMark = (employee: EmployeeView, iso: string) =>
-    iso <= today && iso >= employee.startedOn && (!employee.endedOn || iso <= employee.endedOn)
+    iso <= today &&
+    iso >= employee.startedOn &&
+    (!employee.endedOn || iso <= employee.endedOn) &&
+    !isPaid(employee, iso)
 
   const mark = async (
     date: string,
@@ -251,18 +266,26 @@ export function Attendance() {
                       const status = row === undefined ? null : toNumber(row.status)
                       const hours = toNumber(row?.overtimeHours ?? 0)
                       const enabled = canMark(employee, d.iso)
+                      const locked = isPaid(employee, d.iso)
                       const worked = status === ATTENDANCE.present || status === ATTENDANCE.halfDay
                       return (
                         <td key={d.iso} className='p-0.5 text-center'>
                           {overtimeMode && worked ? (
                             <OvertimePopover hours={hours} onSave={(h) => setOvertime(employee, d.iso, h)}>
-                              <DayCell status={status} hours={hours} disabled={!enabled} today={d.iso === today} />
+                              <DayCell
+                                status={status}
+                                hours={hours}
+                                disabled={!enabled}
+                                locked={locked}
+                                today={d.iso === today}
+                              />
                             </OvertimePopover>
                           ) : (
                             <DayCell
                               status={status}
                               hours={hours}
                               disabled={!enabled || (overtimeMode && !worked)}
+                              locked={locked}
                               today={d.iso === today}
                               onClick={() => cycle(employee, d.iso)}
                             />

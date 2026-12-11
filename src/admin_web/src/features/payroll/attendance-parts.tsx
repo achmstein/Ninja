@@ -88,6 +88,7 @@ export function DayCell({
   status,
   hours = 0,
   disabled,
+  locked = false,
   today,
   onClick,
   ...rest
@@ -95,6 +96,8 @@ export function DayCell({
   status: number | null
   hours?: number
   disabled: boolean
+  /** In a paid payslip: shown as it was, with why it cannot change */
+  locked?: boolean
   today: boolean
   onClick?: () => void
 } & Omit<React.ComponentProps<'button'>, 'onClick'>) {
@@ -109,9 +112,10 @@ export function DayCell({
           : status === ATTENDANCE.absent
             ? t('absent')
             : t('unmarked')
+  const said = hours > 0 ? `${label} +${hours}${t('hoursAbbr')}` : label
   return (
     <button
-      title={hours > 0 ? `${label} +${hours}${t('hoursAbbr')}` : label}
+      title={locked ? `${said} · ${t('attendancePaidLocked')}` : said}
       type='button'
       {...rest}
       disabled={disabled}
@@ -120,6 +124,8 @@ export function DayCell({
       className={cn(
         'relative mx-auto flex size-8 items-center justify-center rounded-md border transition-colors',
         'disabled:cursor-not-allowed disabled:opacity-30',
+        // A paid day keeps its colour, so the month still reads; only the dashed outline goes
+        locked && 'disabled:opacity-60',
         status === null && 'hover:bg-accent border-dashed',
         status === ATTENDANCE.present && 'bg-success/15 border-success/40 text-success',
         status === ATTENDANCE.halfDay && 'bg-warning/15 border-warning/40 text-warning',

@@ -147,6 +147,10 @@ export const payrollMessages = {
     en: 'Each day is paid at the pay in force that day; a salary counts for the days it covered.',
     ar: 'يُحتسب كل يوم بالأجر الساري فيه؛ ويُحتسب الراتب عن الأيام التي غطاها.',
   },
+  attendancePaidLocked: {
+    en: "Paid already. Undo the payslip's payment to change this day.",
+    ar: 'مدفوع بالفعل. ألغِ دفع كشف الراتب لتغيير هذا اليوم.',
+  },
   absentDaysCount: {
     plural: 'days',
     en: { one: '1 day absent', other: '{days} days absent' },
