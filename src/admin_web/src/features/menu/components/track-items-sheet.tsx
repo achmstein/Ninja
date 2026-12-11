@@ -19,7 +19,7 @@ import { EmptyState } from '@/components/empty-state'
 import { EntitySheet } from '@/components/entity-sheet'
 import { assistErrorMessage, assistRetryAfter, useAiAvailable } from '@/features/assistant/public'
 import { stockItemsQueryOptions } from '@/features/inventory/public'
-import { proposeRecipesMutation, trackByUnitMutation } from '../api/mutations'
+import { deleteStockItem, proposeRecipesMutation, removeRecipe, trackByUnitMutation } from '../api/mutations'
 import {
   getRecipeCostsQueryKey,
   getRecipesQueryKey,
@@ -100,20 +100,41 @@ export function TrackItemsSheet({ untracked, onOpenChange }: TrackItemsSheetProp
     queryClient.invalidateQueries({ queryKey: getStockLevelsQueryKey() })
   }
 
+  // The whole batch taken back in one go: each item stops being tracked and the stock item made
+  // for it goes, unless it has moved since (a sale, a count), in which case it is left as it is
+  const undoUnits = async (made: { catalogItemId: number; stockItemId: number }[]) => {
+    let undone = 0
+    for (const { catalogItemId, stockItemId } of made) {
+      try {
+        await removeRecipe({ path: { catalogItemId }, throwOnError: true })
+        undone++
+        if (stockItemId > 0) await deleteStockItem({ path: { id: stockItemId }, throwOnError: true })
+      } catch {
+        // Kept: it has history by now, or was changed by hand in the meantime
+      }
+    }
+    finish()
+    if (undone === made.length) toast.success(t('trackingUndone', { count: undone }))
+    else toast.error(t('trackingPartlyUndone', { count: undone, total: made.length }))
+  }
+
   // Each picked item becomes a pcs stock item named after it, one per sale
   const sellAsUnits = async () => {
     if (picked.length === 0) return
     let done = 0
+    const made: { catalogItemId: number; stockItemId: number }[] = []
+    const undo = () => ({ action: { label: t('undo'), onClick: () => void undoUnits(made) } })
     setProgress({ done, total: picked.length })
     try {
       for (const item of picked) {
-        await trackByUnit.mutateAsync({
+        const created = await trackByUnit.mutateAsync({
           body: {
             catalogItemId: toNumber(item.id),
             name: { en: item.name?.en ?? null, ar: item.name?.ar ?? null },
           },
           headers: { 'x-requestid': uuidv4() },
         })
+        made.push({ catalogItemId: toNumber(item.id), stockItemId: toNumber(created.id) })
         setProgress({ done: ++done, total: picked.length })
         setSelected((prev) => {
           const next = new Set(prev)
@@ -121,11 +142,12 @@ export function TrackItemsSheet({ untracked, onOpenChange }: TrackItemsSheetProp
           return next
         })
       }
-      toast.success(t('trackedAsUnits', { count: done }))
+      toast.success(t('trackedAsUnits', { count: done }), undo())
       finish()
       onOpenChange(false)
     } catch {
-      toast.error(t('failedToTrack'))
+      // What went through before the failure can still be taken back
+      toast.error(t('failedToTrack'), made.length > 0 ? undo() : undefined)
       finish()
     } finally {
       setProgress(null)

@@ -99,6 +99,11 @@ export const sharedMessages = {
   bringBackPreviousLook: { en: 'Bring back previous look', ar: 'استعادة الشكل السابق' },
   previousLookBack: { en: 'Previous look is back', ar: 'عاد الشكل السابق' },
   resetLookToDefault: { en: 'Reset look to default', ar: 'إعادة الشكل للوضع الافتراضي' },
+  trackingUndone: { en: 'Tracking undone for {count} items', ar: 'تم التراجع عن تتبع {count} صنف' },
+  trackingPartlyUndone: {
+    en: 'Undone for {count} of {total}. The rest have stock history by now and were kept.',
+    ar: 'تم التراجع عن {count} من {total}. الباقي له حركة مخزون الآن فتم الإبقاء عليه.',
+  },
   removedStations: { en: 'Removed stations', ar: 'محطات محذوفة' },
   removedAreas: { en: 'Removed areas', ar: 'مناطق محذوفة' },
   priceHistory: { en: 'Price changes', ar: 'تغييرات السعر' },
