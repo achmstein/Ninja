@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Printer, Undo2 } from 'lucide-react'
+import { PencilLine, Printer, Undo2 } from 'lucide-react'
+import { type PurchaseView } from '@ninja/api/inventory'
 import { useLocale, useLocalized, useT } from '@/lib/i18n'
 import { formatEgp, toNumber } from '@/lib/money'
 import { cn } from '@/lib/utils'
@@ -15,6 +16,7 @@ import { VoidedNote } from '@/components/voided-note'
 import { getPurchaseOptions } from '../api/queries'
 import { formatQuantity } from '../format'
 import { useInventoryActions } from '../use-inventory-actions'
+import { ReceiveDialog } from './receive-dialog'
 
 type PurchaseSheetProps = {
   purchaseId: number | null
@@ -39,6 +41,9 @@ export function PurchaseSheet({ purchaseId, onOpenChange }: PurchaseSheetProps) 
   })
   const { voidPurchase, isVoidingPurchase } = useInventoryActions()
   const [voiding, setVoiding] = useState(false)
+  // Corrected: voided with its reason, then keyed again from what it was
+  const [correcting, setCorrecting] = useState(false)
+  const [redo, setRedo] = useState<PurchaseView | null>(null)
   const voided = purchase?.voidedAt != null
 
   return (
@@ -66,14 +71,20 @@ export function PurchaseSheet({ purchaseId, onOpenChange }: PurchaseSheetProps) 
         danger={
           purchase &&
           !voided && (
-            <Button
-              variant='ghost'
-              className='text-destructive hover:text-destructive print:hidden'
-              onClick={() => setVoiding(true)}
-            >
-              <Undo2 />
-              {t('voidPurchase')}
-            </Button>
+            <>
+              <Button variant='outline' className='print:hidden' onClick={() => setCorrecting(true)}>
+                <PencilLine />
+                {t('correctPurchase')}
+              </Button>
+              <Button
+                variant='ghost'
+                className='text-destructive hover:text-destructive print:hidden'
+                onClick={() => setVoiding(true)}
+              >
+                <Undo2 />
+                {t('voidPurchase')}
+              </Button>
+            </>
           )
         }
       >
@@ -139,6 +150,22 @@ export function PurchaseSheet({ purchaseId, onOpenChange }: PurchaseSheetProps) 
         isLoading={isVoidingPurchase}
         onVoid={(reason) => voidPurchase(toNumber(purchase?.id ?? purchaseId), reason)}
       />
+
+      <VoidDialog
+        open={correcting}
+        onOpenChange={setCorrecting}
+        title={t('correctPurchaseQuestion')}
+        consequence={t('correctPurchaseConsequence')}
+        confirmText={t('correctPurchase')}
+        isLoading={isVoidingPurchase}
+        onVoid={async (reason) => {
+          if (!purchase) return
+          await voidPurchase(toNumber(purchase.id), reason)
+          setRedo(purchase)
+          onOpenChange(false)
+        }}
+      />
+      <ReceiveDialog open={redo != null} onOpenChange={(next) => !next && setRedo(null)} from={redo} />
     </>
   )
 }

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Plus, X } from 'lucide-react'
-import { type StockItemView } from '@ninja/api/inventory'
+import { type PurchaseView, type StockItemView } from '@ninja/api/inventory'
 import { Input } from '@ninja/ui/input'
 import { Label } from '@ninja/ui/label'
 import { useFeatures } from '@/lib/brand'
@@ -29,14 +29,26 @@ interface ReceiveDialogProps {
   onOpenChange: (open: boolean) => void
   /** Starts the invoice with this item on the first line (opened from its panel) */
   stockItemId?: number | null
+  /** A voided delivery keyed again: the form starts as that delivery was, to be put right */
+  from?: PurchaseView | null
 }
 
-export function ReceiveDialog({ open, onOpenChange, stockItemId }: ReceiveDialogProps) {
+/** A delivery's lines as the form keeps them, so one keyed wrong is corrected and not typed again */
+const linesOf = (purchase: PurchaseView): Line[] =>
+  purchase.lines.map((line) => ({
+    ...newLine(),
+    stockItemId: String(line.stockItemId),
+    quantity: String(toNumber(line.quantity)),
+    unitCost: String(toNumber(line.unitCost)),
+    total: toNumber(line.total).toFixed(2),
+  }))
+
+export function ReceiveDialog({ open, onOpenChange, stockItemId, from }: ReceiveDialogProps) {
   const t = useT()
 
   return (
     <EntitySheet open={open} onOpenChange={onOpenChange} title={t('receiveStock')} size='wide'>
-      {open && <ReceiveForm onOpenChange={onOpenChange} initialStockItemId={stockItemId ?? null} />}
+      {open && <ReceiveForm onOpenChange={onOpenChange} initialStockItemId={stockItemId ?? null} from={from ?? null} />}
     </EntitySheet>
   )
 }
@@ -47,9 +59,11 @@ const LINE_GRID = 'sm:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto] sm:
 function ReceiveForm({
   onOpenChange,
   initialStockItemId,
+  from,
 }: {
   onOpenChange: (open: boolean) => void
   initialStockItemId: number | null
+  from: PurchaseView | null
 }) {
   const t = useT()
   const { receivePurchase, isPending } = useInventoryActions()
@@ -65,14 +79,18 @@ function ReceiveForm({
     ...suppliersQueryOptions(),
     enabled: finance,
   })
-  const [supplierId, setSupplierId] = useState<string | null>(null)
-  const [invoiceRef, setInvoiceRef] = useState('')
-  const [lines, setLines] = useState<Line[]>(() => [
-    {
-      ...newLine(),
-      stockItemId: initialStockItemId != null ? String(initialStockItemId) : null,
-    },
-  ])
+  const [supplierId, setSupplierId] = useState<string | null>(from?.supplierId != null ? String(from.supplierId) : null)
+  const [invoiceRef, setInvoiceRef] = useState(from?.invoiceRef ?? '')
+  const [lines, setLines] = useState<Line[]>(() =>
+    from
+      ? linesOf(from)
+      : [
+          {
+            ...newLine(),
+            stockItemId: initialStockItemId != null ? String(initialStockItemId) : null,
+          },
+        ]
+  )
 
   // A photo of the receipt goes to the assistant; what it proposes comes
   // back through the review sheet as lines, never straight into the post

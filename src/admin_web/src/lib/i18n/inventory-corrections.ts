@@ -3,6 +3,12 @@ import type { Message } from '../i18n.gen'
 // Taking back what the storeroom posted by mistake: receipts, counts, transfers, ledger lines, a wrong cost
 export const inventoryCorrectionMessages = {
   voidPurchase: { en: 'Void receipt', ar: 'إلغاء الاستلام' },
+  correctPurchase: { en: 'Correct', ar: 'تصحيح' },
+  correctPurchaseQuestion: { en: 'Correct this purchase?', ar: 'تصحيح هذه المشتريات؟' },
+  correctPurchaseConsequence: {
+    en: 'This purchase is voided, with its stock, cost and supplier invoice, and the receive form opens with the same lines for you to put right and save again.',
+    ar: 'تُلغى هذه المشتريات مع مخزونها وتكلفتها وفاتورة المورد، ثم يُفتح نموذج الاستلام بنفس البنود لتصحيحها وحفظها من جديد.',
+  },
   voidPurchaseQuestion: { en: 'Void this receipt?', ar: 'إلغاء هذا الاستلام؟' },
   voidPurchaseConsequence: {
     en: 'Its stock comes off the shelf again, the average cost goes back to what it was, and the supplier is no longer owed for it. Receive it again with the right figures.',
