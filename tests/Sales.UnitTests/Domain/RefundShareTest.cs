@@ -162,6 +162,23 @@ public class RefundShareTest
         Assert.ThrowsExactly<SalesDomainException>(() => Issue(ticket, [], (loyalty.Id, 1)));
     }
 
+    [TestMethod]
+    public void A_refund_goes_back_by_card_or_InstaPay_only_on_a_bill_paid_that_way()
+    {
+        var ticket = Ticket.OpenForCounter(branchId: 1);
+        ticket.AppendOrder(1, [Item(1, "Latte", 2, 50)], loyaltyDiscount: 0);
+        ticket.Settle([new Payment(PaymentTender.Card, 100, "cashier")], "cashier", rules: PricingRules.None);
+        var line = new[] { new RefundRequestLine(1, 1) };
+
+        var byCard = Refund.Issue(1, ticket, 1, [], line, "Cold", PaymentTender.Card, null, null, "owner", null);
+        Assert.AreEqual(PaymentTender.Card, byCard.Tender);
+        Assert.AreEqual(50m, byCard.Amount);
+
+        Assert.ThrowsExactly<SalesDomainException>(
+            () => Refund.Issue(2, ticket, 1, [byCard], line, "Cold", PaymentTender.InstaPay, null, null, "owner", null),
+            "nobody paid this bill by InstaPay");
+    }
+
     private static void Settle(Ticket ticket, PricingRules rules)
     {
         var total = ticket.GetBill(rules).Total;

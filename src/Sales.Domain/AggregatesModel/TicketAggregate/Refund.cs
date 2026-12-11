@@ -102,8 +102,15 @@ public class Refund : Entity, IAggregateRoot
             throw new SalesDomainException("A refund needs a reason — that is the audit trail.");
 
         // Online: an order paid ahead given back through the business's provider (no drawer, no tab)
-        if (tender is not (PaymentTender.Cash or PaymentTender.Account or PaymentTender.Online))
-            throw new SalesDomainException("A refund goes back as cash, onto the customer's tab, or to the card it was paid online with.");
+        // The way the bill was paid: a card or InstaPay payment is given back to where it came
+        // from, outside the drawer, and only a bill that took one can give one back
+        if (tender is PaymentTender.Card or PaymentTender.InstaPay)
+        {
+            if (!ticket.Payments.Any(p => p.Tender == tender))
+                throw new SalesDomainException($"This bill was not paid by {tender}; a refund goes back the way the bill was paid, as cash, or onto the customer's tab.");
+        }
+        else if (tender is not (PaymentTender.Cash or PaymentTender.Account or PaymentTender.Online))
+            throw new SalesDomainException("A refund goes back as cash, onto the customer's tab, or the way the bill was paid.");
 
         if (tender == PaymentTender.Account && string.IsNullOrWhiteSpace(customerId))
             throw new SalesDomainException("Crediting a tab needs the customer it belongs to.");

@@ -323,7 +323,7 @@ export const changePaymentTender = <ThrowOnError extends boolean = false>(option
 });
 
 /**
- * Void an open ticket with nothing owed (owner only)
+ * Void an open ticket with nothing owed (owner and admins)
  *
  * A mistake, a comp, a walked group. The reason is the audit trail. Settled tickets cannot be voided.
  */
@@ -337,7 +337,7 @@ export const voidTicket = <ThrowOnError extends boolean = false>(options: Option
 });
 
 /**
- * Cancel items of an open bill the kitchen already has (owner only)
+ * Cancel items of an open bill the kitchen already has (owner and admins)
  *
  * By line and quantity: the line stays on the bill, struck as far as it was cancelled, and the bill is that much less. The reason is mandatory, as for a void. The kitchen's screens strike the item and a slip prints where its tickets print; the stock goes back to the shelf or is written off as the stock disposition says (left out: waste once the kitchen marked it ready, otherwise back on the shelf); loyalty points the items earned go back. Only items and manual lines; cancelling everything left is a void. A settled bill is refunded instead.
  */
@@ -351,7 +351,7 @@ export const cancelTicketLines = <ThrowOnError extends boolean = false>(options:
 });
 
 /**
- * Refund lines of a settled ticket as a numbered credit note (owner only)
+ * Refund lines of a settled ticket as a numbered credit note (owner and admins)
  *
  * Full or partial, by line and quantity. Each line gives back what the customer paid for it, service charge and VAT included. Cash comes out of the drawer; Account credits the named tab. Loyalty points the refunded orders earned are clawed back in proportion. The settled ticket itself never changes.
  */

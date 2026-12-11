@@ -163,21 +163,21 @@ public static class TicketsApi
 
         api.MapPost("/{id:int}/void", VoidTicket)
             .WithName("VoidTicket")
-            .WithSummary("Void an open ticket with nothing owed (owner only)")
+            .WithSummary("Void an open ticket with nothing owed (owner and admins)")
             .WithDescription("A mistake, a comp, a walked group. The reason is the audit trail. Settled tickets cannot be voided.")
-            .RequireAuthorization("Owner");
+            .RequireAuthorization("Admin");
 
         api.MapPost("/{id:int}/lines/cancel", CancelLines)
             .WithName("CancelTicketLines")
-            .WithSummary("Cancel items of an open bill the kitchen already has (owner only)")
+            .WithSummary("Cancel items of an open bill the kitchen already has (owner and admins)")
             .WithDescription("By line and quantity: the line stays on the bill, struck as far as it was cancelled, and the bill is that much less. The reason is mandatory, as for a void. The kitchen's screens strike the item and a slip prints where its tickets print; the stock goes back to the shelf or is written off as the stock disposition says (left out: waste once the kitchen marked it ready, otherwise back on the shelf); loyalty points the items earned go back. Only items and manual lines; cancelling everything left is a void. A settled bill is refunded instead.")
-            .RequireAuthorization("Owner");
+            .RequireAuthorization("Admin");
 
         api.MapPost("/{id:int}/refunds", RefundTicket)
             .WithName("RefundTicket")
-            .WithSummary("Refund lines of a settled ticket as a numbered credit note (owner only)")
+            .WithSummary("Refund lines of a settled ticket as a numbered credit note (owner and admins)")
             .WithDescription("Full or partial, by line and quantity. Each line gives back what the customer paid for it, service charge and VAT included. Cash comes out of the drawer; Account credits the named tab. Loyalty points the refunded orders earned are clawed back in proportion. The settled ticket itself never changes.")
-            .RequireAuthorization("Owner");
+            .RequireAuthorization("Admin");
 
         api.MapGet("/pricing/{branchId:int}", GetPricing)
             .WithName("GetBranchPricing")

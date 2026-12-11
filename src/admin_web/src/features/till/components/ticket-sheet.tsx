@@ -15,6 +15,7 @@ import { getTicketOptions } from '../api/queries'
 import { PaymentMethodChange } from './payment-method-change'
 import { ticketStatusKey, ticketTypeKey } from './tender'
 import { TenderBadge } from './tender-badge'
+import { TicketActions } from './ticket-actions'
 import { ticketTitle } from './ticket-title'
 
 const percent = (rate: number | string | null | undefined) => Math.round(toNumber(rate) * 10000) / 100
@@ -175,6 +176,7 @@ export function TicketSheet({ ticketId, onOpenChange }: TicketSheetProps) {
         </div>
       ) : ticket ? (
         <>
+          <TicketActions ticket={ticket} />
           {/* A voided ticket keeps its lines for the record; what is
                   left of it is the audit trail */}
           {isVoided && (
