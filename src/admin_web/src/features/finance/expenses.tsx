@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
-import { Download, Pencil, Plus, Receipt, Repeat, Settings2, Undo2 } from 'lucide-react'
+import { CopyPlus, Download, Pencil, Plus, Receipt, Repeat, Settings2, Undo2 } from 'lucide-react'
 import { type ExpenseView } from '@ninja/api/finance'
 import { Input } from '@ninja/ui/input'
 import { Label } from '@ninja/ui/label'
@@ -67,6 +67,8 @@ export function Expenses() {
   const lastTotal = toNumber(lastMonth.data?.total)
   const change = lastMonth.data && lastTotal > 0 ? (toNumber(expenses.data?.total) - lastTotal) / lastTotal : null
   const [adding, setAdding] = useState(false)
+  // A voided expense recorded again, from what it was: the voided one stays as the trail
+  const [again, setAgain] = useState<ExpenseView | null>(null)
   const [categoriesOpen, setCategoriesOpen] = useState(false)
   const [recurringOpen, setRecurringOpen] = useState(false)
   const [voiding, setVoiding] = useState<ExpenseView | null>(null)
@@ -258,6 +260,13 @@ export function Expenses() {
                             onSelect: () => setEditing(e),
                           },
                           {
+                            label: t('recordExpenseAgain'),
+                            icon: CopyPlus,
+                            // Voided by mistake, or to be put right: a new one from what it was
+                            hidden: !voided || toNumber(e.source) === FINANCE_SOURCE.till,
+                            onSelect: () => setAgain(e),
+                          },
+                          {
                             label: t('voidExpense'),
                             icon: Undo2,
                             destructive: true,
@@ -281,6 +290,7 @@ export function Expenses() {
       </Main>
 
       <ExpenseDialog open={adding} onOpenChange={setAdding} />
+      <ExpenseDialog open={again != null} onOpenChange={(open) => !open && setAgain(null)} from={again} />
       <ExpenseEditSheet expense={editing} onClose={() => setEditing(null)} />
       <CategoriesDialog open={categoriesOpen} onOpenChange={setCategoriesOpen} />
       <RecurringDialog open={recurringOpen} onOpenChange={setRecurringOpen} />

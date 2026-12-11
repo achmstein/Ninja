@@ -28,6 +28,7 @@ export const financeMessages = {
   vendor: { en: 'Vendor', ar: 'الجهة' },
   vendorHint: { en: 'Who was paid', ar: 'الجهة المدفوع لها' },
   voidExpense: { en: 'Void', ar: 'إلغاء' },
+  recordExpenseAgain: { en: 'Record again', ar: 'تسجيل من جديد' },
   voidExpenseQuestion: { en: 'Void this expense?', ar: 'إلغاء هذا المصروف؟' },
   voidedBecause: { en: 'Voided: {reason}', ar: 'ملغى: {reason}' },
   expenseVoided: { en: 'Expense voided', ar: 'تم إلغاء المصروف' },

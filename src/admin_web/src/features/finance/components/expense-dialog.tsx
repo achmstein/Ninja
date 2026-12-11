@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Paperclip, X } from 'lucide-react'
 import { createPortal } from 'react-dom'
+import { type ExpenseView } from '@ninja/api/finance'
 import { Input } from '@ninja/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ninja/ui/select'
 import { formatDay } from '@/lib/business-day'
@@ -30,7 +31,16 @@ import { useFinanceActions } from '../use-finance-actions'
  * partner's account as a contribution. With a bill photo attached, the
  * sparkle asks the assistant to read it into the fields still empty.
  */
-export function ExpenseDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function ExpenseDialog({
+  open,
+  onOpenChange,
+  from,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  /** A voided expense recorded again: the form starts as it was, to be put right */
+  from?: ExpenseView | null
+}) {
   const t = useT()
   // The form owns its fields; its "Fill in with AI" is drawn into the header
   const [fillSlot, setFillSlot] = useState<HTMLElement | null>(null)
@@ -42,7 +52,7 @@ export function ExpenseDialog({ open, onOpenChange }: { open: boolean; onOpenCha
       headerAction={<div ref={setFillSlot} className='contents' />}
     >
       {/* Keyed on open so each opening starts clean */}
-      {open && <ExpenseForm onDone={() => onOpenChange(false)} fillSlot={fillSlot} />}
+      {open && <ExpenseForm onDone={() => onOpenChange(false)} fillSlot={fillSlot} from={from ?? null} />}
     </EntitySheet>
   )
 }
@@ -53,8 +63,10 @@ type BillField = 'date' | 'amount' | 'category' | 'vendor' | 'note'
 function ExpenseForm({
   onDone,
   fillSlot,
+  from,
 }: {
   onDone: () => void
+  from: ExpenseView | null
   /** Where the sheet's header takes the form's "Fill in with AI" */
   fillSlot: HTMLElement | null
 }) {
@@ -66,15 +78,15 @@ function ExpenseForm({
   const fileInput = useRef<HTMLInputElement>(null)
   const billScan = useBillScan()
 
-  const [date, setDate] = useState(formatDay(new Date()))
+  const [date, setDate] = useState(from?.date ?? formatDay(new Date()))
   // The date starts as today; only a date the user picked counts as typed
-  const [dateTouched, setDateTouched] = useState(false)
-  const [categoryId, setCategoryId] = useState('')
-  const [amount, setAmount] = useState('')
-  const [paidFrom, setPaidFrom] = useState(String(PAID_FROM.drawer))
-  const [partnerId, setPartnerId] = useState('')
-  const [vendor, setVendor] = useState('')
-  const [note, setNote] = useState('')
+  const [dateTouched, setDateTouched] = useState(from != null)
+  const [categoryId, setCategoryId] = useState(from ? String(toNumber(from.categoryId)) : '')
+  const [amount, setAmount] = useState(from ? String(toNumber(from.amount)) : '')
+  const [paidFrom, setPaidFrom] = useState(String(from ? toNumber(from.paidFrom) : PAID_FROM.drawer))
+  const [partnerId, setPartnerId] = useState(from?.partnerId != null ? String(toNumber(from.partnerId)) : '')
+  const [vendor, setVendor] = useState(from?.vendor ?? '')
+  const [note, setNote] = useState(from?.note ?? '')
   const [receipt, setReceipt] = useState<File | null>(null)
   /** What the assistant filled in and the user has not touched since: shown tinted */
   const [suggested, setSuggested] = useState<Set<BillField>>(new Set())
