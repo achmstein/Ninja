@@ -93,6 +93,8 @@ internal sealed class InMemorySpaces : IUnitOfWork
         public Task<List<Reservation>> GetLapsedAsync(DateTime now) => Task.FromResult(Open.Where(r => r.IsExpired(now)).ToList());
         public Task<Reservation?> GetSeatedAtAsync(int placeId)
             => Task.FromResult(db.Reservations.Where(r => r.PlaceId == placeId && r.IsSeated && r.StayId is null).OrderByDescending(r => r.SeatedAt).FirstOrDefault());
+        public Task<bool> SeatedSinceAsync(int placeId, DateTime since, int exceptReservationId)
+            => Task.FromResult(db.Reservations.Any(r => r.PlaceId == placeId && r.Id != exceptReservationId && r.SeatedAt > since));
     }
 
     private sealed class StayRepo(InMemorySpaces db) : IStayRepository

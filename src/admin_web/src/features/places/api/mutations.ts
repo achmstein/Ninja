@@ -8,6 +8,7 @@ export {
   cancelStayMutation,
   changeStayOptionMutation,
   completeReservationMutation,
+  reseatReservationMutation,
   confirmReservationMutation,
   createPlaceMutation,
   deletePlaceMutation,

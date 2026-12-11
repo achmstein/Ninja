@@ -167,6 +167,22 @@ public class Reservation : Entity, IAggregateRoot
         AddDomainEvent(new ReservationCompletedDomainEvent(this));
     }
 
+    /// <summary>
+    /// "Party left" pressed by mistake: the party is at the table again. A
+    /// party whose clock ended is put back by reopening its stay instead.
+    /// </summary>
+    public void Reseat()
+    {
+        if (Status != ReservationStatus.Completed)
+            throw new SpacesDomainException("Only a party marked as left can be put back at its table");
+        if (StayId is not null)
+            throw new SpacesDomainException("This party's clock ended with it; reopen the stay instead");
+        Status = ReservationStatus.Seated;
+        ClosedAt = null;
+        // The floor and the customer's phone show them at the table again
+        AddDomainEvent(new ReservationSeatedDomainEvent(this));
+    }
+
     /// <summary>Give a reservation the till made for an unnamed party its customer.</summary>
     public void AssignCustomer(string customerId, string? customerName)
     {

@@ -4,8 +4,8 @@ import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanst
 import type { AxiosError } from 'axios';
 
 import { client } from '../client.gen';
-import { addStayMember, assignReservationCustomer, assignStayCustomer, cancelMyReservation, cancelReservation, cancelStay, changeReservation, changeStayCustomer, changeStayOption, completeReservation, confirmReservation, correctStayStart, createPlace, deletePlace, endStay, getAvailablePlaces, getMyReservations, getMyStays, getOpenReservations, getOpenStays, getPlace, getPlaceReservationHistory, getPlaceStayHistory, getReservation, getReservationHistory, getStay, getStayHistory, getStayStats, joinStay, leaveStay, listPlaces, type Options, reclassifyPlace, removeStayMember, reopenStay, reservePlace, scanPlace, seatReservation, setPlaceActive, setPlaceReservable, setPlaceStatus, setPlaceTariff, startWalkIn, updatePlace } from '../sdk.gen';
-import type { AddStayMemberData, AddStayMemberError, AssignReservationCustomerData, AssignReservationCustomerError, AssignStayCustomerData, AssignStayCustomerError, CancelMyReservationData, CancelMyReservationError, CancelReservationData, CancelReservationError, CancelStayData, CancelStayError, ChangeReservationData, ChangeReservationError, ChangeStayCustomerData, ChangeStayCustomerError, ChangeStayOptionData, ChangeStayOptionError, CompleteReservationData, CompleteReservationError, ConfirmReservationData, ConfirmReservationError, ConfirmReservationResponse, CorrectStayStartData, CorrectStayStartError, CreatePlaceData, CreatePlaceError, CreatePlaceResponse, DeletePlaceData, DeletePlaceError, EndStayData, EndStayError, GetAvailablePlacesData, GetAvailablePlacesResponse, GetMyReservationsData, GetMyReservationsResponse, GetMyStaysData, GetMyStaysResponse, GetOpenReservationsData, GetOpenReservationsResponse, GetOpenStaysData, GetOpenStaysResponse, GetPlaceData, GetPlaceReservationHistoryData, GetPlaceReservationHistoryResponse, GetPlaceResponse, GetPlaceStayHistoryData, GetPlaceStayHistoryResponse, GetReservationData, GetReservationHistoryData, GetReservationHistoryResponse, GetReservationResponse, GetStayData, GetStayHistoryData, GetStayHistoryResponse, GetStayResponse, GetStayStatsData, GetStayStatsResponse, JoinStayData, JoinStayError, JoinStayResponse, LeaveStayData, LeaveStayError, ListPlacesData, ListPlacesResponse, ReclassifyPlaceData, ReclassifyPlaceError, RemoveStayMemberData, RemoveStayMemberError, ReopenStayData, ReopenStayError, ReservePlaceData, ReservePlaceError, ReservePlaceResponse, ScanPlaceData, ScanPlaceResponse, SeatReservationData, SeatReservationError, SeatReservationResponse, SetPlaceActiveData, SetPlaceReservableData, SetPlaceReservableError, SetPlaceStatusData, SetPlaceStatusError, SetPlaceTariffData, SetPlaceTariffError, StartWalkInData, StartWalkInError, StartWalkInResponse, UpdatePlaceData, UpdatePlaceError } from '../types.gen';
+import { addStayMember, assignReservationCustomer, assignStayCustomer, cancelMyReservation, cancelReservation, cancelStay, changeReservation, changeStayCustomer, changeStayOption, completeReservation, confirmReservation, correctStayStart, createPlace, deletePlace, endStay, getAvailablePlaces, getMyReservations, getMyStays, getOpenReservations, getOpenStays, getPlace, getPlaceReservationHistory, getPlaceStayHistory, getReservation, getReservationHistory, getStay, getStayHistory, getStayStats, joinStay, leaveStay, listPlaces, type Options, reclassifyPlace, removeStayMember, reopenStay, reseatReservation, reservePlace, scanPlace, seatReservation, setPlaceActive, setPlaceReservable, setPlaceStatus, setPlaceTariff, startWalkIn, updatePlace } from '../sdk.gen';
+import type { AddStayMemberData, AddStayMemberError, AssignReservationCustomerData, AssignReservationCustomerError, AssignStayCustomerData, AssignStayCustomerError, CancelMyReservationData, CancelMyReservationError, CancelReservationData, CancelReservationError, CancelStayData, CancelStayError, ChangeReservationData, ChangeReservationError, ChangeStayCustomerData, ChangeStayCustomerError, ChangeStayOptionData, ChangeStayOptionError, CompleteReservationData, CompleteReservationError, ConfirmReservationData, ConfirmReservationError, ConfirmReservationResponse, CorrectStayStartData, CorrectStayStartError, CreatePlaceData, CreatePlaceError, CreatePlaceResponse, DeletePlaceData, DeletePlaceError, EndStayData, EndStayError, GetAvailablePlacesData, GetAvailablePlacesResponse, GetMyReservationsData, GetMyReservationsResponse, GetMyStaysData, GetMyStaysResponse, GetOpenReservationsData, GetOpenReservationsResponse, GetOpenStaysData, GetOpenStaysResponse, GetPlaceData, GetPlaceReservationHistoryData, GetPlaceReservationHistoryResponse, GetPlaceResponse, GetPlaceStayHistoryData, GetPlaceStayHistoryResponse, GetReservationData, GetReservationHistoryData, GetReservationHistoryResponse, GetReservationResponse, GetStayData, GetStayHistoryData, GetStayHistoryResponse, GetStayResponse, GetStayStatsData, GetStayStatsResponse, JoinStayData, JoinStayError, JoinStayResponse, LeaveStayData, LeaveStayError, ListPlacesData, ListPlacesResponse, ReclassifyPlaceData, ReclassifyPlaceError, RemoveStayMemberData, RemoveStayMemberError, ReopenStayData, ReopenStayError, ReseatReservationData, ReseatReservationError, ReservePlaceData, ReservePlaceError, ReservePlaceResponse, ScanPlaceData, ScanPlaceResponse, SeatReservationData, SeatReservationError, SeatReservationResponse, SetPlaceActiveData, SetPlaceReservableData, SetPlaceReservableError, SetPlaceStatusData, SetPlaceStatusError, SetPlaceTariffData, SetPlaceTariffError, StartWalkInData, StartWalkInError, StartWalkInResponse, UpdatePlaceData, UpdatePlaceError } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseURL' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -489,6 +489,25 @@ export const completeReservationMutation = (options?: Partial<Options<CompleteRe
     const mutationOptions: UseMutationOptions<unknown, AxiosError<CompleteReservationError>, Options<CompleteReservationData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await completeReservation({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Undo "party left": the party is at its table again (staff)
+ *
+ * While the table is still free and nobody sat at it since. A party at a timed place is put back by reopening its stay
+ */
+export const reseatReservationMutation = (options?: Partial<Options<ReseatReservationData>>): UseMutationOptions<unknown, AxiosError<ReseatReservationError>, Options<ReseatReservationData>> => {
+    const mutationOptions: UseMutationOptions<unknown, AxiosError<ReseatReservationError>, Options<ReseatReservationData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await reseatReservation({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

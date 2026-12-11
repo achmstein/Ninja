@@ -54,6 +54,10 @@ public static class ReservationsApi
             .WithSummary("The party left a plain table; it is free again (staff)")
             .WithDescription("A party at a timed place is ended through its stay, which closes the reservation on its own")
             .RequireAuthorization("Pos");
+        reservations.MapPost("/{id:int}/reseat", Reseat).WithName("ReseatReservation")
+            .WithSummary("Undo \"party left\": the party is at its table again (staff)")
+            .WithDescription("While the table is still free and nobody sat at it since. A party at a timed place is put back by reopening its stay")
+            .RequireAuthorization("Pos");
         reservations.MapPost("/{id:int}/assign-customer", AssignCustomer).WithName("AssignReservationCustomer")
             .WithSummary("Name the customer on a reservation the till made for an unnamed party (staff)")
             .RequireAuthorization("Pos");
@@ -227,6 +231,11 @@ public static class ReservationsApi
         [FromServices] IMediator mediator,
         [Description("The reservation ID")] int id)
         => PlacesApi.Run(mediator, new CompleteReservationCommand(id));
+
+    public static Task<Results<Ok, NotFound, BadRequest<ProblemDetails>>> Reseat(
+        [FromServices] IMediator mediator,
+        [Description("The reservation ID")] int id)
+        => PlacesApi.Run(mediator, new ReseatReservationCommand(id));
 
     public static async Task<Results<Ok, NotFound, ForbidHttpResult, BadRequest<ProblemDetails>>> CancelMine(
         [FromServices] IMediator mediator,

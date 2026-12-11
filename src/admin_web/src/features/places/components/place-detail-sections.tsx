@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { dayHeading, dayKey } from '@/lib/when'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/confirm-dialog'
@@ -5,7 +6,14 @@ import { When } from '@/components/when'
 import { CustomerSearchDialog } from '@/features/accounts/public'
 import { formatEgp } from '@/features/orders/public'
 import { ReservationOutcome } from '../reservations-history'
-import { findOption, formatBillingHours, formatDuration, STAY_CANCELLED, stayBilledHours } from '../status'
+import {
+  findOption,
+  formatBillingHours,
+  formatDuration,
+  RESERVATION_COMPLETED,
+  STAY_CANCELLED,
+  stayBilledHours,
+} from '../status'
 import { displayName, HISTORY_PAGE } from './place-detail-panel-model'
 import { ReopenStayButton } from './stay-corrections'
 import type { usePlaceDetailPanel } from './use-place-detail'
@@ -121,6 +129,8 @@ export function PlaceDialogs({ f }: F) {
 
 /** The f.place's past stays and past reservations, a page at a time */
 export function PlaceHistory({ f }: F) {
+  // The party put back at its table, once the question is answered
+  const [reseating, setReseating] = useState<number | null>(null)
   return (
     <>
       {/* Past stays */}
@@ -194,8 +204,16 @@ export function PlaceHistory({ f }: F) {
             <p className='text-muted-foreground py-4 text-sm'>{f.t('noReservationsYet')}</p>
           ) : (
             <>
-              {f.pastReservations.map((item) => {
+              {f.pastReservations.map((item, index) => {
                 const when = item.for ?? item.createdAt
+                // "Party left" pressed by mistake: the last party at a plain table, while it is still free
+                const reseatable =
+                  index === 0 &&
+                  Number(item.status) === RESERVATION_COMPLETED &&
+                  item.stayId == null &&
+                  !f.running &&
+                  !f.held &&
+                  !f.seated
                 return (
                   <div
                     key={String(item.id)}
@@ -211,6 +229,16 @@ export function PlaceHistory({ f }: F) {
                         <span className='text-muted-foreground'> · {f.t('partyOf', { count: item.partySize })}</span>
                       ) : null}
                     </span>
+                    {reseatable && (
+                      <Button
+                        variant='ghost'
+                        size='sm'
+                        className='h-7 px-2'
+                        onClick={() => setReseating(Number(item.id))}
+                      >
+                        {f.t('putPartyBack')}
+                      </Button>
+                    )}
                     <ReservationOutcome reservation={item} />
                   </div>
                 )
@@ -230,6 +258,17 @@ export function PlaceHistory({ f }: F) {
           )}
         </div>
       )}
+      <ConfirmDialog
+        open={reseating != null}
+        onOpenChange={(open) => !open && setReseating(null)}
+        title={f.t('putPartyBackQuestion')}
+        desc={f.t('putPartyBackConsequence')}
+        confirmText={f.t('putPartyBack')}
+        handleConfirm={() => {
+          if (reseating != null) f.actions.reseatReservation(reseating)
+          setReseating(null)
+        }}
+      />
     </>
   )
 }

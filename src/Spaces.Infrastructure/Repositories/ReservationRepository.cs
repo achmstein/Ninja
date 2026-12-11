@@ -66,4 +66,8 @@ public class ReservationRepository : IReservationRepository
             .Where(r => r.PlaceId == placeId && r.Status == ReservationStatus.Seated && r.StayId == null)
             .OrderByDescending(r => r.SeatedAt)
             .FirstOrDefaultAsync();
+
+    public async Task<bool> SeatedSinceAsync(int placeId, DateTime since, int exceptReservationId)
+        => await _context.Reservations.AnyAsync(r =>
+            r.PlaceId == placeId && r.Id != exceptReservationId && r.SeatedAt != null && r.SeatedAt > since);
 }

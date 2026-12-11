@@ -29,6 +29,14 @@ export const placesMessages = {
   },
   tableCleared: { en: 'Table cleared', ar: 'تم إخلاء الطاولة' },
   failedToClearTable: { en: 'Failed to clear the table', ar: 'تعذّر إخلاء الطاولة' },
+  partyBackAtTable: { en: 'The party is back at the table', ar: 'عاد الضيوف إلى الطاولة' },
+  failedToPutPartyBack: { en: 'Could not put the party back', ar: 'تعذّرت إعادة الضيوف' },
+  putPartyBack: { en: 'Put back', ar: 'إعادة' },
+  putPartyBackQuestion: { en: 'Put this party back at the table?', ar: 'إعادة هؤلاء الضيوف إلى الطاولة؟' },
+  putPartyBackConsequence: {
+    en: 'For "Party left" pressed by mistake. The table is theirs again until they really leave.',
+    ar: 'إذا ضُغط "غادر الضيوف" بالخطأ. تعود الطاولة لهم حتى يغادروا فعلًا.',
+  },
   noShow: { en: 'No-show', ar: 'لم يحضر' },
   partyOf: {
     plural: 'count',

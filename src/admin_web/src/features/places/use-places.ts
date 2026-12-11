@@ -11,6 +11,7 @@ import {
   assignStayCustomerMutation,
   cancelReservationMutation,
   completeReservationMutation,
+  reseatReservationMutation,
   cancelStayMutation,
   changeStayOptionMutation,
   confirmReservationMutation,
@@ -191,10 +192,22 @@ export function useStayActions() {
     ...cancelReservationMutation(),
     ...feedback('holdCancelled', 'failedToCancelHold'),
   })
-  // The party left a plain table: it is free again
+  // "Party left" pressed by mistake: the party is at its table again
+  const reseatReservation = useMutation({
+    ...reseatReservationMutation(),
+    ...feedback('partyBackAtTable', 'failedToPutPartyBack'),
+  })
+  // The party left a plain table: it is free again, and the toast can take it back
   const completeReservation = useMutation({
     ...completeReservationMutation(),
-    ...feedback('tableCleared', 'failedToClearTable'),
+    onSuccess: (_, variables) => {
+      invalidate()
+      toast.success(t('tableCleared'), {
+        action: { label: t('undo'), onClick: () => reseatReservation.mutate({ path: variables.path }) },
+        duration: 10000,
+      })
+    },
+    onError: (error) => toast.error(problemDetail(error, t('failedToClearTable'))),
   })
   const assignReservationCustomer = useMutation({
     ...assignReservationCustomerMutation(),
@@ -239,6 +252,7 @@ export function useStayActions() {
     cancelStay.isPending ||
     cancelReservation.isPending ||
     completeReservation.isPending ||
+    reseatReservation.isPending ||
     assignReservationCustomer.isPending ||
     changeOption.isPending ||
     assignCustomer.isPending ||
@@ -295,6 +309,8 @@ export function useStayActions() {
       cancelReservation.mutate({ path: { id: reservationId } }, done),
     completeReservation: (reservationId: number, done?: Done) =>
       completeReservation.mutate({ path: { id: reservationId } }, done),
+    reseatReservation: (reservationId: number, done?: Done) =>
+      reseatReservation.mutate({ path: { id: reservationId } }, done),
     assignReservationCustomer: (reservationId: number, customerId: string, customerName: string | null, done?: Done) =>
       assignReservationCustomer.mutate(
         {

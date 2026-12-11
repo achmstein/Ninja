@@ -103,6 +103,35 @@ public sealed class ReservationCommandTests
     }
 
     [TestMethod]
+    public async Task Party_left_pressed_by_mistake_puts_them_back_at_their_table_while_nobody_sat_there_since()
+    {
+        var db = new InMemorySpaces();
+        var table = Place.Table(new LocalizedText("Table 4", null), 1);
+        table.SetReservable(true);
+        db.AddPlace(table);
+        var reservation = Reserve(db, table);
+        await Handler(db).Handle(new SeatReservationCommand(reservation.Id), default);
+        await Handler(db).Handle(new CompleteReservationCommand(reservation.Id), default);
+
+        Assert.IsTrue(await Handler(db).Handle(new ReseatReservationCommand(reservation.Id), default));
+
+        Assert.AreEqual(ReservationStatus.Seated, reservation.Status);
+        Assert.IsNull(reservation.ClosedAt);
+        Assert.AreEqual(PlaceStatus.Occupied, table.PhysicalStatus, "the table is theirs again");
+        Assert.AreSame(reservation, await db.ReservationRepository.GetSeatedAtAsync(table.Id));
+        await Assert.ThrowsExactlyAsync<SpacesDomainException>(
+            () => Handler(db).Handle(new ReseatReservationCommand(reservation.Id), default), "a party at the table is not put back twice");
+
+        // They left for real, and the next party sat down: the first can no longer be put back
+        await Handler(db).Handle(new CompleteReservationCommand(reservation.Id), default);
+        var next = Reserve(db, table, customerId: "c2");
+        await Handler(db).Handle(new SeatReservationCommand(next.Id), default);
+        await Handler(db).Handle(new CompleteReservationCommand(next.Id), default);
+        await Assert.ThrowsExactlyAsync<SpacesDomainException>(
+            () => Handler(db).Handle(new ReseatReservationCommand(reservation.Id), default), "another party sat there since");
+    }
+
+    [TestMethod]
     public async Task A_party_at_a_timed_place_leaves_through_its_stay_which_closes_the_reservation()
     {
         var db = new InMemorySpaces();

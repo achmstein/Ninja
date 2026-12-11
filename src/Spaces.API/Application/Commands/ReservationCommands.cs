@@ -32,6 +32,9 @@ public record CancelReservationCommand(int ReservationId, string? OnlyIfCustomer
 /// </summary>
 public record CompleteReservationCommand(int ReservationId) : IRequest<bool>;
 
+/// <summary>"Party left" pressed by mistake: the party is back at its table, while nobody has sat there since.</summary>
+public record ReseatReservationCommand(int ReservationId) : IRequest<bool>;
+
 /// <summary>Whether the party was seated by this call, and the stay that took over if the place is timed.</summary>
 public record SeatResult(bool Seated, int? StayId);
 
@@ -43,7 +46,8 @@ public class ReservationCommandHandler(
     : IRequestHandler<ConfirmReservationCommand, SeatResult>,
       IRequestHandler<SeatReservationCommand, SeatResult>,
       IRequestHandler<CancelReservationCommand, bool>,
-      IRequestHandler<CompleteReservationCommand, bool>
+      IRequestHandler<CompleteReservationCommand, bool>,
+      IRequestHandler<ReseatReservationCommand, bool>
 {
     public async Task<SeatResult> Handle(ConfirmReservationCommand request, CancellationToken cancellationToken)
     {
@@ -90,6 +94,22 @@ public class ReservationCommandHandler(
         place.SetAvailable();
         places.Update(place);
         logger.LogInformation("Party left: reservation {ReservationId} completed, place {PlaceId} free", reservation.Id, place.Id);
+        return await reservations.UnitOfWork.SaveEntitiesAsync(cancellationToken);
+    }
+
+    public async Task<bool> Handle(ReseatReservationCommand request, CancellationToken cancellationToken)
+    {
+        var (reservation, place) = await Load(request.ReservationId);
+        if (!place.IsPhysicallyAvailable())
+            throw new SpacesDomainException("Someone is at this place now, so this party cannot be put back at it");
+        if (reservation.ClosedAt is { } left && await reservations.SeatedSinceAsync(place.Id, left, reservation.Id))
+            throw new SpacesDomainException("Another party sat at this place after them, so they cannot be put back at it");
+
+        reservation.Reseat();
+        reservations.Update(reservation);
+        place.SetOccupied();
+        places.Update(place);
+        logger.LogInformation("Party back at the table: reservation {ReservationId} seated again at place {PlaceId}", reservation.Id, place.Id);
         return await reservations.UnitOfWork.SaveEntitiesAsync(cancellationToken);
     }
 

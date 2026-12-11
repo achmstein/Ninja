@@ -1207,6 +1207,46 @@ export type CompleteReservationResponses = {
     200: unknown;
 };
 
+export type ReseatReservationData = {
+    body?: never;
+    path: {
+        /**
+         * The reservation ID
+         */
+        id: number;
+    };
+    query?: never;
+    url: '/api/reservations/{id}/reseat';
+};
+
+export type ReseatReservationErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type ReseatReservationError = ReseatReservationErrors[keyof ReseatReservationErrors];
+
+export type ReseatReservationResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
 export type AssignReservationCustomerData = {
     body: AssignCustomerRequest;
     path: {

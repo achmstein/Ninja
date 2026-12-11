@@ -27,4 +27,7 @@ public interface IReservationRepository : IRepository<Reservation>
 
     /// <summary>The party seated at a plain table right now: seated, with no stay to keep the place for it.</summary>
     Task<Reservation?> GetSeatedAtAsync(int placeId);
+
+    /// <summary>Whether another party sat down at the place after <paramref name="since"/>.</summary>
+    Task<bool> SeatedSinceAsync(int placeId, DateTime since, int exceptReservationId);
 }
