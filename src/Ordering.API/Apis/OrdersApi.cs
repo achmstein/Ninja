@@ -588,7 +588,7 @@ public static partial class OrdersApi
             return TypedResults.BadRequest("Empty GUID is not valid for request ID");
         }
 
-        var command = new SetOrderReadyCommand(orderId, request.Ready);
+        var command = new SetOrderReadyCommand(orderId, request.Ready, request.At);
         var requestSetReady = new IdentifiedCommand<SetOrderReadyCommand, bool>(command, requestId);
 
         services.Logger.LogInformation(

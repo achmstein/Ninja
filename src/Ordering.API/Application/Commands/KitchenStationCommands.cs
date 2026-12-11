@@ -113,7 +113,8 @@ public class DeleteKitchenStationCommandHandler(IKitchenStationRepository statio
 public record SetOrderStationReadyCommand(
     [property: DataMember] int OrderNumber,
     [property: DataMember] int StationId,
-    [property: DataMember] bool Ready) : IRequest<bool>;
+    [property: DataMember] bool Ready,
+    [property: DataMember] DateTime? At = null) : IRequest<bool>;
 
 public class SetOrderStationReadyCommandHandler(
     IOrderRepository orderRepository,
@@ -132,7 +133,7 @@ public class SetOrderStationReadyCommandHandler(
         logger.LogInformation("Kitchen: order {OrderNumber} station {StationId} ready -> {Ready}",
             command.OrderNumber, command.StationId, command.Ready);
 
-        order.SetStationReady(command.StationId, command.Ready);
+        order.SetStationReady(command.StationId, command.Ready, command.At);
 
         return await orderRepository.UnitOfWork.SaveEntitiesAsync(cancellationToken);
     }

@@ -285,7 +285,7 @@ public static class KitchenApi
         try
         {
             var found = await mediator.Send(new IdentifiedCommand<SetOrderStationReadyCommand, bool>(
-                new SetOrderStationReadyCommand(orderId, stationId, request.Ready), requestId));
+                new SetOrderStationReadyCommand(orderId, stationId, request.Ready, request.At), requestId));
 
             return found ? TypedResults.NoContent() : TypedResults.NotFound();
         }

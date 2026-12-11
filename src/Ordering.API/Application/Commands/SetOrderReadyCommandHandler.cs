@@ -21,7 +21,7 @@ public class SetOrderReadyCommandHandler(
 
         logger.LogInformation("Kitchen: order {OrderNumber} ready -> {Ready}", command.OrderNumber, command.Ready);
 
-        order.SetReady(command.Ready);
+        order.SetReady(command.Ready, command.At);
 
         return await orderRepository.UnitOfWork.SaveEntitiesAsync(cancellationToken);
     }

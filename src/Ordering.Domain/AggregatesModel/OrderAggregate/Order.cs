@@ -752,17 +752,19 @@ public class Order
     /// where every part on a screen goes with it. The same state twice is a
     /// no-op, so two screens tapping the same card do not race each other
     /// into an error. Only a confirmed order is in the kitchen at all.
+    /// <paramref name="at"/> is when it was pressed, for a screen that sends it late (the line was down).
     /// </summary>
-    public void SetReady(bool ready)
+    public void SetReady(bool ready, DateTime? at = null)
     {
         EnsureInKitchen();
+        var now = PressedAt(at);
 
         if (_stationParts.Count == 0)
         {
             // Confirmed before stations: the order is one card
             if (ready != IsReady)
             {
-                ReadyAt = ready ? DateTime.UtcNow : null;
+                ReadyAt = ready ? now : null;
                 AnnounceReady(ready);
             }
             return;
@@ -774,7 +776,6 @@ public class Order
             throw new OrderingDomainException("This order only went to kitchen printers; nobody marks it ready.");
         }
 
-        var now = DateTime.UtcNow;
         foreach (var part in onScreen)
         {
             part.SetReady(ready, now);
@@ -787,8 +788,9 @@ public class Order
     /// One station's screen marked its part done, or brought it back. The
     /// order is ready once every part on a screen is; bringing one back
     /// takes the whole order back. The same state twice is a no-op.
+    /// <paramref name="at"/> is when it was pressed, for a screen that sends it late.
     /// </summary>
-    public void SetStationReady(int stationId, bool ready)
+    public void SetStationReady(int stationId, bool ready, DateTime? at = null)
     {
         EnsureInKitchen();
 
@@ -800,9 +802,23 @@ public class Order
             throw new OrderingDomainException("That station prints its part; nobody marks it ready.");
         }
 
-        var now = DateTime.UtcNow;
+        var now = PressedAt(at);
         part.SetReady(ready, now);
         SyncReady(now);
+    }
+
+    /// <summary>
+    /// When a kitchen press happened: the time the screen says, for one sent after an outage, so the
+    /// kitchen's timings are what the cooks did and not when the line came back. Never ahead of the
+    /// server's clock (a tablet's clock may run fast) and never before the order reached the kitchen.
+    /// </summary>
+    private DateTime PressedAt(DateTime? at)
+    {
+        var now = DateTime.UtcNow;
+        if (at is not { } pressed) return now;
+        pressed = pressed.Kind == DateTimeKind.Unspecified ? DateTime.SpecifyKind(pressed, DateTimeKind.Utc) : pressed.ToUniversalTime();
+        var floor = ConfirmedAt ?? OrderDate;
+        return pressed > now ? now : pressed < floor ? floor : pressed;
     }
 
     private void SyncReady(DateTime now)

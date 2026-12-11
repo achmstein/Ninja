@@ -97,6 +97,29 @@ public class KitchenStationsTest
     }
 
     [TestMethod]
+    public void A_ready_sent_late_after_an_outage_keeps_the_time_it_was_pressed_never_ahead_and_never_before_the_kitchen_had_it()
+    {
+        var order = Confirmed(Burger, Lemonade);
+        var confirmed = order.ConfirmedAt!.Value;
+
+        // Pressed after it reached the kitchen, arriving later: the press time stands
+        var pressed = DateTime.UtcNow;
+        order.SetStationReady(200, true, pressed);
+        order.SetStationReady(100, true, pressed);
+        Assert.AreEqual(pressed, order.ReadyAt);
+
+        // A tablet clock running ahead is held to the server's
+        order.SetReady(false);
+        order.SetReady(true, DateTime.UtcNow.AddHours(1));
+        Assert.IsTrue(order.ReadyAt <= DateTime.UtcNow);
+
+        // And a clock far behind is held to when the order reached the kitchen
+        order.SetReady(false);
+        order.SetReady(true, confirmed.AddDays(-2));
+        Assert.AreEqual(confirmed, order.ReadyAt);
+    }
+
+    [TestMethod]
     public void A_printed_part_does_not_hold_the_order_back()
     {
         // Food on the tablet, shisha on the printer: the tablet decides

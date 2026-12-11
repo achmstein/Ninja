@@ -163,4 +163,6 @@ public record RateOrderRequest(
 /// Request model for the kitchen display's one move.
 /// </summary>
 /// <param name="Ready">True when the order is done, false to bring a ready order back to the board.</param>
-public record SetOrderReadyRequest(bool Ready);
+/// <param name="Ready">Ready, or brought back to the board</param>
+/// <param name="At">When it was pressed, for a screen sending it late (the line was down); the server's time when left out</param>
+public record SetOrderReadyRequest(bool Ready, DateTime? At = null);

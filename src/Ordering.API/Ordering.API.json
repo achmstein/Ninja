@@ -9934,6 +9934,13 @@
         "properties": {
           "ready": {
             "type": "boolean"
+          },
+          "at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },

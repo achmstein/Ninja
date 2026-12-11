@@ -8,4 +8,5 @@ namespace Ninja.Ordering.API.Application.Commands;
 [DataContract]
 public record SetOrderReadyCommand(
     [property: DataMember] int OrderNumber,
-    [property: DataMember] bool Ready) : IRequest<bool>;
+    [property: DataMember] bool Ready,
+    [property: DataMember] DateTime? At = null) : IRequest<bool>;
