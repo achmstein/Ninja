@@ -41,6 +41,11 @@ public static class CouriersApi
             .WithSummary("Record money settled with a courier company (admin)")
             .WithDescription("Positive: the company paid the business what its couriers collected. Negative: the business paid the company (fees beyond what it collected).");
 
+        api.MapPost("/{providerId:int}/payouts/{payoutId:int}/void", VoidPayoutAsync)
+            .WithName("VoidCourierPayout")
+            .WithSummary("Take back a settlement keyed wrong, with a reason (admin)")
+            .WithDescription("The line stays in the list, marked with who voided it and why, and no longer counts in what is owed.");
+
         return api;
     }
 
@@ -59,6 +64,7 @@ public static class CouriersApi
             })
             .ToListAsync();
         var payouts = await context.CourierPayouts.AsNoTracking()
+            .Where(p => p.VoidedAt == null)
             .GroupBy(p => p.ProviderId)
             .Select(g => new { ProviderId = g.Key, Settled = g.Sum(p => p.Amount) })
             .ToDictionaryAsync(p => p.ProviderId, p => p.Settled);
@@ -105,7 +111,7 @@ public static class CouriersApi
             .OrderByDescending(p => p.PaidOn)
             .ThenByDescending(p => p.Id)
             .Take(200)
-            .Select(p => new CourierPayoutView(p.Id, p.Amount, p.PaidOn, p.Note, p.RecordedBy, p.RecordedAt))
+            .Select(p => new CourierPayoutView(p.Id, p.Amount, p.PaidOn, p.Note, p.RecordedBy, p.RecordedAt, p.VoidedAt, p.VoidedBy, p.VoidReason))
             .ToListAsync();
         return TypedResults.Ok(rows);
     }
@@ -135,6 +141,27 @@ public static class CouriersApi
         await context.SaveChangesAsync();
         return TypedResults.Ok(new CourierPayoutView(payout.Id, payout.Amount, payout.PaidOn, payout.Note, payout.RecordedBy, payout.RecordedAt));
     }
+
+    public static async Task<Results<Ok, NotFound, BadRequest<string>>> VoidPayoutAsync(
+        int providerId, int payoutId, CourierPayoutVoidRequest request, SalesContext context, HttpContext httpContext, TimeProvider time)
+    {
+        if (string.IsNullOrWhiteSpace(request.Reason))
+            return TypedResults.BadRequest("Voiding a settlement needs a reason.");
+        if (request.Reason.Trim().Length > 500)
+            return TypedResults.BadRequest("The reason is longer than 500 characters.");
+
+        var payout = await context.CourierPayouts.FirstOrDefaultAsync(p => p.Id == payoutId && p.ProviderId == providerId);
+        if (payout is null)
+            return TypedResults.NotFound();
+        if (payout.VoidedAt is not null)
+            return TypedResults.BadRequest("This settlement is already voided.");
+
+        payout.VoidedAt = time.GetUtcNow().UtcDateTime;
+        payout.VoidedBy = httpContext.GetActor();
+        payout.VoidReason = request.Reason.Trim();
+        await context.SaveChangesAsync();
+        return TypedResults.Ok();
+    }
 }
 
 /// <param name="Balance">Collected less fees less settled: positive, the company owes the business; negative, the business owes the company.</param>
@@ -147,7 +174,10 @@ public record CourierJobView(int OrderId, int BranchId, decimal Collected, decim
 
 public record CourierJobsPage(List<CourierJobView> Items, int Total, int PageIndex, int PageSize);
 
-public record CourierPayoutView(int Id, decimal Amount, DateOnly PaidOn, string? Note, string RecordedBy, DateTime RecordedAt);
+public record CourierPayoutView(int Id, decimal Amount, DateOnly PaidOn, string? Note, string RecordedBy, DateTime RecordedAt,
+    DateTime? VoidedAt = null, string? VoidedBy = null, string? VoidReason = null);
+
+public record CourierPayoutVoidRequest(string Reason);
 
 /// <param name="Amount">Positive: the company paid the business. Negative: the business paid the company.</param>
 /// <param name="Provider">The company's name, as the admin's list shows it.</param>

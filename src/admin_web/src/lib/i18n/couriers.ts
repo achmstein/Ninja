@@ -3,6 +3,12 @@ import type { Message } from '../i18n.gen'
 // The couriers feature's strings, as the web alone has them (lib/i18n/index.ts)
 export const couriersMessages = {
   courierCompanySaved: { en: 'Courier company saved', ar: 'تم حفظ شركة التوصيل' },
+  courierPaymentVoided: { en: 'Settlement voided', ar: 'تم إلغاء التسوية' },
+  voidCourierPaymentQuestion: { en: 'Void this settlement?', ar: 'إلغاء هذه التسوية؟' },
+  voidCourierPaymentConsequence: {
+    en: 'It stays in the list, struck through, and no longer counts in what is owed.',
+    ar: 'تبقى في القائمة مشطوبة ولا تُحتسب في المستحق.',
+  },
   courierPaymentRecorded: { en: 'Recorded', ar: 'تم التسجيل' },
   addCourierCompany: { en: 'Add a courier company', ar: 'إضافة شركة توصيل' },
   noCourierCompanies: { en: 'No courier companies yet', ar: 'لا توجد شركات توصيل بعد' },

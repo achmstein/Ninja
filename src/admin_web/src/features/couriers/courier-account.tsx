@@ -21,6 +21,7 @@ import {
   getCourierPayoutsOptions,
   getCourierPayoutsQueryKey,
 } from './api/queries'
+import { CourierSettlements } from './courier-settlements'
 import { BalanceWords, outcomeKey, refusal } from './index'
 
 /**
@@ -290,28 +291,7 @@ export function CourierAccount({
         )}
       </div>
 
-      {(payouts.data ?? []).length > 0 && (
-        <div className='space-y-2'>
-          <h3 className='text-sm font-medium'>{t('courierPayments')}</h3>
-          <ul className='divide-y rounded-lg border text-sm'>
-            {(payouts.data ?? []).map((p) => {
-              const paid = toNumber(p.amount)
-              return (
-                <li key={String(p.id)} className='flex items-center gap-3 px-3 py-2'>
-                  <span className='min-w-0 flex-1'>
-                    <span className='block'>{paid > 0 ? t('courierPaidUs') : t('wePaidCourier')}</span>
-                    <span className='text-muted-foreground block truncate text-xs'>
-                      {p.paidOn}
-                      {p.note ? ` · ${p.note}` : ''}
-                    </span>
-                  </span>
-                  <span className='tabular-nums'>{formatEgp(Math.abs(paid))}</span>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      )}
+      <CourierSettlements providerId={providerId} payouts={payouts.data ?? []} />
     </div>
   )
 }

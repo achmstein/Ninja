@@ -196,6 +196,13 @@ export type CourierPayoutView = {
     note: null | string;
     recordedBy: string;
     recordedAt: string;
+    voidedAt?: null | string;
+    voidedBy?: null | string;
+    voidReason?: null | string;
+};
+
+export type CourierPayoutVoidRequest = {
+    reason: string;
 };
 
 export type DailyReport = {
@@ -2971,3 +2978,41 @@ export type AddCourierPayoutResponses = {
 };
 
 export type AddCourierPayoutResponse = AddCourierPayoutResponses[keyof AddCourierPayoutResponses];
+
+export type VoidCourierPayoutData = {
+    body: CourierPayoutVoidRequest;
+    path: {
+        providerId: number;
+        payoutId: number;
+    };
+    query?: never;
+    url: '/api/sales/couriers/{providerId}/payouts/{payoutId}/void';
+};
+
+export type VoidCourierPayoutErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type VoidCourierPayoutError = VoidCourierPayoutErrors[keyof VoidCourierPayoutErrors];
+
+export type VoidCourierPayoutResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};

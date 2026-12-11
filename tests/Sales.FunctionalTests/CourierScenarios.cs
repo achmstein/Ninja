@@ -191,6 +191,19 @@ public sealed class CourierScenarios
 
         var jobs = await Owner.GetAsync<CourierJobsDto>($"/api/sales/couriers/{provider}/jobs?{Version}");
         Assert.AreEqual(2, jobs.Total);
+
+        // A settlement keyed with a nought too many is taken back: it stays in the list and owes nothing
+        var wrong = await Owner.PostAsync<CourierPayoutDto>($"/api/sales/couriers/{provider}/payouts?{Version}", new { amount = 400m, provider = "Fast Couriers" });
+        var (noReason, _) = await Owner.RefusedAsync(HttpMethod.Post, $"/api/sales/couriers/{provider}/payouts/{wrong.Id}/void?{Version}", new { reason = " " });
+        Assert.AreEqual(System.Net.HttpStatusCode.BadRequest, noReason);
+        var (voided, detail) = await Owner.RefusedAsync(HttpMethod.Post, $"/api/sales/couriers/{provider}/payouts/{wrong.Id}/void?{Version}", new { reason = "Meant 40, already keyed" });
+        Assert.AreEqual(System.Net.HttpStatusCode.OK, voided, detail);
+        var after = (await Owner.GetAsync<List<CourierBalanceDto>>($"/api/sales/couriers/balances?{Version}")).Single(b => b.ProviderId == provider);
+        Assert.AreEqual(15m, after.Balance, "as before the wrong line");
+        var listed = await Owner.GetAsync<List<CourierPayoutDto>>($"/api/sales/couriers/{provider}/payouts?{Version}");
+        Assert.AreEqual("Meant 40, already keyed", listed.Single(p => p.Id == wrong.Id).VoidReason);
+        var (twice, _) = await Owner.RefusedAsync(HttpMethod.Post, $"/api/sales/couriers/{provider}/payouts/{wrong.Id}/void?{Version}", new { reason = "Again" });
+        Assert.AreEqual(System.Net.HttpStatusCode.BadRequest, twice);
     }
 
     [TestMethod]
@@ -203,5 +216,5 @@ public sealed class CourierScenarios
 
     private sealed record CourierBalanceDto(int ProviderId, string Provider, int Deliveries, decimal Collected, decimal Fees, decimal Settled, decimal Balance, int ShortDeliveries);
     private sealed record CourierJobsDto(int Total);
-    private sealed record CourierPayoutDto(int Id, decimal Amount);
+    private sealed record CourierPayoutDto(int Id, decimal Amount, string? VoidReason = null);
 }

@@ -7,4 +7,4 @@ export {
   setCourierConnectionMutation,
   updateCourierProviderMutation,
 } from '@ninja/api/ordering/@tanstack/react-query.gen'
-export { addCourierPayoutMutation } from '@ninja/api/sales/@tanstack/react-query.gen'
+export { addCourierPayoutMutation, voidCourierPayoutMutation } from '@ninja/api/sales/@tanstack/react-query.gen'

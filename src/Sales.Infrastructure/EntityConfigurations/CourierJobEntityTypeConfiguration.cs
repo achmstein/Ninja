@@ -33,6 +33,8 @@ class CourierPayoutEntityTypeConfiguration : IEntityTypeConfiguration<CourierPay
         builder.Property(p => p.Amount).HasPrecision(18, 2);
         builder.Property(p => p.Note).HasMaxLength(300);
         builder.Property(p => p.RecordedBy).HasMaxLength(200);
+        builder.Property(p => p.VoidedBy).HasMaxLength(200);
+        builder.Property(p => p.VoidReason).HasMaxLength(500);
 
         builder.HasIndex(p => new { p.ProviderId, p.PaidOn });
     }

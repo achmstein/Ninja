@@ -82,4 +82,11 @@ public class CourierPayout
     public string RecordedBy { get; set; } = string.Empty;
 
     public DateTime RecordedAt { get; set; }
+
+    /// <summary>Keyed wrong and taken back: the line stays, and counts for nothing in what is owed.</summary>
+    public DateTime? VoidedAt { get; set; }
+
+    public string? VoidedBy { get; set; }
+
+    public string? VoidReason { get; set; }
 }
