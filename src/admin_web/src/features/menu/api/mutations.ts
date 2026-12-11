@@ -20,6 +20,7 @@ export {
   setBranchItemOverrideMutation,
   setItemPairingsMutation,
   toggleItemAvailabilityMutation,
+  undoMenuImportMutation,
   updateCategoryMutation,
   updateCustomizationMutation,
   updateItemMutation,

@@ -24,13 +24,31 @@ export function MenuSheets({ f }: F) {
 
       {f.deletedOpen && <DeletedItemsSheet onOpenChange={f.setDeletedOpen} />}
 
+      <ConfirmDialog
+        open={f.undoScanOpen}
+        onOpenChange={f.setUndoScanOpen}
+        title={f.t('undoLastScanQuestion')}
+        desc={f.t('undoLastScanConsequence', { count: Number(f.scanUndo.last?.itemsLeft ?? 0) })}
+        destructive
+        confirmText={f.t('undoLastScan')}
+        isLoading={f.scanUndo.isUndoing}
+        handleConfirm={() => {
+          if (f.scanUndo.last?.id) f.scanUndo.undo(f.scanUndo.last.id)
+          f.setUndoScanOpen(false)
+        }}
+      />
+
       {f.scan.proposal && (
         <MenuReviewSheet
           proposal={f.scan.proposal}
           categories={f.orderedCategories}
           onOpenChange={(open) => {
-            if (!open) f.scan.clearProposal()
+            if (!open) {
+              f.scan.clearProposal()
+              void f.scanUndo.refreshLast()
+            }
           }}
+          onUndo={f.scanUndo.undo}
         />
       )}
 

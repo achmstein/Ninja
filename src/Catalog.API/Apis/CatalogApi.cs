@@ -843,6 +843,11 @@ public static class CatalogApi
 
         item.DeletedAt = null;
         item.DeletedBy = null;
+        // Its category went with an undone scan: it comes back with the item
+        var category = await services.Context.CatalogTypes.IgnoreQueryFilters()
+            .FirstOrDefaultAsync(c => c.Id == item.CatalogTypeId && c.DeletedAt != null);
+        if (category is not null)
+            category.DeletedAt = null;
         await services.Context.SaveChangesAsync();
         return TypedResults.NoContent();
     }
@@ -860,6 +865,16 @@ public static class CatalogApi
 
         services.Context.CatalogItems.Remove(item);
         await services.Context.SaveChangesAsync();
+
+        // A category hidden by an undone scan has no reason to stay once its last item is gone
+        var category = await services.Context.CatalogTypes.IgnoreQueryFilters()
+            .FirstOrDefaultAsync(c => c.Id == item.CatalogTypeId && c.DeletedAt != null);
+        if (category is not null
+            && !await services.Context.CatalogItems.IgnoreQueryFilters().AnyAsync(i => i.CatalogTypeId == category.Id))
+        {
+            services.Context.CatalogTypes.Remove(category);
+            await services.Context.SaveChangesAsync();
+        }
         return TypedResults.NoContent();
     }
 

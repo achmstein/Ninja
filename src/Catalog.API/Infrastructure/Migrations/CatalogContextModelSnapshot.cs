@@ -111,6 +111,9 @@ namespace Catalog.API.Infrastructure.Migrations
                     b.Property<int>("DisplayOrder")
                         .HasColumnType("integer");
 
+                    b.Property<Guid?>("ImportId")
+                        .HasColumnType("uuid");
+
                     b.Property<bool>("IsAvailable")
                         .HasColumnType("boolean");
 
@@ -149,6 +152,8 @@ namespace Catalog.API.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CatalogTypeId");
+
+                    b.HasIndex("ImportId");
 
                     b.HasIndex("IsAvailable");
 
@@ -192,8 +197,14 @@ namespace Catalog.API.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<int>("DisplayOrder")
                         .HasColumnType("integer");
+
+                    b.Property<Guid?>("ImportId")
+                        .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
@@ -319,6 +330,29 @@ namespace Catalog.API.Infrastructure.Migrations
                     b.HasIndex("CatalogItemId", "DisplayOrder");
 
                     b.ToTable("ItemCustomizations", (string)null);
+                });
+
+            modelBuilder.Entity("Ninja.Catalog.API.Model.MenuImport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("By")
+                        .HasColumnType("text");
+
+                    b.Property<int>("ItemCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UndoneAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MenuImports");
                 });
 
             modelBuilder.Entity("Ninja.Catalog.API.Model.PromoCode", b =>

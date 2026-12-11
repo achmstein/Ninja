@@ -27,6 +27,7 @@ import { type ItemSheetState } from './components/item-sheet'
 import { type Section } from './index'
 import { CATEGORIES_KEY, ITEMS_KEY, NO_CATEGORIES, NO_ITEMS, route } from './index-model'
 import { useMenuScan } from './use-menu-scan'
+import { useScanUndo } from './use-scan-undo'
 
 /** The menu page's state: the categories and items, the search and filters, the order they are dragged into, and the item sheet open */
 export function useMenuManagement() {
@@ -56,6 +57,9 @@ export function useMenuManagement() {
   const stockRules = useStockRuleBadges(items)
   const [trackOpen, setTrackOpen] = useState(false)
   const [deletedOpen, setDeletedOpen] = useState(false)
+  // A saved scan is taken back whole: from its toast, or later from More
+  const scanUndo = useScanUndo()
+  const [undoScanOpen, setUndoScanOpen] = useState(false)
   const untracked = useMemo(() => items.filter((item) => !stockRules.has(toNumber(item.id))), [items, stockRules])
   const categoriesQuery = useQuery(listCategoriesOptions())
   const categories = categoriesQuery.data ?? NO_CATEGORIES
@@ -245,6 +249,9 @@ export function useMenuManagement() {
     setTrackOpen,
     deletedOpen,
     setDeletedOpen,
+    scanUndo,
+    undoScanOpen,
+    setUndoScanOpen,
     untracked,
     categoriesQuery,
     categories,

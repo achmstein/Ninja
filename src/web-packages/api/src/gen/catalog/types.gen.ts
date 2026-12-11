@@ -34,6 +34,7 @@ export type CatalogItem = {
     price?: number | string;
     deletedAt?: null | string;
     deletedBy?: null | string;
+    importId?: null | string;
     pictureFileName?: null | string;
     previousPictureFileName?: null | string;
     catalogTypeId?: number | string;
@@ -296,6 +297,13 @@ export type MenuImportChoiceOption = {
     price: number | string;
 };
 
+export type MenuImportInfo = {
+    id: string;
+    at: string;
+    by: null | string;
+    itemsLeft: number | string;
+};
+
 export type MenuImportItem = {
     name: LocalizedText;
     description: null | LocalizedText;
@@ -310,6 +318,12 @@ export type MenuImportRequest = {
 export type MenuImportResult = {
     categoriesCreated: number | string;
     itemIds: Array<number | string>;
+    importId?: null | string;
+};
+
+export type MenuImportUndone = {
+    itemsRemoved: number | string;
+    categoriesRemoved: number | string;
 };
 
 export type MenuProposal = {
@@ -1560,6 +1574,70 @@ export type ImportMenuResponses = {
 };
 
 export type ImportMenuResponse = ImportMenuResponses[keyof ImportMenuResponses];
+
+export type GetLastMenuImportData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/catalog/menu/imports/last';
+};
+
+export type GetLastMenuImportErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type GetLastMenuImportResponses = {
+    /**
+     * OK
+     */
+    200: MenuImportInfo;
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type GetLastMenuImportResponse = GetLastMenuImportResponses[keyof GetLastMenuImportResponses];
+
+export type UndoMenuImportData = {
+    body?: never;
+    path: {
+        importId: string;
+    };
+    query?: never;
+    url: '/api/catalog/menu/imports/{importId}/undo';
+};
+
+export type UndoMenuImportErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type UndoMenuImportResponses = {
+    /**
+     * OK
+     */
+    200: MenuImportUndone;
+};
+
+export type UndoMenuImportResponse = UndoMenuImportResponses[keyof UndoMenuImportResponses];
 
 export type ComposeItemData = {
     body: ComposeItemRequest;

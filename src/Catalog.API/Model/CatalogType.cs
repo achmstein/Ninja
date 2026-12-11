@@ -19,6 +19,14 @@ public class CatalogType
     /// </summary>
     public int DisplayOrder { get; set; }
 
+    /// <summary>The menu scan that made this category, when one did.</summary>
+    [JsonIgnore]
+    public Guid? ImportId { get; set; }
+
+    /// <summary>Hidden with its items when the scan that made it was undone; back when one of them is restored.</summary>
+    [JsonIgnore]
+    public DateTime? DeletedAt { get; set; }
+
     /// <summary>
     /// Required for EF Core
     /// </summary>

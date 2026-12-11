@@ -30,6 +30,9 @@ public class CatalogItem
 
     public string? DeletedBy { get; set; }
 
+    /// <summary>The menu scan that made this item, when one did: undoing the scan takes its items back.</summary>
+    public Guid? ImportId { get; set; }
+
     public string? PictureFileName { get; set; }
 
     /// <summary>The photo this one replaced, kept so a wrong upload or removal can be taken back. Only one back.</summary>

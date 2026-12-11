@@ -1,6 +1,18 @@
 import { closestCenter, DndContext } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { Coffee, CookingPot, MoreHorizontal, Pencil, Plus, ScanLine, Tag, Trash2, LayoutGrid, List } from 'lucide-react'
+import {
+  Coffee,
+  CookingPot,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  ScanLine,
+  Tag,
+  Trash2,
+  LayoutGrid,
+  List,
+  Undo2,
+} from 'lucide-react'
 import { type CatalogItemDto, type CatalogTypeDto } from '@ninja/api/catalog'
 import {
   DropdownMenu,
@@ -74,6 +86,12 @@ export function MenuManagement() {
                   <DropdownMenuItem disabled={f.scan.isScanning} onClick={() => scanInputRef.current?.click()}>
                     <ScanLine className='h-4 w-4' />
                     {f.t('scanMenu')}
+                  </DropdownMenuItem>
+                )}
+                {f.scanUndo.last && (
+                  <DropdownMenuItem onClick={() => f.setUndoScanOpen(true)}>
+                    <Undo2 className='h-4 w-4' />
+                    {f.t('undoLastScan')}
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuItem onClick={() => f.setDeletedOpen(true)}>

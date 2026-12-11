@@ -30,6 +30,7 @@ public class CatalogContext : DbContext
     public required DbSet<PromoCode> PromoCodes { get; set; }
     public required DbSet<PromoRedemption> PromoRedemptions { get; set; }
     public required DbSet<Promotion> Promotions { get; set; }
+    public required DbSet<MenuImport> MenuImports { get; set; }
     public required DbSet<ComposedItemRequest> ComposedItemRequests { get; set; }
     public required DbSet<Talabat.TalabatSettings> TalabatSettings { get; set; }
     public required DbSet<Talabat.TalabatTask> TalabatTasks { get; set; }

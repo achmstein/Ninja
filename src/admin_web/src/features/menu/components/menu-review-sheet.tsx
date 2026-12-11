@@ -32,6 +32,8 @@ type MenuReviewSheetProps = {
   proposal: MenuProposal
   categories: CatalogTypeDto[]
   onOpenChange: (open: boolean) => void
+  /** Takes back what this scan added, offered on its toast */
+  onUndo: (importId: string) => void
 }
 
 /**
@@ -42,7 +44,7 @@ type MenuReviewSheetProps = {
  * Confirming saves it all in one import: all of it or none of it, so a
  * failure leaves the sheet open and a retry never makes anything twice.
  */
-export function MenuReviewSheet({ proposal, categories, onOpenChange }: MenuReviewSheetProps) {
+export function MenuReviewSheet({ proposal, categories, onOpenChange, onUndo }: MenuReviewSheetProps) {
   const t = useT()
   const localized = useLocalized()
   const queryClient = useQueryClient()
@@ -104,10 +106,9 @@ export function MenuReviewSheet({ proposal, categories, onOpenChange }: MenuRevi
       return
     }
 
+    let importId: string | null | undefined
     try {
-      await importMenu.mutateAsync({
-        body: toImportRequest(sections),
-      })
+      importId = (await importMenu.mutateAsync({ body: toImportRequest(sections) })).importId
     } catch {
       toast.error(t('failedToSaveItem'))
       return
@@ -115,7 +116,10 @@ export function MenuReviewSheet({ proposal, categories, onOpenChange }: MenuRevi
 
     queryClient.invalidateQueries({ queryKey: listItemsQueryKey() })
     queryClient.invalidateQueries({ queryKey: listCategoriesQueryKey() })
-    toast.success(t('menuScanCreated', { count }))
+    toast.success(
+      t('menuScanCreated', { count }),
+      importId ? { action: { label: t('undo'), onClick: () => onUndo(importId) } } : undefined
+    )
     onOpenChange(false)
   }
 

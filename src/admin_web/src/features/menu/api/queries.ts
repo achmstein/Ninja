@@ -6,6 +6,8 @@ export {
   getDeletedItemsOptions,
   getDeletedItemsQueryKey,
   getItemCustomizationsOptions,
+  getLastMenuImportOptions,
+  getLastMenuImportQueryKey,
   getItemCustomizationsQueryKey,
   listCategoriesOptions,
   listCategoriesQueryKey,

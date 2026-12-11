@@ -34,7 +34,9 @@ public record DeletedItemView(int Id, LocalizedView Name, decimal Price, DateTim
 public record CategoryView(int Id, LocalizedView Name, int DisplayOrder);
 public record PageView<T>(int PageIndex, int PageSize, long Count, List<T> Data);
 public record LocalizedView(string En, string? Ar);
-public record ImportView(int CategoriesCreated, List<int> ItemIds);
+public record ImportView(int CategoriesCreated, List<int> ItemIds, Guid ImportId);
+public record LastImportView(Guid Id, int ItemsLeft);
+public record UndoneView(int ItemsRemoved, int CategoriesRemoved);
 public record OptionView(int Id, LocalizedView Name, decimal PriceAdjustment, bool IsDefault, int DisplayOrder);
 public record GroupView(int Id, LocalizedView Name, bool IsRequired, bool AllowMultiple, List<OptionView> Options);
 
@@ -359,6 +361,25 @@ public sealed class MenuScenarios
         Assert.AreEqual($"Desserts {run}", desserts.Name.En);
         var all = await Customer.GetAsync<List<CategoryView>>(Categories());
         Assert.AreEqual(all.Max(c => c.DisplayOrder), desserts.DisplayOrder, "a new category goes after the others");
+
+        // The wrong menu was scanned: all of it is taken back in one go
+        var last = await Admin.GetAsync<LastImportView>("/api/catalog/menu/imports/last?api-version=1.0");
+        Assert.AreEqual(result.ImportId, last.Id);
+        Assert.AreEqual(3, last.ItemsLeft);
+        var undone = await Admin.PostAsync<UndoneView>($"/api/catalog/menu/imports/{result.ImportId}/undo?api-version=1.0", new { });
+        Assert.AreEqual(3, undone.ItemsRemoved);
+        Assert.AreEqual(1, undone.CategoriesRemoved, "the category it made goes; the one that was there stays");
+        var (latteGone, _) = await Customer.RefusedAsync(HttpMethod.Get, Items($"/{latte.Id}"));
+        Assert.AreEqual(HttpStatusCode.NotFound, latteGone);
+        var after = await Customer.GetAsync<List<CategoryView>>(Categories());
+        Assert.IsFalse(after.Any(c => c.Id == desserts.Id));
+        Assert.IsTrue(after.Any(c => c.Id == existing));
+
+        // Each item waits in the Deleted list; restoring one brings its category back with it
+        var (restored, _) = await Admin.RefusedAsync(HttpMethod.Post, Items($"/{cheesecake.Id}/restore"));
+        Assert.AreEqual(HttpStatusCode.NoContent, restored);
+        Assert.IsTrue((await Customer.GetAsync<List<CategoryView>>(Categories())).Any(c => c.Id == desserts.Id));
+        Assert.AreEqual(cheesecake.Id, (await Customer.GetAsync<ItemView>(Items($"/{cheesecake.Id}"))).Id);
     }
 
     [TestMethod]

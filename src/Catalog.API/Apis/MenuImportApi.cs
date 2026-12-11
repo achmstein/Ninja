@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
@@ -27,12 +28,79 @@ public static class MenuImportApi
             .WithTags("Items")
             .RequireAuthorization("Admin");
 
+        api.MapGet("/menu/imports/last", GetLastImport)
+            .WithName("GetLastMenuImport")
+            .WithSummary("The most recent saved scan that can still be undone (Admin only)")
+            .WithDescription("204 when there is none: nothing was scanned, it was undone, or none of its items are left on the menu.")
+            .WithTags("Items")
+            .RequireAuthorization("Admin");
+
+        api.MapPost("/menu/imports/{importId:guid}/undo", UndoImport)
+            .WithName("UndoMenuImport")
+            .WithSummary("Take back what a saved scan added (Admin only)")
+            .WithDescription("Every item the scan added that is still on the menu moves to the Deleted list, where each can be restored; the categories it made are hidden once empty. Items already on the menu before the scan are untouched.")
+            .WithTags("Items")
+            .RequireAuthorization("Admin");
+
         return api;
+    }
+
+    public static async Task<Results<Ok<MenuImportInfo>, NoContent>> GetLastImport(CatalogContext context, CancellationToken ct)
+    {
+        var recent = await context.MenuImports.AsNoTracking()
+            .Where(i => i.UndoneAt == null)
+            .OrderByDescending(i => i.At)
+            .Take(5)
+            .ToListAsync(ct);
+        foreach (var import in recent)
+        {
+            var left = await context.CatalogItems.CountAsync(i => i.ImportId == import.Id, ct);
+            if (left > 0)
+                return TypedResults.Ok(new MenuImportInfo(import.Id, import.At, import.By, left));
+        }
+        return TypedResults.NoContent();
+    }
+
+    public static async Task<Results<Ok<MenuImportUndone>, NotFound>> UndoImport(
+        Guid importId,
+        CatalogContext context,
+        ClaimsPrincipal user,
+        CancellationToken ct)
+    {
+        var import = await context.MenuImports.FirstOrDefaultAsync(i => i.Id == importId, ct);
+        if (import is null)
+            return TypedResults.NotFound();
+
+        var now = DateTime.UtcNow;
+        var by = user.GetUserName() ?? user.GetUserId();
+        var items = await context.CatalogItems.Where(i => i.ImportId == importId).ToListAsync(ct);
+        foreach (var item in items)
+        {
+            item.DeletedAt = now;
+            item.DeletedBy = by;
+        }
+
+        // A category the scan made goes with its items, unless something else was put in it since
+        var taken = items.Select(i => i.Id).ToHashSet();
+        var categories = await context.CatalogTypes.Where(c => c.ImportId == importId).ToListAsync(ct);
+        var hidden = 0;
+        foreach (var category in categories)
+        {
+            var others = await context.CatalogItems.AnyAsync(i => i.CatalogTypeId == category.Id && !taken.Contains(i.Id), ct);
+            if (others) continue;
+            category.DeletedAt = now;
+            hidden++;
+        }
+
+        import.UndoneAt = now;
+        await context.SaveChangesAsync(ct);
+        return TypedResults.Ok(new MenuImportUndone(items.Count, hidden));
     }
 
     public static async Task<Results<Ok<MenuImportResult>, BadRequest<ProblemDetails>>> ImportMenu(
         MenuImportRequest request,
         CatalogContext context,
+        ClaimsPrincipal user,
         CancellationToken ct)
     {
         if (Validate(request) is { } error)
@@ -50,6 +118,8 @@ public static class MenuImportApi
             .Select(g => new { g.Key, Next = g.Max(i => i.DisplayOrder) + 1 })
             .ToDictionaryAsync(x => x.Key, x => x.Next, ct);
 
+        // What this scan adds carries its id, so the whole of it can be taken back
+        var importId = Guid.NewGuid();
         var created = new List<CatalogItem>();
         var newCategories = 0;
         foreach (var section in request.Categories)
@@ -61,7 +131,7 @@ public static class MenuImportApi
             }
             else
             {
-                category = new CatalogType(Clean(section.Name!)) { DisplayOrder = nextCategoryOrder++ };
+                category = new CatalogType(Clean(section.Name!)) { DisplayOrder = nextCategoryOrder++, ImportId = importId };
                 context.CatalogTypes.Add(category);
                 newCategories++;
             }
@@ -75,6 +145,7 @@ public static class MenuImportApi
                     Price = line.Price,
                     IsAvailable = true,
                     DisplayOrder = order++,
+                    ImportId = importId,
                 };
 
                 if (line.Choice is { } choice)
@@ -100,9 +171,16 @@ public static class MenuImportApi
             }
         }
 
+        context.MenuImports.Add(new MenuImport
+        {
+            Id = importId,
+            At = DateTime.UtcNow,
+            By = user.GetUserName() ?? user.GetUserId(),
+            ItemCount = created.Count,
+        });
         await context.SaveChangesAsync(ct);
 
-        return TypedResults.Ok(new MenuImportResult(newCategories, created.Select(i => i.Id).ToList()));
+        return TypedResults.Ok(new MenuImportResult(newCategories, created.Select(i => i.Id).ToList(), importId));
     }
 
     /// <summary>What is wrong with the request, in plain words; null when it can be saved.</summary>
@@ -181,4 +259,10 @@ public sealed record MenuImportChoiceOption(LocalizedText Name, decimal Price);
 
 /// <param name="CategoriesCreated">How many new categories were made.</param>
 /// <param name="ItemIds">The new items' ids, in the order sent.</param>
-public sealed record MenuImportResult(int CategoriesCreated, IReadOnlyList<int> ItemIds);
+/// <param name="ImportId">Names this scan: undoing it takes back what it added.</param>
+public sealed record MenuImportResult(int CategoriesCreated, IReadOnlyList<int> ItemIds, Guid? ImportId = null);
+
+/// <param name="ItemsLeft">How many of its items are still on the menu.</param>
+public sealed record MenuImportInfo(Guid Id, DateTime At, string? By, int ItemsLeft);
+
+public sealed record MenuImportUndone(int ItemsRemoved, int CategoriesRemoved);

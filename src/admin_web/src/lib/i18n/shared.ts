@@ -75,6 +75,26 @@ export const sharedMessages = {
   deletedItems: { en: 'Deleted items', ar: 'الأصناف المحذوفة' },
   bringBackPreviousPhoto: { en: 'Bring back previous photo', ar: 'استعادة الصورة السابقة' },
   previousPhotoBack: { en: 'Previous photo is back', ar: 'عادت الصورة السابقة' },
+  undoLastScan: { en: 'Undo last scan', ar: 'التراجع عن آخر مسح' },
+  undoLastScanQuestion: { en: 'Undo the last menu scan?', ar: 'التراجع عن آخر مسح للقائمة؟' },
+  undoLastScanConsequence: {
+    plural: 'count',
+    en: {
+      '=1': 'The 1 item it added moves to the Deleted list, where it can be restored. Categories it made go with it.',
+      other:
+        'The {count} items it added move to the Deleted list, where each can be restored. Categories it made go with them.',
+    },
+    ar: {
+      '=1': 'الصنف الذي أضافه يُنقل إلى قائمة المحذوفة ويمكن استعادته منها، ومعه الأقسام التي أنشأها.',
+      other: 'الأصناف الـ{count} التي أضافها تُنقل إلى قائمة المحذوفة ويمكن استعادة كل منها، ومعها الأقسام التي أنشأها.',
+    },
+  },
+  scanUndone: {
+    plural: 'count',
+    en: { '=1': 'Scan undone: 1 item moved to Deleted', other: 'Scan undone: {count} items moved to Deleted' },
+    ar: { '=1': 'تم التراجع: نُقل صنف واحد إلى المحذوفة', other: 'تم التراجع: نُقل {count} صنفًا إلى المحذوفة' },
+  },
+  failedToUndoScan: { en: 'Could not undo the scan', ar: 'تعذّر التراجع عن المسح' },
   keptInDeletedList: {
     en: 'It moves to the Deleted list and can be restored from there.',
     ar: 'يُنقل إلى قائمة المحذوفة ويمكن استعادته منها.',
