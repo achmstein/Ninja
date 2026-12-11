@@ -23,6 +23,7 @@ import {
   type ZoneShapeProblem,
 } from '../delivery-zones'
 import { ZoneRow } from './delivery-zone-row'
+import { RemovedZones } from './removed-zones'
 
 /** The map an area is drawn on, with terra-draw and the map library, in a chunk of its own */
 export const DeliveryAreaMap = lazy(() => import('./delivery-area-map'))
@@ -255,6 +256,12 @@ function ZonesForm({
           <Plus />
           {t('deliveryZoneAdd')}
         </Button>
+        <RemovedZones
+          branchId={Number(branch.id)}
+          onRestored={(zone) =>
+            setRows((list) => (list.some((r) => r.id === Number(zone.id)) ? list : [...list, rowOf(zone)]))
+          }
+        />
         {(tooMany || refusal) && (
           <p role='alert' className='text-destructive text-sm'>
             {refusal || t('deliveryZonesTooMany')}

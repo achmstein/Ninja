@@ -50,6 +50,8 @@ public class TenantContext(DbContextOptions<TenantContext> options) : DbContext(
             entity.OwnsOne(e => e.Name, b => b.ToJson());
             entity.Property(e => e.Fee).HasPrecision(18, 2);
             entity.Property(e => e.MinimumOrder).HasPrecision(18, 2);
+            // A removed area is kept for restoring, and read by nobody else
+            entity.HasQueryFilter(e => e.RemovedAt == null);
             // Drawn like the branch's own area: one jsonb document of [lat, lng] pairs, read whole
             entity.Property(e => e.Shape)
                 .HasColumnType("jsonb")

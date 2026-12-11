@@ -4,8 +4,8 @@ import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanst
 import type { AxiosError } from 'axios';
 
 import { client } from '../client.gen';
-import { autocompletePlaces, createBranch, deleteTenantImage, getAllBranches, getBranches, getDeliveryZones, getPlace, getTenant, getTenantIcon, getTenantImage, getTenantLoginCss, getTenantManifest, type Options, restorePreviousTenantImage, restorePreviousTenantLook, setDeliveryZones, setTenantAssistant, setTenantEntitlements, updateBranch, updateBranchSettings, updateTenant, uploadTenantImage } from '../sdk.gen';
-import type { AutocompletePlacesData, AutocompletePlacesResponse, CreateBranchData, CreateBranchError, CreateBranchResponse, DeleteTenantImageData, DeleteTenantImageResponse, GetAllBranchesData, GetAllBranchesResponse, GetBranchesData, GetBranchesResponse, GetDeliveryZonesData, GetDeliveryZonesResponse, GetPlaceData, GetPlaceResponse, GetTenantData, GetTenantIconData, GetTenantImageData, GetTenantLoginCssData, GetTenantManifestData, GetTenantManifestError, GetTenantResponse, RestorePreviousTenantImageData, RestorePreviousTenantImageError, RestorePreviousTenantImageResponse, RestorePreviousTenantLookData, RestorePreviousTenantLookError, RestorePreviousTenantLookResponse, SetDeliveryZonesData, SetDeliveryZonesError, SetDeliveryZonesResponse, SetTenantAssistantData, SetTenantAssistantError, SetTenantAssistantResponse, SetTenantEntitlementsData, SetTenantEntitlementsResponse, UpdateBranchData, UpdateBranchError, UpdateBranchResponse, UpdateBranchSettingsData, UpdateBranchSettingsError, UpdateBranchSettingsResponse, UpdateTenantData, UpdateTenantError, UpdateTenantResponse, UploadTenantImageData, UploadTenantImageError, UploadTenantImageResponse } from '../types.gen';
+import { autocompletePlaces, createBranch, deleteTenantImage, getAllBranches, getBranches, getDeliveryZones, getPlace, getRemovedDeliveryZones, getTenant, getTenantIcon, getTenantImage, getTenantLoginCss, getTenantManifest, type Options, purgeDeliveryZone, restoreDeliveryZone, restorePreviousTenantImage, restorePreviousTenantLook, setDeliveryZones, setTenantAssistant, setTenantEntitlements, updateBranch, updateBranchSettings, updateTenant, uploadTenantImage } from '../sdk.gen';
+import type { AutocompletePlacesData, AutocompletePlacesResponse, CreateBranchData, CreateBranchError, CreateBranchResponse, DeleteTenantImageData, DeleteTenantImageResponse, GetAllBranchesData, GetAllBranchesResponse, GetBranchesData, GetBranchesResponse, GetDeliveryZonesData, GetDeliveryZonesResponse, GetPlaceData, GetPlaceResponse, GetRemovedDeliveryZonesData, GetRemovedDeliveryZonesResponse, GetTenantData, GetTenantIconData, GetTenantImageData, GetTenantLoginCssData, GetTenantManifestData, GetTenantManifestError, GetTenantResponse, PurgeDeliveryZoneData, PurgeDeliveryZoneResponse, RestoreDeliveryZoneData, RestoreDeliveryZoneError, RestoreDeliveryZoneResponse, RestorePreviousTenantImageData, RestorePreviousTenantImageError, RestorePreviousTenantImageResponse, RestorePreviousTenantLookData, RestorePreviousTenantLookError, RestorePreviousTenantLookResponse, SetDeliveryZonesData, SetDeliveryZonesError, SetDeliveryZonesResponse, SetTenantAssistantData, SetTenantAssistantError, SetTenantAssistantResponse, SetTenantEntitlementsData, SetTenantEntitlementsResponse, UpdateBranchData, UpdateBranchError, UpdateBranchResponse, UpdateBranchSettingsData, UpdateBranchSettingsError, UpdateBranchSettingsResponse, UpdateTenantData, UpdateTenantError, UpdateTenantResponse, UploadTenantImageData, UploadTenantImageError, UploadTenantImageResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseURL' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -148,12 +148,64 @@ export const getDeliveryZonesOptions = (options: Options<GetDeliveryZonesData>) 
 /**
  * Replace a branch's named delivery areas with this list
  *
- * The whole list, in order: an entry with an id keeps that area, one without is new, and an area left out is removed. Orders already placed keep the area and the fee they were placed with.
+ * The whole list, in order: an entry with an id keeps that area, one without is new, and an area left out is removed (kept under the removed areas, to restore). Orders already placed keep the area and the fee they were placed with.
  */
 export const setDeliveryZonesMutation = (options?: Partial<Options<SetDeliveryZonesData>>): UseMutationOptions<SetDeliveryZonesResponse, AxiosError<SetDeliveryZonesError>, Options<SetDeliveryZonesData>> => {
     const mutationOptions: UseMutationOptions<SetDeliveryZonesResponse, AxiosError<SetDeliveryZonesError>, Options<SetDeliveryZonesData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await setDeliveryZones({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getRemovedDeliveryZonesQueryKey = (options: Options<GetRemovedDeliveryZonesData>) => createQueryKey('getRemovedDeliveryZones', options);
+
+/**
+ * The areas taken off a branch's list, newest first: kept so one removed by mistake comes back
+ */
+export const getRemovedDeliveryZonesOptions = (options: Options<GetRemovedDeliveryZonesData>) => queryOptions<GetRemovedDeliveryZonesResponse, AxiosError<DefaultError>, GetRemovedDeliveryZonesResponse, ReturnType<typeof getRemovedDeliveryZonesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getRemovedDeliveryZones({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getRemovedDeliveryZonesQueryKey(options)
+});
+
+/**
+ * Put a removed area back at the end of the branch's list, with its fee and its shape
+ */
+export const restoreDeliveryZoneMutation = (options?: Partial<Options<RestoreDeliveryZoneData>>): UseMutationOptions<RestoreDeliveryZoneResponse, AxiosError<RestoreDeliveryZoneError>, Options<RestoreDeliveryZoneData>> => {
+    const mutationOptions: UseMutationOptions<RestoreDeliveryZoneResponse, AxiosError<RestoreDeliveryZoneError>, Options<RestoreDeliveryZoneData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await restoreDeliveryZone({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete a removed area for good
+ */
+export const purgeDeliveryZoneMutation = (options?: Partial<Options<PurgeDeliveryZoneData>>): UseMutationOptions<PurgeDeliveryZoneResponse, AxiosError<DefaultError>, Options<PurgeDeliveryZoneData>> => {
+    const mutationOptions: UseMutationOptions<PurgeDeliveryZoneResponse, AxiosError<DefaultError>, Options<PurgeDeliveryZoneData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await purgeDeliveryZone({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

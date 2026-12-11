@@ -219,7 +219,20 @@ public sealed class BranchScenarios
         var (missing, _) = await Owner.RefusedAsync(HttpMethod.Get, $"{Branches}/999999/delivery-zones");
         Assert.AreEqual(HttpStatusCode.NotFound, missing);
 
+        var listed = await Owner.GetAsync<List<DeliveryZoneView>>(zones);
         Assert.IsEmpty(await Owner.SendAsync<List<DeliveryZoneView>>(HttpMethod.Put, zones, Array.Empty<object>(), HttpStatusCode.OK), "an empty list takes them all away");
+
+        // Taken away by mistake: each is kept, and comes back with its id and its fee
+        var removed = await Owner.GetAsync<List<DeliveryZoneView>>($"{zones}/removed");
+        foreach (var zone in listed)
+            Assert.IsTrue(removed.Any(r => r.Id == zone.Id), "each one taken away is kept");
+        var back = await Owner.SendAsync<List<DeliveryZoneView>>(HttpMethod.Post, $"{zones}/{listed[0].Id}/restore", new { }, HttpStatusCode.OK);
+        Assert.AreEqual(listed[0].Id, back.Single().Id);
+        Assert.AreEqual(listed[0].Fee, back.Single().Fee);
+        var (gone, _) = await Owner.RefusedAsync(HttpMethod.Delete, $"{zones}/{listed[1].Id}/permanent");
+        Assert.AreEqual(HttpStatusCode.NoContent, gone);
+        var left = await Owner.GetAsync<List<DeliveryZoneView>>($"{zones}/removed");
+        Assert.IsFalse(left.Any(r => r.Id == listed[0].Id || r.Id == listed[1].Id), "the restored one and the deleted one are off the removed list");
     }
 
     [TestMethod]

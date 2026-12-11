@@ -12,6 +12,8 @@ export { updateKitchenStation } from '@ninja/api/ordering/sdk.gen'
 export { setBranchPricingMutation } from '@ninja/api/sales/@tanstack/react-query.gen'
 export {
   createBranchMutation,
+  purgeDeliveryZoneMutation,
+  restoreDeliveryZoneMutation,
   setDeliveryZonesMutation,
   updateBranchMutation,
   updateBranchSettingsMutation,

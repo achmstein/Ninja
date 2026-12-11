@@ -37,4 +37,10 @@ public class DeliveryZone
 
     /// <summary>Its place in the owner's list: where two shapes overlap, the earlier one is the area.</summary>
     public int SortOrder { get; set; }
+
+    /// <summary>
+    /// When the owner took the area off the list. It is kept, hidden from every
+    /// reader, so an area removed by mistake comes back with its fee and its shape.
+    /// </summary>
+    public DateTime? RemovedAt { get; set; }
 }

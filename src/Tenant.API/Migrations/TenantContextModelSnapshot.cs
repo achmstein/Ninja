@@ -142,6 +142,9 @@ namespace Ninja.Tenant.API.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
+                    b.Property<DateTime?>("RemovedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Shape")
                         .HasColumnType("jsonb");
 

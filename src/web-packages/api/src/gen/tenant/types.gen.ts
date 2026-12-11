@@ -511,6 +511,124 @@ export type SetDeliveryZonesResponses = {
 
 export type SetDeliveryZonesResponse = SetDeliveryZonesResponses[keyof SetDeliveryZonesResponses];
 
+export type GetRemovedDeliveryZonesData = {
+    body?: never;
+    path: {
+        /**
+         * The branch ID
+         */
+        branchId: number;
+    };
+    query?: never;
+    url: '/api/branches/{branchId}/delivery-zones/removed';
+};
+
+export type GetRemovedDeliveryZonesErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type GetRemovedDeliveryZonesResponses = {
+    /**
+     * OK
+     */
+    200: Array<DeliveryZoneResponse>;
+};
+
+export type GetRemovedDeliveryZonesResponse = GetRemovedDeliveryZonesResponses[keyof GetRemovedDeliveryZonesResponses];
+
+export type RestoreDeliveryZoneData = {
+    body?: never;
+    path: {
+        /**
+         * The branch ID
+         */
+        branchId: number;
+        /**
+         * The removed area
+         */
+        zoneId: number;
+    };
+    query?: never;
+    url: '/api/branches/{branchId}/delivery-zones/{zoneId}/restore';
+};
+
+export type RestoreDeliveryZoneErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type RestoreDeliveryZoneError = RestoreDeliveryZoneErrors[keyof RestoreDeliveryZoneErrors];
+
+export type RestoreDeliveryZoneResponses = {
+    /**
+     * OK
+     */
+    200: Array<DeliveryZoneResponse>;
+};
+
+export type RestoreDeliveryZoneResponse = RestoreDeliveryZoneResponses[keyof RestoreDeliveryZoneResponses];
+
+export type PurgeDeliveryZoneData = {
+    body?: never;
+    path: {
+        /**
+         * The branch ID
+         */
+        branchId: number;
+        /**
+         * The removed area
+         */
+        zoneId: number;
+    };
+    query?: never;
+    url: '/api/branches/{branchId}/delivery-zones/{zoneId}/permanent';
+};
+
+export type PurgeDeliveryZoneErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type PurgeDeliveryZoneResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PurgeDeliveryZoneResponse = PurgeDeliveryZoneResponses[keyof PurgeDeliveryZoneResponses];
+
 export type GetTenantData = {
     body?: never;
     path?: never;

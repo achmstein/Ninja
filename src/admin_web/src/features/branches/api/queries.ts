@@ -14,4 +14,6 @@ export {
   getBranchesQueryKey,
   getDeliveryZonesOptions,
   getDeliveryZonesQueryKey,
+  getRemovedDeliveryZonesOptions,
+  getRemovedDeliveryZonesQueryKey,
 } from '@ninja/api/tenant/@tanstack/react-query.gen'

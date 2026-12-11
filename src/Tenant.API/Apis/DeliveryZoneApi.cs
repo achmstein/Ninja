@@ -28,11 +28,74 @@ public static class DeliveryZoneApi
         api.MapPut("/", SetDeliveryZones)
             .WithName("SetDeliveryZones")
             .WithSummary("Replace a branch's named delivery areas with this list")
-            .WithDescription("The whole list, in order: an entry with an id keeps that area, one without is new, and an area left out is removed. Orders already placed keep the area and the fee they were placed with.")
+            .WithDescription("The whole list, in order: an entry with an id keeps that area, one without is new, and an area left out is removed (kept under the removed areas, to restore). Orders already placed keep the area and the fee they were placed with.")
+            .WithTags("Branches")
+            .RequireAuthorization("Owner");
+
+        api.MapGet("/removed", GetRemovedDeliveryZones)
+            .WithName("GetRemovedDeliveryZones")
+            .WithSummary("The areas taken off a branch's list, newest first: kept so one removed by mistake comes back")
+            .WithTags("Branches")
+            .RequireAuthorization("Owner");
+
+        api.MapPost("/{zoneId:int}/restore", RestoreDeliveryZone)
+            .WithName("RestoreDeliveryZone")
+            .WithSummary("Put a removed area back at the end of the branch's list, with its fee and its shape")
+            .WithTags("Branches")
+            .RequireAuthorization("Owner");
+
+        api.MapDelete("/{zoneId:int}/permanent", PurgeDeliveryZone)
+            .WithName("PurgeDeliveryZone")
+            .WithSummary("Delete a removed area for good")
             .WithTags("Branches")
             .RequireAuthorization("Owner");
 
         return app;
+    }
+
+    public static async Task<Ok<List<DeliveryZoneResponse>>> GetRemovedDeliveryZones(
+        TenantContext context,
+        [Description("The branch ID")] int branchId)
+        => TypedResults.Ok(await context.DeliveryZones.IgnoreQueryFilters().AsNoTracking()
+            .Where(z => z.BranchId == branchId && z.RemovedAt != null)
+            .OrderByDescending(z => z.RemovedAt)
+            .Select(z => new DeliveryZoneResponse(z.Id, z.Name, z.Fee, z.MinimumOrder, z.EtaMinutes, z.IsOn, z.Shape))
+            .ToListAsync());
+
+    public static async Task<Results<Ok<List<DeliveryZoneResponse>>, NotFound, BadRequest<ProblemDetails>>> RestoreDeliveryZone(
+        TenantContext context,
+        TenantEvents events,
+        [Description("The branch ID")] int branchId,
+        [Description("The removed area")] int zoneId)
+    {
+        var zone = await context.DeliveryZones.IgnoreQueryFilters()
+            .FirstOrDefaultAsync(z => z.Id == zoneId && z.BranchId == branchId && z.RemovedAt != null);
+        if (zone is null) return TypedResults.NotFound();
+
+        var listed = await context.DeliveryZones.Where(z => z.BranchId == branchId).ToListAsync();
+        if (listed.Count >= DeliveryZoneRules.MaxPerBranch)
+            return NotUsable($"A branch has {DeliveryZoneRules.MaxPerBranch} areas at most. Remove one first.");
+
+        zone.RemovedAt = null;
+        zone.SortOrder = listed.Count == 0 ? 0 : listed.Max(z => z.SortOrder) + 1;
+        await context.SaveChangesAsync();
+        await events.SaveAndPublishAsync(Changed(branchId, [.. listed, zone]));
+
+        return TypedResults.Ok(await ListAsync(context, branchId));
+    }
+
+    public static async Task<Results<NoContent, NotFound>> PurgeDeliveryZone(
+        TenantContext context,
+        [Description("The branch ID")] int branchId,
+        [Description("The removed area")] int zoneId)
+    {
+        var zone = await context.DeliveryZones.IgnoreQueryFilters()
+            .FirstOrDefaultAsync(z => z.Id == zoneId && z.BranchId == branchId && z.RemovedAt != null);
+        if (zone is null) return TypedResults.NotFound();
+
+        context.DeliveryZones.Remove(zone);
+        await context.SaveChangesAsync();
+        return TypedResults.NoContent();
     }
 
     public static async Task<Results<Ok<List<DeliveryZoneResponse>>, NotFound>> GetDeliveryZones(
@@ -62,7 +125,9 @@ public static class DeliveryZoneApi
         }
 
         var before = Fingerprint(kept);
-        context.DeliveryZones.RemoveRange(kept.Where(k => zones.All(z => z.Id != k.Id)));
+        // Left out of the list is taken off it, and kept for restoring
+        foreach (var gone in kept.Where(k => zones.All(z => z.Id != k.Id)))
+            gone.RemovedAt = DateTime.UtcNow;
         var order = 0;
         foreach (var zone in zones)
         {
@@ -83,7 +148,7 @@ public static class DeliveryZoneApi
 
         // New rows have no id until saved, so the event is built inside the save: nothing goes out
         // for a list sent back unchanged
-        var now = context.DeliveryZones.Local.Where(z => context.Entry(z).State != EntityState.Deleted).OrderBy(z => z.SortOrder).ToList();
+        var now = context.DeliveryZones.Local.Where(z => z.RemovedAt == null).OrderBy(z => z.SortOrder).ToList();
         if (Fingerprint(now) != before || now.Any(z => z.Id == 0))
         {
             await context.SaveChangesAsync();

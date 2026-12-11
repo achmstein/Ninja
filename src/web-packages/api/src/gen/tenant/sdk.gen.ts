@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { AutocompletePlacesData, AutocompletePlacesResponses, CreateBranchData, CreateBranchErrors, CreateBranchResponses, DeleteTenantImageData, DeleteTenantImageErrors, DeleteTenantImageResponses, GetAllBranchesData, GetAllBranchesErrors, GetAllBranchesResponses, GetBranchesData, GetBranchesResponses, GetDeliveryZonesData, GetDeliveryZonesErrors, GetDeliveryZonesResponses, GetPlaceData, GetPlaceErrors, GetPlaceResponses, GetTenantData, GetTenantIconData, GetTenantIconErrors, GetTenantImageData, GetTenantImageErrors, GetTenantLoginCssData, GetTenantLoginCssResponses, GetTenantManifestData, GetTenantManifestErrors, GetTenantResponses, RestorePreviousTenantImageData, RestorePreviousTenantImageErrors, RestorePreviousTenantImageResponses, RestorePreviousTenantLookData, RestorePreviousTenantLookErrors, RestorePreviousTenantLookResponses, SetDeliveryZonesData, SetDeliveryZonesErrors, SetDeliveryZonesResponses, SetTenantAssistantData, SetTenantAssistantErrors, SetTenantAssistantResponses, SetTenantEntitlementsData, SetTenantEntitlementsErrors, SetTenantEntitlementsResponses, UpdateBranchData, UpdateBranchErrors, UpdateBranchResponses, UpdateBranchSettingsData, UpdateBranchSettingsErrors, UpdateBranchSettingsResponses, UpdateTenantData, UpdateTenantErrors, UpdateTenantResponses, UploadTenantImageData, UploadTenantImageErrors, UploadTenantImageResponses } from './types.gen';
+import type { AutocompletePlacesData, AutocompletePlacesResponses, CreateBranchData, CreateBranchErrors, CreateBranchResponses, DeleteTenantImageData, DeleteTenantImageErrors, DeleteTenantImageResponses, GetAllBranchesData, GetAllBranchesErrors, GetAllBranchesResponses, GetBranchesData, GetBranchesResponses, GetDeliveryZonesData, GetDeliveryZonesErrors, GetDeliveryZonesResponses, GetPlaceData, GetPlaceErrors, GetPlaceResponses, GetRemovedDeliveryZonesData, GetRemovedDeliveryZonesErrors, GetRemovedDeliveryZonesResponses, GetTenantData, GetTenantIconData, GetTenantIconErrors, GetTenantImageData, GetTenantImageErrors, GetTenantLoginCssData, GetTenantLoginCssResponses, GetTenantManifestData, GetTenantManifestErrors, GetTenantResponses, PurgeDeliveryZoneData, PurgeDeliveryZoneErrors, PurgeDeliveryZoneResponses, RestoreDeliveryZoneData, RestoreDeliveryZoneErrors, RestoreDeliveryZoneResponses, RestorePreviousTenantImageData, RestorePreviousTenantImageErrors, RestorePreviousTenantImageResponses, RestorePreviousTenantLookData, RestorePreviousTenantLookErrors, RestorePreviousTenantLookResponses, SetDeliveryZonesData, SetDeliveryZonesErrors, SetDeliveryZonesResponses, SetTenantAssistantData, SetTenantAssistantErrors, SetTenantAssistantResponses, SetTenantEntitlementsData, SetTenantEntitlementsErrors, SetTenantEntitlementsResponses, UpdateBranchData, UpdateBranchErrors, UpdateBranchResponses, UpdateBranchSettingsData, UpdateBranchSettingsErrors, UpdateBranchSettingsResponses, UpdateTenantData, UpdateTenantErrors, UpdateTenantResponses, UploadTenantImageData, UploadTenantImageErrors, UploadTenantImageResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -87,7 +87,7 @@ export const getDeliveryZones = <ThrowOnError extends boolean = false>(options: 
 /**
  * Replace a branch's named delivery areas with this list
  *
- * The whole list, in order: an entry with an id keeps that area, one without is new, and an area left out is removed. Orders already placed keep the area and the fee they were placed with.
+ * The whole list, in order: an entry with an id keeps that area, one without is new, and an area left out is removed (kept under the removed areas, to restore). Orders already placed keep the area and the fee they were placed with.
  */
 export const setDeliveryZones = <ThrowOnError extends boolean = false>(options: Options<SetDeliveryZonesData, ThrowOnError>): RequestResult<SetDeliveryZonesResponses, SetDeliveryZonesErrors, ThrowOnError> => (options.client ?? client).put<SetDeliveryZonesResponses, SetDeliveryZonesErrors, ThrowOnError>({
     responseType: 'json',
@@ -98,6 +98,29 @@ export const setDeliveryZones = <ThrowOnError extends boolean = false>(options: 
         ...options.headers
     }
 });
+
+/**
+ * The areas taken off a branch's list, newest first: kept so one removed by mistake comes back
+ */
+export const getRemovedDeliveryZones = <ThrowOnError extends boolean = false>(options: Options<GetRemovedDeliveryZonesData, ThrowOnError>): RequestResult<GetRemovedDeliveryZonesResponses, GetRemovedDeliveryZonesErrors, ThrowOnError> => (options.client ?? client).get<GetRemovedDeliveryZonesResponses, GetRemovedDeliveryZonesErrors, ThrowOnError>({
+    responseType: 'json',
+    url: '/api/branches/{branchId}/delivery-zones/removed',
+    ...options
+});
+
+/**
+ * Put a removed area back at the end of the branch's list, with its fee and its shape
+ */
+export const restoreDeliveryZone = <ThrowOnError extends boolean = false>(options: Options<RestoreDeliveryZoneData, ThrowOnError>): RequestResult<RestoreDeliveryZoneResponses, RestoreDeliveryZoneErrors, ThrowOnError> => (options.client ?? client).post<RestoreDeliveryZoneResponses, RestoreDeliveryZoneErrors, ThrowOnError>({
+    responseType: 'json',
+    url: '/api/branches/{branchId}/delivery-zones/{zoneId}/restore',
+    ...options
+});
+
+/**
+ * Delete a removed area for good
+ */
+export const purgeDeliveryZone = <ThrowOnError extends boolean = false>(options: Options<PurgeDeliveryZoneData, ThrowOnError>): RequestResult<PurgeDeliveryZoneResponses, PurgeDeliveryZoneErrors, ThrowOnError> => (options.client ?? client).delete<PurgeDeliveryZoneResponses, PurgeDeliveryZoneErrors, ThrowOnError>({ url: '/api/branches/{branchId}/delivery-zones/{zoneId}/permanent', ...options });
 
 /**
  * The tenant's name, color, logo URLs and feature switches
