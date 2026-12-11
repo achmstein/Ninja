@@ -97,6 +97,15 @@ public class TenantContext(DbContextOptions<TenantContext> options) : DbContext(
                         (a, b) => JsonSerializer.Serialize(a, ImagesJson) == JsonSerializer.Serialize(b, ImagesJson),
                         v => JsonSerializer.Serialize(v, ImagesJson).GetHashCode(),
                         v => JsonSerializer.Deserialize<Dictionary<string, TenantImage>>(JsonSerializer.Serialize(v, ImagesJson), ImagesJson)!));
+            entity.Property(e => e.PreviousImages)
+                .HasColumnType("jsonb")
+                .HasConversion(
+                    images => JsonSerializer.Serialize(images, ImagesJson),
+                    json => JsonSerializer.Deserialize<Dictionary<string, TenantImage>>(json, ImagesJson) ?? new Dictionary<string, TenantImage>(),
+                    new ValueComparer<Dictionary<string, TenantImage>>(
+                        (a, b) => JsonSerializer.Serialize(a, ImagesJson) == JsonSerializer.Serialize(b, ImagesJson),
+                        v => JsonSerializer.Serialize(v, ImagesJson).GetHashCode(),
+                        v => JsonSerializer.Deserialize<Dictionary<string, TenantImage>>(JsonSerializer.Serialize(v, ImagesJson), ImagesJson)!));
             entity.Ignore(e => e.HasLogo);
             entity.Ignore(e => e.Version);
         });

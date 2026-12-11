@@ -131,6 +131,42 @@ public sealed class TenantBrandStore(IWebHostEnvironment environment, IOptions<T
         await File.WriteAllTextAsync(PathOf(IconRendererFile), IconRenderer.ToString(CultureInfo.InvariantCulture), ct);
     }
 
+    private string PreviousPathOf(string slot) => PathOfSlot(slot) + ".prev";
+
+    /// <summary>
+    /// Sets the slot's current image aside before it is replaced or removed.
+    /// Returns whether there was one; with none, what was set aside earlier stays.
+    /// </summary>
+    public bool KeepPrevious(string slot)
+    {
+        var current = PathOfSlot(slot);
+        if (!File.Exists(current)) return false;
+        File.Copy(current, PreviousPathOf(slot), overwrite: true);
+        return true;
+    }
+
+    /// <summary>
+    /// The slot's image and the one set aside change places; the icons are
+    /// cut again when it is the mark. False when nothing was set aside.
+    /// </summary>
+    public async Task<bool> SwapPreviousAsync(string slot, CancellationToken ct)
+    {
+        var (current, previous) = (PathOfSlot(slot), PreviousPathOf(slot));
+        if (!File.Exists(previous)) return false;
+
+        var held = previous + ".swap";
+        File.Move(previous, held, overwrite: true);
+        if (File.Exists(current)) File.Move(current, previous, overwrite: true);
+        File.Move(held, current, overwrite: true);
+
+        if (slot == TenantImageSlots.Logo)
+        {
+            using var logo = SKBitmap.Decode(current);
+            if (logo is not null) await CutIconsAsync(logo, ct);
+        }
+        return true;
+    }
+
     public void Delete(string slot)
     {
         string[] files = slot == TenantImageSlots.Logo ? [.. Icons.Keys, LogoFile, IconRendererFile] : [FileOf(slot)];

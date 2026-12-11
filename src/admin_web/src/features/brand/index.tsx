@@ -1,4 +1,4 @@
-import { ChevronDown, Lock } from 'lucide-react'
+import { ChevronDown, Lock, Undo2 } from 'lucide-react'
 import { ContrastNotice } from '@ninja/ui/contrast-notice'
 import { Input } from '@ninja/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ninja/ui/select'
@@ -352,7 +352,22 @@ function BrandForm(props: { brand: Brand }) {
           </SettingsCard>
 
           {/* One Save for the whole brand: the cards are one form, the preview shows the draft */}
-          <div className='flex justify-end'>
+          <div className='flex flex-wrap items-center justify-end gap-2'>
+            {brand.hasPreviousLook && (
+              <Button
+                type='button'
+                variant='ghost'
+                className='me-auto'
+                disabled={f.restoreLook.isPending || f.update.isPending}
+                onClick={() => f.restoreLook.mutate({})}
+              >
+                {f.restoreLook.isPending ? <Spinner /> : <Undo2 />}
+                {f.t('bringBackPreviousLook')}
+              </Button>
+            )}
+            <Button type='button' variant='outline' onClick={f.resetLook}>
+              {f.t('resetLookToDefault')}
+            </Button>
             <Button type='submit' disabled={f.update.isPending}>
               {f.update.isPending && <Spinner />}
               {f.t('save')}

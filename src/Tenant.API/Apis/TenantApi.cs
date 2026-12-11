@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Ninja.ServiceDefaults;
 using System.ComponentModel;
 using System.Text.RegularExpressions;
@@ -58,6 +59,16 @@ public static partial class TenantApi
         api.MapDelete("/images/{slot}", DeleteImage)
             .WithName("DeleteTenantImage")
             .WithSummary("Remove one image; the surfaces fall back (dark to light, Arabic to English, the wordmark to the mark and the name)")
+            .RequireAuthorization("Owner");
+
+        api.MapPost("/images/{slot}/previous", RestorePreviousImage)
+            .WithName("RestorePreviousTenantImage")
+            .WithSummary("Bring back the image this slot held before its last replacement or removal; the two change places")
+            .RequireAuthorization("Owner");
+
+        api.MapPost("/look/previous", RestorePreviousLook)
+            .WithName("RestorePreviousTenantLook")
+            .WithSummary("Bring back the name, colour and theme as they were before the last save that changed them; the two change places")
             .RequireAuthorization("Owner");
 
         api.MapGet("/images/{slot}", GetImage)
@@ -125,6 +136,7 @@ public static partial class TenantApi
             return TypedResults.BadRequest<ProblemDetails>(new() { Detail = $"The till items must be one of {string.Join(", ", TillItemStyles.All)}." });
 
         var tenant = await context.Tenants.SingleAsync(t => t.Id == Model.Tenant.SingletonId);
+        var lookBefore = LookOf(tenant);
         tenant.Name = request.Name;
         tenant.PrimaryColor = string.IsNullOrEmpty(color) ? null : color;
         tenant.CustomerUrl = string.IsNullOrEmpty(customerUrl) ? null : customerUrl;
@@ -145,6 +157,9 @@ public static partial class TenantApi
         }
         // An owner may switch an entitled module off, never an unentitled one on
         tenant.ApplyFeatures(request.Features);
+        // A save that changes the look keeps the one before it
+        if (LookOf(tenant) != lookBefore)
+            tenant.PreviousLook = lookBefore;
         tenant.UpdatedAt = DateTimeOffset.UtcNow;
         // The services that own a module keep their own copy of the switches: saved with the change, then sent
         await events.SaveAndPublishAsync(TenantFeaturesChangedIntegrationEvent.From(tenant));
@@ -207,11 +222,15 @@ public static partial class TenantApi
         if (!TenantImageSlots.IsKnown(slot))
             return TypedResults.NotFound();
 
+        // The image being replaced is set aside, one back
+        var kept = store.KeepPrevious(slot);
         var (width, height, error) = await store.SaveAsync(slot, file, ct);
         if (error is not null)
             return TypedResults.BadRequest<ProblemDetails>(new() { Detail = error });
 
         var tenant = await context.Tenants.SingleAsync(t => t.Id == Model.Tenant.SingletonId, ct);
+        if (kept && tenant.Image(slot) is { } replaced)
+            tenant.PreviousImages = new Dictionary<string, TenantImage>(tenant.PreviousImages) { [slot] = replaced };
         tenant.UpdatedAt = DateTimeOffset.UtcNow;
         // A new dictionary, so the change tracker sees the property change
         tenant.Images = new Dictionary<string, TenantImage>(tenant.Images)
@@ -228,14 +247,72 @@ public static partial class TenantApi
         if (!TenantImageSlots.IsKnown(slot))
             return TypedResults.NotFound();
 
+        // Set aside first, so a removal by mistake is taken back
+        var kept = store.KeepPrevious(slot);
         store.Delete(slot);
 
         var tenant = await context.Tenants.SingleAsync(t => t.Id == Model.Tenant.SingletonId);
+        if (kept && tenant.Image(slot) is { } removed)
+            tenant.PreviousImages = new Dictionary<string, TenantImage>(tenant.PreviousImages) { [slot] = removed };
         var images = new Dictionary<string, TenantImage>(tenant.Images);
         images.Remove(slot);
         tenant.Images = images;
         tenant.UpdatedAt = DateTimeOffset.UtcNow;
         await context.SaveChangesAsync();
+
+        return TypedResults.Ok(TenantResponse.From(tenant, configuration));
+    }
+
+    public static async Task<Results<Ok<TenantResponse>, NotFound, Conflict<ProblemDetails>>> RestorePreviousImage(
+        TenantContext context,
+        IConfiguration configuration,
+        TenantBrandStore store,
+        string slot,
+        CancellationToken ct)
+    {
+        if (!TenantImageSlots.IsKnown(slot))
+            return TypedResults.NotFound();
+
+        var tenant = await context.Tenants.SingleAsync(t => t.Id == Model.Tenant.SingletonId, ct);
+        if (!tenant.PreviousImages.TryGetValue(slot, out var previous) || !await store.SwapPreviousAsync(slot, ct))
+            return TypedResults.Conflict<ProblemDetails>(new() { Detail = "There is no earlier image to bring back." });
+
+        // The two change places, so bringing back is taken back the same way
+        tenant.UpdatedAt = DateTimeOffset.UtcNow;
+        var images = new Dictionary<string, TenantImage>(tenant.Images);
+        var earlier = new Dictionary<string, TenantImage>(tenant.PreviousImages);
+        if (images.TryGetValue(slot, out var current)) earlier[slot] = current;
+        else earlier.Remove(slot);
+        images[slot] = new() { Version = tenant.UpdatedAt.UtcTicks, Width = previous.Width, Height = previous.Height };
+        tenant.Images = images;
+        tenant.PreviousImages = earlier;
+        await context.SaveChangesAsync(ct);
+
+        return TypedResults.Ok(TenantResponse.From(tenant, configuration));
+    }
+
+    /// <summary>The name, colour and theme as one comparable document.</summary>
+    private static string LookOf(Model.Tenant tenant)
+        => JsonSerializer.Serialize(new TenantLook(tenant.Name, tenant.PrimaryColor, tenant.Theme));
+
+    public static async Task<Results<Ok<TenantResponse>, Conflict<ProblemDetails>>> RestorePreviousLook(
+        TenantContext context,
+        IConfiguration configuration,
+        TenantEvents events)
+    {
+        var tenant = await context.Tenants.SingleAsync(t => t.Id == Model.Tenant.SingletonId);
+        var previous = tenant.PreviousLook is { Length: > 0 } json ? JsonSerializer.Deserialize<TenantLook>(json) : null;
+        if (previous is null)
+            return TypedResults.Conflict<ProblemDetails>(new() { Detail = "There is no earlier look to bring back." });
+
+        // The two change places, so bringing back is taken back the same way
+        var current = LookOf(tenant);
+        tenant.Name = previous.Name;
+        tenant.PrimaryColor = previous.PrimaryColor;
+        tenant.Theme = previous.Theme;
+        tenant.PreviousLook = current;
+        tenant.UpdatedAt = DateTimeOffset.UtcNow;
+        await events.SaveAndPublishAsync(TenantFeaturesChangedIntegrationEvent.From(tenant));
 
         return TypedResults.Ok(TenantResponse.From(tenant, configuration));
     }
@@ -616,6 +693,9 @@ public record TenantSocialProvider(string Provider, string Hint);
 /// <param name="AppsUrl">Where those apps are downloaded from, the platform's page; null when the stack was not told.</param>
 /// <param name="TillItems">How the till's sale pad shows the items: photos (tiles with pictures) or compact (text tiles).</param>
 /// <param name="HideSoldOutItems">The customer's menu leaves out an item that is off or sold out; false shows it greyed and marked unavailable.</param>
+/// <summary>The part of the brand a save can get wrong at a glance: kept one back.</summary>
+public sealed record TenantLook(LocalizedText Name, string? PrimaryColor, Model.TenantTheme Theme);
+
 public record TenantResponse(
     LocalizedText Name,
     string? PrimaryColor,
@@ -637,7 +717,9 @@ public record TenantResponse(
     AssistantDto? Assistant = null,
     TenantMaps? Maps = null,
     string TillItems = TillItemStyles.Photos,
-    bool HideSoldOutItems = false)
+    bool HideSoldOutItems = false,
+    bool HasPreviousLook = false,
+    IReadOnlyList<string>? PreviousImages = null)
 {
     public static TenantResponse From(Model.Tenant t, IConfiguration configuration)
         => From(t, configuration["Tenant:AuthUrl"], configuration["Tenant:ApiUrl"], configuration["Tenant:AppsUrl"], configuration["Tenant:SocialSignIn"])
@@ -672,7 +754,9 @@ public record TenantResponse(
             TenantWordmark.From(t, TenantImageSlots.Cover),
             AssistantDto.From(t.Assistant),
             TillItems: t.TillItems,
-            HideSoldOutItems: t.HideSoldOutItems);
+            HideSoldOutItems: t.HideSoldOutItems,
+            HasPreviousLook: !string.IsNullOrEmpty(t.PreviousLook),
+            PreviousImages: [.. t.PreviousImages.Keys.Order()]);
     }
 }
 

@@ -192,6 +192,8 @@ export type TenantResponse = {
     maps?: null | TenantMaps;
     tillItems?: string;
     hideSoldOutItems?: boolean;
+    hasPreviousLook?: boolean;
+    previousImages?: null | Array<string>;
 };
 
 export type TenantSocialProvider = {
@@ -712,6 +714,78 @@ export type UploadTenantImageResponses = {
 };
 
 export type UploadTenantImageResponse = UploadTenantImageResponses[keyof UploadTenantImageResponses];
+
+export type RestorePreviousTenantImageData = {
+    body?: never;
+    path: {
+        slot: string;
+    };
+    query?: never;
+    url: '/api/tenant/images/{slot}/previous';
+};
+
+export type RestorePreviousTenantImageErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type RestorePreviousTenantImageError = RestorePreviousTenantImageErrors[keyof RestorePreviousTenantImageErrors];
+
+export type RestorePreviousTenantImageResponses = {
+    /**
+     * OK
+     */
+    200: TenantResponse;
+};
+
+export type RestorePreviousTenantImageResponse = RestorePreviousTenantImageResponses[keyof RestorePreviousTenantImageResponses];
+
+export type RestorePreviousTenantLookData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/tenant/look/previous';
+};
+
+export type RestorePreviousTenantLookErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type RestorePreviousTenantLookError = RestorePreviousTenantLookErrors[keyof RestorePreviousTenantLookErrors];
+
+export type RestorePreviousTenantLookResponses = {
+    /**
+     * OK
+     */
+    200: TenantResponse;
+};
+
+export type RestorePreviousTenantLookResponse = RestorePreviousTenantLookResponses[keyof RestorePreviousTenantLookResponses];
 
 export type GetTenantIconData = {
     body?: never;

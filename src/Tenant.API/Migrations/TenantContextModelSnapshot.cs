@@ -258,6 +258,13 @@ namespace Ninja.Tenant.API.Migrations
                     b.Property<bool>("PayrollEntitled")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("PreviousImages")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("PreviousLook")
+                        .HasColumnType("text");
+
                     b.Property<string>("PrimaryColor")
                         .HasMaxLength(7)
                         .HasColumnType("character varying(7)");

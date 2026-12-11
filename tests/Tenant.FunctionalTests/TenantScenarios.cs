@@ -121,7 +121,39 @@ public sealed class TenantScenarios
         (status, detail) = await Owner.RefusedAsync(HttpMethod.Put, Tenant, new { name = new { en = "", ar = " " }, features = FeaturesView.All });
         Assert.AreEqual(HttpStatusCode.BadRequest, status);
         Assert.Contains("name is required", detail);
+
+        // The colour turned out wrong: the look before the save is brought back, and that is undone the same way
+        var back = await Owner.PostAsync<LookView>("/api/tenant/look/previous?api-version=1.0", new { });
+        Assert.AreEqual(before.Name.En, back.Name.En);
+        Assert.AreEqual(before.PrimaryColor, back.PrimaryColor);
+        Assert.IsTrue(back.HasPreviousLook);
+        var again = await Owner.PostAsync<LookView>("/api/tenant/look/previous?api-version=1.0", new { });
+        Assert.AreEqual("#1e90ff", again.PrimaryColor);
+
+        // A logo replaced by mistake comes back, icons and all
+        static MultipartFormDataContent Png(SkiaSharp.SKColor colour)
+        {
+            using var bitmap = new SkiaSharp.SKBitmap(64, 64);
+            bitmap.Erase(colour);
+            using var image = SkiaSharp.SKImage.FromBitmap(bitmap);
+            var file = new ByteArrayContent(image.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100).ToArray());
+            file.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("image/png");
+            return new MultipartFormDataContent { { file, "file", "logo.png" } };
+        }
+        async Task<byte[]> LogoAsync() => await (await Owner.Http.GetAsync("/api/tenant/images/logo?api-version=1.0")).Content.ReadAsByteArrayAsync();
+
+        using (var first = await Owner.Http.PutAsync("/api/tenant/images/logo?api-version=1.0", Png(SkiaSharp.SKColors.Red)))
+            Assert.AreEqual(HttpStatusCode.OK, first.StatusCode, await first.Content.ReadAsStringAsync());
+        var red = await LogoAsync();
+        using (var second = await Owner.Http.PutAsync("/api/tenant/images/logo?api-version=1.0", Png(SkiaSharp.SKColors.Blue)))
+            Assert.AreEqual(HttpStatusCode.OK, second.StatusCode);
+        CollectionAssert.AreNotEqual(red, await LogoAsync());
+        var restored = await Owner.PostAsync<LookView>("/api/tenant/images/logo/previous?api-version=1.0", new { });
+        CollectionAssert.Contains(restored.PreviousImages, "logo", "the blue one is now the one set aside");
+        CollectionAssert.AreEqual(red, await LogoAsync());
     }
+
+    private record LookView(LocalizedView Name, string? PrimaryColor, bool HasPreviousLook, List<string> PreviousImages);
 
     private record SoldOutView(bool HideSoldOutItems);
 

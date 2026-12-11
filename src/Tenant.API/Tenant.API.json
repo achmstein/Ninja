@@ -663,6 +663,99 @@
         }
       }
     },
+    "/api/tenant/images/{slot}/previous": {
+      "post": {
+        "tags": [
+          "Tenant"
+        ],
+        "summary": "Bring back the image this slot held before its last replacement or removal; the two change places",
+        "operationId": "RestorePreviousTenantImage",
+        "parameters": [
+          {
+            "name": "slot",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          { }
+        ]
+      }
+    },
+    "/api/tenant/look/previous": {
+      "post": {
+        "tags": [
+          "Tenant"
+        ],
+        "summary": "Bring back the name, colour and theme as they were before the last save that changed them; the two change places",
+        "operationId": "RestorePreviousTenantLook",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          { }
+        ]
+      }
+    },
     "/api/tenant/icons/{name}": {
       "get": {
         "tags": [
@@ -1888,6 +1981,19 @@
           "hideSoldOutItems": {
             "type": "boolean",
             "default": false
+          },
+          "hasPreviousLook": {
+            "type": "boolean",
+            "default": false
+          },
+          "previousImages": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         }
       },

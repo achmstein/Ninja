@@ -4,8 +4,8 @@ import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanst
 import type { AxiosError } from 'axios';
 
 import { client } from '../client.gen';
-import { autocompletePlaces, createBranch, deleteTenantImage, getAllBranches, getBranches, getDeliveryZones, getPlace, getTenant, getTenantIcon, getTenantImage, getTenantLoginCss, getTenantManifest, type Options, setDeliveryZones, setTenantAssistant, setTenantEntitlements, updateBranch, updateBranchSettings, updateTenant, uploadTenantImage } from '../sdk.gen';
-import type { AutocompletePlacesData, AutocompletePlacesResponse, CreateBranchData, CreateBranchError, CreateBranchResponse, DeleteTenantImageData, DeleteTenantImageResponse, GetAllBranchesData, GetAllBranchesResponse, GetBranchesData, GetBranchesResponse, GetDeliveryZonesData, GetDeliveryZonesResponse, GetPlaceData, GetPlaceResponse, GetTenantData, GetTenantIconData, GetTenantImageData, GetTenantLoginCssData, GetTenantManifestData, GetTenantManifestError, GetTenantResponse, SetDeliveryZonesData, SetDeliveryZonesError, SetDeliveryZonesResponse, SetTenantAssistantData, SetTenantAssistantError, SetTenantAssistantResponse, SetTenantEntitlementsData, SetTenantEntitlementsResponse, UpdateBranchData, UpdateBranchError, UpdateBranchResponse, UpdateBranchSettingsData, UpdateBranchSettingsError, UpdateBranchSettingsResponse, UpdateTenantData, UpdateTenantError, UpdateTenantResponse, UploadTenantImageData, UploadTenantImageError, UploadTenantImageResponse } from '../types.gen';
+import { autocompletePlaces, createBranch, deleteTenantImage, getAllBranches, getBranches, getDeliveryZones, getPlace, getTenant, getTenantIcon, getTenantImage, getTenantLoginCss, getTenantManifest, type Options, restorePreviousTenantImage, restorePreviousTenantLook, setDeliveryZones, setTenantAssistant, setTenantEntitlements, updateBranch, updateBranchSettings, updateTenant, uploadTenantImage } from '../sdk.gen';
+import type { AutocompletePlacesData, AutocompletePlacesResponse, CreateBranchData, CreateBranchError, CreateBranchResponse, DeleteTenantImageData, DeleteTenantImageResponse, GetAllBranchesData, GetAllBranchesResponse, GetBranchesData, GetBranchesResponse, GetDeliveryZonesData, GetDeliveryZonesResponse, GetPlaceData, GetPlaceResponse, GetTenantData, GetTenantIconData, GetTenantImageData, GetTenantLoginCssData, GetTenantManifestData, GetTenantManifestError, GetTenantResponse, RestorePreviousTenantImageData, RestorePreviousTenantImageError, RestorePreviousTenantImageResponse, RestorePreviousTenantLookData, RestorePreviousTenantLookError, RestorePreviousTenantLookResponse, SetDeliveryZonesData, SetDeliveryZonesError, SetDeliveryZonesResponse, SetTenantAssistantData, SetTenantAssistantError, SetTenantAssistantResponse, SetTenantEntitlementsData, SetTenantEntitlementsResponse, UpdateBranchData, UpdateBranchError, UpdateBranchResponse, UpdateBranchSettingsData, UpdateBranchSettingsError, UpdateBranchSettingsResponse, UpdateTenantData, UpdateTenantError, UpdateTenantResponse, UploadTenantImageData, UploadTenantImageError, UploadTenantImageResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseURL' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -275,6 +275,40 @@ export const uploadTenantImageMutation = (options?: Partial<Options<UploadTenant
     const mutationOptions: UseMutationOptions<UploadTenantImageResponse, AxiosError<UploadTenantImageError>, Options<UploadTenantImageData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await uploadTenantImage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Bring back the image this slot held before its last replacement or removal; the two change places
+ */
+export const restorePreviousTenantImageMutation = (options?: Partial<Options<RestorePreviousTenantImageData>>): UseMutationOptions<RestorePreviousTenantImageResponse, AxiosError<RestorePreviousTenantImageError>, Options<RestorePreviousTenantImageData>> => {
+    const mutationOptions: UseMutationOptions<RestorePreviousTenantImageResponse, AxiosError<RestorePreviousTenantImageError>, Options<RestorePreviousTenantImageData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await restorePreviousTenantImage({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Bring back the name, colour and theme as they were before the last save that changed them; the two change places
+ */
+export const restorePreviousTenantLookMutation = (options?: Partial<Options<RestorePreviousTenantLookData>>): UseMutationOptions<RestorePreviousTenantLookResponse, AxiosError<RestorePreviousTenantLookError>, Options<RestorePreviousTenantLookData>> => {
+    const mutationOptions: UseMutationOptions<RestorePreviousTenantLookResponse, AxiosError<RestorePreviousTenantLookError>, Options<RestorePreviousTenantLookData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await restorePreviousTenantLook({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

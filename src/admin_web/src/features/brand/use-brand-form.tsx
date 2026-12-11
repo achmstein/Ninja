@@ -1,16 +1,24 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Undo2 } from 'lucide-react'
 import { type TenantFeatures } from '@ninja/api/tenant'
 import { brandQueryKey, useCustomerOrigin, useIsCloudKitchen, type Brand } from '@/lib/brand'
 import { imageOf, isMark, isPhoto, type ImageSlot } from '@/lib/brand-slots'
 import { contentLanguagesOf, type ContentLanguages } from '@/lib/content-languages'
 import { useT, type TranslationKey } from '@/lib/i18n'
 import { toast } from '@/lib/toast'
+import { Button } from '@/components/ui/button'
 import { useLogoCleanup } from '@/components/brand/logo-cleanup'
 import { usePreviewState, type PreviewDraft } from '@/components/brand/phone-preview'
 import { ImageField } from '@/components/image-field'
 import { fromLocalizedValue, isBlank, toLocalizedValue, type LocalizedValue } from '@/components/localized-input'
-import { deleteTenantImageMutation, updateTenantMutation, uploadTenantImageMutation } from './api/mutations'
+import {
+  deleteTenantImageMutation,
+  restorePreviousTenantImageMutation,
+  restorePreviousTenantLookMutation,
+  updateTenantMutation,
+  uploadTenantImageMutation,
+} from './api/mutations'
 import { type ThemeForm, type TillItems, fromThemeForm, problemDetail, tillItemsOf, toThemeForm } from './brand-model'
 
 /** The brand page's form: name, colours, fonts, images and layouts as edited, what changed, and saving */
@@ -53,6 +61,30 @@ export function useBrandForm({ brand }: { brand: Brand }) {
     onSuccess: saved,
     onError: () => toast.error(t('brandSaveFailed')),
   })
+  // The image a slot held before its last replacement or removal comes back; the two change places
+  const restoreImage = useMutation({
+    ...restorePreviousTenantImageMutation(),
+    onSuccess: (data: Brand) => {
+      put(data)
+      toast.success(t('previousPhotoBack'))
+    },
+    onError: (e) => toast.error(problemDetail(e) || t('failedToRestore')),
+  })
+  // The name, colour and theme as they were before the last save that changed them
+  const restoreLook = useMutation({
+    ...restorePreviousTenantLookMutation(),
+    onSuccess: (data: Brand) => {
+      put(data)
+      toast.success(t('previousLookBack'))
+    },
+    onError: (e) => toast.error(problemDetail(e) || t('failedToRestore')),
+  })
+  // The platform's own look: no colour, an empty theme. Staged like any edit, until Save
+  const resetLook = () => {
+    setColor('')
+    // Every theme field blank is the platform's default
+    setTheme((current) => Object.fromEntries(Object.keys(current).map((key) => [key, ''])) as ThemeForm)
+  }
   // One slot is busy at a time: the one whose request is in flight
   // One after the other, a logo and the dark one made from it: each answer is the whole brand, so the last
   // to land must be the last saved
@@ -71,6 +103,7 @@ export function useBrandForm({ brand }: { brand: Brand }) {
   const busySlot =
     (uploadImage.isPending && uploadImage.variables?.path.slot) ||
     (deleteImage.isPending && deleteImage.variables?.path.slot) ||
+    (restoreImage.isPending && restoreImage.variables?.path.slot) ||
     logoCleanup.busySlot
   // A mark is square, a wordmark wide, the cover a cropped photo; an SVG is
   // drawn as a PNG before it is uploaded, and a photo is never a vector
@@ -88,6 +121,20 @@ export function useBrandForm({ brand }: { brand: Brand }) {
       onRemove={() => deleteImage.mutate({ path: { slot } })}
       removeLabel={t('removeLogo')}
       removeQuestion={t('removeBrandImageQuestion', { what: t(label) })}
+      extra={
+        brand.previousImages?.includes(slot) ? (
+          <Button
+            type='button'
+            variant='ghost'
+            size='sm'
+            disabled={Boolean(busySlot)}
+            onClick={() => restoreImage.mutate({ path: { slot } })}
+          >
+            <Undo2 />
+            {t('bringBackPrevious')}
+          </Button>
+        ) : undefined
+      }
     />
   )
 
@@ -169,6 +216,8 @@ export function useBrandForm({ brand }: { brand: Brand }) {
     update,
     uploadImage,
     deleteImage,
+    restoreLook,
+    resetLook,
     logoCleanup,
     busySlot,
     imageSlot,

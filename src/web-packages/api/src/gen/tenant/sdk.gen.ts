@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { AutocompletePlacesData, AutocompletePlacesResponses, CreateBranchData, CreateBranchErrors, CreateBranchResponses, DeleteTenantImageData, DeleteTenantImageErrors, DeleteTenantImageResponses, GetAllBranchesData, GetAllBranchesErrors, GetAllBranchesResponses, GetBranchesData, GetBranchesResponses, GetDeliveryZonesData, GetDeliveryZonesErrors, GetDeliveryZonesResponses, GetPlaceData, GetPlaceErrors, GetPlaceResponses, GetTenantData, GetTenantIconData, GetTenantIconErrors, GetTenantImageData, GetTenantImageErrors, GetTenantLoginCssData, GetTenantLoginCssResponses, GetTenantManifestData, GetTenantManifestErrors, GetTenantResponses, SetDeliveryZonesData, SetDeliveryZonesErrors, SetDeliveryZonesResponses, SetTenantAssistantData, SetTenantAssistantErrors, SetTenantAssistantResponses, SetTenantEntitlementsData, SetTenantEntitlementsErrors, SetTenantEntitlementsResponses, UpdateBranchData, UpdateBranchErrors, UpdateBranchResponses, UpdateBranchSettingsData, UpdateBranchSettingsErrors, UpdateBranchSettingsResponses, UpdateTenantData, UpdateTenantErrors, UpdateTenantResponses, UploadTenantImageData, UploadTenantImageErrors, UploadTenantImageResponses } from './types.gen';
+import type { AutocompletePlacesData, AutocompletePlacesResponses, CreateBranchData, CreateBranchErrors, CreateBranchResponses, DeleteTenantImageData, DeleteTenantImageErrors, DeleteTenantImageResponses, GetAllBranchesData, GetAllBranchesErrors, GetAllBranchesResponses, GetBranchesData, GetBranchesResponses, GetDeliveryZonesData, GetDeliveryZonesErrors, GetDeliveryZonesResponses, GetPlaceData, GetPlaceErrors, GetPlaceResponses, GetTenantData, GetTenantIconData, GetTenantIconErrors, GetTenantImageData, GetTenantImageErrors, GetTenantLoginCssData, GetTenantLoginCssResponses, GetTenantManifestData, GetTenantManifestErrors, GetTenantResponses, RestorePreviousTenantImageData, RestorePreviousTenantImageErrors, RestorePreviousTenantImageResponses, RestorePreviousTenantLookData, RestorePreviousTenantLookErrors, RestorePreviousTenantLookResponses, SetDeliveryZonesData, SetDeliveryZonesErrors, SetDeliveryZonesResponses, SetTenantAssistantData, SetTenantAssistantErrors, SetTenantAssistantResponses, SetTenantEntitlementsData, SetTenantEntitlementsErrors, SetTenantEntitlementsResponses, UpdateBranchData, UpdateBranchErrors, UpdateBranchResponses, UpdateBranchSettingsData, UpdateBranchSettingsErrors, UpdateBranchSettingsResponses, UpdateTenantData, UpdateTenantErrors, UpdateTenantResponses, UploadTenantImageData, UploadTenantImageErrors, UploadTenantImageResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -173,6 +173,24 @@ export const uploadTenantImage = <ThrowOnError extends boolean = false>(options:
         'Content-Type': null,
         ...options.headers
     }
+});
+
+/**
+ * Bring back the image this slot held before its last replacement or removal; the two change places
+ */
+export const restorePreviousTenantImage = <ThrowOnError extends boolean = false>(options: Options<RestorePreviousTenantImageData, ThrowOnError>): RequestResult<RestorePreviousTenantImageResponses, RestorePreviousTenantImageErrors, ThrowOnError> => (options.client ?? client).post<RestorePreviousTenantImageResponses, RestorePreviousTenantImageErrors, ThrowOnError>({
+    responseType: 'json',
+    url: '/api/tenant/images/{slot}/previous',
+    ...options
+});
+
+/**
+ * Bring back the name, colour and theme as they were before the last save that changed them; the two change places
+ */
+export const restorePreviousTenantLook = <ThrowOnError extends boolean = false>(options?: Options<RestorePreviousTenantLookData, ThrowOnError>): RequestResult<RestorePreviousTenantLookResponses, RestorePreviousTenantLookErrors, ThrowOnError> => (options?.client ?? client).post<RestorePreviousTenantLookResponses, RestorePreviousTenantLookErrors, ThrowOnError>({
+    responseType: 'json',
+    url: '/api/tenant/look/previous',
+    ...options
 });
 
 /**

@@ -33,6 +33,18 @@ public class Tenant
     /// </summary>
     public Dictionary<string, TenantImage> Images { get; set; } = new();
 
+    /// <summary>
+    /// The image each slot held before its last replacement or removal, kept
+    /// so either can be taken back. One back per slot.
+    /// </summary>
+    public Dictionary<string, TenantImage> PreviousImages { get; set; } = new();
+
+    /// <summary>
+    /// The name, colour and theme as they were before the last save that
+    /// changed any of them (JSON), so a look that turned out wrong is put back.
+    /// </summary>
+    public string? PreviousLook { get; set; }
+
     public bool HasLogo => Images.ContainsKey(TenantImageSlots.Logo);
 
     public TenantImage? Image(string slot) => Images.GetValueOrDefault(slot);
