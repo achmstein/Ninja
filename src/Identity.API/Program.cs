@@ -679,6 +679,14 @@ app.MapPut("/api/identity/users/{userId}/profile", async (string userId, UpdateP
         return Results.NotFound(new { message = "User not found" });
     }
 
+    // A number typed against the wrong customer is taken off: the account keeps its name and
+    // its history, and the number is free for the customer it belongs to
+    if (request.ClearPhone && phone is null && userJson["attributes"] is JsonObject held)
+    {
+        held.Remove("phoneNumber");
+        held.Remove("phoneNumberVerified");
+    }
+
     // Merge attributes
     if (phone is not null)
     {
@@ -1086,7 +1094,8 @@ record ChangePasswordRequest(string NewPassword);
 record UpdateEmailRequest(string NewEmail);
 record UpdateNameRequest(string? NewName, string? FirstName = null, string? LastName = null);
 /// <param name="Name">An older app's one name; FirstName and LastName win when given.</param>
-record UpdateProfileRequest(string? Name, string? PhoneNumber, string? FirstName = null, string? LastName = null);
+/// <param name="ClearPhone">Staff only: take the number off the account (sent with no PhoneNumber).</param>
+record UpdateProfileRequest(string? Name, string? PhoneNumber, string? FirstName = null, string? LastName = null, bool ClearPhone = false);
 
 /// <param name="AddedAtCounter">Added at the till by name and phone and not yet claimed by its customer: no email, no password, a "Send app link" away from being theirs.</param>
 record UserDto(

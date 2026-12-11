@@ -27,6 +27,7 @@ import { customersKeys, useCustomer } from '../hooks/use-customers'
 import { customersService } from '../services/customers-service'
 import { getCustomerDisplayName, getCustomerInitials, type Customer } from '../types'
 import { AddedAtCounterBadge } from './counter-customer'
+import { CustomerAddresses } from './customer-addresses'
 import { LoyaltySection, OrderFacts, RecentOrders } from './customer-panel-parts'
 import { TabSection } from './customer-tab-section'
 import { EditCustomerDialog } from './edit-customer-dialog'
@@ -183,6 +184,7 @@ function CustomerHub({
           )}
         </div>
       )}
+      <CustomerAddresses key={customer.id} customerId={customer.id} />
       <SectionCard
         title={t('recentOrders')}
         action={

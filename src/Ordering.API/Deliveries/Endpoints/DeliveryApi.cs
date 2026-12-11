@@ -54,6 +54,23 @@ public static partial class DeliveryApi
             .WithName("DeleteMyAddress")
             .WithSummary("Forget one of the signed-in customer's saved addresses");
 
+        // The admin putting right what a customer saved (a wrong street, an old flat)
+        newWork.MapGet("/customers/{customerId}/addresses", GetCustomerAddressesAsync)
+            .WithName("GetCustomerAddresses")
+            .WithSummary("A customer's saved delivery addresses, latest first (admin)")
+            .RequireAuthorization("Admin");
+
+        newWork.MapPut("/customers/{customerId}/addresses/{addressId:int}", UpdateCustomerAddressAsync)
+            .WithName("UpdateCustomerAddress")
+            .WithSummary("Correct one of a customer's saved addresses (admin)")
+            .RequireAuthorization("Admin");
+
+        newWork.MapDelete("/customers/{customerId}/addresses/{addressId:int}", DeleteCustomerAddressAsync)
+            .WithName("DeleteCustomerAddress")
+            .WithSummary("Forget one of a customer's saved addresses (admin)")
+            .WithDescription("Deliveries already made keep the address they went to.")
+            .RequireAuthorization("Admin");
+
         // The till taking a delivery over the phone
         newWork.MapGet("/delivery/till-quote", GetTillDeliveryQuoteAsync)
             .WithName("GetTillDeliveryQuote")

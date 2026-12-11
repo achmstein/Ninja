@@ -56,6 +56,8 @@ function DetailsForm({ customer, onOpenChange }: { customer: Customer; onOpenCha
         firstName: firstName.trim(),
         lastName: lastName.trim(),
         phoneNumber: phone.trim() || null,
+        // The number emptied: it was the wrong one, and comes off the account
+        clearPhone: phone.trim() === '' && Boolean(customer.phoneNumber),
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: customersKeys.all })

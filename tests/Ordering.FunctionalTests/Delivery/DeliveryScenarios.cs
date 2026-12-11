@@ -257,6 +257,36 @@ public sealed class DeliveryScenarios
     }
 
     [TestMethod]
+    public async Task The_admin_corrects_and_forgets_an_address_a_customer_saved()
+    {
+        var userId = $"customer-{Guid.NewGuid():N}";
+        var saved = await Customer(userId).PostAsync<AddressView>($"{Orders}/addresses?{Version}", new
+        {
+            latitude = NearLat, longitude = NearLng, address = "Qasr El Nil St", building = "12", phone = "01001234567",
+        });
+        var admin = Suite.Ordering.As(Persona.Owner(Delivering), Delivering);
+        var theirs = $"{Orders}/customers/{userId}/addresses";
+
+        Assert.HasCount(1, await admin.GetAsync<List<AddressView>>($"{theirs}?{Version}"));
+
+        var corrected = await admin.PutAsync<AddressView>($"{theirs}/{saved.Id}?{Version}", new
+        {
+            latitude = NearLat, longitude = NearLng, address = "Talaat Harb St", building = "12", phone = "01001234567",
+        });
+        Assert.AreEqual("Talaat Harb St", corrected.Address);
+        Assert.AreEqual("Talaat Harb St", (await Customer(userId).GetAsync<List<AddressView>>($"{Orders}/addresses?{Version}")).Single().Address, "the customer sees it corrected");
+
+        var (notTheirs, _) = await admin.RefusedAsync(HttpMethod.Delete, $"{Orders}/customers/someone-else/addresses/{saved.Id}?{Version}");
+        Assert.AreEqual(HttpStatusCode.NotFound, notTheirs);
+        var (cashier, _) = await Suite.Ordering.As(Persona.Cashier(Delivering), Delivering).RefusedAsync(HttpMethod.Delete, $"{theirs}/{saved.Id}?{Version}");
+        Assert.AreEqual(HttpStatusCode.Forbidden, cashier, "the admin's, not the till's");
+
+        using var removed = await admin.RawAsync(HttpMethod.Delete, $"{theirs}/{saved.Id}?{Version}");
+        Assert.AreEqual(HttpStatusCode.NoContent, removed.StatusCode);
+        Assert.IsEmpty(await Customer(userId).GetAsync<List<AddressView>>($"{Orders}/addresses?{Version}"));
+    }
+
+    [TestMethod]
     public async Task An_address_needs_a_street_and_a_phone_that_can_be_called()
     {
         var customer = Customer($"customer-{Guid.NewGuid():N}");

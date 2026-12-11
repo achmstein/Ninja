@@ -2984,6 +2984,95 @@ export type UpdateMyAddressResponses = {
 
 export type UpdateMyAddressResponse = UpdateMyAddressResponses[keyof UpdateMyAddressResponses];
 
+export type GetCustomerAddressesData = {
+    body?: never;
+    path: {
+        customerId: string;
+    };
+    query?: never;
+    url: '/api/orders/customers/{customerId}/addresses';
+};
+
+export type GetCustomerAddressesErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type GetCustomerAddressesResponses = {
+    /**
+     * OK
+     */
+    200: Array<CustomerAddressView>;
+};
+
+export type GetCustomerAddressesResponse = GetCustomerAddressesResponses[keyof GetCustomerAddressesResponses];
+
+export type DeleteCustomerAddressData = {
+    body?: never;
+    path: {
+        customerId: string;
+        addressId: number;
+    };
+    query?: never;
+    url: '/api/orders/customers/{customerId}/addresses/{addressId}';
+};
+
+export type DeleteCustomerAddressErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type DeleteCustomerAddressResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteCustomerAddressResponse = DeleteCustomerAddressResponses[keyof DeleteCustomerAddressResponses];
+
+export type UpdateCustomerAddressData = {
+    body: CustomerAddressRequest;
+    path: {
+        customerId: string;
+        addressId: number;
+    };
+    query?: never;
+    url: '/api/orders/customers/{customerId}/addresses/{addressId}';
+};
+
+export type UpdateCustomerAddressErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type UpdateCustomerAddressResponses = {
+    /**
+     * OK
+     */
+    200: CustomerAddressView;
+};
+
+export type UpdateCustomerAddressResponse = UpdateCustomerAddressResponses[keyof UpdateCustomerAddressResponses];
+
 export type GetTillDeliveryQuoteData = {
     body?: never;
     path?: never;

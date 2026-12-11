@@ -82,10 +82,11 @@ export const customersService = {
     await apiClient.put(`/api/identity/users/${userId}/profile`, { name })
   },
 
-  // A staff account's name and phone (Admin); a null phone leaves it as it is
+  // A staff account's name and phone (Admin); a null phone leaves it as it is, unless clearPhone
+  // says the number was typed against the wrong person and comes off
   async updateProfile(
     userId: string,
-    profile: { firstName: string; lastName: string; phoneNumber: string | null }
+    profile: { firstName: string; lastName: string; phoneNumber: string | null; clearPhone?: boolean }
   ): Promise<void> {
     await apiClient.put(`/api/identity/users/${userId}/profile`, profile)
   },
