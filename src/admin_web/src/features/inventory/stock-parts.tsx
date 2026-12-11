@@ -12,6 +12,7 @@ import { Progress } from '@/components/ui/progress'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Spinner } from '@/components/ui/spinner'
 import { EmptyState } from '@/components/empty-state'
+import { useSummaryStep } from '@/components/summary-step'
 import { Tip } from '@/components/tip'
 import { SearchInput } from '@/components/unit-input'
 import { DaysLeft } from './components/days-left'
@@ -146,6 +147,7 @@ export function CountMode({ levels, total, query, onQueryChange, onDone }: Count
   const t = useT()
   const localized = useLocalized()
   const { postCount, isPending } = useInventoryActions()
+  const summary = useSummaryStep()
   const [counted, setCounted] = useState<Record<string, string>>({})
   const [prices, setPrices] = useState<Record<string, string>>({})
   // Lines of an item bought by the pack that are counted by the single unit this time (the loose bottles)
@@ -176,16 +178,25 @@ export function CountMode({ levels, total, query, onQueryChange, onDone }: Count
       toast.error(t('countNeedsLine'))
       return
     }
-    try {
-      await postCount({ note: note.trim() || null, lines })
-      onDone()
-    } catch {
-      // toasted by useInventoryActions
-    }
+    // What the count changes: the lines whose figure is not what the shelf said
+    const differs = lines.filter((line) => line.counted !== toNumber(byId.get(String(line.stockItemId))?.onHand)).length
+    summary.ask({
+      title: t('summaryCountTitle'),
+      lines: [
+        t('summaryCounted', { count: lines.length }),
+        differs > 0 ? t('summaryCountDiffers', { count: differs }) : t('summaryCountMatches'),
+      ],
+      confirm: t('summaryCountConfirm'),
+      run: async () => {
+        await postCount({ note: note.trim() || null, lines })
+        onDone()
+      },
+    })
   }
 
   return (
     <div className='flex min-h-0 flex-1 flex-col gap-3'>
+      {summary.dialog}
       <div className='flex flex-wrap items-center gap-2'>
         <SearchInput
           className='min-w-48 flex-1'

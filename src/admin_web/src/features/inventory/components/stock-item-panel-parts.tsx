@@ -13,6 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { SectionCard } from '@/components/section-card'
+import { useSummaryStep } from '@/components/summary-step'
 import { UnitInput } from '@/components/unit-input'
 import { When } from '@/components/when'
 import { getStockMovements } from '../api/mutations'
@@ -54,6 +55,8 @@ const fixKinds: {
 export function QuickFix({ level }: { level: StockLevelView }) {
   const t = useT()
   const { postAdjustment, isPending } = useInventoryActions()
+  const localizedName = useLocalized()
+  const summary = useSummaryStep()
   const [kind, setKind] = useState<FixKind | null>(null)
   const [quantity, setQuantity] = useState('')
   const [note, setNote] = useState('')
@@ -79,22 +82,36 @@ export function QuickFix({ level }: { level: StockLevelView }) {
     if (!picked || !valid) return
     const qty = picked.type === MOVEMENT_WASTE ? Math.abs(parsed) : picked.sign === null ? parsed : Math.abs(parsed)
     const reason = note.trim() ? `${labels[picked.kind]}: ${note.trim()}` : labels[picked.kind]
-    try {
-      await postAdjustment({
-        stockItemId: toNumber(level.stockItemId),
-        type: picked.type,
-        quantity: qty,
-        reason,
-        unitCost: null,
-      })
-      reset()
-    } catch {
-      // toasted by useInventoryActions
-    }
+    // Waste takes off; a return or a correction adds what it says
+    const now = toNumber(level.onHand)
+    const after = picked.type === MOVEMENT_WASTE ? now - qty : now + qty
+    summary.ask({
+      title: t('summaryFixTitle'),
+      lines: [
+        t('summaryFixLine', {
+          what: labels[picked.kind],
+          quantity: formatQuantity(Math.abs(qty), level.unit, t),
+          name: localizedName(level.name),
+        }),
+        t('summaryFixLevel', { from: formatQuantity(now, level.unit, t), to: formatQuantity(after, level.unit, t) }),
+      ],
+      confirm: t('summaryFixConfirm'),
+      run: async () => {
+        await postAdjustment({
+          stockItemId: toNumber(level.stockItemId),
+          type: picked.type,
+          quantity: qty,
+          reason,
+          unitCost: null,
+        })
+        reset()
+      },
+    })
   }
 
   return (
     <SectionCard title={t('fixTheLevel')}>
+      {summary.dialog}
       <div className='space-y-3 px-5 pt-3 pb-5'>
         <ToggleGroup
           type='single'

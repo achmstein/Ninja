@@ -38,6 +38,7 @@ import { routesMessages } from './routes'
 import { settingsMessages } from './settings'
 import { sharedMessages } from './shared'
 import { staffMessages } from './staff'
+import { summaryMessages } from './summary'
 import { talabatMessages } from './talabat'
 import { tillMessages } from './till'
 
@@ -79,6 +80,7 @@ const webExtras = {
   ...settingsMessages,
   ...sharedMessages,
   ...staffMessages,
+  ...summaryMessages,
   ...talabatMessages,
   ...tillMessages,
 }

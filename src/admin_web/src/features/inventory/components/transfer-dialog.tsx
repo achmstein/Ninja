@@ -16,6 +16,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { Combobox } from '@/components/combobox'
 import { EntitySheet, SheetActions } from '@/components/entity-sheet'
 import { Field, FieldGrid } from '@/components/field'
+import { useSummaryStep } from '@/components/summary-step'
 import { UnitInput } from '@/components/unit-input'
 import { formatQuantity, unitLabel } from '../format'
 import { stockLevelsQueryOptions, toStockItemOptions } from '../queries'
@@ -56,6 +57,7 @@ function TransferForm({ onOpenChange }: { onOpenChange: (open: boolean) => void 
   const t = useT()
   const localized = useLocalized()
   const { transferStock, isPending } = useInventoryActions()
+  const summary = useSummaryStep()
   const activeBranchId = useBranchStore((s) => s.branchId)
   const { branches } = useAllowedBranches()
   // Everywhere this account may send to, except where the stock already is
@@ -86,22 +88,27 @@ function TransferForm({ onOpenChange }: { onOpenChange: (open: boolean) => void 
       toast.error(t('transferLineIncomplete'))
       return
     }
-    try {
-      await transferStock(Number(toBranchId), {
-        note: note.trim() || null,
-        lines: lines.map((line) => ({
-          stockItemId: Number(line.stockItemId),
-          quantity: parseFloat(line.quantity),
-        })),
-      })
-      onOpenChange(false)
-    } catch {
-      // toasted by useInventoryActions
-    }
+    const to = destinations.find((branch) => String(branch.id) === toBranchId)
+    summary.ask({
+      title: t('summaryTransferTitle', { branch: to ? localized(to.name) : '' }),
+      lines: [t('summaryTransferLines', { count: lines.length })],
+      confirm: t('summaryTransferConfirm'),
+      run: async () => {
+        await transferStock(Number(toBranchId), {
+          note: note.trim() || null,
+          lines: lines.map((line) => ({
+            stockItemId: Number(line.stockItemId),
+            quantity: parseFloat(line.quantity),
+          })),
+        })
+        onOpenChange(false)
+      },
+    })
   }
 
   return (
     <form id='transfer-form' onSubmit={handleSubmit} className='space-y-4'>
+      {summary.dialog}
       <FieldGrid>
         <Field label={t('toBranch')} htmlFor='toBranch'>
           <Select value={toBranchId} onValueChange={setToBranchId} disabled={destinations.length === 0}>

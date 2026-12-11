@@ -15,6 +15,7 @@ import { AiButton } from '@/components/ai-button'
 import { Combobox } from '@/components/combobox'
 import { EntitySheet, SheetActions } from '@/components/entity-sheet'
 import { Field, FieldGrid } from '@/components/field'
+import { useSummaryStep } from '@/components/summary-step'
 import { suppliersQueryOptions } from '@/features/finance/public'
 import { isComplete, type Line, newLine, reprice } from '../lines'
 import { stockItemsQueryOptions, toStockItemOptions } from '../queries'
@@ -67,6 +68,7 @@ function ReceiveForm({
 }) {
   const t = useT()
   const { receivePurchase, isPending } = useInventoryActions()
+  const summary = useSummaryStep()
   const { data: items = [] } = useQuery(stockItemsQueryOptions())
   const itemById = new Map(items.map((item) => [String(item.id), item]))
   const lastCosts = useLastCosts()
@@ -112,26 +114,33 @@ function ReceiveForm({
       toast.error(t('purchaseLineIncomplete'))
       return
     }
-    try {
-      const picked = suppliers.find((s) => String(s.id) === supplierId)
-      await receivePurchase({
-        supplier: picked?.name ?? null,
-        supplierId: picked ? toNumber(picked.id) : null,
-        invoiceRef: invoiceRef.trim() || null,
-        lines: lines.map((line) => ({
-          stockItemId: Number(line.stockItemId),
-          quantity: parseFloat(line.quantity),
-          unitCost: parseFloat(line.unitCost),
-        })),
-      })
-      onOpenChange(false)
-    } catch {
-      // toasted by useInventoryActions
-    }
+    const picked = suppliers.find((s) => String(s.id) === supplierId)
+    summary.ask({
+      title: t('summaryReceiveTitle'),
+      lines: [
+        t('summaryReceiveLines', { count: lines.length, amount: formatEgp(grandTotal) }),
+        ...(picked ? [t('summaryOwedTo', { name: picked.name, amount: formatEgp(grandTotal) })] : []),
+      ],
+      confirm: t('summaryReceiveConfirm'),
+      run: async () => {
+        await receivePurchase({
+          supplier: picked?.name ?? null,
+          supplierId: picked ? toNumber(picked.id) : null,
+          invoiceRef: invoiceRef.trim() || null,
+          lines: lines.map((line) => ({
+            stockItemId: Number(line.stockItemId),
+            quantity: parseFloat(line.quantity),
+            unitCost: parseFloat(line.unitCost),
+          })),
+        })
+        onOpenChange(false)
+      },
+    })
   }
 
   return (
     <form id='receive-form' onSubmit={handleSubmit} className='space-y-4'>
+      {summary.dialog}
       <FieldGrid>
         {finance && (
           <Field label={t('supplier')}>

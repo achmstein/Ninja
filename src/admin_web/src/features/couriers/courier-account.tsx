@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { ErrorState } from '@/components/error-state'
+import { useSummaryStep } from '@/components/summary-step'
 import { When } from '@/components/when'
 import { sendCourierTestJobMutation, addCourierPayoutMutation } from './api/mutations'
 import {
@@ -157,6 +158,7 @@ export function CourierAccount({
   const [direction, setDirection] = useState<'in' | 'out'>('in')
   const [amount, setAmount] = useState('')
   const [note, setNote] = useState('')
+  const summary = useSummaryStep()
   const pay = useMutation({
     ...addCourierPayoutMutation(),
     onSuccess: () => {
@@ -184,6 +186,7 @@ export function CourierAccount({
 
   return (
     <div className='space-y-5'>
+      {summary.dialog}
       <dl className='grid grid-cols-3 gap-3'>
         {figures.map(([label, figure]) => (
           <div key={label} className='rounded-lg border p-3'>
@@ -210,13 +213,22 @@ export function CourierAccount({
         onSubmit={(e) => {
           e.preventDefault()
           if (!valueOk) return
-          pay.mutate({
-            path: { providerId },
-            body: {
-              amount: direction === 'in' ? value : -value,
-              provider: provider.name ?? '',
-              note: note.trim() || null,
-            },
+          const name = provider.name ?? ''
+          summary.ask({
+            title: t('summaryCourierTitle'),
+            lines: [
+              t(direction === 'in' ? 'summaryCourierIn' : 'summaryCourierOut', { name, amount: formatEgp(value) }),
+            ],
+            confirm: t('summaryCourierConfirm'),
+            run: () =>
+              pay.mutateAsync({
+                path: { providerId },
+                body: {
+                  amount: direction === 'in' ? value : -value,
+                  provider: name,
+                  note: note.trim() || null,
+                },
+              }),
           })
         }}
       >

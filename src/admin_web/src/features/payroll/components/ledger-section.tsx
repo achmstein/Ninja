@@ -15,6 +15,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { DatePicker } from '@/components/date-picker'
 import { ErrorState } from '@/components/error-state'
 import { Money } from '@/components/money'
+import { useSummaryStep } from '@/components/summary-step'
 import { MoneyInput } from '@/components/unit-input'
 import { VoidDialog } from '@/components/void-dialog'
 import { LEDGER_SOURCE, LEDGER_TYPE, ledgerTypeLabel, MANUAL_LEDGER_TYPES, readableDay } from '../format'
@@ -41,6 +42,7 @@ export function LedgerSection({
   const ledger = useQuery(ledgerQueryOptions(employeeId))
   const { postLedgerEntry, voidLedgerEntry, isCorrecting, isPending } = usePayrollActions()
   const [voiding, setVoiding] = useState<number | null>(null)
+  const summary = useSummaryStep()
 
   const [adding, setAdding] = useState(false)
   const [type, setType] = useState(String(LEDGER_TYPE.advance))
@@ -50,25 +52,35 @@ export function LedgerSection({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    try {
-      await postLedgerEntry(employeeId, {
-        type: Number(type),
-        amount: parseFloat(amount),
-        date,
-        note: note.trim() || null,
-      })
-      setAdding(false)
-      setAmount('')
-      setNote('')
-    } catch {
-      // toasted by usePayrollActions
-    }
+    summary.ask({
+      title: t('summaryLedgerTitle', { name: employee.name }),
+      lines: [
+        t('summaryLedgerLine', {
+          what: ledgerTypeLabel(Number(type), t),
+          amount: formatEgp(parseFloat(amount)),
+          date: readableDay(date, locale, t),
+        }),
+      ],
+      confirm: t('summaryLedgerConfirm'),
+      run: async () => {
+        await postLedgerEntry(employeeId, {
+          type: Number(type),
+          amount: parseFloat(amount),
+          date,
+          note: note.trim() || null,
+        })
+        setAdding(false)
+        setAmount('')
+        setNote('')
+      },
+    })
   }
 
   const balance = toNumber(ledger.data?.balance ?? employee.balance)
 
   return (
     <div className='space-y-3'>
+      {summary.dialog}
       <div className='flex flex-wrap items-center justify-between gap-2'>
         {showBalance ? (
           <div>
