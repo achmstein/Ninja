@@ -38,6 +38,13 @@ public static class BranchApi
             .WithTags("Branches")
             .RequireAuthorization("Owner");
 
+        api.MapDelete("/{id:int}", DeleteBranch)
+            .WithName("DeleteBranch")
+            .WithSummary("Delete a branch made by mistake (owner)")
+            .WithDescription("Only one that never opened a shift, and never the last branch: a branch that has sold is switched off instead. Its delivery areas go with it.")
+            .WithTags("Branches")
+            .RequireAuthorization("Owner");
+
         api.MapPatch("/{branchId:int}/settings", UpdateBranchSettings)
             .WithName("UpdateBranchSettings")
             .WithSummary("Update branch operational settings (ordering, reservations)")
@@ -125,6 +132,23 @@ public static class BranchApi
 
         var response = BranchResponse.From(branch);
         return TypedResults.Created($"/api/branches/{branch.Id}", response);
+    }
+
+    public static async Task<Results<NoContent, NotFound, BadRequest<ProblemDetails>>> DeleteBranch(
+        TenantContext context,
+        BranchSettingsService settings,
+        [Description("The branch ID")] int id)
+    {
+        var branch = await context.Branches.FindAsync(id);
+        if (branch is null) return TypedResults.NotFound();
+
+        if (branch.HasOpened)
+            return TypedResults.BadRequest<ProblemDetails>(new() { Detail = "This branch has opened a shift. Switch it off instead." });
+        if (!await context.Branches.AnyAsync(b => b.Id != id))
+            return TypedResults.BadRequest<ProblemDetails>(new() { Detail = "This is the only branch." });
+
+        await settings.DeleteAsync(branch);
+        return TypedResults.NoContent();
     }
 
     public static async Task<Results<Ok<BranchResponse>, NotFound, BadRequest<ProblemDetails>>> UpdateBranch(
@@ -275,13 +299,13 @@ public static class BranchApi
 /// <param name="DayEndTime">Always the same as DayStartTime, a whole day: kept for the apps already installed, which read a day from a start and an end and take an end at its start as a full day round.</param>
 /// <param name="DeliveryArea">The area drawn on the map, as [lat, lng] points round it; null for none. When drawn it, not the radius, says where the branch delivers.</param>
 /// <param name="TakesOrdersToCollect">Signed-in customers may order to collect from anywhere; off, the branch takes orders at its tables only.</param>
-public record BranchResponse(int Id, LocalizedText Name, LocalizedText? Address, string? Phone, string? TaxNumber, LocalizedText? ReceiptFooter, bool IsActive, int DisplayOrder, string DayStartTime, string DayEndTime, bool IsOrderingEnabled, bool IsReservationsEnabled, double? Latitude = null, double? Longitude = null, bool IsDeliveryEnabled = false, decimal? DeliveryRadiusKm = null, decimal DeliveryFee = 0, decimal DeliveryMinimumOrder = 0, double[][]? DeliveryArea = null, bool TakesOrdersToCollect = true)
+public record BranchResponse(int Id, LocalizedText Name, LocalizedText? Address, string? Phone, string? TaxNumber, LocalizedText? ReceiptFooter, bool IsActive, int DisplayOrder, string DayStartTime, string DayEndTime, bool IsOrderingEnabled, bool IsReservationsEnabled, double? Latitude = null, double? Longitude = null, bool IsDeliveryEnabled = false, decimal? DeliveryRadiusKm = null, decimal DeliveryFee = 0, decimal DeliveryMinimumOrder = 0, double[][]? DeliveryArea = null, bool TakesOrdersToCollect = true, bool HasOpened = false)
 {
     public static BranchResponse From(Model.Branch b) => new(
         b.Id, b.Name, b.Address, b.Phone, b.TaxNumber, b.ReceiptFooter, b.IsActive, b.DisplayOrder,
         b.DayStartTime.ToString("HH:mm"), b.DayStartTime.ToString("HH:mm"),
         b.IsOrderingEnabled, b.IsReservationsEnabled, b.Latitude, b.Longitude,
-        b.IsDeliveryEnabled, b.DeliveryRadiusKm, b.DeliveryFee, b.DeliveryMinimumOrder, b.DeliveryArea, b.TakesOrdersToCollect);
+        b.IsDeliveryEnabled, b.DeliveryRadiusKm, b.DeliveryFee, b.DeliveryMinimumOrder, b.DeliveryArea, b.TakesOrdersToCollect, b.HasOpened);
 }
 
 public record CreateBranchRequest(LocalizedText Name, LocalizedText? Address, string? Phone, int DisplayOrder = 0, string? TaxNumber = null, LocalizedText? ReceiptFooter = null, string? DayStartTime = null, bool IsOrderingEnabled = true, bool IsReservationsEnabled = true, string? Location = null, decimal? DeliveryRadiusKm = null, decimal DeliveryFee = 0, decimal DeliveryMinimumOrder = 0, double[][]? DeliveryArea = null);

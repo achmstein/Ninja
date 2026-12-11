@@ -2,6 +2,7 @@
 // Its screens and hooks import them from here, never from @ninja/api directly.
 export {
   addCourierProviderMutation,
+  deleteCourierProviderMutation,
   newCourierWebhookSecretMutation,
   sendCourierTestJobMutation,
   setCourierConnectionMutation,

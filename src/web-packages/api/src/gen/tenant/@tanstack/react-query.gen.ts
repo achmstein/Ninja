@@ -4,8 +4,8 @@ import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanst
 import type { AxiosError } from 'axios';
 
 import { client } from '../client.gen';
-import { autocompletePlaces, createBranch, deleteTenantImage, getAllBranches, getBranches, getDeliveryZones, getPlace, getRemovedDeliveryZones, getTenant, getTenantIcon, getTenantImage, getTenantLoginCss, getTenantManifest, type Options, purgeDeliveryZone, restoreDeliveryZone, restorePreviousTenantImage, restorePreviousTenantLook, setDeliveryZones, setTenantAssistant, setTenantEntitlements, updateBranch, updateBranchSettings, updateTenant, uploadTenantImage } from '../sdk.gen';
-import type { AutocompletePlacesData, AutocompletePlacesResponse, CreateBranchData, CreateBranchError, CreateBranchResponse, DeleteTenantImageData, DeleteTenantImageResponse, GetAllBranchesData, GetAllBranchesResponse, GetBranchesData, GetBranchesResponse, GetDeliveryZonesData, GetDeliveryZonesResponse, GetPlaceData, GetPlaceResponse, GetRemovedDeliveryZonesData, GetRemovedDeliveryZonesResponse, GetTenantData, GetTenantIconData, GetTenantImageData, GetTenantLoginCssData, GetTenantManifestData, GetTenantManifestError, GetTenantResponse, PurgeDeliveryZoneData, PurgeDeliveryZoneResponse, RestoreDeliveryZoneData, RestoreDeliveryZoneError, RestoreDeliveryZoneResponse, RestorePreviousTenantImageData, RestorePreviousTenantImageError, RestorePreviousTenantImageResponse, RestorePreviousTenantLookData, RestorePreviousTenantLookError, RestorePreviousTenantLookResponse, SetDeliveryZonesData, SetDeliveryZonesError, SetDeliveryZonesResponse, SetTenantAssistantData, SetTenantAssistantError, SetTenantAssistantResponse, SetTenantEntitlementsData, SetTenantEntitlementsResponse, UpdateBranchData, UpdateBranchError, UpdateBranchResponse, UpdateBranchSettingsData, UpdateBranchSettingsError, UpdateBranchSettingsResponse, UpdateTenantData, UpdateTenantError, UpdateTenantResponse, UploadTenantImageData, UploadTenantImageError, UploadTenantImageResponse } from '../types.gen';
+import { autocompletePlaces, createBranch, deleteBranch, deleteTenantImage, getAllBranches, getBranches, getDeliveryZones, getPlace, getRemovedDeliveryZones, getTenant, getTenantIcon, getTenantImage, getTenantLoginCss, getTenantManifest, type Options, purgeDeliveryZone, restoreDeliveryZone, restorePreviousTenantImage, restorePreviousTenantLook, setDeliveryZones, setTenantAssistant, setTenantEntitlements, updateBranch, updateBranchSettings, updateTenant, uploadTenantImage } from '../sdk.gen';
+import type { AutocompletePlacesData, AutocompletePlacesResponse, CreateBranchData, CreateBranchError, CreateBranchResponse, DeleteBranchData, DeleteBranchError, DeleteBranchResponse, DeleteTenantImageData, DeleteTenantImageResponse, GetAllBranchesData, GetAllBranchesResponse, GetBranchesData, GetBranchesResponse, GetDeliveryZonesData, GetDeliveryZonesResponse, GetPlaceData, GetPlaceResponse, GetRemovedDeliveryZonesData, GetRemovedDeliveryZonesResponse, GetTenantData, GetTenantIconData, GetTenantImageData, GetTenantLoginCssData, GetTenantManifestData, GetTenantManifestError, GetTenantResponse, PurgeDeliveryZoneData, PurgeDeliveryZoneResponse, RestoreDeliveryZoneData, RestoreDeliveryZoneError, RestoreDeliveryZoneResponse, RestorePreviousTenantImageData, RestorePreviousTenantImageError, RestorePreviousTenantImageResponse, RestorePreviousTenantLookData, RestorePreviousTenantLookError, RestorePreviousTenantLookResponse, SetDeliveryZonesData, SetDeliveryZonesError, SetDeliveryZonesResponse, SetTenantAssistantData, SetTenantAssistantError, SetTenantAssistantResponse, SetTenantEntitlementsData, SetTenantEntitlementsResponse, UpdateBranchData, UpdateBranchError, UpdateBranchResponse, UpdateBranchSettingsData, UpdateBranchSettingsError, UpdateBranchSettingsResponse, UpdateTenantData, UpdateTenantError, UpdateTenantResponse, UploadTenantImageData, UploadTenantImageError, UploadTenantImageResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseURL' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -92,6 +92,25 @@ export const getAllBranchesOptions = (options?: Options<GetAllBranchesData>) => 
     },
     queryKey: getAllBranchesQueryKey(options)
 });
+
+/**
+ * Delete a branch made by mistake (owner)
+ *
+ * Only one that never opened a shift, and never the last branch: a branch that has sold is switched off instead. Its delivery areas go with it.
+ */
+export const deleteBranchMutation = (options?: Partial<Options<DeleteBranchData>>): UseMutationOptions<DeleteBranchResponse, AxiosError<DeleteBranchError>, Options<DeleteBranchData>> => {
+    const mutationOptions: UseMutationOptions<DeleteBranchResponse, AxiosError<DeleteBranchError>, Options<DeleteBranchData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteBranch({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
 
 /**
  * Update a branch

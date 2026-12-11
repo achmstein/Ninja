@@ -16,7 +16,7 @@ public class ShiftOpenedIntegrationEventHandler(
     {
         logger.LogInformation("Handling integration event: {IntegrationEventId} - ({@IntegrationEvent})", @event.Id, @event);
 
-        var branch = await settings.ApplyAsync(@event.BranchId, isOrderingEnabled: true, isReservationsEnabled: true);
+        var branch = await settings.ShiftOpenedAsync(@event.BranchId);
 
         if (branch == null)
         {

@@ -27,6 +27,7 @@ import { addCourierProviderMutation, updateCourierProviderMutation } from './api
 import { getCourierBalancesOptions, getCourierProvidersOptions, getCourierProvidersQueryKey } from './api/queries'
 import { CourierAccount } from './courier-account'
 import { CourierConnection } from './courier-connection'
+import { RemoveCourier } from './remove-courier'
 
 /** The server's own words for a refusal, when it gave some */
 export const refusal = (error: unknown) =>
@@ -197,6 +198,10 @@ function CourierSheet({
           <Section title={t('account')}>
             <CourierAccount provider={provider} balance={balance} />
           </Section>
+          {/* No deliveries and nothing settled: it was listed by mistake */}
+          {!balance && (
+            <RemoveCourier providerId={toNumber(provider.id)} name={provider.name ?? ''} onRemoved={onClose} />
+          )}
         </>
       ) : null}
     </EntitySheet>

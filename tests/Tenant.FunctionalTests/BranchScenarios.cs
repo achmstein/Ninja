@@ -1,4 +1,5 @@
 using System.Net;
+using Microsoft.Extensions.DependencyInjection;
 using Ninja.Testing;
 
 namespace Ninja.Tenant.FunctionalTests;
@@ -50,6 +51,26 @@ public sealed class BranchScenarios
         // The list is public: the customer app picks a branch before anyone signs in
         var listed = await Suite.TenantApi.AsAnonymous().GetAsync<List<BranchView>>(Branches);
         Assert.IsTrue(listed.Any(b => b.Id == created.Id), "the branch is on the list every app reads");
+    }
+
+    [TestMethod]
+    public async Task A_branch_made_by_mistake_is_deleted_until_it_has_opened_a_shift()
+    {
+        var mistake = await Owner.PostAsync<BranchView>(Branches, NewBranch($"Mistake {Guid.NewGuid():N}"[..14]), HttpStatusCode.Created);
+        using (var gone = await Owner.RawAsync(HttpMethod.Delete, $"{Branches}/{mistake.Id}"))
+            Assert.AreEqual(HttpStatusCode.NoContent, gone.StatusCode, await gone.Content.ReadAsStringAsync());
+        var all = await Owner.GetAsync<List<BranchView>>($"{Branches}/all");
+        Assert.IsFalse(all.Any(b => b.Id == mistake.Id), "off the owner's list too");
+        using (var again = await Owner.RawAsync(HttpMethod.Delete, $"{Branches}/{mistake.Id}"))
+            Assert.AreEqual(HttpStatusCode.NotFound, again.StatusCode);
+
+        // One that has sold stays: a shift opened there
+        var real = await Owner.PostAsync<BranchView>(Branches, NewBranch($"Real {Guid.NewGuid():N}"[..14]), HttpStatusCode.Created);
+        using (var scope = Suite.TenantApi.Services.CreateScope())
+            await scope.ServiceProvider.GetRequiredService<Ninja.Tenant.API.Services.BranchSettingsService>().ShiftOpenedAsync(real.Id);
+        using var kept = await Owner.RawAsync(HttpMethod.Delete, $"{Branches}/{real.Id}");
+        Assert.AreEqual(HttpStatusCode.BadRequest, kept.StatusCode);
+        StringAssert.Contains(await kept.Content.ReadAsStringAsync(), "opened a shift");
     }
 
     [TestMethod]

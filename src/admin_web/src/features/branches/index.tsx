@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Building2, ChefHat, Pencil, Plus, Power, Receipt, Search } from 'lucide-react'
+import { Building2, ChefHat, Pencil, Plus, Power, Receipt, Search, Trash2 } from 'lucide-react'
 import { type BranchResponse } from '@ninja/api/tenant'
 import { useFeatures } from '@/lib/brand'
 import { useLocalized, useT } from '@/lib/i18n'
@@ -17,6 +17,7 @@ import { updateBranchMutation, updateBranchSettingsMutation } from './api/mutati
 import { getAllBranchesOptions, getAllBranchesQueryKey, getBranchesQueryKey } from './api/queries'
 import { BranchSheet, type BranchSetting } from './branch-sheet'
 import { BranchDialog } from './components/branch-dialog'
+import { DeleteBranchDialog } from './components/delete-branch-dialog'
 import { DeliveryDialog } from './components/delivery-dialog'
 import { DeliveryZonesDialog } from './components/delivery-zones-dialog'
 import { KitchenDialog } from './components/kitchen-dialog'
@@ -46,6 +47,7 @@ export function BranchesManagement() {
   const [zonesBranch, setZonesBranch] = useState<BranchResponse | null>(null)
   const [kitchenBranch, setKitchenBranch] = useState<BranchResponse | null>(null)
   const [deactivating, setDeactivating] = useState<BranchResponse | null>(null)
+  const [deleting, setDeleting] = useState<BranchResponse | null>(null)
 
   const branchesQuery = useQuery(getAllBranchesOptions())
   const { data: branches = [], isLoading } = branchesQuery
@@ -251,6 +253,14 @@ export function BranchesManagement() {
                                   disabled: updateBranch.isPending,
                                   onSelect: () => askActive(branch, true),
                                 },
+                            {
+                              // Made by mistake: it never opened a shift
+                              label: t('deleteBranch'),
+                              icon: Trash2,
+                              destructive: true,
+                              hidden: Boolean(branch.hasOpened) || branches.length < 2,
+                              onSelect: () => setDeleting(branch),
+                            },
                           ]}
                         />
                       }
@@ -290,6 +300,14 @@ export function BranchesManagement() {
         destructive
         isLoading={updateBranch.isPending}
         handleConfirm={() => deactivating && setActive(deactivating, false)}
+      />
+
+      <DeleteBranchDialog
+        branch={deleting}
+        onOpenChange={(o) => {
+          if (!o) setDeleting(null)
+        }}
+        onDeleted={refresh}
       />
 
       <KitchenDialog

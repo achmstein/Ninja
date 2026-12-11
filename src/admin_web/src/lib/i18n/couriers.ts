@@ -2,6 +2,13 @@ import type { Message } from '../i18n.gen'
 
 // The couriers feature's strings, as the web alone has them (lib/i18n/index.ts)
 export const couriersMessages = {
+  removeCourierCompany: { en: 'Remove company', ar: 'حذف الشركة' },
+  removeCourierCompanyQuestion: { en: 'Remove {name}?', ar: 'حذف {name}؟' },
+  removeCourierCompanyConsequence: {
+    en: 'It has carried no delivery, so nothing else changes. A company that has carried deliveries is switched off instead.',
+    ar: 'لم تنفذ أي توصيل، فلن يتغير شيء آخر. الشركة التي نفذت توصيلات يتم إيقافها بدلًا من حذفها.',
+  },
+  courierCompanyRemoved: { en: 'Company removed', ar: 'تم حذف الشركة' },
   courierCompanySaved: { en: 'Courier company saved', ar: 'تم حفظ شركة التوصيل' },
   courierPaymentVoided: { en: 'Settlement voided', ar: 'تم إلغاء التسوية' },
   voidCourierPaymentQuestion: { en: 'Void this settlement?', ar: 'إلغاء هذه التسوية؟' },

@@ -56,6 +56,42 @@ public class BranchSettingsService(
     }
 
     /// <summary>
+    /// A shift opened at the branch: it takes orders and reservations again,
+    /// and from now on it has a history (<see cref="Model.Branch.HasOpened"/>).
+    /// </summary>
+    public async Task<Model.Branch?> ShiftOpenedAsync(int branchId)
+    {
+        var branch = await context.Branches.FindAsync(branchId);
+        if (branch == null)
+            return null;
+
+        branch.HasOpened = true;
+        await ApplyAsync(branch, isOrderingEnabled: true, isReservationsEnabled: true);
+        return branch;
+    }
+
+    /// <summary>
+    /// A branch made by mistake goes, with its delivery areas. Its last word
+    /// to Ordering, Spaces, Notification and Finance is "switched off, takes
+    /// nothing", so the copy each keeps is never offered to anyone.
+    /// </summary>
+    public async Task DeleteAsync(Model.Branch branch)
+    {
+        branch.IsActive = false;
+        branch.IsOrderingEnabled = false;
+        branch.IsReservationsEnabled = false;
+        branch.IsDeliveryEnabled = false;
+        branch.TakesOrdersToCollect = false;
+        var gone = Changed(branch);
+
+        context.DeliveryZones.RemoveRange(context.DeliveryZones.IgnoreQueryFilters().Where(z => z.BranchId == branch.Id));
+        context.Branches.Remove(branch);
+        await events.SaveAndPublishAsync(gone);
+
+        logger.LogInformation("Branch {BranchId} deleted: it never opened a shift", branch.Id);
+    }
+
+    /// <summary>
     /// A new branch's flags, as they start: until this goes out Ordering,
     /// Spaces and Notification have no row for the branch.
     /// </summary>

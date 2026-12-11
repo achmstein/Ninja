@@ -32,6 +32,7 @@ export type BranchResponse = {
     deliveryMinimumOrder?: number | string;
     deliveryArea?: null | Array<Array<number | string>>;
     takesOrdersToCollect?: boolean;
+    hasOpened?: boolean;
 };
 
 export type CreateBranchRequest = {
@@ -348,6 +349,48 @@ export type GetAllBranchesResponses = {
 };
 
 export type GetAllBranchesResponse = GetAllBranchesResponses[keyof GetAllBranchesResponses];
+
+export type DeleteBranchData = {
+    body?: never;
+    path: {
+        /**
+         * The branch ID
+         */
+        id: number;
+    };
+    query?: never;
+    url: '/api/branches/{id}';
+};
+
+export type DeleteBranchErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type DeleteBranchError = DeleteBranchErrors[keyof DeleteBranchErrors];
+
+export type DeleteBranchResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteBranchResponse = DeleteBranchResponses[keyof DeleteBranchResponses];
 
 export type UpdateBranchData = {
     body: UpdateBranchRequest;

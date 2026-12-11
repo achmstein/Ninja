@@ -33,6 +33,12 @@ public static partial class DeliveryApi
             .WithDescription("Switched off, it is offered for no new delivery; the deliveries it carried keep it. Never deleted.")
             .RequireAuthorization("Admin");
 
+        orders.MapDelete("/couriers/{providerId:int}", DeleteCourierProviderAsync)
+            .WithName("DeleteCourierProvider")
+            .WithSummary("Remove a courier company listed by mistake (admin)")
+            .WithDescription("Only one that never carried a delivery (code courier.in_use otherwise): one that did is switched off instead, so its deliveries keep their company.")
+            .RequireAuthorization("Admin");
+
         newWork.MapPut("/{orderId:int}/delivery/courier", AssignCourierAsync)
             .WithName("AssignDeliveryCourier")
             .WithSummary("Give a delivery to a courier company instead of a rider, or change who it sent, before it leaves (staff)")
@@ -142,6 +148,28 @@ public static partial class DeliveryApi
         {
             return OrderingProblems.From(ex);
         }
+    }
+
+    public static async Task<Results<NoContent, ProblemHttpResult>> DeleteCourierProviderAsync(
+        int providerId, OrderingContext context)
+    {
+        var provider = await context.CourierProviders.FindAsync(providerId);
+        if (provider is null)
+            return OrderingProblems.Of("courier.not_found", "There is no such courier company.");
+
+        // A deleted order counts too: it can be brought back, with its company
+        var carried = await context.Orders.IgnoreQueryFilters()
+                .AnyAsync(o => o.Delivery != null && o.Delivery.CourierProviderId == providerId)
+            || await context.DeliveryAssignments.AnyAsync(a => a.CourierProviderId == providerId);
+        if (carried)
+            return OrderingProblems.Of("courier.in_use", "This company has carried deliveries. Switch it off instead.");
+
+        // What its system said while it was being set up (test jobs) goes with it
+        context.CourierStatusCalls.RemoveRange(context.CourierStatusCalls.Where(c => c.CompanyId == providerId));
+        context.CourierCancels.RemoveRange(context.CourierCancels.Where(c => c.CompanyId == providerId));
+        context.CourierProviders.Remove(provider);
+        await context.SaveChangesAsync();
+        return TypedResults.NoContent();
     }
 
     public static async Task<Results<Ok<CourierConnectionView>, ProblemHttpResult>> GetCourierConnectionAsync(

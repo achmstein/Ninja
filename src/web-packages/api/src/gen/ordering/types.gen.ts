@@ -2582,6 +2582,35 @@ export type AddCourierProviderResponses = {
 
 export type AddCourierProviderResponse = AddCourierProviderResponses[keyof AddCourierProviderResponses];
 
+export type DeleteCourierProviderData = {
+    body?: never;
+    path: {
+        providerId: number;
+    };
+    query?: never;
+    url: '/api/orders/couriers/{providerId}';
+};
+
+export type DeleteCourierProviderErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type DeleteCourierProviderResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteCourierProviderResponse = DeleteCourierProviderResponses[keyof DeleteCourierProviderResponses];
+
 export type UpdateCourierProviderData = {
     body: CourierProviderRequest;
     path: {

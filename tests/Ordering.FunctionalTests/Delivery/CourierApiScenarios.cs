@@ -245,6 +245,26 @@ public sealed class CourierApiScenarios
     }
 
     [TestMethod]
+    public async Task A_company_listed_by_mistake_is_removed_until_it_has_carried_a_delivery()
+    {
+        await BranchAsync();
+        var mistake = await Owner.PostAsync<Provider>($"{Orders}/couriers?{Version}", new { name = "Typed Wrong", defaultFee = 10m });
+        using (var gone = await Owner.RawAsync(HttpMethod.Delete, $"{Orders}/couriers/{mistake.Id}?{Version}"))
+            Assert.AreEqual(HttpStatusCode.NoContent, gone.StatusCode, await gone.Content.ReadAsStringAsync());
+        var listed = await Owner.GetAsync<List<Provider>>($"{Orders}/couriers?{Version}");
+        Assert.IsFalse(listed.Any(c => c.Id == mistake.Id));
+        using (var again = await Owner.RawAsync(HttpMethod.Delete, $"{Orders}/couriers/{mistake.Id}?{Version}"))
+            Assert.AreEqual(HttpStatusCode.NotFound, again.StatusCode);
+
+        var (company, _, _) = await ConnectedCompanyAsync();
+        var orderId = await ConfirmedDeliveryAsync();
+        await GiveAsync(orderId, company);
+        using var used = await Owner.RawAsync(HttpMethod.Delete, $"{Orders}/couriers/{company}?{Version}");
+        Assert.AreEqual(HttpStatusCode.BadRequest, used.StatusCode);
+        StringAssert.Contains(await used.Content.ReadAsStringAsync(), "courier.in_use");
+    }
+
+    [TestMethod]
     public async Task A_company_whose_system_does_not_take_the_job_leaves_the_delivery_for_a_rider()
     {
         var (company, host, _) = await ConnectedCompanyAsync();

@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { AutocompletePlacesData, AutocompletePlacesResponses, CreateBranchData, CreateBranchErrors, CreateBranchResponses, DeleteTenantImageData, DeleteTenantImageErrors, DeleteTenantImageResponses, GetAllBranchesData, GetAllBranchesErrors, GetAllBranchesResponses, GetBranchesData, GetBranchesResponses, GetDeliveryZonesData, GetDeliveryZonesErrors, GetDeliveryZonesResponses, GetPlaceData, GetPlaceErrors, GetPlaceResponses, GetRemovedDeliveryZonesData, GetRemovedDeliveryZonesErrors, GetRemovedDeliveryZonesResponses, GetTenantData, GetTenantIconData, GetTenantIconErrors, GetTenantImageData, GetTenantImageErrors, GetTenantLoginCssData, GetTenantLoginCssResponses, GetTenantManifestData, GetTenantManifestErrors, GetTenantResponses, PurgeDeliveryZoneData, PurgeDeliveryZoneErrors, PurgeDeliveryZoneResponses, RestoreDeliveryZoneData, RestoreDeliveryZoneErrors, RestoreDeliveryZoneResponses, RestorePreviousTenantImageData, RestorePreviousTenantImageErrors, RestorePreviousTenantImageResponses, RestorePreviousTenantLookData, RestorePreviousTenantLookErrors, RestorePreviousTenantLookResponses, SetDeliveryZonesData, SetDeliveryZonesErrors, SetDeliveryZonesResponses, SetTenantAssistantData, SetTenantAssistantErrors, SetTenantAssistantResponses, SetTenantEntitlementsData, SetTenantEntitlementsErrors, SetTenantEntitlementsResponses, UpdateBranchData, UpdateBranchErrors, UpdateBranchResponses, UpdateBranchSettingsData, UpdateBranchSettingsErrors, UpdateBranchSettingsResponses, UpdateTenantData, UpdateTenantErrors, UpdateTenantResponses, UploadTenantImageData, UploadTenantImageErrors, UploadTenantImageResponses } from './types.gen';
+import type { AutocompletePlacesData, AutocompletePlacesResponses, CreateBranchData, CreateBranchErrors, CreateBranchResponses, DeleteBranchData, DeleteBranchErrors, DeleteBranchResponses, DeleteTenantImageData, DeleteTenantImageErrors, DeleteTenantImageResponses, GetAllBranchesData, GetAllBranchesErrors, GetAllBranchesResponses, GetBranchesData, GetBranchesResponses, GetDeliveryZonesData, GetDeliveryZonesErrors, GetDeliveryZonesResponses, GetPlaceData, GetPlaceErrors, GetPlaceResponses, GetRemovedDeliveryZonesData, GetRemovedDeliveryZonesErrors, GetRemovedDeliveryZonesResponses, GetTenantData, GetTenantIconData, GetTenantIconErrors, GetTenantImageData, GetTenantImageErrors, GetTenantLoginCssData, GetTenantLoginCssResponses, GetTenantManifestData, GetTenantManifestErrors, GetTenantResponses, PurgeDeliveryZoneData, PurgeDeliveryZoneErrors, PurgeDeliveryZoneResponses, RestoreDeliveryZoneData, RestoreDeliveryZoneErrors, RestoreDeliveryZoneResponses, RestorePreviousTenantImageData, RestorePreviousTenantImageErrors, RestorePreviousTenantImageResponses, RestorePreviousTenantLookData, RestorePreviousTenantLookErrors, RestorePreviousTenantLookResponses, SetDeliveryZonesData, SetDeliveryZonesErrors, SetDeliveryZonesResponses, SetTenantAssistantData, SetTenantAssistantErrors, SetTenantAssistantResponses, SetTenantEntitlementsData, SetTenantEntitlementsErrors, SetTenantEntitlementsResponses, UpdateBranchData, UpdateBranchErrors, UpdateBranchResponses, UpdateBranchSettingsData, UpdateBranchSettingsErrors, UpdateBranchSettingsResponses, UpdateTenantData, UpdateTenantErrors, UpdateTenantResponses, UploadTenantImageData, UploadTenantImageErrors, UploadTenantImageResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -48,6 +48,13 @@ export const getAllBranches = <ThrowOnError extends boolean = false>(options?: O
     url: '/api/branches/all',
     ...options
 });
+
+/**
+ * Delete a branch made by mistake (owner)
+ *
+ * Only one that never opened a shift, and never the last branch: a branch that has sold is switched off instead. Its delivery areas go with it.
+ */
+export const deleteBranch = <ThrowOnError extends boolean = false>(options: Options<DeleteBranchData, ThrowOnError>): RequestResult<DeleteBranchResponses, DeleteBranchErrors, ThrowOnError> => (options.client ?? client).delete<DeleteBranchResponses, DeleteBranchErrors, ThrowOnError>({ url: '/api/branches/{id}', ...options });
 
 /**
  * Update a branch

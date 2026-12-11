@@ -203,6 +203,17 @@ export const branchesMessages = {
   activateBranch: { en: 'Activate', ar: 'تفعيل' },
   deactivateBranch: { en: 'Deactivate', ar: 'إيقاف' },
   deactivateBranchConfirm: { en: 'Deactivate {name}?', ar: 'إيقاف {name}؟' },
+  deleteBranch: { en: 'Delete branch', ar: 'حذف الفرع' },
+  deleteBranchQuestion: { en: 'Delete {name}?', ar: 'حذف {name}؟' },
+  deleteBranchConsequence: {
+    en: 'It has never opened a shift, so it has no sales. Its delivery areas go with it. This cannot be undone.',
+    ar: 'لم يفتح أي وردية، فلا توجد له مبيعات. مناطق التوصيل الخاصة به تُحذف معه. لا يمكن التراجع.',
+  },
+  branchDeleted: { en: 'Branch deleted', ar: 'تم حذف الفرع' },
+  branchHasPlaces: {
+    en: 'This branch has {count} tables or rooms. Move or delete them first.',
+    ar: 'هذا الفرع به {count} من الطاولات أو الغرف. انقلها أو احذفها أولًا.',
+  },
   deactivateBranchHint: { en: 'You can activate it again at any time.', ar: 'يمكنك تفعيله مرة أخرى في أي وقت.' },
   branchNotSet: { en: 'Not set', ar: 'غير محدد' },
   removeConnectorQuestion: { en: 'Remove {name}?', ar: 'إزالة {name}؟' },

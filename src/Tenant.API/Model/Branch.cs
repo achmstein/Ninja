@@ -13,6 +13,13 @@ public class Branch
     /// <summary>The line under the receipt, in both languages; the till's own thank-you when empty.</summary>
     public LocalizedText? ReceiptFooter { get; set; }
     public bool IsActive { get; set; } = true;
+
+    /// <summary>
+    /// A shift was opened here at least once: the branch has sold, so it is
+    /// switched off and never deleted. One that never opened was most likely
+    /// made by mistake and can go.
+    /// </summary>
+    public bool HasOpened { get; set; }
     public int DisplayOrder { get; set; }
     /// <summary>
     /// When the branch's day turns over: a day runs from it to the same time the next day, so every sale,
