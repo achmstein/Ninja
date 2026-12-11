@@ -6,14 +6,12 @@ import 'package:go_router/go_router.dart';
 import '../../features/kitchen/providers/kitchen_orders_provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/auth/auth_service.dart';
-import '../../core/network/api_errors.dart';
 import 'package:ninja_app_core/providers/locale_provider.dart';
 import 'package:ninja_app_core/theme/app_theme.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
 import '../../features/kitchen/widgets/history_dialog.dart';
 import '../../features/kitchen/widgets/station_switcher.dart';
 import '../../core/widgets/branch_switcher.dart';
-import '../../core/widgets/kds_toast.dart';
 
 /// The single app-chrome row, as kds_web's kitchen-header: brand + branch
 /// on the start side; the day's history and the settings menu on the end
@@ -28,7 +26,8 @@ class KdsHeader extends ConsumerStatefulWidget {
   ConsumerState<KdsHeader> createState() => _KdsHeaderState();
 }
 
-class _KdsHeaderState extends ConsumerState<KdsHeader> with SingleTickerProviderStateMixin {
+class _KdsHeaderState extends ConsumerState<KdsHeader>
+    with SingleTickerProviderStateMixin {
   late final FPopoverController _menu = FPopoverController(vsync: this);
 
   @override
@@ -43,18 +42,11 @@ class _KdsHeaderState extends ConsumerState<KdsHeader> with SingleTickerProvider
     action();
   }
 
-  /// The history resolves to an order to bring back; a refusal is said here,
-  /// where the board's context still lives
+  /// The history resolves to an order to bring back; a refusal is said by the board
   Future<void> _openHistory() async {
     final orderNumber = await showHistoryDialog(context);
     if (orderNumber == null) return;
-    try {
-      await ref.read(kitchenOrdersProvider.notifier).setReady(orderNumber, false);
-    } catch (e) {
-      if (!mounted) return;
-      final l10n = AppLocalizations.of(context)!;
-      showKdsToast(context, KdsToastType.error, l10n.failedToUpdate, description: describeError(e, l10n));
-    }
+    await ref.read(kitchenOrdersProvider.notifier).setReady(orderNumber, false);
   }
 
   @override
@@ -66,6 +58,8 @@ class _KdsHeaderState extends ConsumerState<KdsHeader> with SingleTickerProvider
     // Without the kitchen display in the plan the board says so: no stations or history to offer
     final kds = ref.watch(featuresProvider.select((f) => f.kds));
     final isDark = themeState.resolveBrightness(context) == Brightness.dark;
+    // Presses the server has not had yet: the board is ahead of it until the line is back
+    final waiting = kds ? ref.watch(kitchenWaitingProvider) : 0;
 
     final rowStyle = theme.typography.base;
 
@@ -79,11 +73,21 @@ class _KdsHeaderState extends ConsumerState<KdsHeader> with SingleTickerProvider
       child: Row(
         children: [
           const BranchSwitcher(),
-          if (kds) ...[
-            const SizedBox(width: 8),
-            const StationSwitcher(),
-          ],
+          if (kds) ...[const SizedBox(width: 8), const StationSwitcher()],
           const Spacer(),
+          if (waiting > 0) ...[
+            Icon(
+              FIcons.cloudOff,
+              size: Sizes.icon,
+              color: theme.colors.mutedForeground,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              l10n.waitingToSend(waiting),
+              style: rowStyle.copyWith(color: theme.colors.mutedForeground),
+            ),
+            const SizedBox(width: 8),
+          ],
           if (kds)
             SizedBox.square(
               dimension: Sizes.control,
@@ -108,20 +112,32 @@ class _KdsHeaderState extends ConsumerState<KdsHeader> with SingleTickerProvider
                     title: Text(l10n.language, style: rowStyle),
                     suffix: Text(
                       locale.languageCode == 'ar' ? 'العربية' : 'English',
-                      style: rowStyle.copyWith(color: theme.colors.mutedForeground),
+                      style: rowStyle.copyWith(
+                        color: theme.colors.mutedForeground,
+                      ),
                     ),
-                    onPress: () => _pick(ref.read(localeProvider.notifier).toggleLocale),
+                    onPress: () =>
+                        _pick(ref.read(localeProvider.notifier).toggleLocale),
                   ),
                   FItem(
-                    prefix: Icon(isDark ? FIcons.moon : FIcons.sun, size: Sizes.icon),
+                    prefix: Icon(
+                      isDark ? FIcons.moon : FIcons.sun,
+                      size: Sizes.icon,
+                    ),
                     title: Text(l10n.theme, style: rowStyle),
                     suffix: Text(
                       isDark ? l10n.themeDark : l10n.themeLight,
-                      style: rowStyle.copyWith(color: theme.colors.mutedForeground),
+                      style: rowStyle.copyWith(
+                        color: theme.colors.mutedForeground,
+                      ),
                     ),
-                    onPress: () => _pick(() => ref.read(themeProvider.notifier).setThemeMode(
-                          isDark ? AppThemeMode.light : AppThemeMode.dark,
-                        )),
+                    onPress: () => _pick(
+                      () => ref
+                          .read(themeProvider.notifier)
+                          .setThemeMode(
+                            isDark ? AppThemeMode.light : AppThemeMode.dark,
+                          ),
+                    ),
                   ),
                   FItem(
                     prefix: const Icon(FIcons.lock, size: Sizes.icon),
@@ -133,12 +149,17 @@ class _KdsHeaderState extends ConsumerState<KdsHeader> with SingleTickerProvider
               FItemGroup(
                 children: [
                   FItem(
-                    prefix: Icon(FIcons.logOut, size: Sizes.icon, color: theme.colors.destructive),
+                    prefix: Icon(
+                      FIcons.logOut,
+                      size: Sizes.icon,
+                      color: theme.colors.destructive,
+                    ),
                     title: Text(
                       l10n.signOut,
                       style: rowStyle.copyWith(color: theme.colors.destructive),
                     ),
-                    onPress: () => _pick(ref.read(authServiceProvider.notifier).signOut),
+                    onPress: () =>
+                        _pick(ref.read(authServiceProvider.notifier).signOut),
                   ),
                 ],
               ),

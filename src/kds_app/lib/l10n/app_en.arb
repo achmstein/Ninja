@@ -119,5 +119,10 @@
   "@orderCancelledToast": { "placeholders": { "orderId": { "type": "int" } } },
   "itemCancelled": "Cancelled",
   "itemPartCancelled": "{count} cancelled",
-  "@itemPartCancelled": { "placeholders": { "count": { "type": "int" } } }
+  "@itemPartCancelled": { "placeholders": { "count": { "type": "int" } } },
+  "waitingToSend": "{count, plural, =1{1 waiting to send} other{{count} waiting to send}}",
+  "@waitingToSend": {
+    "description": "Kitchen header while presses wait for the line to come back",
+    "placeholders": {"count": {"type": "int"}}
+  }
 }

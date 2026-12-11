@@ -14,7 +14,7 @@ extension _Action on OrderCard {
       height: Sizes.control,
       child: FButton(
         variant: variant,
-        onPress: acting ? null : onPress,
+        onPress: onPress,
         prefix: icon == null ? null : Icon(icon, size: Sizes.icon),
         child: Text(label, style: theme.kitchen.action.forButton),
       ),

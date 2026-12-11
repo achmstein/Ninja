@@ -96,9 +96,9 @@ class _DemoKitchenRepository implements KitchenRepository {
       ];
 
   @override
-  Future<void> setReady(int orderNumber, bool ready, {int? stationId, required String requestId}) async {
+  Future<void> setReady(int orderNumber, bool ready, {int? stationId, required String requestId, DateTime? at}) async {
     await Future<void>.delayed(const Duration(milliseconds: 600));
-    final now = DateTime.now().toUtc();
+    final now = (at ?? DateTime.now()).toUtc();
     for (var i = 0; i < _orders.length; i++) {
       final order = _orders[i];
       if (order.orderNumber != orderNumber) continue;

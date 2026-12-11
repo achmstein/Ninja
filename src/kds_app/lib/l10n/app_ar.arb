@@ -112,5 +112,6 @@
   "cancelledRemove": "تم، أزِله",
   "orderCancelledToast": "أُلغي الطلب #{orderId}",
   "itemCancelled": "اتلغى",
-  "itemPartCancelled": "{count} اتلغى"
+  "itemPartCancelled": "{count} اتلغى",
+  "waitingToSend": "{count, plural, =1{إجراء واحد بانتظار الإرسال} other{{count} بانتظار الإرسال}}"
 }

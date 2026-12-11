@@ -8,7 +8,11 @@ import '../models/kitchen_station.dart';
 /// The kitchen's stations and print queue: branch-scoped, like the board
 final kitchenApiProvider = Provider<ApiClient>((ref) {
   final authService = ref.read(authServiceProvider.notifier);
-  return ApiClient(authService, baseUrl: AppConfig.kitchenApiUrl, branchIdGetter: branchIdGetter(ref));
+  return ApiClient(
+    authService,
+    baseUrl: AppConfig.kitchenApiUrl,
+    branchIdGetter: branchIdGetter(ref),
+  );
 });
 
 /// The calls the kitchen makes: its stations, the board, and Ready / Bring back.
@@ -21,8 +25,15 @@ abstract class KitchenRepository {
   /// part at [stationId], or the whole order from the pass. Each tap
   /// carries its own idempotency key: a double tap on a slow connection
   /// must not turn into two commands (the backend treats a repeat as a
-  /// no-op anyway).
-  Future<void> setReady(int orderNumber, bool ready, {int? stationId, required String requestId});
+  /// no-op anyway). [at] is when it was pressed: one sent after an outage
+  /// keeps the cook's time, not the time the line came back.
+  Future<void> setReady(
+    int orderNumber,
+    bool ready, {
+    int? stationId,
+    required String requestId,
+    DateTime? at,
+  });
 
   /// The branch's stations, in display order
   Future<List<KitchenStation>> getStations();
@@ -42,25 +53,45 @@ class ApiKitchenRepository implements KitchenRepository {
       queryParameters: stationId == null ? null : {'stationId': stationId},
     );
     return [
-      for (final order in response.data ?? const []) KitchenOrder.fromJson(order as Map<String, dynamic>),
+      for (final order in response.data ?? const [])
+        KitchenOrder.fromJson(order as Map<String, dynamic>),
     ];
   }
 
   @override
-  Future<void> setReady(int orderNumber, bool ready, {int? stationId, required String requestId}) async {
-    final path = stationId == null ? '$orderNumber/ready' : '$orderNumber/stations/$stationId/ready';
-    await _orders.put<dynamic>(path, data: {'ready': ready}, requestId: requestId);
+  Future<void> setReady(
+    int orderNumber,
+    bool ready, {
+    int? stationId,
+    required String requestId,
+    DateTime? at,
+  }) async {
+    final path = stationId == null
+        ? '$orderNumber/ready'
+        : '$orderNumber/stations/$stationId/ready';
+    await _orders.put<dynamic>(
+      path,
+      data: {
+        'ready': ready,
+        if (at != null) 'at': at.toUtc().toIso8601String(),
+      },
+      requestId: requestId,
+    );
   }
 
   @override
   Future<List<KitchenStation>> getStations() async {
     final response = await _kitchen.get<List<dynamic>>('stations');
     return [
-      for (final station in response.data ?? const []) KitchenStation.fromJson(station as Map<String, dynamic>),
+      for (final station in response.data ?? const [])
+        KitchenStation.fromJson(station as Map<String, dynamic>),
     ];
   }
 }
 
 final kitchenRepositoryProvider = Provider<KitchenRepository>((ref) {
-  return ApiKitchenRepository(ref.read(ordersApiProvider), ref.read(kitchenApiProvider));
+  return ApiKitchenRepository(
+    ref.read(ordersApiProvider),
+    ref.read(kitchenApiProvider),
+  );
 });

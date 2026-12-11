@@ -33,8 +33,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connectTitle => 'Which business is this?';
 
   @override
-  String get connectHint =>
-      'Type your business\'s address, or scan the code on the Apps page of your admin app.';
+  String get connectHint => 'Type your business\'s address, or scan the code on the Apps page of your admin app.';
 
   @override
   String get businessAddress => 'Business address';
@@ -49,15 +48,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connectInvalidAddress => 'That is not an address.';
 
   @override
-  String get connectUnreachable =>
-      'Nothing answered at that address. Check it, and that the tablet is online.';
+  String get connectUnreachable => 'Nothing answered at that address. Check it, and that the tablet is online.';
 
   @override
   String get connectNotABusiness => 'That address is not a business on ninja.';
 
   @override
-  String get connectPaused =>
-      'This business is paused. Its owner can see why in the admin app.';
+  String get connectPaused => 'This business is paused. Its owner can see why in the admin app.';
 
   @override
   String get cancel => 'Cancel';
@@ -173,8 +170,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error => 'Error';
 
   @override
-  String get invalidCredentials =>
-      'Invalid username or password. Please try again.';
+  String get invalidCredentials => 'Invalid username or password. Please try again.';
 
   @override
   String get enterBothFields => 'Please enter both username and password.';
@@ -190,8 +186,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kioskDeviceOwner => 'Device owner: the display pins itself';
 
   @override
-  String get kioskNotDeviceOwner =>
-      'Not device owner: Android screen pinning only';
+  String get kioskNotDeviceOwner => 'Not device owner: Android screen pinning only';
 
   @override
   String get kioskPinned => 'Pinned';
@@ -284,8 +279,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get kitchenPrinterStuckHint =>
-      'Check the printer is on, has paper and its address is right.';
+  String get kitchenPrinterStuckHint => 'Check the printer is on, has paper and its address is right.';
 
   @override
   String get starting => 'Starting…';
@@ -324,5 +318,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String itemPartCancelled(int count) {
     return '$count cancelled';
+  }
+
+  @override
+  String waitingToSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count waiting to send',
+      one: '1 waiting to send',
+    );
+    return '$_temp0';
   }
 }

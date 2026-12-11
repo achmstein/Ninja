@@ -41,7 +41,7 @@ class _Kitchen implements KitchenRepository {
   Future<List<KitchenStation>> getStations() async => const [];
 
   @override
-  Future<void> setReady(int orderNumber, bool ready, {int? stationId, required String requestId}) async {}
+  Future<void> setReady(int orderNumber, bool ready, {int? stationId, required String requestId, DateTime? at}) async {}
 }
 
 Widget _board(_Kitchen kitchen, {required bool kds}) => ProviderScope(

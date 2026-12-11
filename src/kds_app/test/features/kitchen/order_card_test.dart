@@ -26,7 +26,7 @@ Widget _card(KitchenOrder order, {required double width, bool showParts = false}
           alignment: Alignment.topLeft,
           child: SizedBox(
             width: width,
-            child: OrderCard(order: order, now: DateTime.utc(2026, 9, 5, 20), acting: false, showParts: showParts),
+            child: OrderCard(order: order, now: DateTime.utc(2026, 9, 5, 20), showParts: showParts),
           ),
         ),
       ),

@@ -65,7 +65,7 @@ class _Kitchen implements KitchenRepository {
   Future<List<KitchenStation>> getStations() async => const [];
 
   @override
-  Future<void> setReady(int orderNumber, bool ready, {int? stationId, required String requestId}) async {
+  Future<void> setReady(int orderNumber, bool ready, {int? stationId, required String requestId, DateTime? at}) async {
     final i = orders.indexWhere((o) => o.orderNumber == orderNumber);
     orders[i] = orders[i].withReadyAt(ready ? DateTime.now().toUtc() : null);
   }
@@ -78,7 +78,7 @@ void main() {
     final order = _order(3121);
     await tester.pumpWidget(_app(SizedBox(
       width: 400,
-      child: OrderCard(order: order, now: DateTime.utc(2026, 9, 5, 19, 55), acting: false, onReady: () {}),
+      child: OrderCard(order: order, now: DateTime.utc(2026, 9, 5, 19, 55), onReady: () {}),
     )));
     await tester.pumpAndSettle();
 
@@ -106,7 +106,7 @@ void main() {
     final order = _order(3121).withReadyAt(DateTime.utc(2026, 9, 5, 20));
     await tester.pumpWidget(_app(SizedBox(
       width: 400,
-      child: OrderCard(order: order, now: DateTime.utc(2026, 9, 5, 20, 5), acting: false, onBringBack: () {}),
+      child: OrderCard(order: order, now: DateTime.utc(2026, 9, 5, 20, 5), onBringBack: () {}),
     )));
     await tester.pumpAndSettle();
     expect(find.byType(ItemCheck), findsNothing);

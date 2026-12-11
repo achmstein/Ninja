@@ -6,7 +6,7 @@ import 'package:shimmer/shimmer.dart';
 import 'package:ninja_app_core/brand/brand_provider.dart';
 import 'package:ninja_app_core/motion/motion.dart';
 import 'package:ninja_app_core/theme/sizes.dart';
-import '../../../core/network/api_errors.dart';
+import 'package:ninja_app_core/network/app_failure.dart';
 import '../../../core/utils/bidi.dart';
 import '../../../core/widgets/kds_toast.dart';
 import '../../../l10n/app_localizations.dart';
@@ -34,7 +34,6 @@ class BoardScreen extends ConsumerStatefulWidget {
 class _BoardScreenState extends ConsumerState<BoardScreen> {
   // One second-hand for the whole board; every card reads the same `now`
   Timer? _clock;
-  final Set<int> _acting = {};
   // The board stays up while the last ticket is still leaving
   bool _hadOrders = false;
   DateTime? _emptySince;
@@ -51,21 +50,10 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
     super.dispose();
   }
 
-  Future<void> _markReady(KitchenOrder order) async {
-    final id = order.orderNumber;
-    if (_acting.contains(id)) return;
-    setState(() => _acting.add(id));
-    try {
-      await ref.read(kitchenOrdersProvider.notifier).setReady(id, true);
-    } catch (e) {
-      if (mounted) {
-        final l10n = AppLocalizations.of(context)!;
-        showKdsToast(context, KdsToastType.error, l10n.failedToUpdate, description: describeError(e, l10n));
-      }
-    } finally {
-      if (mounted) setState(() => _acting.remove(id));
-    }
-  }
+  /// Kept on the tablet and off the board at once, whatever the line is doing (kitchenOutboxProvider)
+  Future<void> _markReady(KitchenOrder order) => ref
+      .read(kitchenOrdersProvider.notifier)
+      .setReady(order.orderNumber, true);
 
   @override
   Widget build(BuildContext context) {
@@ -81,12 +69,28 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
     final stationId = ref.watch(selectedStationIdProvider);
     final onPass = stationId == null;
     final l10n = AppLocalizations.of(context)!;
+    // A press the server turned down: its card is back where the server has it, and this says why
+    ref.listen(kitchenRefusalProvider, (_, refusal) {
+      if (refusal == null) return;
+      final failure = refusal.failure;
+      showKdsToast(
+        context,
+        KdsToastType.error,
+        l10n.failedToUpdate,
+        description: failure is ServerFailure && failure.reason != null
+            ? failure.reason!
+            : l10n.somethingWentWrong,
+      );
+    });
+
     final primary = context.theme.colors.primary;
 
     if (!isLoading && open.isEmpty) {
       // The last ticket bumped: let it leave before the empty board shows
       final since = _emptySince ??= now;
-      if (!_hadOrders || now.difference(since) > bumpDuration) return const _EmptyBoard();
+      if (!_hadOrders || now.difference(since) > bumpDuration) {
+        return const _EmptyBoard();
+      }
     } else if (!isLoading) {
       _emptySince = null;
       _hadOrders = true;
@@ -100,9 +104,17 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
       child: Presence(
         epoch: (stationId, isLoading),
         exitDuration: bumpDuration,
-        enter: (context, key, child) => SlideInItem(distance: 40, highlight: primary.withValues(alpha: 0.55), child: child),
+        enter: (context, key, child) => SlideInItem(
+          distance: 40,
+          highlight: primary.withValues(alpha: 0.55),
+          child: child,
+        ),
         exit: (context, key, child, exit) => key is ValueKey<int>
-            ? BumpExit(exit: exit, label: '${l10n.ready} ${hashNumber(key.value)}', child: child)
+            ? BumpExit(
+                exit: exit,
+                label: '${l10n.ready} ${hashNumber(key.value)}',
+                child: child,
+              )
             : FadeTransition(opacity: ReverseAnimation(exit), child: child),
         // A quiet ground under the tickets, as kds_web's board
         builder: (context, children) => ColoredBox(
@@ -113,13 +125,13 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
         ),
         children: [
           if (isLoading)
-            for (final (i, items) in const [2, 3, 1, 2].indexed) _CardSkeleton(key: ValueKey('skeleton-$i'), items: items),
+            for (final (i, items) in const [2, 3, 1, 2].indexed)
+              _CardSkeleton(key: ValueKey('skeleton-$i'), items: items),
           for (final order in open)
             OrderCard(
               key: ValueKey(order.orderNumber),
               order: order,
               now: now,
-              acting: _acting.contains(order.orderNumber),
               onReady: () => _markReady(order),
               showParts: onPass,
             ),
@@ -144,7 +156,11 @@ class _NotInPlan extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(FIcons.lock, size: Sizes.iconHero, color: muted.withValues(alpha: 0.6)),
+            Icon(
+              FIcons.lock,
+              size: Sizes.iconHero,
+              color: muted.withValues(alpha: 0.6),
+            ),
             const SizedBox(height: 12),
             Text(
               l10n.kdsNotInPlan,
@@ -178,11 +194,15 @@ class _CardSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    Widget bar({double? width, double height = 16, double radius = 4}) => Container(
-      width: width,
-      height: height,
-      decoration: BoxDecoration(color: theme.colors.muted, borderRadius: BorderRadius.circular(radius)),
-    );
+    Widget bar({double? width, double height = 16, double radius = 4}) =>
+        Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            color: theme.colors.muted,
+            borderRadius: BorderRadius.circular(radius),
+          ),
+        );
     return Container(
       decoration: BoxDecoration(
         color: theme.colors.background,
@@ -204,7 +224,11 @@ class _CardSkeleton extends StatelessWidget {
                 children: [
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [bar(width: 112, height: 24, radius: 6), const SizedBox(height: 8), bar(width: 80)],
+                    children: [
+                      bar(width: 112, height: 24, radius: 6),
+                      const SizedBox(height: 8),
+                      bar(width: 80),
+                    ],
                   ),
                   const Spacer(),
                   bar(width: 56, height: 28, radius: 6),
@@ -214,7 +238,10 @@ class _CardSkeleton extends StatelessWidget {
             Container(height: 1, color: theme.colors.border),
             for (var i = 0; i < items; i++)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 child: Row(
                   children: [
                     bar(width: 28, height: 20),
@@ -223,7 +250,10 @@ class _CardSkeleton extends StatelessWidget {
                   ],
                 ),
               ),
-            Padding(padding: const EdgeInsets.fromLTRB(12, 4, 12, 12), child: bar(height: Sizes.controlLarge, radius: 8)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+              child: bar(height: Sizes.controlLarge, radius: 8),
+            ),
           ],
         ),
       ),
@@ -246,11 +276,18 @@ class _EmptyBoard extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(FIcons.chefHat, size: Sizes.iconHero, color: muted.withValues(alpha: 0.4)),
+            Icon(
+              FIcons.chefHat,
+              size: Sizes.iconHero,
+              color: muted.withValues(alpha: 0.4),
+            ),
             const SizedBox(height: 12),
             Text(
               l10n.noOrders,
-              style: theme.typography.heading.copyWith(fontWeight: FontWeight.w600, color: muted),
+              style: theme.typography.heading.copyWith(
+                fontWeight: FontWeight.w600,
+                color: muted,
+              ),
               textAlign: TextAlign.center,
             ),
           ],

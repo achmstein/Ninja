@@ -33,8 +33,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get connectTitle => 'ما هو النشاط؟';
 
   @override
-  String get connectHint =>
-      'اكتب عنوان النشاط، أو امسح الرمز من صفحة التطبيقات في تطبيق الإدارة.';
+  String get connectHint => 'اكتب عنوان النشاط، أو امسح الرمز من صفحة التطبيقات في تطبيق الإدارة.';
 
   @override
   String get businessAddress => 'عنوان النشاط';
@@ -49,15 +48,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get connectInvalidAddress => 'هذا ليس عنوانًا صالحًا.';
 
   @override
-  String get connectUnreachable =>
-      'لا يوجد رد من هذا العنوان. تحقق منه ومن اتصال الجهاز اللوحي بالإنترنت.';
+  String get connectUnreachable => 'لا يوجد رد من هذا العنوان. تحقق منه ومن اتصال الجهاز اللوحي بالإنترنت.';
 
   @override
   String get connectNotABusiness => 'هذا العنوان ليس لنشاط على ninja.';
 
   @override
-  String get connectPaused =>
-      'هذا النشاط موقوف. يمكن لمالكه معرفة السبب في تطبيق الإدارة.';
+  String get connectPaused => 'هذا النشاط موقوف. يمكن لمالكه معرفة السبب في تطبيق الإدارة.';
 
   @override
   String get cancel => 'إلغاء';
@@ -72,8 +69,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get changeBusiness => 'تغيير النشاط';
 
   @override
-  String get changeBusinessConfirm =>
-      'سيتم تسجيل الخروج ونسيان هذا النشاط، ويعود الجهاز اللوحي إلى شاشة الاتصال.';
+  String get changeBusinessConfirm => 'سيتم تسجيل الخروج ونسيان هذا النشاط، ويعود الجهاز اللوحي إلى شاشة الاتصال.';
 
   @override
   String get language => 'اللغة';
@@ -173,8 +169,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get error => 'خطأ';
 
   @override
-  String get invalidCredentials =>
-      'اسم المستخدم أو كلمة المرور غير صحيحة. حاول مرة أخرى.';
+  String get invalidCredentials => 'اسم المستخدم أو كلمة المرور غير صحيحة. حاول مرة أخرى.';
 
   @override
   String get enterBothFields => 'يُرجى إدخال اسم المستخدم وكلمة المرور.';
@@ -265,8 +260,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get kitchenPrinting => 'طباعة تذاكر المطبخ';
 
   @override
-  String get kitchenPrintingHint =>
-      'هذا الجهاز يطبع تذاكر كل محطة على طابعتها. يكفي جهاز واحد في المحل؛ اتركه يعمل.';
+  String get kitchenPrintingHint => 'هذا الجهاز يطبع تذاكر كل محطة على طابعتها. يكفي جهاز واحد في المحل؛ اتركه يعمل.';
 
   @override
   String get kitchenTicketReprint => 'إعادة طباعة';
@@ -283,8 +277,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get kitchenPrinterStuckHint =>
-      'تأكد أن الطابعة تعمل وبها ورق وأن عنوانها صحيح.';
+  String get kitchenPrinterStuckHint => 'تأكد أن الطابعة تعمل وبها ورق وأن عنوانها صحيح.';
 
   @override
   String get starting => 'جاري التشغيل…';
@@ -323,5 +316,16 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String itemPartCancelled(int count) {
     return '$count اتلغى';
+  }
+
+  @override
+  String waitingToSend(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count بانتظار الإرسال',
+      one: 'إجراء واحد بانتظار الإرسال',
+    );
+    return '$_temp0';
   }
 }

@@ -40,8 +40,6 @@ class OrderCard extends StatelessWidget {
   final KitchenOrder order;
   final DateTime now;
 
-  /// This card's tap is in flight: its button is disabled, no other card's
-  final bool acting;
   final VoidCallback? onReady;
   final VoidCallback? onBringBack;
 
@@ -52,7 +50,6 @@ class OrderCard extends StatelessWidget {
     super.key,
     required this.order,
     required this.now,
-    required this.acting,
     this.onReady,
     this.onBringBack,
     this.showParts = false,

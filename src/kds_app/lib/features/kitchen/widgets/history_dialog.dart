@@ -84,7 +84,6 @@ class _HistoryDialog extends ConsumerWidget {
                         key: ValueKey(order.orderNumber),
                         order: order,
                         now: now,
-                        acting: false,
                         onBringBack: () => Navigator.of(context, rootNavigator: true).pop(order.orderNumber),
                       ),
                   ],
