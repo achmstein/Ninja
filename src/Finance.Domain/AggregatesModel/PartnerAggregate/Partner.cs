@@ -137,6 +137,14 @@ public class PartnerEntry : Entity, IAggregateRoot
 
     public DateTime RecordedAt { get; private set; }
 
+    public DateTime? VoidedAt { get; private set; }
+
+    public string? VoidedBy { get; private set; }
+
+    public string? VoidReason { get; private set; }
+
+    public bool IsVoided => VoidedAt is not null;
+
     protected PartnerEntry() { }
 
     public PartnerEntry(int partnerId, int branchId, PartnerEntryType type, decimal amount, DateOnly date, string? note, string recordedBy,
@@ -164,7 +172,32 @@ public class PartnerEntry : Entity, IAggregateRoot
     }
 
     /// <summary>The line's effect on what the business holds of theirs: a contribution raises it, a drawing lowers it.</summary>
-    public decimal Signed => Type == PartnerEntryType.Contribution ? Amount : -Amount;
+    public decimal Signed => IsVoided ? 0 : Type == PartnerEntryType.Contribution ? Amount : -Amount;
+
+    /// <summary>Keyed wrong: it stays on the account, marked with the reason, and counts for nothing.</summary>
+    public void Void(string reason, string by)
+    {
+        if (IsVoided)
+            throw new FinanceDomainException("This line is already voided.");
+
+        if (string.IsNullOrWhiteSpace(reason))
+            throw new FinanceDomainException("Voiding a line needs a reason.");
+
+        VoidedAt = DateTime.UtcNow;
+        VoidedBy = by;
+        VoidReason = reason.Trim();
+    }
+
+    /// <summary>Follows the expense it stands for when that is put right.</summary>
+    public void Follow(decimal amount, DateOnly date, string? note)
+    {
+        if (amount <= 0)
+            throw new FinanceDomainException("A partner line needs a positive amount.");
+
+        Amount = amount;
+        Date = date;
+        Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
+    }
 }
 
 public interface IPartnerRepository : IRepository<Partner>
@@ -178,4 +211,6 @@ public interface IPartnerRepository : IRepository<Partner>
     PartnerEntry AddEntry(PartnerEntry entry);
 
     Task<PartnerEntry?> FindEntryByReferenceAsync(string reference);
+
+    Task<PartnerEntry?> GetEntryAsync(int id);
 }

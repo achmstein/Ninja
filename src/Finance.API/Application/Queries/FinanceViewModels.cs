@@ -22,7 +22,9 @@ public record ExpenseView(
     DateTime? VoidedAt,
     string? VoidedBy,
     string? VoidReason,
-    bool HasReceipt = false);
+    bool HasReceipt = false,
+    string? EditedBy = null,
+    DateTime? EditedAt = null);
 
 public record CategoryTotal(int CategoryId, LocalizedText CategoryName, decimal Total);
 
@@ -82,7 +84,10 @@ public record PartnerEntryView(
     string? Reference,
     FinanceSource Source,
     string RecordedBy,
-    DateTime RecordedAt);
+    DateTime RecordedAt,
+    DateTime? VoidedAt = null,
+    string? VoidedBy = null,
+    string? VoidReason = null);
 
 public record PartnerLedgerView(int PartnerId, decimal Balance, IReadOnlyList<PartnerEntryView> Entries);
 

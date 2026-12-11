@@ -36,6 +36,7 @@ class ExpenseEntityTypeConfiguration : IEntityTypeConfiguration<Expense>
 
         builder.Ignore(e => e.DomainEvents);
         builder.Ignore(e => e.IsVoided);
+        builder.Property(e => e.EditedBy).HasMaxLength(200);
 
         builder.Property(e => e.Amount).HasPrecision(18, 2);
         builder.Property(e => e.Vendor).HasMaxLength(200);
@@ -204,6 +205,9 @@ class PartnerEntryEntityTypeConfiguration : IEntityTypeConfiguration<PartnerEntr
 
         builder.Ignore(e => e.DomainEvents);
         builder.Ignore(e => e.Signed);
+        builder.Ignore(e => e.IsVoided);
+        builder.Property(e => e.VoidedBy).HasMaxLength(200);
+        builder.Property(e => e.VoidReason).HasMaxLength(500);
 
         builder.Property(e => e.Amount).HasPrecision(18, 2);
         builder.Property(e => e.Note).HasMaxLength(500);

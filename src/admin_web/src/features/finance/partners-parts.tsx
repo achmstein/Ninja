@@ -17,7 +17,7 @@ import { DatePicker } from '@/components/date-picker'
 import { ExportButton } from '@/components/export-button'
 import { MoneyInput } from '@/components/unit-input'
 import { LedgerList } from './components/ledger-list'
-import { PARTNER_ENTRY, partnerEntryLabel, sourceLabel } from './format'
+import { FINANCE_SOURCE, PARTNER_ENTRY, partnerEntryLabel, sourceLabel } from './format'
 import { partnerLedgerQueryOptions } from './queries'
 import { useFinanceActions } from './use-finance-actions'
 
@@ -25,7 +25,7 @@ export function PartnerLedger({ partner }: { partner: PartnerView }) {
   const t = useT()
   const partnerId = toNumber(partner.id)
   const ledger = useQuery(partnerLedgerQueryOptions(partnerId))
-  const { postPartnerEntry, isPending } = useFinanceActions()
+  const { postPartnerEntry, voidPartnerEntry, isCorrecting, isPending } = useFinanceActions()
 
   const [adding, setAdding] = useState(false)
   const [type, setType] = useState(String(PARTNER_ENTRY.contribution))
@@ -147,7 +147,14 @@ export function PartnerLedger({ partner }: { partner: PartnerView }) {
             note: e.note,
             source: e.source,
             recordedBy: e.recordedBy,
+            amountWas: e.amount,
+            voidedAt: e.voidedAt,
+            voidReason: e.voidReason,
+            // A line an expense made follows the expense
+            voidable: toNumber(e.source) === FINANCE_SOURCE.manual && !e.reference,
           }))}
+          onVoid={(entryId, reason) => voidPartnerEntry(partnerId, entryId, reason)}
+          isVoiding={isCorrecting}
         />
       )}
     </div>

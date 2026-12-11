@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, formDataBodySerializer, type Options as Options2, type RequestResult, type TDataShape } from './client';
 import { client } from './client.gen';
-import type { AttachExpenseReceiptData, AttachExpenseReceiptErrors, AttachExpenseReceiptResponses, GetExpenseCategoriesData, GetExpenseCategoriesErrors, GetExpenseCategoriesResponses, GetExpenseReceiptData, GetExpenseReceiptErrors, GetExpensesData, GetExpensesErrors, GetExpensesResponses, GetPartnerLedgerData, GetPartnerLedgerErrors, GetPartnerLedgerResponses, GetPartnersData, GetPartnersErrors, GetPartnersResponses, GetProfitData, GetProfitErrors, GetProfitResponses, GetProfitTrendData, GetProfitTrendErrors, GetProfitTrendResponses, GetRecurringExpensesData, GetRecurringExpensesErrors, GetRecurringExpensesResponses, GetSupplierLedgerData, GetSupplierLedgerErrors, GetSupplierLedgerResponses, GetSuppliersData, GetSuppliersErrors, GetSuppliersResponses, GetTillCategoriesData, GetTillCategoriesErrors, GetTillCategoriesResponses, GetTillPartnersData, GetTillPartnersErrors, GetTillPartnersResponses, GetTillSuppliersData, GetTillSuppliersErrors, GetTillSuppliersResponses, PostPartnerEntryData, PostPartnerEntryErrors, PostPartnerEntryResponses, PostSupplierEntryData, PostSupplierEntryErrors, PostSupplierEntryResponses, RecordExpenseData, RecordExpenseErrors, RecordExpenseResponses, RemoveExpenseReceiptData, RemoveExpenseReceiptErrors, RemoveExpenseReceiptResponses, SaveExpenseCategoryData, SaveExpenseCategoryErrors, SaveExpenseCategoryResponses, SavePartnerData, SavePartnerErrors, SavePartnerResponses, SaveRecurringExpenseData, SaveRecurringExpenseErrors, SaveRecurringExpenseResponses, SaveSupplierData, SaveSupplierErrors, SaveSupplierResponses, ScanBillData, ScanBillErrors, ScanBillResponses, VoidExpenseData, VoidExpenseErrors, VoidExpenseResponses } from './types.gen';
+import type { AttachExpenseReceiptData, AttachExpenseReceiptErrors, AttachExpenseReceiptResponses, CorrectExpenseData, CorrectExpenseErrors, CorrectExpenseResponses, GetExpenseCategoriesData, GetExpenseCategoriesErrors, GetExpenseCategoriesResponses, GetExpenseReceiptData, GetExpenseReceiptErrors, GetExpensesData, GetExpensesErrors, GetExpensesResponses, GetPartnerLedgerData, GetPartnerLedgerErrors, GetPartnerLedgerResponses, GetPartnersData, GetPartnersErrors, GetPartnersResponses, GetProfitData, GetProfitErrors, GetProfitResponses, GetProfitTrendData, GetProfitTrendErrors, GetProfitTrendResponses, GetRecurringExpensesData, GetRecurringExpensesErrors, GetRecurringExpensesResponses, GetSupplierLedgerData, GetSupplierLedgerErrors, GetSupplierLedgerResponses, GetSuppliersData, GetSuppliersErrors, GetSuppliersResponses, GetTillCategoriesData, GetTillCategoriesErrors, GetTillCategoriesResponses, GetTillPartnersData, GetTillPartnersErrors, GetTillPartnersResponses, GetTillSuppliersData, GetTillSuppliersErrors, GetTillSuppliersResponses, PostPartnerEntryData, PostPartnerEntryErrors, PostPartnerEntryResponses, PostSupplierEntryData, PostSupplierEntryErrors, PostSupplierEntryResponses, RecordExpenseData, RecordExpenseErrors, RecordExpenseResponses, RemoveExpenseReceiptData, RemoveExpenseReceiptErrors, RemoveExpenseReceiptResponses, SaveExpenseCategoryData, SaveExpenseCategoryErrors, SaveExpenseCategoryResponses, SavePartnerData, SavePartnerErrors, SavePartnerResponses, SaveRecurringExpenseData, SaveRecurringExpenseErrors, SaveRecurringExpenseResponses, SaveSupplierData, SaveSupplierErrors, SaveSupplierResponses, ScanBillData, ScanBillErrors, ScanBillResponses, VoidExpenseData, VoidExpenseErrors, VoidExpenseResponses, VoidPartnerEntryData, VoidPartnerEntryErrors, VoidPartnerEntryResponses, VoidSupplierEntryData, VoidSupplierEntryErrors, VoidSupplierEntryResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -64,6 +64,20 @@ export const recordExpense = <ThrowOnError extends boolean = false>(options: Opt
  */
 export const voidExpense = <ThrowOnError extends boolean = false>(options: Options<VoidExpenseData, ThrowOnError>): RequestResult<VoidExpenseResponses, VoidExpenseErrors, ThrowOnError> => (options.client ?? client).post<VoidExpenseResponses, VoidExpenseErrors, ThrowOnError>({
     url: '/api/finance/expenses/{id}/void',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Put an expense right: day, category, amount, vendor or note
+ *
+ * Who paid stays as recorded (void and record again to change it). An expense the till paid keeps its amount and day.
+ */
+export const correctExpense = <ThrowOnError extends boolean = false>(options: Options<CorrectExpenseData, ThrowOnError>): RequestResult<CorrectExpenseResponses, CorrectExpenseErrors, ThrowOnError> => (options.client ?? client).put<CorrectExpenseResponses, CorrectExpenseErrors, ThrowOnError>({
+    url: '/api/finance/expenses/{id}',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -171,6 +185,18 @@ export const postSupplierEntry = <ThrowOnError extends boolean = false>(options:
 });
 
 /**
+ * Take back a supplier line keyed by hand; it stays on the account, marked with the reason
+ */
+export const voidSupplierEntry = <ThrowOnError extends boolean = false>(options: Options<VoidSupplierEntryData, ThrowOnError>): RequestResult<VoidSupplierEntryResponses, VoidSupplierEntryErrors, ThrowOnError> => (options.client ?? client).post<VoidSupplierEntryResponses, VoidSupplierEntryErrors, ThrowOnError>({
+    url: '/api/finance/suppliers/{id}/ledger/{entryId}/void',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * The branch's partners with what the business holds of theirs
  */
 export const getPartners = <ThrowOnError extends boolean = false>(options?: Options<GetPartnersData, ThrowOnError>): RequestResult<GetPartnersResponses, GetPartnersErrors, ThrowOnError> => (options?.client ?? client).get<GetPartnersResponses, GetPartnersErrors, ThrowOnError>({
@@ -204,6 +230,18 @@ export const getPartnerLedger = <ThrowOnError extends boolean = false>(options: 
 export const postPartnerEntry = <ThrowOnError extends boolean = false>(options: Options<PostPartnerEntryData, ThrowOnError>): RequestResult<PostPartnerEntryResponses, PostPartnerEntryErrors, ThrowOnError> => (options.client ?? client).post<PostPartnerEntryResponses, PostPartnerEntryErrors, ThrowOnError>({
     responseType: 'json',
     url: '/api/finance/partners/{id}/ledger',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Take back a partner line keyed by hand; it stays on the account, marked with the reason
+ */
+export const voidPartnerEntry = <ThrowOnError extends boolean = false>(options: Options<VoidPartnerEntryData, ThrowOnError>): RequestResult<VoidPartnerEntryResponses, VoidPartnerEntryErrors, ThrowOnError> => (options.client ?? client).post<VoidPartnerEntryResponses, VoidPartnerEntryErrors, ThrowOnError>({
+    url: '/api/finance/partners/{id}/ledger/{entryId}/void',
     ...options,
     headers: {
         'Content-Type': 'application/json',

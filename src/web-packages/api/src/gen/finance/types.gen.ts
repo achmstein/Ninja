@@ -40,6 +40,14 @@ export type ExpenseCategoryView = {
     isActive: boolean;
 };
 
+export type ExpenseCorrection = {
+    date: string;
+    categoryId: number | string;
+    amount: number | string;
+    vendor: null | string;
+    note: null | string;
+};
+
 export type ExpenseRequest = {
     date: string;
     categoryId: number | string;
@@ -76,6 +84,8 @@ export type ExpenseView = {
     voidedBy: null | string;
     voidReason: null | string;
     hasReceipt?: boolean;
+    editedBy?: null | string;
+    editedAt?: null | string;
 };
 
 export type FinanceSource = number;
@@ -111,6 +121,9 @@ export type PartnerEntryView = {
     source: FinanceSource;
     recordedBy: string;
     recordedAt: string;
+    voidedAt?: null | string;
+    voidedBy?: null | string;
+    voidReason?: null | string;
 };
 
 export type PartnerLedgerView = {
@@ -447,6 +460,39 @@ export type VoidExpenseResponses = {
     200: unknown;
 };
 
+export type CorrectExpenseData = {
+    body: ExpenseCorrection;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/finance/expenses/{id}';
+};
+
+export type CorrectExpenseErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type CorrectExpenseError = CorrectExpenseErrors[keyof CorrectExpenseErrors];
+
+export type CorrectExpenseResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
 export type RemoveExpenseReceiptData = {
     body?: never;
     path: {
@@ -765,6 +811,40 @@ export type PostSupplierEntryResponses = {
 
 export type PostSupplierEntryResponse = PostSupplierEntryResponses[keyof PostSupplierEntryResponses];
 
+export type VoidSupplierEntryData = {
+    body: VoidRequest;
+    path: {
+        id: number;
+        entryId: number;
+    };
+    query?: never;
+    url: '/api/finance/suppliers/{id}/ledger/{entryId}/void';
+};
+
+export type VoidSupplierEntryErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type VoidSupplierEntryError = VoidSupplierEntryErrors[keyof VoidSupplierEntryErrors];
+
+export type VoidSupplierEntryResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
 export type GetPartnersData = {
     body?: never;
     path?: never;
@@ -897,6 +977,40 @@ export type PostPartnerEntryResponses = {
 };
 
 export type PostPartnerEntryResponse = PostPartnerEntryResponses[keyof PostPartnerEntryResponses];
+
+export type VoidPartnerEntryData = {
+    body: VoidRequest;
+    path: {
+        id: number;
+        entryId: number;
+    };
+    query?: never;
+    url: '/api/finance/partners/{id}/ledger/{entryId}/void';
+};
+
+export type VoidPartnerEntryErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type VoidPartnerEntryError = VoidPartnerEntryErrors[keyof VoidPartnerEntryErrors];
+
+export type VoidPartnerEntryResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
 
 export type GetProfitData = {
     body?: never;

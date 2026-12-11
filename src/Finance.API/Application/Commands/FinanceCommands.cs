@@ -97,8 +97,7 @@ public record VoidExpenseCommand(int ExpenseId, string Reason, string By) : IReq
 
 public class VoidExpenseCommandHandler(
     IExpenseRepository expenses,
-    IPartnerRepository partners,
-    IBranchDays days) : IRequestHandler<VoidExpenseCommand, bool>
+    IPartnerRepository partners) : IRequestHandler<VoidExpenseCommand, bool>
 {
     public async Task<bool> Handle(VoidExpenseCommand command, CancellationToken cancellationToken)
     {
@@ -109,10 +108,90 @@ public class VoidExpenseCommandHandler(
         if (expense.PartnerId is { } partnerId)
         {
             partners.AddEntry(new PartnerEntry(partnerId, expense.BranchId, PartnerEntryType.Drawing, expense.Amount,
-                await days.OfAsync(expense.BranchId, DateTime.UtcNow), $"void: {command.Reason}", command.By, FinanceSource.Manual, $"expense:{expense.Id}:void"));
+                // On the expense's own day, so the partner's month is as if it had not happened
+                expense.Date, $"void: {command.Reason}", command.By, FinanceSource.Manual, $"expense:{expense.Id}:void"));
         }
 
         await expenses.UnitOfWork.SaveEntitiesAsync(cancellationToken);
+        return true;
+    }
+}
+
+/// <summary>
+/// Put an expense right: the day, the category, the amount, the vendor or
+/// the note. A partner who paid it has their contribution follow.
+/// </summary>
+public record CorrectExpenseCommand(int ExpenseId, DateOnly Date, int CategoryId, decimal Amount, string? Vendor, string? Note, string By) : IRequest<bool>;
+
+public class CorrectExpenseCommandHandler(
+    IExpenseRepository expenses,
+    IExpenseCategoryRepository categories,
+    IPartnerRepository partners) : IRequestHandler<CorrectExpenseCommand, bool>
+{
+    public async Task<bool> Handle(CorrectExpenseCommand command, CancellationToken cancellationToken)
+    {
+        var expense = await expenses.GetAsync(command.ExpenseId) ?? throw new FinanceDomainException("Expense not found.");
+        _ = await categories.GetAsync(command.CategoryId) ?? throw new FinanceDomainException("Category not found.");
+
+        expense.Correct(command.Date, command.CategoryId, command.Amount, command.Vendor, command.Note, command.By);
+
+        if (expense.PartnerId is not null && await partners.FindEntryByReferenceAsync($"expense:{expense.Id}") is { } contribution)
+            contribution.Follow(expense.Amount, expense.Date, expense.Vendor ?? expense.Note);
+
+        await expenses.UnitOfWork.SaveEntitiesAsync(cancellationToken);
+        return true;
+    }
+}
+
+/// <summary>
+/// Take back a supplier line keyed by hand (a payment, a credit, an invoice
+/// with no receipt). A receipt's invoice goes with its receipt, in the
+/// storeroom; a payment from the drawer with its cash movement.
+/// </summary>
+public record VoidSupplierEntryCommand(int SupplierId, int EntryId, string Reason, string By) : IRequest<bool>;
+
+public class VoidSupplierEntryCommandHandler(ISupplierRepository suppliers) : IRequestHandler<VoidSupplierEntryCommand, bool>
+{
+    public async Task<bool> Handle(VoidSupplierEntryCommand command, CancellationToken cancellationToken)
+    {
+        var entry = await suppliers.GetEntryAsync(command.EntryId);
+        if (entry is null || entry.SupplierId != command.SupplierId)
+            throw new FinanceDomainException("Line not found.");
+
+        if (entry.Source == FinanceSource.Purchase)
+            throw new FinanceDomainException("This invoice came with a stock receipt. Void the receipt in the storeroom, and the invoice goes with it.");
+
+        if (entry.Source == FinanceSource.Till)
+            throw new FinanceDomainException("This was paid from the till's drawer. Void the cash movement on its shift, and it leaves this account with it.");
+
+        entry.Void(command.Reason, command.By);
+        await suppliers.UnitOfWork.SaveEntitiesAsync(cancellationToken);
+        return true;
+    }
+}
+
+/// <summary>
+/// Take back a partner line keyed by hand. One an expense made goes with
+/// the expense; one the till made with its cash movement.
+/// </summary>
+public record VoidPartnerEntryCommand(int PartnerId, int EntryId, string Reason, string By) : IRequest<bool>;
+
+public class VoidPartnerEntryCommandHandler(IPartnerRepository partners) : IRequestHandler<VoidPartnerEntryCommand, bool>
+{
+    public async Task<bool> Handle(VoidPartnerEntryCommand command, CancellationToken cancellationToken)
+    {
+        var entry = await partners.GetEntryAsync(command.EntryId);
+        if (entry is null || entry.PartnerId != command.PartnerId)
+            throw new FinanceDomainException("Line not found.");
+
+        if (entry.Source == FinanceSource.Till)
+            throw new FinanceDomainException("This was taken from the till's drawer. Void the cash movement on its shift, and it leaves this account with it.");
+
+        if (entry.Reference is not null && entry.Reference.StartsWith("expense:"))
+            throw new FinanceDomainException("This line stands for an expense the partner paid. Void or correct the expense, and this follows.");
+
+        entry.Void(command.Reason, command.By);
+        await partners.UnitOfWork.SaveEntitiesAsync(cancellationToken);
         return true;
     }
 }

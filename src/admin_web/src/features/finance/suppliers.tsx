@@ -27,7 +27,7 @@ import { PageHeader } from '@/components/page-header'
 import { MoneyInput } from '@/components/unit-input'
 import { AccountsTabs } from './accounts-tabs'
 import { LedgerList } from './components/ledger-list'
-import { sourceLabel, SUPPLIER_ENTRY, supplierEntryLabel } from './format'
+import { FINANCE_SOURCE, sourceLabel, SUPPLIER_ENTRY, supplierEntryLabel } from './format'
 import { supplierLedgerQueryOptions, suppliersQueryOptions } from './queries'
 import { SupplierSheet, route } from './suppliers-parts'
 import { useFinanceActions } from './use-finance-actions'
@@ -163,7 +163,7 @@ export function SupplierLedger({ supplier }: { supplier: SupplierView }) {
   const t = useT()
   const supplierId = toNumber(supplier.id)
   const ledger = useQuery(supplierLedgerQueryOptions(supplierId))
-  const { postSupplierEntry, isPending } = useFinanceActions()
+  const { postSupplierEntry, voidSupplierEntry, isCorrecting, isPending } = useFinanceActions()
 
   const [adding, setAdding] = useState(false)
   const [type, setType] = useState(String(SUPPLIER_ENTRY.payment))
@@ -283,7 +283,13 @@ export function SupplierLedger({ supplier }: { supplier: SupplierView }) {
             note: e.note,
             source: e.source,
             recordedBy: e.recordedBy,
+            amountWas: e.amount,
+            voidedAt: e.voidedAt,
+            voidReason: e.voidReason,
+            voidable: toNumber(e.source) === FINANCE_SOURCE.manual,
           }))}
+          onVoid={(entryId, reason) => voidSupplierEntry(supplierId, entryId, reason)}
+          isVoiding={isCorrecting}
         />
       )}
     </div>

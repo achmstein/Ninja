@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
-import { Download, Plus, Receipt, Repeat, Settings2, Undo2 } from 'lucide-react'
+import { Download, Pencil, Plus, Receipt, Repeat, Settings2, Undo2 } from 'lucide-react'
 import { type ExpenseView } from '@ninja/api/finance'
 import { Input } from '@ninja/ui/input'
 import { Label } from '@ninja/ui/label'
@@ -28,6 +28,7 @@ import { Stat } from '@/components/stat-strip'
 import { monthRange } from '@/features/payroll/public'
 import { CategoriesDialog } from './components/categories-dialog'
 import { ExpenseDialog } from './components/expense-dialog'
+import { ExpenseEditSheet } from './components/expense-edit-sheet'
 import { ReceiptButton, ReceiptDialog } from './components/receipt-dialog'
 import { RecurringDialog } from './components/recurring-dialog'
 import { FINANCE_SOURCE, PAID_FROM, paidFromLabel, sourceLabel } from './format'
@@ -48,6 +49,7 @@ export function Expenses() {
   const navigate = route.useNavigate()
   const search = route.useSearch()
   const { voidExpense, isPending } = useFinanceActions()
+  const [editing, setEditing] = useState<ExpenseView | null>(null)
 
   const today = formatDay(new Date())
   const [year, month] = (search.month ?? today.slice(0, 7)).split('-').map(Number)
@@ -249,6 +251,13 @@ export function Expenses() {
                       <RowActions
                         actions={[
                           {
+                            label: t('editExpense'),
+                            icon: Pencil,
+                            disabled: isPending,
+                            hidden: voided,
+                            onSelect: () => setEditing(e),
+                          },
+                          {
                             label: t('voidExpense'),
                             icon: Undo2,
                             destructive: true,
@@ -271,6 +280,7 @@ export function Expenses() {
       </Main>
 
       <ExpenseDialog open={adding} onOpenChange={setAdding} />
+      <ExpenseEditSheet expense={editing} onClose={() => setEditing(null)} />
       <CategoriesDialog open={categoriesOpen} onOpenChange={setCategoriesOpen} />
       <RecurringDialog open={recurringOpen} onOpenChange={setRecurringOpen} />
       <ReceiptDialog expense={viewingReceipt} onClose={() => setViewingReceipt(null)} />

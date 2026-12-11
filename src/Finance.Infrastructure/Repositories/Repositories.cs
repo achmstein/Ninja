@@ -65,6 +65,8 @@ public class SupplierRepository(FinanceContext context) : ISupplierRepository
 
     public SupplierEntry AddEntry(SupplierEntry entry) => context.SupplierEntries.Add(entry).Entity;
 
+    public Task<SupplierEntry?> GetEntryAsync(int id) => context.SupplierEntries.FirstOrDefaultAsync(e => e.Id == id);
+
     public Task<SupplierEntry?> FindEntryByReferenceAsync(string reference)
         => context.SupplierEntries.FirstOrDefaultAsync(e => e.Reference == reference);
 }
@@ -120,6 +122,8 @@ public class PartnerRepository(FinanceContext context) : IPartnerRepository
         => context.Partners.OrderBy(p => p.Name).ToListAsync();
 
     public PartnerEntry AddEntry(PartnerEntry entry) => context.PartnerEntries.Add(entry).Entity;
+
+    public Task<PartnerEntry?> GetEntryAsync(int id) => context.PartnerEntries.FirstOrDefaultAsync(e => e.Id == id);
 
     public Task<PartnerEntry?> FindEntryByReferenceAsync(string reference)
         => context.PartnerEntries.FirstOrDefaultAsync(e => e.Reference == reference);

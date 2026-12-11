@@ -36,6 +36,9 @@ public static class FinanceApi
             .WithSummary("An expense keyed in: from the drawer, the bank, or a partner's own pocket");
         api.MapPost("/expenses/{id:int}/void", VoidExpense).WithName("VoidExpense")
             .WithSummary("Void an expense with a reason; it stays on the list, struck through");
+        api.MapPut("/expenses/{id:int}", CorrectExpense).WithName("CorrectExpense")
+            .WithSummary("Put an expense right: day, category, amount, vendor or note")
+            .WithDescription("Who paid stays as recorded (void and record again to change it). An expense the till paid keeps its amount and day.");
         api.MapPost("/expenses/{id:int}/receipt", AttachReceipt).WithName("AttachExpenseReceipt")
             .WithSummary("Attach the photo or PDF of the bill (5 MB at most); uploading again replaces it")
             .DisableAntiforgery();
@@ -63,6 +66,9 @@ public static class FinanceApi
         api.MapPost("/suppliers/{id:int}/ledger", PostSupplierEntry).WithName("PostSupplierEntry")
             .WithSummary("A payment made outside the drawer, a credit, or an invoice with no stock receipt");
 
+        api.MapPost("/suppliers/{id:int}/ledger/{entryId:int}/void", VoidSupplierEntry).WithName("VoidSupplierEntry")
+            .WithSummary("Take back a supplier line keyed by hand; it stays on the account, marked with the reason");
+
         // The owners' own business: who the partners are, what they hold,
         // and whether the month made money. A branch manager runs expenses
         // and suppliers; this stays with the Owner role.
@@ -78,6 +84,9 @@ public static class FinanceApi
         owners.MapGet("/partners/{id:int}/ledger", GetPartnerLedger).WithName("GetPartnerLedger");
         owners.MapPost("/partners/{id:int}/ledger", PostPartnerEntry).WithName("PostPartnerEntry")
             .WithSummary("Money a partner put in or took outside the drawer");
+
+        owners.MapPost("/partners/{id:int}/ledger/{entryId:int}/void", VoidPartnerEntry).WithName("VoidPartnerEntry")
+            .WithSummary("Take back a partner line keyed by hand; it stays on the account, marked with the reason");
 
         owners.MapGet("/profit", GetProfit).WithName("GetProfit")
             .WithSummary("A month's profit and loss at the branch: sales, cost of goods, labour, expenses");
@@ -142,6 +151,29 @@ public static class FinanceApi
                 branchId, request.Date, request.CategoryId, request.Amount, request.PaidFrom, request.PartnerId,
                 request.Vendor, request.Note, httpContext.GetActor()));
             return TypedResults.Ok(new CreatedResponse(id));
+        }
+        catch (FinanceDomainException ex)
+        {
+            return TypedResults.BadRequest(ex.Message);
+        }
+    }
+
+    public static Task<Results<Ok, BadRequest<string>>> CorrectExpense(int id, ExpenseCorrection request, HttpContext httpContext, [FromServices] IMediator mediator)
+        => Done(mediator, new CorrectExpenseCommand(id, request.Date, request.CategoryId, request.Amount, request.Vendor, request.Note, httpContext.GetActor()));
+
+    public static Task<Results<Ok, BadRequest<string>>> VoidSupplierEntry(int id, int entryId, VoidRequest request, HttpContext httpContext, [FromServices] IMediator mediator)
+        => Done(mediator, new VoidSupplierEntryCommand(id, entryId, request.Reason, httpContext.GetActor()));
+
+    public static Task<Results<Ok, BadRequest<string>>> VoidPartnerEntry(int id, int entryId, VoidRequest request, HttpContext httpContext, [FromServices] IMediator mediator)
+        => Done(mediator, new VoidPartnerEntryCommand(id, entryId, request.Reason, httpContext.GetActor()));
+
+    /// <summary>A correction either happens or says why not.</summary>
+    private static async Task<Results<Ok, BadRequest<string>>> Done(IMediator mediator, IRequest<bool> command)
+    {
+        try
+        {
+            await mediator.Send(command);
+            return TypedResults.Ok();
         }
         catch (FinanceDomainException ex)
         {
@@ -404,6 +436,9 @@ public record CategoryRequest(int? Id, LocalizedText Name, int DisplayOrder, boo
 public record ExpenseRequest(DateOnly Date, int CategoryId, decimal Amount, PaidFrom PaidFrom, int? PartnerId, string? Vendor, string? Note);
 
 public record VoidRequest(string Reason);
+
+/// <summary>An expense as it should have been keyed. Who paid is not here: that is voided and recorded again.</summary>
+public record ExpenseCorrection(DateOnly Date, int CategoryId, decimal Amount, string? Vendor, string? Note);
 
 public record RecurringExpenseRequest(int? Id, int CategoryId, decimal Amount, int DayOfMonth, PaidFrom PaidFrom, int? PartnerId, string? Vendor, string? Note, bool? IsActive = null);
 

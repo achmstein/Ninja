@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { v4 as uuidv4 } from 'uuid'
 import {
   type CategoryRequest,
+  type ExpenseCorrection,
   type ExpenseRequest,
   type PartnerEntryRequest,
   type PartnerRequest,
@@ -15,6 +16,7 @@ import { toast } from '@/lib/toast'
 import { domainMessage } from '@/features/inventory/public'
 import {
   attachExpenseReceiptMutation,
+  correctExpenseMutation,
   postPartnerEntryMutation,
   postSupplierEntryMutation,
   recordExpenseMutation,
@@ -24,6 +26,8 @@ import {
   savePartnerMutation,
   saveSupplierMutation,
   voidExpenseMutation,
+  voidPartnerEntryMutation,
+  voidSupplierEntryMutation,
 } from './api/mutations'
 import {
   getExpenseCategoriesQueryKey,
@@ -78,6 +82,33 @@ export function useFinanceActions() {
     onSuccess: () => {
       refresh(getExpensesQueryKey, getPartnersQueryKey, getPartnerLedgerQueryKey)
       toast.success(t('expenseVoided'))
+    },
+    onError: fail('failedToSave'),
+  })
+
+  const correctExpense = useMutation({
+    ...correctExpenseMutation(),
+    onSuccess: () => {
+      refresh(getExpensesQueryKey, getPartnersQueryKey, getPartnerLedgerQueryKey)
+      toast.success(t('expenseCorrected'))
+    },
+    onError: fail('failedToSave'),
+  })
+
+  const voidSupplierEntry = useMutation({
+    ...voidSupplierEntryMutation(),
+    onSuccess: () => {
+      refresh(getSuppliersQueryKey, getSupplierLedgerQueryKey, getTillSuppliersQueryKey)
+      toast.success(t('ledgerLineVoided'))
+    },
+    onError: fail('failedToSave'),
+  })
+
+  const voidPartnerEntry = useMutation({
+    ...voidPartnerEntryMutation(),
+    onSuccess: () => {
+      refresh(getPartnersQueryKey, getPartnerLedgerQueryKey)
+      toast.success(t('ledgerLineVoided'))
     },
     onError: fail('failedToSave'),
   })
@@ -153,6 +184,12 @@ export function useFinanceActions() {
         path: { id },
         body: { reason },
       }),
+    correctExpense: (id: number, body: ExpenseCorrection) => correctExpense.mutateAsync({ path: { id }, body }),
+    voidSupplierEntry: (id: number, entryId: number, reason: string) =>
+      voidSupplierEntry.mutateAsync({ path: { id, entryId }, body: { reason } }),
+    voidPartnerEntry: (id: number, entryId: number, reason: string) =>
+      voidPartnerEntry.mutateAsync({ path: { id, entryId }, body: { reason } }),
+    isCorrecting: correctExpense.isPending || voidSupplierEntry.isPending || voidPartnerEntry.isPending,
     attachReceipt: (id: number, file: File) =>
       attachReceipt.mutateAsync({
         path: { id },

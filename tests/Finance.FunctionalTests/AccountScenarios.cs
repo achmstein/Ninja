@@ -160,6 +160,55 @@ public sealed class AccountScenarios
     }
 
     [TestMethod]
+    public async Task Lines_keyed_wrong_are_voided_and_a_bill_keyed_wrong_is_put_right()
+    {
+        var branch = Suite.NewBranch();
+        var owner = Suite.OwnerAt(branch);
+        var books = Suite.BackOfficeAt(branch);
+
+        // A partner's drawing keyed with a nought too many
+        var nadia = await APartnerAsync(owner, $"Nadia {branch}", branch, 50m);
+        var wrong = await owner.PostAsync<CreatedView>(Suite.Url($"/partners/{nadia}/ledger"), new
+        {
+            type = (int)PartnerEntryType.Drawing, amount = 20000m, date = $"{March}-10",
+        });
+        var (voided, detail) = await owner.RefusedAsync(HttpMethod.Post, Suite.Url($"/partners/{nadia}/ledger/{wrong.Id}/void"), new { reason = "Meant 2000" });
+        Assert.AreEqual(HttpStatusCode.OK, voided, detail);
+        var ledger = await owner.GetAsync<PartnerLedgerView>(Suite.Url($"/partners/{nadia}/ledger"));
+        Assert.AreEqual(0m, ledger.Balance);
+        Assert.AreEqual(0m, ledger.Entries.Single().Signed, "the line stays and counts for nothing");
+        Assert.AreEqual(0m, (await owner.GetAsync<List<PartnerListView>>(Suite.Url("/partners"))).Single(p => p.Id == nadia).Balance);
+
+        // A supplier payment keyed against the wrong supplier
+        var dairy = await ASupplierAsync(books, $"Dairy {branch}");
+        var paid = await books.PostAsync<CreatedView>(Suite.Url($"/suppliers/{dairy}/ledger"), new { type = 1, amount = 700m, date = $"{March}-11" });
+        (voided, detail) = await books.RefusedAsync(HttpMethod.Post, Suite.Url($"/suppliers/{dairy}/ledger/{paid.Id}/void"), new { reason = "It was the baker" });
+        Assert.AreEqual(HttpStatusCode.OK, voided, detail);
+        Assert.AreEqual(0m, (await books.GetAsync<SupplierLedgerView>(Suite.Url($"/suppliers/{dairy}/ledger"))).Balance);
+        var (twice, _) = await books.RefusedAsync(HttpMethod.Post, Suite.Url($"/suppliers/{dairy}/ledger/{paid.Id}/void"), new { reason = "Again" });
+        Assert.AreEqual(HttpStatusCode.BadRequest, twice);
+
+        // A bill a partner paid, keyed for the wrong amount: the bill is put right and her credit follows
+        var rent = (await books.GetAsync<List<CategoryView>>(Suite.Url("/categories"))).First(c => c.Name.En == "Rent").Id;
+        var expense = await books.PostAsync<CreatedView>(Suite.Url("/expenses"), new
+        {
+            date = $"{March}-03", categoryId = rent, amount = 5000m, paidFrom = (int)PaidFrom.Partner, partnerId = nadia, vendor = "The landlord",
+        });
+        var (corrected, why) = await books.RefusedAsync(HttpMethod.Put, Suite.Url($"/expenses/{expense.Id}"), new
+        {
+            date = $"{March}-04", categoryId = rent, amount = 4500m, vendor = "The landlord", note = "Less the deposit",
+        });
+        Assert.AreEqual(HttpStatusCode.OK, corrected, why);
+        Assert.AreEqual(4500m, (await owner.GetAsync<PartnerLedgerView>(Suite.Url($"/partners/{nadia}/ledger"))).Balance);
+
+        // The credit an expense made is corrected through the expense, not on its own
+        var credit = (await owner.GetAsync<PartnerLedgerView>(Suite.Url($"/partners/{nadia}/ledger"))).Entries.Single(e => e.Reference == $"expense:{expense.Id}");
+        var (direct, where) = await owner.RefusedAsync(HttpMethod.Post, Suite.Url($"/partners/{nadia}/ledger/{credit.Id}/void"), new { reason = "Wrong door" });
+        Assert.AreEqual(HttpStatusCode.BadRequest, direct);
+        Assert.Contains("the expense", where);
+    }
+
+    [TestMethod]
     public async Task A_bill_a_partner_paid_from_their_own_pocket_is_money_they_put_in()
     {
         var branch = Suite.NewBranch();

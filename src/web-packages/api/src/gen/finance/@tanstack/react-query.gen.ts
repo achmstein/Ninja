@@ -4,8 +4,8 @@ import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanst
 import type { AxiosError } from 'axios';
 
 import { client } from '../client.gen';
-import { attachExpenseReceipt, getExpenseCategories, getExpenseReceipt, getExpenses, getPartnerLedger, getPartners, getProfit, getProfitTrend, getRecurringExpenses, getSupplierLedger, getSuppliers, getTillCategories, getTillPartners, getTillSuppliers, type Options, postPartnerEntry, postSupplierEntry, recordExpense, removeExpenseReceipt, saveExpenseCategory, savePartner, saveRecurringExpense, saveSupplier, scanBill, voidExpense } from '../sdk.gen';
-import type { AttachExpenseReceiptData, AttachExpenseReceiptError, GetExpenseCategoriesData, GetExpenseCategoriesResponse, GetExpenseReceiptData, GetExpensesData, GetExpensesResponse, GetPartnerLedgerData, GetPartnerLedgerResponse, GetPartnersData, GetPartnersResponse, GetProfitData, GetProfitResponse, GetProfitTrendData, GetProfitTrendResponse, GetRecurringExpensesData, GetRecurringExpensesResponse, GetSupplierLedgerData, GetSupplierLedgerResponse, GetSuppliersData, GetSuppliersResponse, GetTillCategoriesData, GetTillCategoriesResponse, GetTillPartnersData, GetTillPartnersResponse, GetTillSuppliersData, GetTillSuppliersResponse, PostPartnerEntryData, PostPartnerEntryError, PostPartnerEntryResponse, PostSupplierEntryData, PostSupplierEntryError, PostSupplierEntryResponse, RecordExpenseData, RecordExpenseError, RecordExpenseResponse, RemoveExpenseReceiptData, SaveExpenseCategoryData, SaveExpenseCategoryError, SaveExpenseCategoryResponse, SavePartnerData, SavePartnerError, SavePartnerResponse, SaveRecurringExpenseData, SaveRecurringExpenseError, SaveRecurringExpenseResponse, SaveSupplierData, SaveSupplierError, SaveSupplierResponse, ScanBillData, ScanBillError, ScanBillResponse, VoidExpenseData, VoidExpenseError } from '../types.gen';
+import { attachExpenseReceipt, correctExpense, getExpenseCategories, getExpenseReceipt, getExpenses, getPartnerLedger, getPartners, getProfit, getProfitTrend, getRecurringExpenses, getSupplierLedger, getSuppliers, getTillCategories, getTillPartners, getTillSuppliers, type Options, postPartnerEntry, postSupplierEntry, recordExpense, removeExpenseReceipt, saveExpenseCategory, savePartner, saveRecurringExpense, saveSupplier, scanBill, voidExpense, voidPartnerEntry, voidSupplierEntry } from '../sdk.gen';
+import type { AttachExpenseReceiptData, AttachExpenseReceiptError, CorrectExpenseData, CorrectExpenseError, GetExpenseCategoriesData, GetExpenseCategoriesResponse, GetExpenseReceiptData, GetExpensesData, GetExpensesResponse, GetPartnerLedgerData, GetPartnerLedgerResponse, GetPartnersData, GetPartnersResponse, GetProfitData, GetProfitResponse, GetProfitTrendData, GetProfitTrendResponse, GetRecurringExpensesData, GetRecurringExpensesResponse, GetSupplierLedgerData, GetSupplierLedgerResponse, GetSuppliersData, GetSuppliersResponse, GetTillCategoriesData, GetTillCategoriesResponse, GetTillPartnersData, GetTillPartnersResponse, GetTillSuppliersData, GetTillSuppliersResponse, PostPartnerEntryData, PostPartnerEntryError, PostPartnerEntryResponse, PostSupplierEntryData, PostSupplierEntryError, PostSupplierEntryResponse, RecordExpenseData, RecordExpenseError, RecordExpenseResponse, RemoveExpenseReceiptData, SaveExpenseCategoryData, SaveExpenseCategoryError, SaveExpenseCategoryResponse, SavePartnerData, SavePartnerError, SavePartnerResponse, SaveRecurringExpenseData, SaveRecurringExpenseError, SaveRecurringExpenseResponse, SaveSupplierData, SaveSupplierError, SaveSupplierResponse, ScanBillData, ScanBillError, ScanBillResponse, VoidExpenseData, VoidExpenseError, VoidPartnerEntryData, VoidPartnerEntryError, VoidSupplierEntryData, VoidSupplierEntryError } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseURL' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -114,6 +114,25 @@ export const voidExpenseMutation = (options?: Partial<Options<VoidExpenseData>>)
     const mutationOptions: UseMutationOptions<unknown, AxiosError<VoidExpenseError>, Options<VoidExpenseData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await voidExpense({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Put an expense right: day, category, amount, vendor or note
+ *
+ * Who paid stays as recorded (void and record again to change it). An expense the till paid keeps its amount and day.
+ */
+export const correctExpenseMutation = (options?: Partial<Options<CorrectExpenseData>>): UseMutationOptions<unknown, AxiosError<CorrectExpenseError>, Options<CorrectExpenseData>> => {
+    const mutationOptions: UseMutationOptions<unknown, AxiosError<CorrectExpenseError>, Options<CorrectExpenseData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await correctExpense({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -294,6 +313,23 @@ export const postSupplierEntryMutation = (options?: Partial<Options<PostSupplier
     return mutationOptions;
 };
 
+/**
+ * Take back a supplier line keyed by hand; it stays on the account, marked with the reason
+ */
+export const voidSupplierEntryMutation = (options?: Partial<Options<VoidSupplierEntryData>>): UseMutationOptions<unknown, AxiosError<VoidSupplierEntryError>, Options<VoidSupplierEntryData>> => {
+    const mutationOptions: UseMutationOptions<unknown, AxiosError<VoidSupplierEntryError>, Options<VoidSupplierEntryData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await voidSupplierEntry({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
 export const getPartnersQueryKey = (options?: Options<GetPartnersData>) => createQueryKey('getPartners', options);
 
 /**
@@ -351,6 +387,23 @@ export const postPartnerEntryMutation = (options?: Partial<Options<PostPartnerEn
     const mutationOptions: UseMutationOptions<PostPartnerEntryResponse, AxiosError<PostPartnerEntryError>, Options<PostPartnerEntryData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await postPartnerEntry({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Take back a partner line keyed by hand; it stays on the account, marked with the reason
+ */
+export const voidPartnerEntryMutation = (options?: Partial<Options<VoidPartnerEntryData>>): UseMutationOptions<unknown, AxiosError<VoidPartnerEntryError>, Options<VoidPartnerEntryData>> => {
+    const mutationOptions: UseMutationOptions<unknown, AxiosError<VoidPartnerEntryError>, Options<VoidPartnerEntryData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await voidPartnerEntry({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

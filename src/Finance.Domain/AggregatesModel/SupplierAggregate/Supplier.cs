@@ -133,4 +133,6 @@ public interface ISupplierRepository : IRepository<Supplier>
     SupplierEntry AddEntry(SupplierEntry entry);
 
     Task<SupplierEntry?> FindEntryByReferenceAsync(string reference);
+
+    Task<SupplierEntry?> GetEntryAsync(int id);
 }

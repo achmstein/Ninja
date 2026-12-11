@@ -45,6 +45,39 @@ public class Expense : Entity, IAggregateRoot
 
     public bool IsVoided => VoidedAt is not null;
 
+    /// <summary>Who last put the expense right after it was recorded, and when.</summary>
+    public string? EditedBy { get; private set; }
+
+    public DateTime? EditedAt { get; private set; }
+
+    /// <summary>
+    /// Put right what was keyed wrong. The day and the amount of money the
+    /// till or a recurring bill posted are theirs to say; what it was for
+    /// (category, vendor, note) can always be corrected.
+    /// </summary>
+    public void Correct(DateOnly date, int categoryId, decimal amount, string? vendor, string? note, string by)
+    {
+        if (IsVoided)
+            throw new FinanceDomainException("A voided expense cannot be changed.");
+
+        if (categoryId <= 0)
+            throw new FinanceDomainException("An expense needs a category.");
+
+        if (amount <= 0)
+            throw new FinanceDomainException("An expense needs a positive amount.");
+
+        if (Source == FinanceSource.Till && (amount != Amount || date != Date))
+            throw new FinanceDomainException("This was paid from the till's drawer, so its amount and day are the drawer's. Void the cash movement on its shift and key it again.");
+
+        Date = date;
+        CategoryId = categoryId;
+        Amount = amount;
+        Vendor = string.IsNullOrWhiteSpace(vendor) ? null : vendor.Trim();
+        Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
+        EditedBy = by;
+        EditedAt = DateTime.UtcNow;
+    }
+
     protected Expense() { }
 
     public Expense(int branchId, DateOnly date, int categoryId, decimal amount, PaidFrom paidFrom, int? partnerId,

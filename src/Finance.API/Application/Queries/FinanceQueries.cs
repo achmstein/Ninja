@@ -62,7 +62,7 @@ public class FinanceQueries(FinanceContext context, IBranchDays days) : IFinance
                 e.Id, e.BranchId, e.Date, e.CategoryId, categories.GetValueOrDefault(e.CategoryId) ?? new LocalizedText("?", null),
                 e.Amount, e.PaidFrom, e.PartnerId, e.PartnerId is { } pid ? partners.GetValueOrDefault(pid) : null,
                 e.Vendor, e.Note, e.Reference, e.Source, e.RecordedBy, e.RecordedAt, e.VoidedAt, e.VoidedBy, e.VoidReason,
-                withReceipt.Contains(e.Id))).ToList());
+                withReceipt.Contains(e.Id), e.EditedBy, e.EditedAt)).ToList());
     }
 
     public async Task<IReadOnlyList<RecurringExpenseView>> GetRecurringAsync(int branchId)
@@ -146,7 +146,7 @@ public class FinanceQueries(FinanceContext context, IBranchDays days) : IFinance
         var partners = await query.OrderBy(p => p.Name).ToListAsync();
 
         var balances = await context.PartnerEntries.AsNoTracking()
-            .Where(e => e.BranchId == branchId)
+            .Where(e => e.BranchId == branchId && e.VoidedAt == null)
             .GroupBy(e => e.PartnerId)
             .Select(g => new { g.Key, Balance = g.Sum(e => e.Type == PartnerEntryType.Contribution ? e.Amount : -e.Amount) })
             .ToDictionaryAsync(x => x.Key, x => x.Balance);
@@ -166,7 +166,7 @@ public class FinanceQueries(FinanceContext context, IBranchDays days) : IFinance
             .ToListAsync();
 
         return new PartnerLedgerView(partnerId, entries.Sum(e => e.Signed),
-            entries.Select(e => new PartnerEntryView(e.Id, e.PartnerId, e.BranchId, e.Type, e.Amount, e.Signed, e.Date, e.Note, e.Reference, e.Source, e.RecordedBy, e.RecordedAt)).ToList());
+            entries.Select(e => new PartnerEntryView(e.Id, e.PartnerId, e.BranchId, e.Type, e.Amount, e.Signed, e.Date, e.Note, e.Reference, e.Source, e.RecordedBy, e.RecordedAt, e.VoidedAt, e.VoidedBy, e.VoidReason)).ToList());
     }
 
     public async Task<IReadOnlyList<TillSupplierView>> GetTillSuppliersAsync(int branchId)

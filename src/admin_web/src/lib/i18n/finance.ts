@@ -96,4 +96,20 @@ export const financeMessages = {
   readingBill: { en: 'Reading the bill…', ar: 'جارٍ قراءة الفاتورة…' },
   billFilledIn: { en: 'Filled in from the bill; check it before saving', ar: 'تم الملء من الفاتورة؛ راجعها قبل الحفظ' },
   billNothingToFill: { en: 'Everything was already filled in', ar: 'كل الحقول كانت مملوءة بالفعل' },
+  editExpense: { en: 'Edit expense', ar: 'تعديل المصروف' },
+  editExpenseHint: {
+    en: 'To change who paid, void this expense and add it again.',
+    ar: 'لتغيير من دفع، ألغِ هذا المصروف وأضفه من جديد.',
+  },
+  editExpenseTillHint: {
+    en: "Paid from the till, so the day and amount are the drawer's. To change them, void the cash movement on its shift.",
+    ar: 'دُفع من الدرج، فاليوم والمبلغ كما في الدرج. لتغييرهما ألغِ حركة النقد في ورديتها.',
+  },
+  expenseCorrected: { en: 'Expense updated', ar: 'تم تعديل المصروف' },
+  ledgerLineVoided: { en: 'Line voided', ar: 'تم إلغاء السطر' },
+  voidLedgerLineQuestion: { en: 'Void this line?', ar: 'إلغاء هذا السطر؟' },
+  voidLedgerLineConsequence: {
+    en: 'It stays on the account, struck through, and no longer counts in the balance.',
+    ar: 'يبقى في الحساب مشطوبًا ولا يُحتسب في الرصيد.',
+  },
 } satisfies Record<string, Message>
