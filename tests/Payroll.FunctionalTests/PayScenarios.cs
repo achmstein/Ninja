@@ -347,6 +347,18 @@ public sealed class PayScenarios
         // The till's picker shows a daily worker what they are owed tonight
         var pick = (await Suite.TillAt(branch).GetAsync<List<TillEmployeeView>>($"/api/payroll/till/employees?{Suite.Version}")).Single();
         Assert.AreEqual(40m, pick.Balance);
+
+        // The advance was keyed against the wrong person: the till takes it back, and it leaves the account
+        await TellAsync(new CashMovementVoidedIntegrationEvent
+        {
+            ShiftId = shift, MovementId = 2, BranchId = branch, Kind = "Advance", Reason = "Wrong employee", VoidedBy = "Manager",
+        });
+        await ServiceUnderTest<Program>.EventuallyAsync(
+            async () => (await LedgerAsync(books, id)).Balance == 90m,
+            "a pay-out voided at the till is voided on the account");
+        var advance = (await LedgerAsync(books, id)).Entries.Single(e => e.Type == LedgerEntryType.Advance);
+        Assert.AreEqual("Wrong employee", advance.VoidReason, "with the till's reason");
+        Assert.AreEqual(0m, (await books.GetAsync<List<PayslipView>>(Suite.Url("/payslips") + "&from=2026-03-01&to=2026-03-31")).Single().Advances);
     }
 
     /// <summary>What Payroll last told Finance a payslip cost, off the outbox.</summary>

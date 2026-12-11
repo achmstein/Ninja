@@ -4,10 +4,13 @@ export { listItemsOptions } from '@ninja/api/catalog/@tanstack/react-query.gen'
 export {
   getBreakdownReportOptions,
   getClosedShiftsOptions,
+  getClosedShiftsQueryKey,
   getCurrentShiftOptions,
+  getCurrentShiftQueryKey,
   getOpenTicketsOptions,
   getPaymentsOptions,
   getRangeReportOptions,
+  getRangeReportQueryKey,
   getRefundsOptions,
   getTabPaymentsOptions,
   getTicketHistoryOptions,

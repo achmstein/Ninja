@@ -47,6 +47,28 @@ public class CashMovement : Entity
         || (Kind == CashMovementKind.Expense && CategoryId is not null)
         || (Kind == CashMovementKind.Partner && PartnerId is not null);
 
+    /// <summary>Keyed wrong and taken back: the line stays on the shift and counts for nothing.</summary>
+    public DateTime? VoidedAt { get; private set; }
+
+    public string? VoidedBy { get; private set; }
+
+    public string? VoidReason { get; private set; }
+
+    public bool IsVoided => VoidedAt is not null;
+
+    internal void Void(string reason, string by)
+    {
+        if (IsVoided)
+            throw new SalesDomainException("This cash movement is already voided.");
+
+        if (string.IsNullOrWhiteSpace(reason))
+            throw new SalesDomainException("Voiding a cash movement needs a reason.");
+
+        VoidedAt = DateTime.UtcNow;
+        VoidedBy = by;
+        VoidReason = reason.Trim();
+    }
+
     protected CashMovement() { }
 
     public CashMovement(CashMovementType type, decimal amount, string reason, string recordedBy,

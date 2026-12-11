@@ -43,7 +43,49 @@ public static class ShiftsApi
             .WithSummary("Count the drawer and close the shift")
             .WithDescription("Freezes expected cash and over/short; returns the Z report.");
 
+        // Putting a shift right is the manager's: Admin or Owner, always with a reason
+        var corrections = app.NewVersionedApi("Shifts")
+            .MapGroup("api/shifts")
+            .HasApiVersion(1.0)
+            .RequireAuthorization("Admin");
+
+        corrections.MapPost("/{id:int}/movements/{movementId:int}/void", VoidMovement)
+            .WithName("VoidCashMovement")
+            .WithSummary("Take back a pay-in or pay-out keyed wrong, with a reason (admin)")
+            .WithDescription("On an open or a closed shift. The line stays, marked; a closed shift's expected cash and over/short move by it. Money it had put on an employee's, a supplier's or a partner's account, or in the expenses, is voided there too.");
+
+        corrections.MapPost("/{id:int}/correct", CorrectShift)
+            .WithName("CorrectShift")
+            .WithSummary("Put right an opening float or a closing count keyed wrong, with a reason (admin)")
+            .WithDescription("The first figures are kept beside the corrected ones; expected cash and over/short follow. The count only on a closed shift.");
+
+        corrections.MapPost("/{id:int}/reopen", ReopenShift)
+            .WithName("ReopenShift")
+            .WithSummary("Open again a shift closed by mistake, with a reason (admin)")
+            .WithDescription("Refused once a later shift has opened at the branch. The shift is counted afresh when it closes.");
+
         return api;
+    }
+
+    public static Task<Results<Ok<ShiftView>, BadRequest<string>>> VoidMovement(int id, int movementId, ShiftCorrectionReason request, HttpContext httpContext, [FromServices] IMediator mediator)
+        => Corrected(mediator, new VoidCashMovementCommand(id, httpContext.GetRequiredBranchId(), movementId, request.Reason, httpContext.GetActor()));
+
+    public static Task<Results<Ok<ShiftView>, BadRequest<string>>> CorrectShift(int id, ShiftCorrectionRequest request, HttpContext httpContext, [FromServices] IMediator mediator)
+        => Corrected(mediator, new CorrectShiftCommand(id, httpContext.GetRequiredBranchId(), request.OpeningFloat, request.ClosingCount, request.Reason, httpContext.GetActor()));
+
+    public static Task<Results<Ok<ShiftView>, BadRequest<string>>> ReopenShift(int id, ShiftCorrectionReason request, HttpContext httpContext, [FromServices] IMediator mediator)
+        => Corrected(mediator, new ReopenShiftCommand(id, httpContext.GetRequiredBranchId(), request.Reason, httpContext.GetActor()));
+
+    private static async Task<Results<Ok<ShiftView>, BadRequest<string>>> Corrected(IMediator mediator, IRequest<ShiftView> command)
+    {
+        try
+        {
+            return TypedResults.Ok(await mediator.Send(command));
+        }
+        catch (SalesDomainException ex)
+        {
+            return TypedResults.BadRequest(ex.Message);
+        }
     }
 
     public static async Task<Results<Ok<OpenShiftResponse>, BadRequest<string>>> OpenShift(
@@ -153,3 +195,8 @@ public record CashMovementRequest(CashMovementType Type, decimal Amount, string 
     int? SupplierId = null, string? SupplierName = null, int? PartnerId = null, string? PartnerName = null, int? CategoryId = null);
 
 public record CloseShiftRequest(decimal ClosingCount);
+
+public record ShiftCorrectionReason(string Reason);
+
+/// <summary>Either figure, or both; the one left out stays as it is.</summary>
+public record ShiftCorrectionRequest(string Reason, decimal? OpeningFloat = null, decimal? ClosingCount = null);

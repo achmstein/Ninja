@@ -68,6 +68,7 @@ public static class Extensions
         // cashier opening the drawer (their attendance)
         builder.AddRabbitMqEventBus("eventbus")
             .AddSubscription<CashPaidOutIntegrationEvent, CashPaidOutIntegrationEventHandler>()
+            .AddSubscription<CashMovementVoidedIntegrationEvent, CashMovementVoidedIntegrationEventHandler>()
             .AddSubscription<ShiftOpenedIntegrationEvent, ShiftOpenedIntegrationEventHandler>()
             .ConfigureJsonOptions(options =>
                 options.TypeInfoResolverChain.Add(PayrollIntegrationEventContext.Default));
@@ -75,6 +76,7 @@ public static class Extensions
 }
 
 [JsonSerializable(typeof(CashPaidOutIntegrationEvent))]
+[JsonSerializable(typeof(CashMovementVoidedIntegrationEvent))]
 [JsonSerializable(typeof(ShiftOpenedIntegrationEvent))]
 [JsonSerializable(typeof(EmployeeEarningsChangedIntegrationEvent))]
 public partial class PayrollIntegrationEventContext : JsonSerializerContext

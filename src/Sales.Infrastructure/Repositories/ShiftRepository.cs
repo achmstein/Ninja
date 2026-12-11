@@ -66,4 +66,7 @@ public class ShiftRepository : IShiftRepository
             .SqlQuery<int>($"""SELECT "Id" AS "Value" FROM sales.shifts WHERE "Id" = {shiftId} FOR UPDATE""")
             .ToListAsync();
     }
+
+    public Task<bool> AnyOpenedAfterAsync(int branchId, DateTime openedAt)
+        => _context.Shifts.AnyAsync(s => s.BranchId == branchId && s.OpenedAt > openedAt);
 }

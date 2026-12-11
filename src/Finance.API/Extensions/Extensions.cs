@@ -84,6 +84,7 @@ public static class Extensions
         // expense or a partner, and deliveries Inventory booked
         builder.AddRabbitMqEventBus("eventbus")
             .AddSubscription<CashMovedIntegrationEvent, CashMovedIntegrationEventHandler>()
+            .AddSubscription<CashMovementVoidedIntegrationEvent, CashMovementVoidedIntegrationEventHandler>()
             .AddSubscription<PurchaseReceivedIntegrationEvent, PurchaseReceivedIntegrationEventHandler>()
             .AddSubscription<PurchaseVoidedIntegrationEvent, PurchaseVoidedIntegrationEventHandler>()
             // The profit projection's feeds: the till, the storeroom, payroll
@@ -101,6 +102,7 @@ public static class Extensions
 }
 
 [JsonSerializable(typeof(CashMovedIntegrationEvent))]
+[JsonSerializable(typeof(CashMovementVoidedIntegrationEvent))]
 [JsonSerializable(typeof(PurchaseReceivedIntegrationEvent))]
 [JsonSerializable(typeof(PurchaseVoidedIntegrationEvent))]
 [JsonSerializable(typeof(TicketSettledIntegrationEvent))]

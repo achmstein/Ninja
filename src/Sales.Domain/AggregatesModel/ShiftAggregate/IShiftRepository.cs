@@ -31,4 +31,7 @@ public interface IShiftRepository : IRepository<Shift>
     /// counted, one that comes after finds the shift closed.
     /// </summary>
     Task HoldForCloseAsync(int shiftId);
+
+    /// <summary>True when the branch has a shift opened later than <paramref name="openedAt"/>.</summary>
+    Task<bool> AnyOpenedAfterAsync(int branchId, DateTime openedAt);
 }

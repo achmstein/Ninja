@@ -4,8 +4,8 @@ import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanst
 import type { AxiosError } from 'axios';
 
 import { client } from '../client.gen';
-import { addCashMovement, addCourierPayout, addTicketLine, applyTicketDiscount, assignTicketLinesCustomer, cancelOnlinePayment, cancelTicketLines, changePaymentTender, closeShift, discardTicket, dismissPaymentAttention, getBillToPay, getBranchPricing, getBreakdownReport, getClosedShifts, getCourierBalances, getCourierJobs, getCourierPayouts, getCurrentShift, getDailyReport, getItemPairsReport, getMyBills, getOnlinePayment, getOpenTickets, getOrderToPay, getPayAheadOptions, getPayments, getPaymentSettings, getPlaceBillToPay, getRangeReport, getRecentCustomers, getRefunds, getSettledTickets, getShift, getTabPayment, getTabPayments, getTicket, getTicketByOrder, getTicketHistory, getTicketReceipt, listOnlinePayments, listPaymentsNeedingAttention, markPaymentMoveDone, moveTicketLines, openShift, openTicket, type Options, recordTabPayment, refundOnlinePayment, refundTicket, removeTicketDiscount, retryPaymentMove, returnPartPayment, savePaymentSettings, setBranchPricing, settleTicket, simulateOnlinePayment, startOnlinePayment, startOrderPayment, takePartPayment, voidCourierPayout, voidTicket } from '../sdk.gen';
-import type { AddCashMovementData, AddCashMovementError, AddCourierPayoutData, AddCourierPayoutError, AddCourierPayoutResponse, AddTicketLineData, AddTicketLineError, ApplyTicketDiscountData, ApplyTicketDiscountError, AssignTicketLinesCustomerData, AssignTicketLinesCustomerError, AssignTicketLinesCustomerResponse, CancelOnlinePaymentData, CancelOnlinePaymentError, CancelOnlinePaymentResponse, CancelTicketLinesData, CancelTicketLinesError, ChangePaymentTenderData, ChangePaymentTenderError, CloseShiftData, CloseShiftError, CloseShiftResponse, DiscardTicketData, DiscardTicketError, DiscardTicketResponse, DismissPaymentAttentionData, DismissPaymentAttentionError, DismissPaymentAttentionResponse, GetBillToPayData, GetBillToPayResponse, GetBranchPricingData, GetBranchPricingResponse, GetBreakdownReportData, GetBreakdownReportError, GetBreakdownReportResponse, GetClosedShiftsData, GetClosedShiftsResponse, GetCourierBalancesData, GetCourierBalancesResponse, GetCourierJobsData, GetCourierJobsResponse, GetCourierPayoutsData, GetCourierPayoutsResponse, GetCurrentShiftData, GetCurrentShiftResponse, GetDailyReportData, GetDailyReportError, GetDailyReportResponse, GetItemPairsReportData, GetItemPairsReportError, GetItemPairsReportResponse, GetMyBillsData, GetMyBillsResponse, GetOnlinePaymentData, GetOnlinePaymentResponse, GetOpenTicketsData, GetOpenTicketsResponse, GetOrderToPayData, GetOrderToPayResponse, GetPayAheadOptionsData, GetPayAheadOptionsResponse, GetPaymentsData, GetPaymentsError, GetPaymentSettingsData, GetPaymentSettingsResponse, GetPaymentsResponse, GetPlaceBillToPayData, GetPlaceBillToPayResponse, GetRangeReportData, GetRangeReportError, GetRangeReportResponse, GetRecentCustomersData, GetRecentCustomersResponse, GetRefundsData, GetRefundsError, GetRefundsResponse, GetSettledTicketsData, GetSettledTicketsResponse, GetShiftData, GetShiftResponse, GetTabPaymentData, GetTabPaymentResponse, GetTabPaymentsData, GetTabPaymentsError, GetTabPaymentsResponse, GetTicketByOrderData, GetTicketByOrderResponse, GetTicketData, GetTicketHistoryData, GetTicketHistoryError, GetTicketHistoryResponse, GetTicketReceiptData, GetTicketReceiptResponse, GetTicketResponse, ListOnlinePaymentsData, ListOnlinePaymentsResponse, ListPaymentsNeedingAttentionData, ListPaymentsNeedingAttentionResponse, MarkPaymentMoveDoneData, MarkPaymentMoveDoneError, MarkPaymentMoveDoneResponse, MoveTicketLinesData, MoveTicketLinesError, MoveTicketLinesResponse, OpenShiftData, OpenShiftError, OpenShiftResponse2, OpenTicketData, OpenTicketError, OpenTicketResponse2, RecordTabPaymentData, RecordTabPaymentError, RecordTabPaymentResponse, RefundOnlinePaymentData, RefundOnlinePaymentError, RefundOnlinePaymentResponse, RefundTicketData, RefundTicketError, RefundTicketResponse, RemoveTicketDiscountData, RemoveTicketDiscountError, RemoveTicketDiscountResponse, RetryPaymentMoveData, RetryPaymentMoveError, RetryPaymentMoveResponse, ReturnPartPaymentData, ReturnPartPaymentError, ReturnPartPaymentResponse, SavePaymentSettingsData, SavePaymentSettingsError, SavePaymentSettingsResponse, SetBranchPricingData, SetBranchPricingError, SettleTicketData, SettleTicketError, SettleTicketResponse, SimulateOnlinePaymentData, SimulateOnlinePaymentError, SimulateOnlinePaymentResponse, StartOnlinePaymentData, StartOnlinePaymentError, StartOnlinePaymentResponse, StartOrderPaymentData, StartOrderPaymentError, StartOrderPaymentResponse, TakePartPaymentData, TakePartPaymentError, TakePartPaymentResponse, VoidCourierPayoutData, VoidCourierPayoutError, VoidTicketData, VoidTicketError } from '../types.gen';
+import { addCashMovement, addCourierPayout, addTicketLine, applyTicketDiscount, assignTicketLinesCustomer, cancelOnlinePayment, cancelTicketLines, changePaymentTender, closeShift, correctShift, discardTicket, dismissPaymentAttention, getBillToPay, getBranchPricing, getBreakdownReport, getClosedShifts, getCourierBalances, getCourierJobs, getCourierPayouts, getCurrentShift, getDailyReport, getItemPairsReport, getMyBills, getOnlinePayment, getOpenTickets, getOrderToPay, getPayAheadOptions, getPayments, getPaymentSettings, getPlaceBillToPay, getRangeReport, getRecentCustomers, getRefunds, getSettledTickets, getShift, getTabPayment, getTabPayments, getTicket, getTicketByOrder, getTicketHistory, getTicketReceipt, listOnlinePayments, listPaymentsNeedingAttention, markPaymentMoveDone, moveTicketLines, openShift, openTicket, type Options, recordTabPayment, refundOnlinePayment, refundTicket, removeTicketDiscount, reopenShift, retryPaymentMove, returnPartPayment, savePaymentSettings, setBranchPricing, settleTicket, simulateOnlinePayment, startOnlinePayment, startOrderPayment, takePartPayment, voidCashMovement, voidCourierPayout, voidTicket } from '../sdk.gen';
+import type { AddCashMovementData, AddCashMovementError, AddCourierPayoutData, AddCourierPayoutError, AddCourierPayoutResponse, AddTicketLineData, AddTicketLineError, ApplyTicketDiscountData, ApplyTicketDiscountError, AssignTicketLinesCustomerData, AssignTicketLinesCustomerError, AssignTicketLinesCustomerResponse, CancelOnlinePaymentData, CancelOnlinePaymentError, CancelOnlinePaymentResponse, CancelTicketLinesData, CancelTicketLinesError, ChangePaymentTenderData, ChangePaymentTenderError, CloseShiftData, CloseShiftError, CloseShiftResponse, CorrectShiftData, CorrectShiftError, CorrectShiftResponse, DiscardTicketData, DiscardTicketError, DiscardTicketResponse, DismissPaymentAttentionData, DismissPaymentAttentionError, DismissPaymentAttentionResponse, GetBillToPayData, GetBillToPayResponse, GetBranchPricingData, GetBranchPricingResponse, GetBreakdownReportData, GetBreakdownReportError, GetBreakdownReportResponse, GetClosedShiftsData, GetClosedShiftsResponse, GetCourierBalancesData, GetCourierBalancesResponse, GetCourierJobsData, GetCourierJobsResponse, GetCourierPayoutsData, GetCourierPayoutsResponse, GetCurrentShiftData, GetCurrentShiftResponse, GetDailyReportData, GetDailyReportError, GetDailyReportResponse, GetItemPairsReportData, GetItemPairsReportError, GetItemPairsReportResponse, GetMyBillsData, GetMyBillsResponse, GetOnlinePaymentData, GetOnlinePaymentResponse, GetOpenTicketsData, GetOpenTicketsResponse, GetOrderToPayData, GetOrderToPayResponse, GetPayAheadOptionsData, GetPayAheadOptionsResponse, GetPaymentsData, GetPaymentsError, GetPaymentSettingsData, GetPaymentSettingsResponse, GetPaymentsResponse, GetPlaceBillToPayData, GetPlaceBillToPayResponse, GetRangeReportData, GetRangeReportError, GetRangeReportResponse, GetRecentCustomersData, GetRecentCustomersResponse, GetRefundsData, GetRefundsError, GetRefundsResponse, GetSettledTicketsData, GetSettledTicketsResponse, GetShiftData, GetShiftResponse, GetTabPaymentData, GetTabPaymentResponse, GetTabPaymentsData, GetTabPaymentsError, GetTabPaymentsResponse, GetTicketByOrderData, GetTicketByOrderResponse, GetTicketData, GetTicketHistoryData, GetTicketHistoryError, GetTicketHistoryResponse, GetTicketReceiptData, GetTicketReceiptResponse, GetTicketResponse, ListOnlinePaymentsData, ListOnlinePaymentsResponse, ListPaymentsNeedingAttentionData, ListPaymentsNeedingAttentionResponse, MarkPaymentMoveDoneData, MarkPaymentMoveDoneError, MarkPaymentMoveDoneResponse, MoveTicketLinesData, MoveTicketLinesError, MoveTicketLinesResponse, OpenShiftData, OpenShiftError, OpenShiftResponse2, OpenTicketData, OpenTicketError, OpenTicketResponse2, RecordTabPaymentData, RecordTabPaymentError, RecordTabPaymentResponse, RefundOnlinePaymentData, RefundOnlinePaymentError, RefundOnlinePaymentResponse, RefundTicketData, RefundTicketError, RefundTicketResponse, RemoveTicketDiscountData, RemoveTicketDiscountError, RemoveTicketDiscountResponse, ReopenShiftData, ReopenShiftError, ReopenShiftResponse, RetryPaymentMoveData, RetryPaymentMoveError, RetryPaymentMoveResponse, ReturnPartPaymentData, ReturnPartPaymentError, ReturnPartPaymentResponse, SavePaymentSettingsData, SavePaymentSettingsError, SavePaymentSettingsResponse, SetBranchPricingData, SetBranchPricingError, SettleTicketData, SettleTicketError, SettleTicketResponse, SimulateOnlinePaymentData, SimulateOnlinePaymentError, SimulateOnlinePaymentResponse, StartOnlinePaymentData, StartOnlinePaymentError, StartOnlinePaymentResponse, StartOrderPaymentData, StartOrderPaymentError, StartOrderPaymentResponse, TakePartPaymentData, TakePartPaymentError, TakePartPaymentResponse, VoidCashMovementData, VoidCashMovementError, VoidCashMovementResponse, VoidCourierPayoutData, VoidCourierPayoutError, VoidTicketData, VoidTicketError } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseURL' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -769,6 +769,63 @@ export const closeShiftMutation = (options?: Partial<Options<CloseShiftData>>): 
     const mutationOptions: UseMutationOptions<CloseShiftResponse, AxiosError<CloseShiftError>, Options<CloseShiftData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await closeShift({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Take back a pay-in or pay-out keyed wrong, with a reason (admin)
+ *
+ * On an open or a closed shift. The line stays, marked; a closed shift's expected cash and over/short move by it. Money it had put on an employee's, a supplier's or a partner's account, or in the expenses, is voided there too.
+ */
+export const voidCashMovementMutation = (options?: Partial<Options<VoidCashMovementData>>): UseMutationOptions<VoidCashMovementResponse, AxiosError<VoidCashMovementError>, Options<VoidCashMovementData>> => {
+    const mutationOptions: UseMutationOptions<VoidCashMovementResponse, AxiosError<VoidCashMovementError>, Options<VoidCashMovementData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await voidCashMovement({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Put right an opening float or a closing count keyed wrong, with a reason (admin)
+ *
+ * The first figures are kept beside the corrected ones; expected cash and over/short follow. The count only on a closed shift.
+ */
+export const correctShiftMutation = (options?: Partial<Options<CorrectShiftData>>): UseMutationOptions<CorrectShiftResponse, AxiosError<CorrectShiftError>, Options<CorrectShiftData>> => {
+    const mutationOptions: UseMutationOptions<CorrectShiftResponse, AxiosError<CorrectShiftError>, Options<CorrectShiftData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await correctShift({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Open again a shift closed by mistake, with a reason (admin)
+ *
+ * Refused once a later shift has opened at the branch. The shift is counted afresh when it closes.
+ */
+export const reopenShiftMutation = (options?: Partial<Options<ReopenShiftData>>): UseMutationOptions<ReopenShiftResponse, AxiosError<ReopenShiftError>, Options<ReopenShiftData>> => {
+    const mutationOptions: UseMutationOptions<ReopenShiftResponse, AxiosError<ReopenShiftError>, Options<ReopenShiftData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await reopenShift({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

@@ -19,6 +19,12 @@ public record ShiftView
     public decimal? ClosingCount { get; init; }
     public decimal? ExpectedCash { get; init; }
     public decimal? OverShort { get; init; }
+    /// <summary>The float and the count as first keyed, when a manager has corrected them since.</summary>
+    public decimal? OpeningFloatWas { get; init; }
+    public decimal? ClosingCountWas { get; init; }
+    public DateTime? CorrectedAt { get; init; }
+    public string? CorrectedBy { get; init; }
+    public string? CorrectionReason { get; init; }
     public List<CashMovementView> Movements { get; init; } = [];
     public int TicketsSettled { get; init; }
     /// <summary>
@@ -129,7 +135,8 @@ public record TabPaymentView(
     int? ShiftId);
 
 public record CashMovementView(string Type, decimal Amount, string Reason, string RecordedBy, DateTime RecordedAt, string Kind = "Other", int? EmployeeId = null, string? EmployeeName = null,
-    int? SupplierId = null, string? SupplierName = null, int? PartnerId = null, string? PartnerName = null, int? CategoryId = null);
+    int? SupplierId = null, string? SupplierName = null, int? PartnerId = null, string? PartnerName = null, int? CategoryId = null,
+    int Id = 0, DateTime? VoidedAt = null, string? VoidedBy = null, string? VoidReason = null);
 
 /// <param name="Amount">
 /// What the tender paid towards the bills. Cash is net of the change handed

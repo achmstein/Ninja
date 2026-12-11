@@ -17,6 +17,7 @@ public static class KnownEvents
         new("BranchSettingsChanged", "Tenant", ["Ordering", "Spaces", "Notification", "Finance"]),
         new("BranchDeliveryZonesChanged", "Tenant", ["Ordering"]),
         new("CashMoved", "Sales", ["Finance"]),
+        new("CashMovementVoided", "Sales", ["Payroll", "Finance"]),
         new("CashPaidOut", "Sales", ["Payroll"]),
         new("CatalogItemAvailabilityChanged", "Catalog", ["Notification"]),
         new("CatalogItemStockChanged", "Inventory", ["Catalog"]),

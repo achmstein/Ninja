@@ -31,6 +31,9 @@ class CashMovementEntityTypeConfiguration : IEntityTypeConfiguration<CashMovemen
             .IsRequired();
 
         builder.Ignore(m => m.IsStaffPayOut);
+        builder.Ignore(m => m.IsVoided);
+        builder.Property(m => m.VoidedBy).HasMaxLength(64);
+        builder.Property(m => m.VoidReason).HasMaxLength(500);
 
         builder.Property(m => m.Kind)
             .HasConversion<string>()

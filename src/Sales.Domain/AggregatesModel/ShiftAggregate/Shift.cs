@@ -49,9 +49,9 @@ public class Shift : Entity, IAggregateRoot
     private readonly List<CashMovement> _movements = [];
     public IReadOnlyCollection<CashMovement> Movements => _movements.AsReadOnly();
 
-    public decimal GetPayInsTotal() => _movements.Where(m => m.Type == CashMovementType.PayIn).Sum(m => m.Amount);
+    public decimal GetPayInsTotal() => _movements.Where(m => m.Type == CashMovementType.PayIn && !m.IsVoided).Sum(m => m.Amount);
 
-    public decimal GetPayOutsTotal() => _movements.Where(m => m.Type == CashMovementType.PayOut).Sum(m => m.Amount);
+    public decimal GetPayOutsTotal() => _movements.Where(m => m.Type == CashMovementType.PayOut && !m.IsVoided).Sum(m => m.Amount);
 
     /// <summary>
     /// Whether the drawer was this shift's at that moment: opened by then and
@@ -131,6 +131,112 @@ public class Shift : Entity, IAggregateRoot
 
         // ...and closes with it: both flags go off again
         AddDomainEvent(new ShiftClosedDomainEvent(this));
+    }
+
+    /// <summary>What the float and the count were before the last correction, and who corrected them and why.</summary>
+    public decimal? OpeningFloatWas { get; private set; }
+
+    public decimal? ClosingCountWas { get; private set; }
+
+    public DateTime? CorrectedAt { get; private set; }
+
+    public string? CorrectedBy { get; private set; }
+
+    public string? CorrectionReason { get; private set; }
+
+    /// <summary>
+    /// A pay-in or pay-out keyed wrong is taken back, on an open shift or a
+    /// closed one. It stays in the list; a closed shift's expected cash and
+    /// over/short move by it, since the drawer never held or lost that money.
+    /// </summary>
+    public CashMovement VoidMovement(int movementId, string reason, string by)
+    {
+        var movement = _movements.FirstOrDefault(m => m.Id == movementId)
+            ?? throw new SalesDomainException("That cash movement is not on this shift.");
+
+        movement.Void(reason, by);
+
+        if (Status == ShiftStatus.Closed && ExpectedCash is { } expected)
+        {
+            ExpectedCash = expected + (movement.Type == CashMovementType.PayOut ? movement.Amount : -movement.Amount);
+            OverShort = ClosingCount - ExpectedCash;
+        }
+
+        // Payroll or Finance posted it on someone's account: that goes with it
+        if (movement.IsStaffPayOut || movement.IsFinanceMovement)
+            AddDomainEvent(new CashMovementVoidedDomainEvent(this, movement));
+
+        return movement;
+    }
+
+    /// <summary>
+    /// The float or the count was keyed wrong. The first figures are kept
+    /// beside the corrected ones; expected cash and over/short follow.
+    /// </summary>
+    public void Correct(decimal? openingFloat, decimal? closingCount, string reason, string by)
+    {
+        if (string.IsNullOrWhiteSpace(reason))
+            throw new SalesDomainException("Correcting a shift needs a reason.");
+
+        if (openingFloat is null && closingCount is null)
+            throw new SalesDomainException("Say what to correct: the opening float or the closing count.");
+
+        if (openingFloat < 0)
+            throw new SalesDomainException("The opening float cannot be negative");
+
+        if (closingCount < 0)
+            throw new SalesDomainException("The closing count cannot be negative");
+
+        if (closingCount is not null && Status != ShiftStatus.Closed)
+            throw new SalesDomainException("This shift is still open: its drawer is counted when it closes.");
+
+        if (openingFloat is { } newFloat && newFloat != OpeningFloat)
+        {
+            OpeningFloatWas ??= OpeningFloat;
+            if (ExpectedCash is { } expected)
+                ExpectedCash = expected + (newFloat - OpeningFloat);
+            OpeningFloat = newFloat;
+        }
+
+        if (closingCount is { } newCount && newCount != ClosingCount)
+        {
+            ClosingCountWas ??= ClosingCount;
+            ClosingCount = newCount;
+        }
+
+        if (Status == ShiftStatus.Closed)
+            OverShort = ClosingCount - ExpectedCash;
+
+        CorrectedAt = DateTime.UtcNow;
+        CorrectedBy = by;
+        CorrectionReason = reason.Trim();
+    }
+
+    /// <summary>
+    /// Closed by mistake: the shift is open again as it was, and is counted
+    /// afresh when it closes. The handler checks no later shift has opened.
+    /// </summary>
+    public void Reopen(string reason, string by)
+    {
+        if (Status != ShiftStatus.Closed)
+            throw new SalesDomainException("This shift is already open.");
+
+        if (string.IsNullOrWhiteSpace(reason))
+            throw new SalesDomainException("Reopening a shift needs a reason.");
+
+        ClosingCountWas ??= ClosingCount;
+        Status = ShiftStatus.Open;
+        ClosedAt = null;
+        ClosedBy = null;
+        ClosingCount = null;
+        ExpectedCash = null;
+        OverShort = null;
+        CorrectedAt = DateTime.UtcNow;
+        CorrectedBy = by;
+        CorrectionReason = reason.Trim();
+
+        // The branch is open for business again
+        AddDomainEvent(new ShiftOpenedDomainEvent(this));
     }
 
     private void EnsureOpen()

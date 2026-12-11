@@ -136,6 +136,10 @@ export type CashMovementView = {
     partnerId?: null | number | string;
     partnerName?: null | string;
     categoryId?: null | number | string;
+    id?: number | string;
+    voidedAt?: null | string;
+    voidedBy?: null | string;
+    voidReason?: null | string;
 };
 
 export type ChangePaymentTenderRequest = {
@@ -745,6 +749,16 @@ export type SettleResult = {
     change: number | string;
 };
 
+export type ShiftCorrectionReason = {
+    reason: string;
+};
+
+export type ShiftCorrectionRequest = {
+    reason: string;
+    openingFloat?: null | number | string;
+    closingCount?: null | number | string;
+};
+
 export type ShiftView = {
     id?: number | string;
     branchId?: number | string;
@@ -757,6 +771,11 @@ export type ShiftView = {
     closingCount?: null | number | string;
     expectedCash?: null | number | string;
     overShort?: null | number | string;
+    openingFloatWas?: null | number | string;
+    closingCountWas?: null | number | string;
+    correctedAt?: null | string;
+    correctedBy?: null | string;
+    correctionReason?: null | string;
     movements?: Array<CashMovementView>;
     ticketsSettled?: number | string;
     salesTotal?: number | string;
@@ -2354,6 +2373,112 @@ export type CloseShiftResponses = {
 };
 
 export type CloseShiftResponse = CloseShiftResponses[keyof CloseShiftResponses];
+
+export type VoidCashMovementData = {
+    body: ShiftCorrectionReason;
+    path: {
+        id: number;
+        movementId: number;
+    };
+    query?: never;
+    url: '/api/shifts/{id}/movements/{movementId}/void';
+};
+
+export type VoidCashMovementErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type VoidCashMovementError = VoidCashMovementErrors[keyof VoidCashMovementErrors];
+
+export type VoidCashMovementResponses = {
+    /**
+     * OK
+     */
+    200: ShiftView;
+};
+
+export type VoidCashMovementResponse = VoidCashMovementResponses[keyof VoidCashMovementResponses];
+
+export type CorrectShiftData = {
+    body: ShiftCorrectionRequest;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/shifts/{id}/correct';
+};
+
+export type CorrectShiftErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type CorrectShiftError = CorrectShiftErrors[keyof CorrectShiftErrors];
+
+export type CorrectShiftResponses = {
+    /**
+     * OK
+     */
+    200: ShiftView;
+};
+
+export type CorrectShiftResponse = CorrectShiftResponses[keyof CorrectShiftResponses];
+
+export type ReopenShiftData = {
+    body: ShiftCorrectionReason;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/shifts/{id}/reopen';
+};
+
+export type ReopenShiftErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type ReopenShiftError = ReopenShiftErrors[keyof ReopenShiftErrors];
+
+export type ReopenShiftResponses = {
+    /**
+     * OK
+     */
+    200: ShiftView;
+};
+
+export type ReopenShiftResponse = ReopenShiftResponses[keyof ReopenShiftResponses];
 
 export type GetPlaceBillToPayData = {
     body?: never;

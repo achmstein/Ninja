@@ -6,6 +6,7 @@ import { formatEgp, toNumber } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import { formatWhen } from '@/lib/when'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Stat, StatStrip } from '@/components/stat-strip'
 import { When } from '@/components/when'
 import { drawerSum } from '../drawer'
@@ -38,10 +39,18 @@ export function OverShortBadge({ value }: { value: number }) {
  * frozen expected-vs-counted verdict (and, when an offline sale's cash came
  * in after the close, that late cash and the verdict with it). Sales read
  * gross (what customers paid) then net (less every refund); the drawer is
- * its own sum, term by term, adding up to Expected. Read-only here — the
- * drawer is opened, moved and counted from the till.
+ * its own sum, term by term, adding up to Expected. The drawer is opened,
+ * moved and counted from the till; a manager puts a mistake right from the
+ * sheet around this (a movement voided, the float or the count corrected).
  */
-export function ShiftReport({ shift }: { shift: ShiftView }) {
+export function ShiftReport({
+  shift,
+  onVoidMovement,
+}: {
+  shift: ShiftView
+  /** Given, each cash movement still standing offers Void */
+  onVoidMovement?: (movementId: number) => void
+}) {
   const t = useT()
   // Tabs off: no tab payment line of its own, unless some came in while it was on
   const showTabs =
@@ -86,6 +95,16 @@ export function ShiftReport({ shift }: { shift: ShiftView }) {
         </StatStrip>
       ) : (
         <Stat size='hero' label={t('expectedInDrawer')} value={formatEgp(shift.expectedInDrawer)} />
+      )}
+
+      {shift.correctedAt && (
+        <p className='bg-muted/50 text-muted-foreground rounded-md px-3 py-2 text-xs'>
+          {t('shiftCorrectedNote', { by: shift.correctedBy ?? '', reason: shift.correctionReason ?? '' })}
+          {shift.openingFloatWas != null && ` ${t('shiftFloatWas', { amount: formatEgp(shift.openingFloatWas) })}`}
+          {closed &&
+            shift.closingCountWas != null &&
+            ` ${t('shiftCountWas', { amount: formatEgp(shift.closingCountWas) })}`}
+        </p>
       )}
 
       <div className='text-sm'>
@@ -210,10 +229,13 @@ export function ShiftReport({ shift }: { shift: ShiftView }) {
           <ul className='divide-y text-sm'>
             {movements.map((movement, index) => {
               const isOut = movement.type === 'PayOut'
+              const voided = movement.voidedAt != null
               return (
                 <li key={index} className='flex items-center justify-between gap-4 py-2'>
                   <div className='min-w-0'>
-                    <div className='truncate'>{movement.reason}</div>
+                    <div className={cn('truncate', voided && 'text-muted-foreground line-through')}>
+                      {movement.reason}
+                    </div>
                     <div className='text-muted-foreground truncate text-xs'>
                       {t(isOut ? 'payOut' : 'payIn')}
                       {movement.recordedAt && (
@@ -223,13 +245,34 @@ export function ShiftReport({ shift }: { shift: ShiftView }) {
                         </>
                       )}
                     </div>
+                    {voided && (
+                      <div className='text-destructive text-xs'>
+                        {t('voidedBecause', { reason: movement.voidReason ?? '' })}
+                      </div>
+                    )}
                   </div>
-                  <span
-                    className={cn('shrink-0 font-semibold tabular-nums', isOut ? 'text-destructive' : 'text-success')}
-                  >
-                    {isOut ? '−' : '+'}
-                    {formatEgp(movement.amount)}
-                  </span>
+                  <div className='flex shrink-0 items-center gap-1'>
+                    <span
+                      className={cn(
+                        'font-semibold tabular-nums',
+                        voided ? 'text-muted-foreground line-through' : isOut ? 'text-destructive' : 'text-success'
+                      )}
+                    >
+                      {isOut ? '−' : '+'}
+                      {formatEgp(movement.amount)}
+                    </span>
+                    {onVoidMovement && !voided && toNumber(movement.id) > 0 && (
+                      <Button
+                        type='button'
+                        variant='ghost'
+                        size='sm'
+                        className='text-muted-foreground hover:text-destructive h-7 px-2'
+                        onClick={() => onVoidMovement(toNumber(movement.id))}
+                      >
+                        {t('voidAction')}
+                      </Button>
+                    )}
+                  </div>
                 </li>
               )
             })}

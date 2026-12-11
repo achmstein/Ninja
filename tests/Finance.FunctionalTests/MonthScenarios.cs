@@ -334,6 +334,23 @@ public sealed class MonthScenarios
         await ServiceUnderTest<Program>.EventuallyAsync(
             async () => (await books.GetAsync<SupplierLedgerView>(Suite.Url($"/suppliers/{dairy.Id}/ledger"))).Balance == -360m,
             "the movement told twice is one line, and the one behind it is another");
+
+        // The tap was keyed twice and the partner's change never went in: the till takes both back
+        foreach (var (movement, kind) in new[] { (2, "Expense"), (3, "Partner"), (5, "Supplier") })
+        {
+            await TellAsync(new CashMovementVoidedIntegrationEvent
+            {
+                ShiftId = shift, MovementId = movement, BranchId = branch, Kind = kind, Reason = "Keyed by mistake", VoidedBy = "Manager",
+            });
+        }
+
+        await ServiceUnderTest<Program>.EventuallyAsync(async () =>
+        {
+            var supplier = await books.GetAsync<SupplierLedgerView>(Suite.Url($"/suppliers/{dairy.Id}/ledger"));
+            var pocket = await owner.GetAsync<PartnerLedgerView>(Suite.Url($"/partners/{partner.Id}/ledger"));
+            var march = await books.GetAsync<ExpensesView>(Suite.Url("/expenses") + "&from=2026-03-01&to=2026-03-31");
+            return supplier.Balance == -350m && pocket.Balance == 0m && march.Total == 0m;
+        }, "what the till took back is voided on the accounts it had reached");
     }
 
     [TestMethod]

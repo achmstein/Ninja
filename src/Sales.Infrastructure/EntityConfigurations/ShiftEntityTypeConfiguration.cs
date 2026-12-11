@@ -32,6 +32,10 @@ class ShiftEntityTypeConfiguration : IEntityTypeConfiguration<Shift>
         builder.Property(s => s.OpenedBy).HasMaxLength(64).IsRequired();
         builder.Property(s => s.OpenedByUserId).HasMaxLength(100);
         builder.Property(s => s.ClosedBy).HasMaxLength(64);
+        builder.Property(s => s.CorrectedBy).HasMaxLength(64);
+        builder.Property(s => s.CorrectionReason).HasMaxLength(500);
+        builder.Property(s => s.OpeningFloatWas).HasPrecision(18, 2);
+        builder.Property(s => s.ClosingCountWas).HasPrecision(18, 2);
 
         builder.HasMany(s => s.Movements)
             .WithOne()
