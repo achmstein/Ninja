@@ -39,11 +39,15 @@ export interface AddChargeRequest {
   amount: number
   description?: string
   customerName?: string
+  /** The earlier day it happened (yyyy-MM-dd); left out, it is now */
+  date?: string
 }
 
 export interface RecordPaymentRequest {
   amount: number
   description?: string
+  /** The earlier day it happened (yyyy-MM-dd); left out, it is now */
+  date?: string
 }
 
 export interface KeycloakUser {

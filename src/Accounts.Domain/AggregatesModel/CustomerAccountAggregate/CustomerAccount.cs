@@ -38,7 +38,7 @@ public class CustomerAccount : Entity, IAggregateRoot
         UpdatedAt = DateTime.UtcNow;
     }
 
-    public void AddCharge(decimal amount, string? description, string addedBy, string? reference = null, TransactionSource source = TransactionSource.Manual, int? sourceNumber = null)
+    public void AddCharge(decimal amount, string? description, string addedBy, string? reference = null, TransactionSource source = TransactionSource.Manual, int? sourceNumber = null, DateOnly? on = null)
     {
         if (amount <= 0)
             throw new AccountsDomainException("Charge amount must be greater than zero");
@@ -54,14 +54,15 @@ public class CustomerAccount : Entity, IAggregateRoot
             addedBy,
             reference,
             source,
-            sourceNumber);
+            sourceNumber,
+            on);
 
         _transactions.Add(transaction);
         Balance += amount;
         UpdatedAt = DateTime.UtcNow;
     }
 
-    public void RecordPayment(decimal amount, string? description, string recordedBy, string? reference = null, TransactionSource source = TransactionSource.Manual, int? sourceNumber = null)
+    public void RecordPayment(decimal amount, string? description, string recordedBy, string? reference = null, TransactionSource source = TransactionSource.Manual, int? sourceNumber = null, DateOnly? on = null)
     {
         if (amount <= 0)
             throw new AccountsDomainException("Payment amount must be greater than zero");
@@ -77,7 +78,8 @@ public class CustomerAccount : Entity, IAggregateRoot
             recordedBy,
             reference,
             source,
-            sourceNumber);
+            sourceNumber,
+            on);
 
         _transactions.Add(transaction);
         Balance -= amount;

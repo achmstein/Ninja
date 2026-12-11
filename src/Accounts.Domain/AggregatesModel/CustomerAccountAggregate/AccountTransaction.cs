@@ -63,7 +63,8 @@ public class AccountTransaction : Entity
         string recordedBy,
         string? reference = null,
         TransactionSource source = TransactionSource.Manual,
-        int? sourceNumber = null) : this()
+        int? sourceNumber = null,
+        DateOnly? on = null) : this()
     {
         if (amount <= 0)
             throw new AccountsDomainException("Transaction amount must be greater than zero");
@@ -79,6 +80,24 @@ public class AccountTransaction : Entity
         Reference = reference;
         Source = source;
         SourceNumber = sourceNumber;
-        CreatedAt = DateTime.UtcNow;
+        CreatedAt = At(on, DateTime.UtcNow);
+    }
+
+    /// <summary>
+    /// When a line keyed by hand happened: now, or midday of the earlier day
+    /// it is dated to (a tab kept on paper, keyed in late). Never ahead of
+    /// today, and not more than a year back.
+    /// </summary>
+    internal static DateTime At(DateOnly? on, DateTime now)
+    {
+        if (on is not { } day)
+            return now;
+        // A day ahead of UTC is still today somewhere the business is
+        var today = DateOnly.FromDateTime(now.AddHours(14));
+        if (day > today)
+            throw new AccountsDomainException("A tab entry cannot be dated in the future");
+        if (day < today.AddYears(-1))
+            throw new AccountsDomainException("A tab entry can be dated at most a year back");
+        return day >= DateOnly.FromDateTime(now) ? now : day.ToDateTime(new TimeOnly(12, 0), DateTimeKind.Utc);
     }
 }

@@ -4,11 +4,14 @@ import { v4 as uuidv4 } from 'uuid'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@ninja/ui/dialog'
 import { Label } from '@ninja/ui/label'
 import { accountsKey } from '@/api/keys'
+import { formatDay } from '@/lib/business-day'
 import { useT } from '@/lib/i18n'
+import { refusalOf } from '@/lib/refusal'
 import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
+import { DatePicker } from '@/components/date-picker'
 import { MoneyInput } from '@/components/unit-input'
 import { formatEgp } from '@/features/orders/public'
 import { accountsService } from '../services/accounts-service'
@@ -25,6 +28,8 @@ export function RecordPaymentDialog({ open, onOpenChange, account }: RecordPayme
   const queryClient = useQueryClient()
   const [amount, setAmount] = useState('')
   const [description, setDescription] = useState('')
+  // Today unless it happened earlier: a tab kept on paper, keyed in late
+  const [date, setDate] = useState(() => formatDay(new Date()))
   // One key for one entry: pressing Save again after a slow answer cannot post it twice
   const requestId = useRef(uuidv4())
 
@@ -36,6 +41,7 @@ export function RecordPaymentDialog({ open, onOpenChange, account }: RecordPayme
         {
           amount: parseFloat(amount),
           description: description || undefined,
+          date: date !== formatDay(new Date()) ? date : undefined,
         },
         requestId.current
       )
@@ -45,8 +51,8 @@ export function RecordPaymentDialog({ open, onOpenChange, account }: RecordPayme
       toast.success(t('paymentRecorded'))
       handleClose()
     },
-    onError: () => {
-      toast.error(t('failedToRecordPayment'))
+    onError: (error) => {
+      toast.error(refusalOf(error) ?? t('failedToRecordPayment'))
     },
   })
 
@@ -54,6 +60,7 @@ export function RecordPaymentDialog({ open, onOpenChange, account }: RecordPayme
     requestId.current = uuidv4()
     setAmount('')
     setDescription('')
+    setDate(formatDay(new Date()))
     onOpenChange(false)
   }
 
@@ -95,6 +102,11 @@ export function RecordPaymentDialog({ open, onOpenChange, account }: RecordPayme
                 onChange={(e) => setAmount(e.target.value)}
                 required
               />
+            </div>
+
+            <div className='space-y-2'>
+              <Label htmlFor='entry-date'>{t('date')}</Label>
+              <DatePicker id='entry-date' value={date} onChange={setDate} disabled={(d) => d > new Date()} />
             </div>
 
             <div className='space-y-2'>

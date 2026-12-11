@@ -191,7 +191,8 @@ public static class AccountsApi
                 request.Amount,
                 request.Description,
                 adminName,
-                requestId is { } key ? $"manual:{key}" : null);
+                requestId is { } key ? $"manual:{key}" : null)
+            { On = request.Date };
 
             await mediator.Send(command);
             return TypedResults.Ok();
@@ -219,7 +220,8 @@ public static class AccountsApi
                 request.Description,
                 adminName,
                 // The screen's key for this one entry: trying again cannot post it twice
-                requestId is { } key ? $"manual:{key}" : null);
+                requestId is { } key ? $"manual:{key}" : null)
+            { On = request.Date };
 
             await mediator.Send(command);
             return TypedResults.Ok();
@@ -238,12 +240,14 @@ public static class AccountsApi
 public record AddChargeRequest(
     decimal Amount,
     string? Description = null,
-    string? CustomerName = null
+    string? CustomerName = null,
+    [property: Description("The earlier day it happened, for a tab kept on paper; empty is now")] DateOnly? Date = null
 );
 
 public record RecordPaymentRequest(
     decimal Amount,
-    string? Description = null
+    string? Description = null,
+    [property: Description("The earlier day it happened, for a tab kept on paper; empty is now")] DateOnly? Date = null
 );
 
 /// <summary>Why a line already on the tab is being taken back; shown beside it from then on.</summary>

@@ -36,6 +36,10 @@ public class AddChargeCommand : IRequest<bool>
     [DataMember]
     public int? SourceNumber { get; private set; }
 
+    /// <summary>The earlier day a line keyed by hand is dated to; null is now.</summary>
+    [DataMember]
+    public DateOnly? On { get; init; }
+
     public AddChargeCommand(
         string customerId,
         string? customerName,

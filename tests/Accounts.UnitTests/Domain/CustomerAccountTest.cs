@@ -23,6 +23,25 @@ public class CustomerAccountTest
     }
 
     [TestMethod]
+    public void A_line_keyed_late_is_dated_to_the_day_it_happened_never_ahead_and_not_years_back()
+    {
+        var account = new CustomerAccount("u1", "Ahmed");
+        var lastWeek = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-7);
+
+        account.AddCharge(120, "From the paper book", "admin", on: lastWeek);
+        account.RecordPayment(20, null, "admin");
+
+        Assert.AreEqual(100m, account.Balance, "the balance does not care when");
+        var charge = account.Transactions.Single(t => t.Type == TransactionType.Charge);
+        Assert.AreEqual(lastWeek, DateOnly.FromDateTime(charge.CreatedAt), "it sits on the day it happened");
+        var payment = account.Transactions.Single(t => t.Type == TransactionType.Payment);
+        Assert.IsLessThan(TimeSpan.FromMinutes(1), DateTime.UtcNow - payment.CreatedAt, "an undated one is now");
+
+        Assert.ThrowsExactly<AccountsDomainException>(() => account.AddCharge(10, null, "admin", on: lastWeek.AddDays(30)), "not ahead of today");
+        Assert.ThrowsExactly<AccountsDomainException>(() => account.RecordPayment(10, null, "admin", on: lastWeek.AddYears(-2)), "not years back");
+    }
+
+    [TestMethod]
     public void A_payment_with_nothing_owed_goes_into_credit()
     {
         // The till took the money; the ledger shows it as a credit

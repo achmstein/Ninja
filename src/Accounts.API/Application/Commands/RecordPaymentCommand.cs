@@ -33,6 +33,10 @@ public class RecordPaymentCommand : IRequest<bool>
     [DataMember]
     public int? SourceNumber { get; private set; }
 
+    /// <summary>The earlier day a line keyed by hand is dated to; null is now.</summary>
+    [DataMember]
+    public DateOnly? On { get; init; }
+
     /// <summary>
     /// The customer's name as the till knows it. Set only by the till: a
     /// payment taken there must land even when no tab exists yet, so the

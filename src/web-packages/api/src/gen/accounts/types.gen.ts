@@ -26,6 +26,10 @@ export type AddChargeRequest = {
     amount: number | string;
     description?: null | string;
     customerName?: null | string;
+    /**
+     * The earlier day it happened, for a tab kept on paper; empty is now
+     */
+    date?: null | string;
 };
 
 export type ProblemDetails = {
@@ -39,6 +43,10 @@ export type ProblemDetails = {
 export type RecordPaymentRequest = {
     amount: number | string;
     description?: null | string;
+    /**
+     * The earlier day it happened, for a tab kept on paper; empty is now
+     */
+    date?: null | string;
 };
 
 export type TransactionViewModel = {

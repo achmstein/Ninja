@@ -553,6 +553,14 @@
               "null",
               "string"
             ]
+          },
+          "date": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The earlier day it happened, for a tab kept on paper; empty is now",
+            "format": "date"
           }
         }
       },
@@ -613,6 +621,14 @@
               "null",
               "string"
             ]
+          },
+          "date": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The earlier day it happened, for a tab kept on paper; empty is now",
+            "format": "date"
           }
         }
       },
