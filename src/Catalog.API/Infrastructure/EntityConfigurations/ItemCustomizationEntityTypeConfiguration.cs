@@ -16,5 +16,7 @@ class ItemCustomizationEntityTypeConfiguration
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(ic => new { ic.CatalogItemId, ic.DisplayOrder });
+
+        builder.HasQueryFilter(ic => ic.DeletedAt == null);
     }
 }

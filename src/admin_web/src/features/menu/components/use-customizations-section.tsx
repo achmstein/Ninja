@@ -8,7 +8,12 @@ import { toNumber } from '@/lib/money'
 import { toast } from '@/lib/toast'
 import { toLocalizedValue } from '@/components/localized-input'
 import { useCustomizationsAssist } from '@/features/assistant/public'
-import { createCustomizationMutation, deleteCustomizationMutation, updateCustomizationMutation } from '../api/mutations'
+import {
+  createCustomizationMutation,
+  deleteCustomizationMutation,
+  restoreCustomizationMutation,
+  updateCustomizationMutation,
+} from '../api/mutations'
 import { getItemCustomizationsOptions, getItemCustomizationsQueryKey, listItemsQueryKey } from '../api/queries'
 import { bodyFromDraft, fromProposal, type DraftGroup } from './customization-draft'
 import { type CustomizationsSectionProps, bodyFromDto } from './customizations-section'
@@ -64,11 +69,23 @@ export function useCustomizationsSection({ item }: CustomizationsSectionProps) {
     queryClient.invalidateQueries({ queryKey: listItemsQueryKey() })
   }
 
-  const deleteGroup = useMutation({
-    ...deleteCustomizationMutation(),
+  // A removed choice is kept with its options, so the toast can put it back
+  const restoreGroup = useMutation({
+    ...restoreCustomizationMutation(),
     onSuccess: () => {
       invalidate()
-      toast.success(t('customizationDeleted'))
+      toast.success(t('restored'))
+    },
+    onError: () => toast.error(t('failedToRestore')),
+  })
+
+  const deleteGroup = useMutation({
+    ...deleteCustomizationMutation(),
+    onSuccess: (_data, variables) => {
+      invalidate()
+      toast.success(t('customizationDeleted'), {
+        action: { label: t('undo'), onClick: () => restoreGroup.mutate({ path: variables.path }) },
+      })
       setDeletingGroup(null)
     },
     onError: () => toast.error(t('failedToDeleteCustomization')),

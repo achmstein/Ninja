@@ -14,5 +14,7 @@ class CustomizationOptionEntityTypeConfiguration
             .HasPrecision(18, 2);
 
         builder.HasIndex(co => new { co.ItemCustomizationId, co.DisplayOrder });
+
+        builder.HasQueryFilter(co => co.DeletedAt == null);
     }
 }

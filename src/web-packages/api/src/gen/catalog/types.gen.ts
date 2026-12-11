@@ -2492,6 +2492,46 @@ export type UpdateCustomizationResponses = {
 
 export type UpdateCustomizationResponse = UpdateCustomizationResponses[keyof UpdateCustomizationResponses];
 
+export type RestoreCustomizationData = {
+    body?: never;
+    path: {
+        /**
+         * The menu item id
+         */
+        id: number;
+        /**
+         * The customization id
+         */
+        customizationId: number;
+    };
+    query?: never;
+    url: '/api/catalog/items/{id}/customizations/{customizationId}/restore';
+};
+
+export type RestoreCustomizationErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type RestoreCustomizationResponses = {
+    /**
+     * OK
+     */
+    200: ItemCustomizationDto;
+};
+
+export type RestoreCustomizationResponse = RestoreCustomizationResponses[keyof RestoreCustomizationResponses];
+
 export type GetUserPreferenceData = {
     body?: never;
     path: {

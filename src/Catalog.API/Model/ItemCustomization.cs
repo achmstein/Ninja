@@ -33,6 +33,10 @@ public class ItemCustomization
     /// </summary>
     public int DisplayOrder { get; set; }
 
+    /// <summary>When the choice was removed from its item. Kept, hidden, so it can be put back with its options.</summary>
+    [JsonIgnore]
+    public DateTime? DeletedAt { get; set; }
+
     /// <summary>
     /// Available options for this customization
     /// </summary>

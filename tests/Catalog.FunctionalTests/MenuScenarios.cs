@@ -155,6 +155,42 @@ public sealed class MenuScenarios
     }
 
     [TestMethod]
+    public async Task A_removed_option_or_choice_comes_back_under_the_id_recipes_know_it_by()
+    {
+        var categoryId = await ACategoryAsync();
+        var item = await Admin.PostAsync<ItemView>(Items(), NewItem("Latte", 60m, categoryId), HttpStatusCode.Created);
+        object Option(string name, decimal extra, int id = 0) => new { id, name = new { en = name, ar = name }, priceAdjustment = extra, isDefault = false, displayOrder = 0 };
+        object Group(params object[] options) => new { name = new { en = "Milk", ar = "Milk" }, isRequired = false, allowMultiple = false, displayOrder = 0, options };
+        string Groups(string tail = "") => Items($"/{item.Id}/customizations{tail}");
+
+        var made = await Admin.PostAsync<GroupView>(Groups(), Group(Option("Oat", 10m), Option("Almond", 12m)), HttpStatusCode.Created);
+        var oat = made.Options.Single(o => o.Name.En == "Oat");
+        var almond = made.Options.Single(o => o.Name.En == "Almond");
+
+        // Oat removed by mistake, then typed in again: it is the same option
+        await Admin.PutAsync<GroupView>(Groups($"/{made.Id}"), Group(Option("Almond", 12m, almond.Id)));
+        Assert.AreEqual(1, (await Customer.GetAsync<List<GroupView>>(Groups())).Single().Options.Count);
+        var again = await Admin.PutAsync<GroupView>(Groups($"/{made.Id}"), Group(Option("Almond", 12m, almond.Id), Option("oat", 15m)));
+        Assert.AreEqual(oat.Id, again.Options.Single(o => o.Name.En == "oat").Id, "a recipe that named Oat still finds it");
+
+        // The whole choice deleted, then put back as it was
+        var (deleted, _) = await Admin.RefusedAsync(HttpMethod.Delete, Groups($"/{made.Id}"));
+        Assert.AreEqual(HttpStatusCode.NoContent, deleted);
+        Assert.AreEqual(0, (await Customer.GetAsync<List<GroupView>>(Groups())).Count);
+        var (restored, _) = await Admin.RefusedAsync(HttpMethod.Post, Groups($"/{made.Id}/restore"));
+        Assert.AreEqual(HttpStatusCode.OK, restored);
+        var back = (await Customer.GetAsync<List<GroupView>>(Groups())).Single();
+        Assert.AreEqual(made.Id, back.Id);
+        Assert.AreEqual(2, back.Options.Count);
+
+        // Deleted and made again by hand under the same name: still the same choice and options
+        await Admin.RefusedAsync(HttpMethod.Delete, Groups($"/{made.Id}"));
+        var remade = await Admin.PostAsync<GroupView>(Groups(), Group(Option("Almond", 12m)), HttpStatusCode.Created);
+        Assert.AreEqual(made.Id, remade.Id);
+        Assert.AreEqual(almond.Id, remade.Options.Single().Id);
+    }
+
+    [TestMethod]
     public async Task The_till_takes_an_item_off_the_menu_and_puts_it_back()
     {
         var categoryId = await ACategoryAsync();

@@ -336,7 +336,7 @@ export function CustomizationsSection(props: CustomizationsSectionProps) {
         open={!!deletingGroup}
         onOpenChange={() => setDeletingGroup(null)}
         title={t('deleteCustomizationConfirm')}
-        desc={`${t('deleteItemConfirmation', { name: localized(deletingGroup?.name) })} ${t('cannotBeUndone')}`}
+        desc={t('deleteItemConfirmation', { name: localized(deletingGroup?.name) })}
         destructive
         confirmText={t('delete')}
         handleConfirm={() =>

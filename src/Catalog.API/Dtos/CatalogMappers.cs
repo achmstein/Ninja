@@ -149,7 +149,7 @@ public static class CatalogMappers
             IsRequired = customization.IsRequired,
             AllowMultiple = customization.AllowMultiple,
             DisplayOrder = customization.DisplayOrder,
-            Options = customization.Options.OrderBy(o => o.DisplayOrder).Select(o => o.ToDto(outOfStockOptionIds)).ToList()
+            Options = customization.Options.Where(o => o.DeletedAt == null).OrderBy(o => o.DisplayOrder).Select(o => o.ToDto(outOfStockOptionIds)).ToList()
         };
     }
 

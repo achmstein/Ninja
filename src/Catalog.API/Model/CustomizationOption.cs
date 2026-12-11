@@ -34,6 +34,14 @@ public class CustomizationOption
     public int DisplayOrder { get; set; }
 
     /// <summary>
+    /// When the option was removed. It is kept, hidden, because recipes and
+    /// past orders name it by id: adding it again under the same name brings
+    /// this one back instead of making a stranger.
+    /// </summary>
+    [JsonIgnore]
+    public DateTime? DeletedAt { get; set; }
+
+    /// <summary>
     /// Required for EF Core
     /// </summary>
     private CustomizationOption() { }

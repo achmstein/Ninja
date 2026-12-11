@@ -229,6 +229,12 @@ public static class CatalogApi
             .WithTags("Customizations")
             .RequireAuthorization("Admin");
 
+        api.MapPost("/items/{id:int}/customizations/{customizationId:int}/restore", RestoreCustomization)
+            .WithName("RestoreCustomization")
+            .WithSummary("Put a removed choice back on its item, with its options (Admin only)")
+            .WithTags("Customizations")
+            .RequireAuthorization("Admin");
+
         // User preferences endpoints
         api.MapGet("/preferences/{catalogItemId:int}", GetUserPreference)
             .WithName("GetUserPreference")
@@ -1217,6 +1223,26 @@ public static class CatalogApi
         var item = await services.Context.CatalogItems.FindAsync(id);
         if (item is null) return TypedResults.NotFound();
 
+        // A choice removed from this item and added again under the same name
+        // is the same choice: it comes back with its id, and so do its options
+        var removed = (await services.Context.ItemCustomizations.IgnoreQueryFilters()
+                .Where(c => c.CatalogItemId == id && c.DeletedAt != null)
+                .ToListAsync())
+            .FirstOrDefault(c => SameName(c.Name, customization.Name));
+        if (removed is not null)
+        {
+            removed.DeletedAt = null;
+            removed.IsRequired = customization.IsRequired;
+            removed.AllowMultiple = customization.AllowMultiple;
+            removed.DisplayOrder = customization.DisplayOrder;
+            await services.Context.Entry(removed).Collection(c => c.Options).LoadAsync();
+            foreach (var stale in removed.Options)
+                stale.DeletedAt = DateTime.UtcNow;
+            await ApplyOptionsAsync(services.Context, removed, customization.Options);
+            await services.Context.SaveChangesAsync();
+            return TypedResults.Created($"/api/catalog/items/{id}/customizations/{removed.Id}", removed.ToDto());
+        }
+
         var newCustomization = new ItemCustomization(customization.Name)
         {
             CatalogItemId = id,
@@ -1272,17 +1298,45 @@ public static class CatalogApi
             .Select(o => o.Id)
             .ToHashSet();
 
-        foreach (var gone in customization.Options.Where(o => !kept.Contains(o.Id)).ToList())
+        // A removed option is kept, hidden: the recipes and past orders that
+        // name it still find it, and adding it again brings this one back
+        foreach (var gone in customization.Options.Where(o => !kept.Contains(o.Id)))
         {
-            services.Context.CustomizationOptions.Remove(gone);
-            customization.Options.Remove(gone);
+            gone.DeletedAt = DateTime.UtcNow;
         }
 
-        foreach (var option in customizationToUpdate.Options)
+        await ApplyOptionsAsync(services.Context, customization, customizationToUpdate.Options);
+
+        await services.Context.SaveChangesAsync();
+        return TypedResults.Ok(customization.ToDto());
+    }
+
+    private static bool SameName(LocalizedText a, LocalizedText b)
+    {
+        static string Key(string? text) => (text ?? string.Empty).Trim();
+        return (Key(a.En).Length > 0 && string.Equals(Key(a.En), Key(b.En), StringComparison.OrdinalIgnoreCase))
+            || (Key(a.Ar).Length > 0 && string.Equals(Key(a.Ar), Key(b.Ar), StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Writes the options sent onto the choice. One with an id updates that
+    /// option; one without an id that carries the name of a removed option
+    /// brings that option back under its old id; anything else is new.
+    /// </summary>
+    private static async Task ApplyOptionsAsync(CatalogContext context, ItemCustomization customization, IEnumerable<CustomizationOption> sent)
+    {
+        var everything = customization.Id == 0
+            ? []
+            : await context.CustomizationOptions.IgnoreQueryFilters()
+                .Where(o => o.ItemCustomizationId == customization.Id)
+                .ToListAsync();
+        var revived = new HashSet<int>();
+
+        foreach (var option in sent)
         {
             var existing = option.Id != 0
-                ? customization.Options.FirstOrDefault(o => o.Id == option.Id)
-                : null;
+                ? everything.FirstOrDefault(o => o.Id == option.Id && o.DeletedAt == null)
+                : everything.FirstOrDefault(o => o.DeletedAt != null && !revived.Contains(o.Id) && SameName(o.Name, option.Name));
 
             if (existing is null)
             {
@@ -1295,12 +1349,34 @@ public static class CatalogApi
                 continue;
             }
 
+            if (existing.DeletedAt != null)
+            {
+                revived.Add(existing.Id);
+                existing.DeletedAt = null;
+                if (!customization.Options.Contains(existing))
+                    customization.Options.Add(existing);
+            }
+
             existing.Name = option.Name;
             existing.PriceAdjustment = option.PriceAdjustment;
             existing.IsDefault = option.IsDefault;
             existing.DisplayOrder = option.DisplayOrder;
         }
+    }
 
+    public static async Task<Results<Ok<ItemCustomizationDto>, NotFound>> RestoreCustomization(
+        [AsParameters] CatalogServices services,
+        [Description("The menu item id")] int id,
+        [Description("The customization id")] int customizationId)
+    {
+        var customization = await services.Context.ItemCustomizations.IgnoreQueryFilters()
+            .FirstOrDefaultAsync(c => c.Id == customizationId && c.CatalogItemId == id && c.DeletedAt != null);
+
+        if (customization is null) return TypedResults.NotFound();
+
+        customization.DeletedAt = null;
+        // Its options as they were when it was removed; ones removed before that stay removed
+        await services.Context.Entry(customization).Collection(c => c.Options).LoadAsync();
         await services.Context.SaveChangesAsync();
         return TypedResults.Ok(customization.ToDto());
     }
@@ -1316,7 +1392,9 @@ public static class CatalogApi
 
         if (customization is null) return TypedResults.NotFound();
 
-        services.Context.ItemCustomizations.Remove(customization);
+        // Kept, hidden, with its options: the recipes that name them still
+        // find them, and the choice can be put back
+        customization.DeletedAt = DateTime.UtcNow;
         await services.Context.SaveChangesAsync();
         return TypedResults.NoContent();
     }

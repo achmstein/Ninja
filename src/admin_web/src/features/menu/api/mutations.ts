@@ -13,6 +13,7 @@ export {
   removeBranchItemOverrideMutation,
   reorderCategoriesMutation,
   reorderItemsMutation,
+  restoreCustomizationMutation,
   restoreItemMutation,
   scanMenuMutation,
   setBranchItemOverrideMutation,
