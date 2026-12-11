@@ -57,6 +57,7 @@ export function useMenuManagement() {
   const stockRules = useStockRuleBadges(items)
   const [trackOpen, setTrackOpen] = useState(false)
   const [deletedOpen, setDeletedOpen] = useState(false)
+  const [deleteManyOpen, setDeleteManyOpen] = useState(false)
   // A saved scan is taken back whole: from its toast, or later from More
   const scanUndo = useScanUndo()
   const [undoScanOpen, setUndoScanOpen] = useState(false)
@@ -155,7 +156,8 @@ export function useMenuManagement() {
   })
 
   // Reorders are applied to the cache as the drop lands, so nothing snaps
-  // back while the request is in flight; a failure refetches the truth.
+  // back while the request is in flight; a failure refetches the truth. A
+  // drop made by mistake is put back from its toast, the old order sent again.
   const reorderCategoriesMut = useMutation({
     ...reorderCategoriesMutation(),
     onError: () => {
@@ -184,13 +186,18 @@ export function useMenuManagement() {
     const from = orderedCategories.findIndex((c) => `cat-${c.id}` === active.id)
     const to = orderedCategories.findIndex((c) => `cat-${c.id}` === over.id)
     if (from < 0 || to < 0) return
+    const before = orderedCategories.map((c, displayOrder) => ({ ...c, displayOrder }))
     const next = arrayMove(orderedCategories, from, to).map((c, displayOrder) => ({ ...c, displayOrder }))
-    queryClient.setQueryData<CatalogTypeDto[]>(CATEGORIES_KEY, next)
-    reorderCategoriesMut.mutate({
-      body: {
-        items: next.map((c) => ({ id: c.id, displayOrder: c.displayOrder })),
-      },
-    })
+    const send = (list: CatalogTypeDto[]) => {
+      queryClient.setQueryData<CatalogTypeDto[]>(CATEGORIES_KEY, list)
+      return reorderCategoriesMut.mutateAsync({
+        body: { items: list.map((c) => ({ id: c.id, displayOrder: c.displayOrder })) },
+      })
+    }
+    send(next).then(
+      () => toast.success(t('orderSaved'), { action: { label: t('undo'), onClick: () => void send(before) } }),
+      () => undefined
+    )
   }
 
   const onItemDragEnd = (section: Section, { active, over }: DragEndEvent) => {
@@ -198,19 +205,24 @@ export function useMenuManagement() {
     const from = section.items.findIndex((i) => `item-${i.id}` === active.id)
     const to = section.items.findIndex((i) => `item-${i.id}` === over.id)
     if (from < 0 || to < 0) return
+    const before = section.items.map((i, displayOrder) => ({ ...i, displayOrder }))
     const next = arrayMove(section.items, from, to).map((i, displayOrder) => ({
       ...i,
       displayOrder,
     }))
-    const order = new Map(next.map((i) => [toNumber(i.id), i.displayOrder]))
-    queryClient.setQueryData<CatalogItemDto[]>(ITEMS_KEY, (old) =>
-      old?.map((i) => (order.has(toNumber(i.id)) ? { ...i, displayOrder: order.get(toNumber(i.id)) } : i))
+    const send = (list: CatalogItemDto[]) => {
+      const order = new Map(list.map((i) => [toNumber(i.id), i.displayOrder]))
+      queryClient.setQueryData<CatalogItemDto[]>(ITEMS_KEY, (old) =>
+        old?.map((i) => (order.has(toNumber(i.id)) ? { ...i, displayOrder: order.get(toNumber(i.id)) } : i))
+      )
+      return reorderItemsMut.mutateAsync({
+        body: { items: list.map((i) => ({ id: i.id, displayOrder: i.displayOrder })) },
+      })
+    }
+    send(next).then(
+      () => toast.success(t('orderSaved'), { action: { label: t('undo'), onClick: () => void send(before) } }),
+      () => undefined
     )
-    reorderItemsMut.mutate({
-      body: {
-        items: next.map((i) => ({ id: i.id, displayOrder: i.displayOrder })),
-      },
-    })
   }
 
   const setAvailable = (item: CatalogItemDto, isAvailable: boolean) =>
@@ -249,6 +261,8 @@ export function useMenuManagement() {
     setTrackOpen,
     deletedOpen,
     setDeletedOpen,
+    deleteManyOpen,
+    setDeleteManyOpen,
     scanUndo,
     undoScanOpen,
     setUndoScanOpen,

@@ -8,6 +8,7 @@ import {
   Plus,
   ScanLine,
   Tag,
+  ListChecks,
   Trash2,
   LayoutGrid,
   List,
@@ -94,6 +95,10 @@ export function MenuManagement() {
                     {f.t('undoLastScan')}
                   </DropdownMenuItem>
                 )}
+                <DropdownMenuItem onClick={() => f.setDeleteManyOpen(true)}>
+                  <ListChecks className='h-4 w-4' />
+                  {f.t('deleteManyItems')}
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => f.setDeletedOpen(true)}>
                   <Trash2 className='h-4 w-4' />
                   {f.t('deletedItems')}

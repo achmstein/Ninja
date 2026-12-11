@@ -126,6 +126,7 @@ export const menuMessages = {
   searchItemsPlaceholder: { en: 'Search items…', ar: 'ابحث في الأصناف…' },
   failedToUpdateAvailability: { en: 'Failed to update availability', ar: 'تعذّر تحديث التوفر' },
   itemDeleted: { en: 'Item deleted', ar: 'تم حذف الصنف' },
+  orderSaved: { en: 'New order saved', ar: 'تم حفظ الترتيب الجديد' },
   failedToDeleteItem: { en: 'Failed to delete item', ar: 'تعذّر حذف الصنف' },
   photoHint: { en: 'JPG or PNG, square works best.', ar: 'JPG أو PNG، ويُفضَّل أن تكون مربعة.' },
   failedToDeleteCategory: { en: 'Failed to delete category', ar: 'تعذّر حذف القسم' },

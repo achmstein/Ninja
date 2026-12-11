@@ -1,5 +1,6 @@
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { CategoryDialog } from './components/category-dialog'
+import { DeleteItemsSheet } from './components/delete-items-sheet'
 import { DeletedItemsSheet } from './components/deleted-items-sheet'
 import { ItemSheet } from './components/item-sheet'
 import { MenuReviewSheet } from './components/menu-review-sheet'
@@ -23,6 +24,7 @@ export function MenuSheets({ f }: F) {
       {f.trackOpen && <TrackItemsSheet untracked={f.untracked} onOpenChange={f.setTrackOpen} />}
 
       {f.deletedOpen && <DeletedItemsSheet onOpenChange={f.setDeletedOpen} />}
+      {f.deleteManyOpen && <DeleteItemsSheet items={f.items} onOpenChange={f.setDeleteManyOpen} />}
 
       <ConfirmDialog
         open={f.undoScanOpen}

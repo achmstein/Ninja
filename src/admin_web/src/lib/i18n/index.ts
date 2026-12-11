@@ -25,6 +25,7 @@ import { inventoryCorrectionMessages } from './inventory-corrections'
 import { libMessages } from './lib'
 import { loyaltyMessages } from './loyalty'
 import { menuMessages } from './menu'
+import { menuBulkMessages } from './menu-bulk'
 import { ordersMessages } from './orders'
 import { paymentsMessages } from './payments'
 import { payrollMessages } from './payroll'
@@ -65,6 +66,7 @@ const webExtras = {
   ...libMessages,
   ...loyaltyMessages,
   ...menuMessages,
+  ...menuBulkMessages,
   ...ordersMessages,
   ...paymentsMessages,
   ...payrollMessages,
