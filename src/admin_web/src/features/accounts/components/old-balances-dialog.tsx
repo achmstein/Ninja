@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { NotebookPen, X } from 'lucide-react'
+import { v4 as uuidv4 } from 'uuid'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@ninja/ui/dialog'
 import { Input } from '@ninja/ui/input'
 import { accountsKey } from '@/api/keys'
@@ -14,7 +15,8 @@ import { customersKeys, customersService, getCustomerDisplayName, type Customer 
 import { formatEgp } from '@/features/orders/public'
 import { accountsService } from '../services/accounts-service'
 
-type Line = { customer: Customer; amount: number }
+// `key` is the line's own posting key: a line saved, then sent again, is not charged twice
+type Line = { customer: Customer; amount: number; key: string }
 
 function useDebounce<T>(value: T, delayMs: number): T {
   const [debounced, setDebounced] = useState(value)
@@ -73,7 +75,10 @@ function OldBalancesDialog({ open, onOpenChange }: { open: boolean; onOpenChange
   const add = () => {
     if (!picked || !canAdd) return
     // One line a customer: entered twice, the later figure is the one meant
-    setLines((all) => [...all.filter((l) => l.customer.id !== picked.id), { customer: picked, amount: value }])
+    setLines((all) => [
+      ...all.filter((l) => l.customer.id !== picked.id),
+      { customer: picked, amount: value, key: uuidv4() },
+    ])
     setPicked(null)
     setTerm('')
     setAmount('')
@@ -88,11 +93,15 @@ function OldBalancesDialog({ open, onOpenChange }: { open: boolean; onOpenChange
     // One at a time: a tab that opens with its first charge is made then
     for (const line of lines) {
       try {
-        await accountsService.addCharge(line.customer.id, {
-          amount: line.amount,
-          description: t('oldBalance'),
-          customerName: getCustomerDisplayName(line.customer),
-        })
+        await accountsService.addCharge(
+          line.customer.id,
+          {
+            amount: line.amount,
+            description: t('oldBalance'),
+            customerName: getCustomerDisplayName(line.customer),
+          },
+          line.key
+        )
       } catch {
         failed.push(line)
       }

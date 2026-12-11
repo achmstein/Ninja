@@ -4,8 +4,8 @@ import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanst
 import type { AxiosError } from 'axios';
 
 import { client } from '../client.gen';
-import { addCharge, getAccountBalance, getAccountByCustomerId, getAllAccounts, getMyAccount, getMyTransactions, type Options, recordPayment, searchAccounts } from '../sdk.gen';
-import type { AddChargeData, AddChargeError, GetAccountBalanceData, GetAccountBalanceResponse, GetAccountByCustomerIdData, GetAccountByCustomerIdResponse, GetAllAccountsData, GetAllAccountsResponse, GetMyAccountData, GetMyAccountResponse, GetMyTransactionsData, GetMyTransactionsResponse, RecordPaymentData, RecordPaymentError, SearchAccountsData, SearchAccountsResponse } from '../types.gen';
+import { addCharge, getAccountBalance, getAccountByCustomerId, getAllAccounts, getMyAccount, getMyTransactions, type Options, recordPayment, searchAccounts, voidAccountTransaction } from '../sdk.gen';
+import type { AddChargeData, AddChargeError, GetAccountBalanceData, GetAccountBalanceResponse, GetAccountByCustomerIdData, GetAccountByCustomerIdResponse, GetAllAccountsData, GetAllAccountsResponse, GetMyAccountData, GetMyAccountResponse, GetMyTransactionsData, GetMyTransactionsResponse, RecordPaymentData, RecordPaymentError, SearchAccountsData, SearchAccountsResponse, VoidAccountTransactionData, VoidAccountTransactionError } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseURL' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -188,6 +188,25 @@ export const recordPaymentMutation = (options?: Partial<Options<RecordPaymentDat
     const mutationOptions: UseMutationOptions<unknown, AxiosError<RecordPaymentError>, Options<RecordPaymentData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await recordPayment({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Take back a charge or payment keyed by hand
+ *
+ * The line stays on the tab, marked with the reason, and the balance is what it was without it. Lines the till posted are corrected on their bill.
+ */
+export const voidAccountTransactionMutation = (options?: Partial<Options<VoidAccountTransactionData>>): UseMutationOptions<unknown, AxiosError<VoidAccountTransactionError>, Options<VoidAccountTransactionData>> => {
+    const mutationOptions: UseMutationOptions<unknown, AxiosError<VoidAccountTransactionError>, Options<VoidAccountTransactionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await voidAccountTransaction({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

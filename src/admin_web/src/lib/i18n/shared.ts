@@ -56,6 +56,14 @@ export const sharedMessages = {
   undo: { en: 'Undo', ar: 'تراجع' },
   voidAction: { en: 'Void', ar: 'إلغاء القيد' },
   voidedLabel: { en: 'Voided', ar: 'ملغى' },
+  voidedBecause: { en: 'Voided: {reason}', ar: 'ملغى: {reason}' },
+  voidTabLineQuestion: { en: 'Void this line?', ar: 'إلغاء هذا القيد؟' },
+  voidTabLineConsequence: {
+    en: 'It stays on the tab for the back office, struck through, and the balance goes back to what it was without it. The customer no longer sees it.',
+    ar: 'يبقى في الحساب للإدارة مشطوبًا ويعود الرصيد كما كان بدونه. لن يراه العميل بعد الآن.',
+  },
+  tabLineVoided: { en: 'Line voided', ar: 'تم إلغاء القيد' },
+  failedToVoidTabLine: { en: 'Could not void the line', ar: 'تعذّر إلغاء القيد' },
   voidedByName: { en: 'Voided by {name}', ar: 'ألغاه {name}' },
   cannotBeUndone: { en: 'This action cannot be undone.', ar: 'لا يمكن التراجع عن هذا الإجراء.' },
   billedHoursFormat: {

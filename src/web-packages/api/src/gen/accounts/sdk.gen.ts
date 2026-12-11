@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddChargeData, AddChargeErrors, AddChargeResponses, GetAccountBalanceData, GetAccountBalanceErrors, GetAccountBalanceResponses, GetAccountByCustomerIdData, GetAccountByCustomerIdErrors, GetAccountByCustomerIdResponses, GetAllAccountsData, GetAllAccountsErrors, GetAllAccountsResponses, GetMyAccountData, GetMyAccountErrors, GetMyAccountResponses, GetMyTransactionsData, GetMyTransactionsErrors, GetMyTransactionsResponses, RecordPaymentData, RecordPaymentErrors, RecordPaymentResponses, SearchAccountsData, SearchAccountsErrors, SearchAccountsResponses } from './types.gen';
+import type { AddChargeData, AddChargeErrors, AddChargeResponses, GetAccountBalanceData, GetAccountBalanceErrors, GetAccountBalanceResponses, GetAccountByCustomerIdData, GetAccountByCustomerIdErrors, GetAccountByCustomerIdResponses, GetAllAccountsData, GetAllAccountsErrors, GetAllAccountsResponses, GetMyAccountData, GetMyAccountErrors, GetMyAccountResponses, GetMyTransactionsData, GetMyTransactionsErrors, GetMyTransactionsResponses, RecordPaymentData, RecordPaymentErrors, RecordPaymentResponses, SearchAccountsData, SearchAccountsErrors, SearchAccountsResponses, VoidAccountTransactionData, VoidAccountTransactionErrors, VoidAccountTransactionResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -105,6 +105,20 @@ export const addCharge = <ThrowOnError extends boolean = false>(options: Options
  */
 export const recordPayment = <ThrowOnError extends boolean = false>(options: Options<RecordPaymentData, ThrowOnError>): RequestResult<RecordPaymentResponses, RecordPaymentErrors, ThrowOnError> => (options.client ?? client).post<RecordPaymentResponses, RecordPaymentErrors, ThrowOnError>({
     url: '/api/accounts/{customerId}/payment',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Take back a charge or payment keyed by hand
+ *
+ * The line stays on the tab, marked with the reason, and the balance is what it was without it. Lines the till posted are corrected on their bill.
+ */
+export const voidAccountTransaction = <ThrowOnError extends boolean = false>(options: Options<VoidAccountTransactionData, ThrowOnError>): RequestResult<VoidAccountTransactionResponses, VoidAccountTransactionErrors, ThrowOnError> => (options.client ?? client).post<VoidAccountTransactionResponses, VoidAccountTransactionErrors, ThrowOnError>({
+    url: '/api/accounts/{customerId}/transactions/{transactionId}/void',
     ...options,
     headers: {
         'Content-Type': 'application/json',

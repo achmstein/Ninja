@@ -6,4 +6,5 @@ export {
   getAllAccounts,
   recordPayment,
   searchAccounts,
+  voidAccountTransaction,
 } from '@ninja/api/accounts/sdk.gen'

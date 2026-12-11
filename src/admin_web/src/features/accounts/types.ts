@@ -11,6 +11,10 @@ export interface AccountTransaction {
   sourceNumber?: number | null
   recordedBy: string
   createdAt: string
+  // Taken back: it stays on the tab, struck through, and counts for nothing
+  voidedAt?: string | null
+  voidedBy?: string | null
+  voidReason?: string | null
 }
 
 export interface CustomerAccount {

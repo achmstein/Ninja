@@ -41,7 +41,7 @@ public static class Suite
 
 /// <summary>What the apps read off the wire; named here so a change in the API's shape fails a test.</summary>
 public record TabView(int Id, string CustomerId, string? CustomerName, decimal Balance, List<TabLineView> Transactions);
-public record TabLineView(int Id, string Type, decimal Amount, string? Description, string Source, int? SourceNumber, int? TicketId, string RecordedBy);
+public record TabLineView(int Id, string Type, decimal Amount, string? Description, string Source, int? SourceNumber, int? TicketId, string RecordedBy, DateTime? VoidedAt = null, string? VoidedBy = null, string? VoidReason = null);
 public record TabSummaryView(int Id, string CustomerId, string? CustomerName, decimal Balance);
 
 /// <summary>
@@ -66,6 +66,34 @@ public sealed class TabScenarios
             amount, description, customerName = name,
         });
         Assert.AreEqual(HttpStatusCode.OK, charged, detail);
+    }
+
+    [TestMethod]
+    public async Task A_charge_keyed_against_the_wrong_customer_is_voided_and_the_tab_is_as_it_was()
+    {
+        var omar = ACustomer();
+        await ChargeAsync(omar, 100m, "Omar", "His coffee");
+        await ChargeAsync(omar, 900m, null, "Somebody else's party");
+
+        var wrong = (await TabAsync(omar)).Transactions.Single(t => t.Amount == 900m);
+
+        var (noReason, _) = await Suite.BackOffice.RefusedAsync(HttpMethod.Post, Suite.Url($"/{omar}/transactions/{wrong.Id}/void"), new { reason = " " });
+        Assert.AreEqual(HttpStatusCode.BadRequest, noReason);
+
+        var (voided, detail) = await Suite.BackOffice.RefusedAsync(HttpMethod.Post, Suite.Url($"/{omar}/transactions/{wrong.Id}/void"), new { reason = "Wrong customer" });
+        Assert.AreEqual(HttpStatusCode.OK, voided, detail);
+
+        var tab = await TabAsync(omar);
+        Assert.AreEqual(100m, tab.Balance);
+        var line = tab.Transactions.Single(t => t.Id == wrong.Id);
+        Assert.IsNotNull(line.VoidedAt, "the back office still sees it, marked");
+        Assert.AreEqual("Wrong customer", line.VoidReason);
+
+        Assert.AreEqual(1, (await Suite.Customer(omar).GetAsync<List<TabLineView>>(Suite.Url("/my/transactions"))).Count, "the customer never sees a line that was not theirs");
+
+        var (twice, _) = await Suite.BackOffice.RefusedAsync(HttpMethod.Post, Suite.Url($"/{omar}/transactions/{wrong.Id}/void"), new { reason = "Again" });
+        Assert.AreEqual(HttpStatusCode.BadRequest, twice);
+        Assert.AreEqual(100m, (await TabAsync(omar)).Balance);
     }
 
     [TestMethod]

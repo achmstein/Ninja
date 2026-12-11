@@ -1,21 +1,13 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
-import { accountsKey } from '@/api/keys'
 import { useLocale, useLocalized, useT } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
-import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { When } from '@/components/when'
-import {
-  AddChargeDialog,
-  RecordPaymentDialog,
-  accountsService,
-  type AccountTransaction,
-} from '@/features/accounts/public'
 import {
   AdjustPointsDialog,
   EarnPointsDialog,
@@ -80,7 +72,7 @@ export function OrderFacts({ customerId }: { customerId: string }) {
  * Inside a card: where the customer stands, large, with what can be done
  * about it beside it, then the lines that led there.
  */
-function Pane({
+export function Pane({
   standing,
   actions,
   children,
@@ -202,124 +194,6 @@ export function LoyaltySection({ customer }: { customer: Customer }) {
         userId={customer.id}
         currentBalance={member.pointsBalance}
       />
-    </Pane>
-  )
-}
-
-// The tab's latest lines shown before the rest is asked for
-const LEDGER_LINES = 6
-
-/** The tab: balance as the hero, charge or pay, then the ledger, newest first */
-export function TabSection({ customer }: { customer: Customer }) {
-  const t = useT()
-  const [chargeOpen, setChargeOpen] = useState(false)
-  const [paymentOpen, setPaymentOpen] = useState(false)
-  const [wholeLedger, setWholeLedger] = useState(false)
-
-  // Keyed under 'accounts' so the charge/payment dialogs' invalidation hits it
-  const account = useQuery({
-    queryKey: accountsKey('detail', customer.id),
-    queryFn: () => accountsService.getAccount(customer.id),
-  })
-  const balance = account.data?.balance ?? 0
-
-  // Newest first
-  const ledger = useMemo(
-    () =>
-      [...(account.data?.transactions ?? [])].sort(
-        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-      ),
-    [account.data]
-  )
-
-  const label = (tx: AccountTransaction) => {
-    if (tx.source === 'posReceipt' && tx.sourceNumber != null) return t('posReceipt', { number: tx.sourceNumber })
-    if (tx.source === 'posCreditNote' && tx.sourceNumber != null) return t('posCreditNote', { number: tx.sourceNumber })
-    if (tx.source === 'posTabPayment' && tx.sourceNumber != null) return t('posTabPayment', { number: tx.sourceNumber })
-    return tx.description || (tx.type === 'charge' ? t('charge') : t('payment'))
-  }
-
-  return (
-    <Pane
-      actions={
-        <>
-          {account.data && (
-            <Button size='sm' onClick={() => setPaymentOpen(true)}>
-              {t('recordPayment')}
-            </Button>
-          )}
-          <Button size='sm' variant='ghost' className='text-muted-foreground' onClick={() => setChargeOpen(true)}>
-            {t('addCharge')}
-          </Button>
-        </>
-      }
-      standing={
-        account.isLoading ? (
-          <Skeleton className='h-9 w-40' />
-        ) : (
-          <div className='flex flex-wrap items-baseline gap-x-2'>
-            <span
-              className={cn(
-                'text-2xl font-semibold tracking-tight tabular-nums',
-                balance > 0 && 'text-destructive',
-                balance < 0 && 'text-success'
-              )}
-            >
-              {formatEgp(Math.abs(balance))}
-            </span>
-            <span className='text-muted-foreground text-sm'>
-              {balance > 0 ? t('owedByCustomer') : balance < 0 ? t('customerCredit') : t('settled')}
-            </span>
-          </div>
-        )
-      }
-    >
-      {ledger.length > 0 && (
-        <ul className='divide-y text-sm'>
-          {(wholeLedger ? ledger : ledger.slice(0, LEDGER_LINES)).map((tx) => (
-            <li key={tx.id} className='flex items-center gap-3 py-2'>
-              <When value={tx.createdAt} className='text-muted-foreground w-24 shrink-0 text-xs' />
-              <span className='min-w-0 flex-1 truncate'>{label(tx)}</span>
-              <span className='shrink-0 tabular-nums'>
-                {tx.type === 'charge' ? '+' : '−'}
-                {formatEgp(tx.amount)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {!wholeLedger && ledger.length > LEDGER_LINES && (
-        <Button variant='link' size='sm' className='h-auto p-0' onClick={() => setWholeLedger(true)}>
-          {t('viewAll')}
-        </Button>
-      )}
-
-      <AddChargeDialog
-        open={chargeOpen}
-        onOpenChange={setChargeOpen}
-        customer={{
-          id: customer.id,
-          username: customer.username ?? '',
-          firstName: customer.firstName,
-          lastName: customer.lastName,
-          email: customer.email,
-          enabled: customer.enabled,
-          createdTimestamp: customer.createdTimestamp ?? 0,
-        }}
-      />
-      {account.data && (
-        <RecordPaymentDialog
-          open={paymentOpen}
-          onOpenChange={setPaymentOpen}
-          account={{
-            id: account.data.id,
-            customerId: account.data.customerId,
-            customerName: account.data.customerName,
-            balance: account.data.balance,
-            updatedAt: account.data.updatedAt,
-          }}
-        />
-      )}
     </Pane>
   )
 }

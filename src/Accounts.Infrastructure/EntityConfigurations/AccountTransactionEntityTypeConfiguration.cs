@@ -12,6 +12,9 @@ class AccountTransactionEntityTypeConfiguration : IEntityTypeConfiguration<Accou
             .UseHiLo("accounttransactionseq", "accounts");
 
         builder.Ignore(t => t.DomainEvents);
+        builder.Ignore(t => t.IsVoided);
+        builder.Property(t => t.VoidedBy).HasMaxLength(200);
+        builder.Property(t => t.VoidReason).HasMaxLength(500);
 
         builder.Property(t => t.CustomerAccountId)
             .IsRequired();

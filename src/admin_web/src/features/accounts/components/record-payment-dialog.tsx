@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { v4 as uuidv4 } from 'uuid'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@ninja/ui/dialog'
 import { Label } from '@ninja/ui/label'
 import { accountsKey } from '@/api/keys'
@@ -24,14 +25,20 @@ export function RecordPaymentDialog({ open, onOpenChange, account }: RecordPayme
   const queryClient = useQueryClient()
   const [amount, setAmount] = useState('')
   const [description, setDescription] = useState('')
+  // One key for one entry: pressing Save again after a slow answer cannot post it twice
+  const requestId = useRef(uuidv4())
 
   const recordPaymentMutation = useMutation({
     mutationFn: async () => {
       if (!account) return
-      await accountsService.recordPayment(account.customerId, {
-        amount: parseFloat(amount),
-        description: description || undefined,
-      })
+      await accountsService.recordPayment(
+        account.customerId,
+        {
+          amount: parseFloat(amount),
+          description: description || undefined,
+        },
+        requestId.current
+      )
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: accountsKey() })
@@ -44,6 +51,7 @@ export function RecordPaymentDialog({ open, onOpenChange, account }: RecordPayme
   })
 
   const handleClose = () => {
+    requestId.current = uuidv4()
     setAmount('')
     setDescription('')
     onOpenChange(false)

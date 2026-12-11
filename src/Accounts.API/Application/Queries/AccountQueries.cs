@@ -132,7 +132,10 @@ public class AccountQueries : IAccountQueries
             SourceNumber = transaction.SourceNumber,
             TicketId = TicketIdOf(transaction),
             RecordedBy = transaction.RecordedBy,
-            CreatedAt = transaction.CreatedAt
+            CreatedAt = transaction.CreatedAt,
+            VoidedAt = transaction.VoidedAt,
+            VoidedBy = transaction.VoidedBy,
+            VoidReason = transaction.VoidReason
         };
     }
 

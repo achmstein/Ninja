@@ -75,7 +75,34 @@ public static class AccountsApi
             .WithTags("Admin")
             .RequireAuthorization("Admin");
 
+        api.MapPost("/{customerId}/transactions/{transactionId:int}/void", VoidTransaction)
+            .WithName("VoidAccountTransaction")
+            .WithSummary("Take back a charge or payment keyed by hand")
+            .WithDescription("The line stays on the tab, marked with the reason, and the balance is what it was without it. Lines the till posted are corrected on their bill.")
+            .WithTags("Admin")
+            .RequireAuthorization("Admin");
+
         return app;
+    }
+
+    public static async Task<Results<Ok, BadRequest<ProblemDetails>>> VoidTransaction(
+        [FromServices] IMediator mediator,
+        HttpContext httpContext,
+        string customerId,
+        int transactionId,
+        VoidTransactionRequest request)
+    {
+        var adminName = httpContext.User.GetUserName() ?? httpContext.User.GetUserId() ?? "admin";
+
+        try
+        {
+            await mediator.Send(new VoidTransactionCommand(customerId, transactionId, request.Reason, adminName));
+            return TypedResults.Ok();
+        }
+        catch (AccountsDomainException ex)
+        {
+            return TypedResults.BadRequest<ProblemDetails>(new() { Detail = ex.Message });
+        }
     }
 
     // Customer endpoints
@@ -90,6 +117,9 @@ public static class AccountsApi
         }
 
         var account = await queries.GetAccountByCustomerIdAsync(customerId);
+
+        // A line staff keyed by mistake and took back is the back office's business, not the customer's
+        account?.Transactions.RemoveAll(t => t.VoidedAt is not null);
         return TypedResults.Ok<AccountViewModel?>(account);
     }
 
@@ -105,7 +135,7 @@ public static class AccountsApi
         }
 
         var transactions = await queries.GetTransactionsByCustomerIdAsync(customerId, limit);
-        return TypedResults.Ok(transactions);
+        return TypedResults.Ok(transactions.Where(t => t.VoidedAt is null));
     }
 
     // Admin endpoints
@@ -148,7 +178,8 @@ public static class AccountsApi
         [FromServices] IMediator mediator,
         HttpContext httpContext,
         [Description("The customer ID")] string customerId,
-        AddChargeRequest request)
+        AddChargeRequest request,
+        [FromHeader(Name = "x-requestid")] Guid? requestId = null)
     {
         var adminName = httpContext.User.GetUserName() ?? httpContext.User.GetUserId() ?? "admin";
 
@@ -159,7 +190,8 @@ public static class AccountsApi
                 request.CustomerName,
                 request.Amount,
                 request.Description,
-                adminName);
+                adminName,
+                requestId is { } key ? $"manual:{key}" : null);
 
             await mediator.Send(command);
             return TypedResults.Ok();
@@ -174,7 +206,8 @@ public static class AccountsApi
         [FromServices] IMediator mediator,
         HttpContext httpContext,
         [Description("The customer ID")] string customerId,
-        RecordPaymentRequest request)
+        RecordPaymentRequest request,
+        [FromHeader(Name = "x-requestid")] Guid? requestId = null)
     {
         var adminName = httpContext.User.GetUserName() ?? httpContext.User.GetUserId() ?? "admin";
 
@@ -184,7 +217,9 @@ public static class AccountsApi
                 customerId,
                 request.Amount,
                 request.Description,
-                adminName);
+                adminName,
+                // The screen's key for this one entry: trying again cannot post it twice
+                requestId is { } key ? $"manual:{key}" : null);
 
             await mediator.Send(command);
             return TypedResults.Ok();
@@ -210,3 +245,6 @@ public record RecordPaymentRequest(
     decimal Amount,
     string? Description = null
 );
+
+/// <summary>Why a line already on the tab is being taken back; shown beside it from then on.</summary>
+public record VoidTransactionRequest(string Reason);

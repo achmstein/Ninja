@@ -51,6 +51,13 @@ export type TransactionViewModel = {
     ticketId?: null | number | string;
     recordedBy?: string;
     createdAt?: string;
+    voidedAt?: null | string;
+    voidedBy?: null | string;
+    voidReason?: null | string;
+};
+
+export type VoidTransactionRequest = {
+    reason: string;
 };
 
 export type GetMyAccountData = {
@@ -245,6 +252,9 @@ export type GetAccountByCustomerIdResponse = GetAccountByCustomerIdResponses[key
 
 export type AddChargeData = {
     body: AddChargeRequest;
+    headers?: {
+        'x-requestid'?: string;
+    };
     path: {
         /**
          * The customer ID
@@ -281,6 +291,9 @@ export type AddChargeResponses = {
 
 export type RecordPaymentData = {
     body: RecordPaymentRequest;
+    headers?: {
+        'x-requestid'?: string;
+    };
     path: {
         /**
          * The customer ID
@@ -313,6 +326,40 @@ export type RecordPaymentErrors = {
 export type RecordPaymentError = RecordPaymentErrors[keyof RecordPaymentErrors];
 
 export type RecordPaymentResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type VoidAccountTransactionData = {
+    body: VoidTransactionRequest;
+    path: {
+        customerId: string;
+        transactionId: number;
+    };
+    query?: never;
+    url: '/api/accounts/{customerId}/transactions/{transactionId}/void';
+};
+
+export type VoidAccountTransactionErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type VoidAccountTransactionError = VoidAccountTransactionErrors[keyof VoidAccountTransactionErrors];
+
+export type VoidAccountTransactionResponses = {
     /**
      * OK
      */

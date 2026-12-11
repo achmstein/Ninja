@@ -84,6 +84,26 @@ public class CustomerAccount : Entity, IAggregateRoot
         UpdatedAt = DateTime.UtcNow;
     }
 
+    /// <summary>
+    /// Takes back a charge or payment keyed by hand: against the wrong
+    /// customer, or with a slipped figure. The line stays on the tab,
+    /// marked, and the balance is what it was without it. A line the till
+    /// posted is corrected on its bill, which carries the correction here.
+    /// </summary>
+    public void VoidTransaction(int transactionId, string reason, string by)
+    {
+        var transaction = _transactions.FirstOrDefault(t => t.Id == transactionId)
+            ?? throw new AccountsDomainException("Line not found.");
+
+        if (transaction.Source != TransactionSource.Manual)
+            throw new AccountsDomainException("This line came from the till. Correct it on its bill (a refund, or voiding the tab payment) and the tab follows.");
+
+        transaction.Void(reason, by);
+
+        Balance += transaction.Type == TransactionType.Charge ? -transaction.Amount : transaction.Amount;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
     public void UpdateCustomerName(string? customerName)
     {
         CustomerName = customerName;

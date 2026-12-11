@@ -257,7 +257,6 @@ export const payrollMessages = {
     en: 'It stays on the account, struck through, and no longer counts in what is owed.',
     ar: 'يبقى في الحساب مشطوبًا ولا يُحتسب فيما هو مستحق.',
   },
-  voidedBecause: { en: 'Voided: {reason}', ar: 'ملغى: {reason}' },
   undoPayment: { en: 'Undo payment', ar: 'التراجع عن الدفع' },
   undoPaymentQuestion: { en: 'Undo this payment?', ar: 'التراجع عن هذا الدفع؟' },
   undoPaymentConsequence: {

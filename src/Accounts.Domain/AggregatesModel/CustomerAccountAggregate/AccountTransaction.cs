@@ -28,6 +28,28 @@ public class AccountTransaction : Entity
     public TransactionSource Source { get; private set; }
     public int? SourceNumber { get; private set; }
 
+    public DateTime? VoidedAt { get; private set; }
+
+    public string? VoidedBy { get; private set; }
+
+    public string? VoidReason { get; private set; }
+
+    public bool IsVoided => VoidedAt is not null;
+
+    /// <summary>The mark only: the account that holds the line puts its balance back.</summary>
+    internal void Void(string reason, string by)
+    {
+        if (IsVoided)
+            throw new AccountsDomainException("This line is already voided.");
+
+        if (string.IsNullOrWhiteSpace(reason))
+            throw new AccountsDomainException("Voiding a line needs a reason.");
+
+        VoidedAt = DateTime.UtcNow;
+        VoidedBy = by;
+        VoidReason = reason.Trim();
+    }
+
     protected AccountTransaction()
     {
         RecordedBy = string.Empty;

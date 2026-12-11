@@ -1,5 +1,12 @@
 import { apiClient } from '@/lib/api-client'
-import { addCharge, getAccountByCustomerId, getAllAccounts, recordPayment, searchAccounts } from '../api/mutations'
+import {
+  addCharge,
+  getAccountByCustomerId,
+  getAllAccounts,
+  recordPayment,
+  searchAccounts,
+  voidAccountTransaction,
+} from '../api/mutations'
 import type { AccountSummary, AddChargeRequest, CustomerAccount, KeycloakUser, RecordPaymentRequest } from '../types'
 
 // The generated client types decimals loosely (number | string) where these
@@ -31,13 +38,29 @@ export const accountsService = {
   },
 
   // Add a charge to a customer's account
-  async addCharge(customerId: string, body: AddChargeRequest): Promise<void> {
-    await addCharge({ path: { customerId }, body, throwOnError: true })
+  // `requestId` is the screen's key for this one entry: sent again, it posts nothing new
+  async addCharge(customerId: string, body: AddChargeRequest, requestId?: string): Promise<void> {
+    await addCharge({
+      path: { customerId },
+      body,
+      headers: requestId ? { 'x-requestid': requestId } : undefined,
+      throwOnError: true,
+    })
   },
 
   // Record a payment on a customer's account
-  async recordPayment(customerId: string, body: RecordPaymentRequest): Promise<void> {
-    await recordPayment({ path: { customerId }, body, throwOnError: true })
+  async recordPayment(customerId: string, body: RecordPaymentRequest, requestId?: string): Promise<void> {
+    await recordPayment({
+      path: { customerId },
+      body,
+      headers: requestId ? { 'x-requestid': requestId } : undefined,
+      throwOnError: true,
+    })
+  },
+
+  // Take back a charge or payment keyed by hand
+  async voidTransaction(customerId: string, transactionId: number, reason: string): Promise<void> {
+    await voidAccountTransaction({ path: { customerId, transactionId }, body: { reason }, throwOnError: true })
   },
 
   // The users in Keycloak, for the customer search (Identity has no generated client yet)

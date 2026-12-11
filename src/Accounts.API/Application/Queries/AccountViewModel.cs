@@ -25,6 +25,10 @@ public class TransactionViewModel
     public int? TicketId { get; set; }
     public string RecordedBy { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }
+    /// <summary>Set when the line was taken back: it stays on the tab and counts for nothing.</summary>
+    public DateTime? VoidedAt { get; set; }
+    public string? VoidedBy { get; set; }
+    public string? VoidReason { get; set; }
 }
 
 public class AccountSummaryViewModel
