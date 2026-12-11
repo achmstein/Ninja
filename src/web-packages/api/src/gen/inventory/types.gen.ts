@@ -660,20 +660,16 @@ export type UpdateStockItemResponses = {
     200: unknown;
 };
 
-export type UndoReplaceStockItemData = {
+export type GetStockItemReplacementData = {
     body?: never;
     path: {
         id: number;
     };
     query?: never;
-    url: '/api/inventory/items/{id}/replace/undo';
+    url: '/api/inventory/items/{id}/replace';
 };
 
-export type UndoReplaceStockItemErrors = {
-    /**
-     * Bad Request
-     */
-    400: string;
+export type GetStockItemReplacementErrors = {
     /**
      * Unauthorized
      */
@@ -684,16 +680,14 @@ export type UndoReplaceStockItemErrors = {
     403: unknown;
 };
 
-export type UndoReplaceStockItemError = UndoReplaceStockItemErrors[keyof UndoReplaceStockItemErrors];
-
-export type UndoReplaceStockItemResponses = {
+export type GetStockItemReplacementResponses = {
     /**
      * OK
      */
     200: UndoneResponse;
 };
 
-export type UndoReplaceStockItemResponse = UndoReplaceStockItemResponses[keyof UndoReplaceStockItemResponses];
+export type GetStockItemReplacementResponse = GetStockItemReplacementResponses[keyof GetStockItemReplacementResponses];
 
 export type ReplaceStockItemData = {
     body: ReplaceStockItemRequest;
@@ -729,6 +723,41 @@ export type ReplaceStockItemResponses = {
 };
 
 export type ReplaceStockItemResponse = ReplaceStockItemResponses[keyof ReplaceStockItemResponses];
+
+export type UndoReplaceStockItemData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/inventory/items/{id}/replace/undo';
+};
+
+export type UndoReplaceStockItemErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type UndoReplaceStockItemError = UndoReplaceStockItemErrors[keyof UndoReplaceStockItemErrors];
+
+export type UndoReplaceStockItemResponses = {
+    /**
+     * OK
+     */
+    200: UndoneResponse;
+};
+
+export type UndoReplaceStockItemResponse = UndoReplaceStockItemResponses[keyof UndoReplaceStockItemResponses];
 
 export type SetStockCostData = {
     body: StockCostRequest;

@@ -46,6 +46,15 @@ export const inventoryCorrectionMessages = {
   },
   costCorrected: { en: 'Cost corrected', ar: 'تم تصحيح التكلفة' },
   failedToCorrectCost: { en: 'Could not correct the cost', ar: 'تعذّر تصحيح التكلفة' },
+  swapBack: {
+    plural: 'count',
+    en: { one: 'Back in its recipe', other: 'Back in its {count} recipes' },
+    ar: { one: 'إعادته إلى وصفته', other: 'إعادته إلى {count} وصفات' },
+  },
+  swapBackHint: {
+    en: 'Another item took its place in these recipes. Recipes edited since stay as they are.',
+    ar: 'حلّ صنف آخر محله في هذه الوصفات. الوصفات التي عُدّلت بعدها تبقى كما هي.',
+  },
   replaceUndone: {
     plural: 'count',
     en: { one: 'Back to the old item in {count} recipe', other: 'Back to the old item in {count} recipes' },

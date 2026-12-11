@@ -25,6 +25,8 @@ export {
   getStockItemCostsOptions,
   getStockItemCostsQueryKey,
   getStockItemQueryKey,
+  getStockItemReplacementOptions,
+  getStockItemReplacementQueryKey,
   getStockItemsOptions,
   getStockItemsQueryKey,
   getStockLevelsOptions,

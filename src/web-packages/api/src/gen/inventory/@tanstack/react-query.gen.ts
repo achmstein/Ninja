@@ -4,8 +4,8 @@ import { type DefaultError, queryOptions, type UseMutationOptions } from '@tanst
 import type { AxiosError } from 'axios';
 
 import { client } from '../client.gen';
-import { adviseMenu, bringBackRecipe, createStockItem, deleteStockItem, getKitchenRecipe, getKitchenRecipeItems, getPreviousRecipe, getPurchase, getPurchases, getRecipe, getRecipeCosts, getRecipes, getStockCount, getStockCounts, getStockItem, getStockItemCosts, getStockItems, getStockLevels, getStockMovements, getTransfer, getTransfers, getUsageReport, getVarianceReport, type Options, postStockAdjustment, postStockCount, proposeRecipes, rebuildStockLevels, receivePurchase, removeRecipe, replaceStockItem, scanReceipt, setRecipe, setReorderLevel, setStockCost, trackByUnit, transferStock, undoReplaceStockItem, updateStockItem, voidPurchase, voidStockCount, voidStockMovement, voidTransfer } from '../sdk.gen';
-import type { AdviseMenuData, AdviseMenuError, AdviseMenuResponse, BringBackRecipeData, BringBackRecipeError, CreateStockItemData, CreateStockItemError, CreateStockItemResponse, DeleteStockItemData, DeleteStockItemError, GetKitchenRecipeData, GetKitchenRecipeItemsData, GetKitchenRecipeItemsResponse, GetKitchenRecipeResponse, GetPreviousRecipeData, GetPreviousRecipeResponse, GetPurchaseData, GetPurchaseResponse, GetPurchasesData, GetPurchasesResponse, GetRecipeCostsData, GetRecipeCostsResponse, GetRecipeData, GetRecipeResponse, GetRecipesData, GetRecipesResponse, GetStockCountData, GetStockCountResponse, GetStockCountsData, GetStockCountsResponse, GetStockItemCostsData, GetStockItemCostsResponse, GetStockItemData, GetStockItemResponse, GetStockItemsData, GetStockItemsResponse, GetStockLevelsData, GetStockLevelsResponse, GetStockMovementsData, GetStockMovementsResponse, GetTransferData, GetTransferResponse, GetTransfersData, GetTransfersResponse, GetUsageReportData, GetUsageReportError, GetUsageReportResponse, GetVarianceReportData, GetVarianceReportError, GetVarianceReportResponse, PostStockAdjustmentData, PostStockAdjustmentError, PostStockCountData, PostStockCountError, PostStockCountResponse, ProposeRecipesData, ProposeRecipesError, ProposeRecipesResponse, RebuildStockLevelsData, RebuildStockLevelsResponse, ReceivePurchaseData, ReceivePurchaseError, ReceivePurchaseResponse, RemoveRecipeData, RemoveRecipeResponse, ReplaceStockItemData, ReplaceStockItemError, ReplaceStockItemResponse, ScanReceiptData, ScanReceiptError, ScanReceiptResponse, SetRecipeData, SetRecipeError, SetReorderLevelData, SetReorderLevelError, SetStockCostData, SetStockCostError, TrackByUnitData, TrackByUnitError, TrackByUnitResponse, TransferStockData, TransferStockError, TransferStockResponse, UndoReplaceStockItemData, UndoReplaceStockItemError, UndoReplaceStockItemResponse, UpdateStockItemData, UpdateStockItemError, VoidPurchaseData, VoidPurchaseError, VoidStockCountData, VoidStockCountError, VoidStockMovementData, VoidStockMovementError, VoidTransferData, VoidTransferError } from '../types.gen';
+import { adviseMenu, bringBackRecipe, createStockItem, deleteStockItem, getKitchenRecipe, getKitchenRecipeItems, getPreviousRecipe, getPurchase, getPurchases, getRecipe, getRecipeCosts, getRecipes, getStockCount, getStockCounts, getStockItem, getStockItemCosts, getStockItemReplacement, getStockItems, getStockLevels, getStockMovements, getTransfer, getTransfers, getUsageReport, getVarianceReport, type Options, postStockAdjustment, postStockCount, proposeRecipes, rebuildStockLevels, receivePurchase, removeRecipe, replaceStockItem, scanReceipt, setRecipe, setReorderLevel, setStockCost, trackByUnit, transferStock, undoReplaceStockItem, updateStockItem, voidPurchase, voidStockCount, voidStockMovement, voidTransfer } from '../sdk.gen';
+import type { AdviseMenuData, AdviseMenuError, AdviseMenuResponse, BringBackRecipeData, BringBackRecipeError, CreateStockItemData, CreateStockItemError, CreateStockItemResponse, DeleteStockItemData, DeleteStockItemError, GetKitchenRecipeData, GetKitchenRecipeItemsData, GetKitchenRecipeItemsResponse, GetKitchenRecipeResponse, GetPreviousRecipeData, GetPreviousRecipeResponse, GetPurchaseData, GetPurchaseResponse, GetPurchasesData, GetPurchasesResponse, GetRecipeCostsData, GetRecipeCostsResponse, GetRecipeData, GetRecipeResponse, GetRecipesData, GetRecipesResponse, GetStockCountData, GetStockCountResponse, GetStockCountsData, GetStockCountsResponse, GetStockItemCostsData, GetStockItemCostsResponse, GetStockItemData, GetStockItemReplacementData, GetStockItemReplacementResponse, GetStockItemResponse, GetStockItemsData, GetStockItemsResponse, GetStockLevelsData, GetStockLevelsResponse, GetStockMovementsData, GetStockMovementsResponse, GetTransferData, GetTransferResponse, GetTransfersData, GetTransfersResponse, GetUsageReportData, GetUsageReportError, GetUsageReportResponse, GetVarianceReportData, GetVarianceReportError, GetVarianceReportResponse, PostStockAdjustmentData, PostStockAdjustmentError, PostStockCountData, PostStockCountError, PostStockCountResponse, ProposeRecipesData, ProposeRecipesError, ProposeRecipesResponse, RebuildStockLevelsData, RebuildStockLevelsResponse, ReceivePurchaseData, ReceivePurchaseError, ReceivePurchaseResponse, RemoveRecipeData, RemoveRecipeResponse, ReplaceStockItemData, ReplaceStockItemError, ReplaceStockItemResponse, ScanReceiptData, ScanReceiptError, ScanReceiptResponse, SetRecipeData, SetRecipeError, SetReorderLevelData, SetReorderLevelError, SetStockCostData, SetStockCostError, TrackByUnitData, TrackByUnitError, TrackByUnitResponse, TransferStockData, TransferStockError, TransferStockResponse, UndoReplaceStockItemData, UndoReplaceStockItemError, UndoReplaceStockItemResponse, UpdateStockItemData, UpdateStockItemError, VoidPurchaseData, VoidPurchaseError, VoidStockCountData, VoidStockCountError, VoidStockMovementData, VoidStockMovementError, VoidTransferData, VoidTransferError } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseURL' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -126,15 +126,35 @@ export const updateStockItemMutation = (options?: Partial<Options<UpdateStockIte
     return mutationOptions;
 };
 
+export const getStockItemReplacementQueryKey = (options: Options<GetStockItemReplacementData>) => createQueryKey('getStockItemReplacement', options);
+
 /**
- * Undo 'use another item instead'
+ * How many recipes another item took this one's place in, that can still come back
  *
- * Every recipe the swap changed and nobody has edited since goes back to this item, which is restored.
+ * Zero when it was never swapped out, or the swap was undone. Lets a retired item offer its way back after the toast has gone.
  */
-export const undoReplaceStockItemMutation = (options?: Partial<Options<UndoReplaceStockItemData>>): UseMutationOptions<UndoReplaceStockItemResponse, AxiosError<UndoReplaceStockItemError>, Options<UndoReplaceStockItemData>> => {
-    const mutationOptions: UseMutationOptions<UndoReplaceStockItemResponse, AxiosError<UndoReplaceStockItemError>, Options<UndoReplaceStockItemData>> = {
+export const getStockItemReplacementOptions = (options: Options<GetStockItemReplacementData>) => queryOptions<GetStockItemReplacementResponse, AxiosError<DefaultError>, GetStockItemReplacementResponse, ReturnType<typeof getStockItemReplacementQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getStockItemReplacement({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getStockItemReplacementQueryKey(options)
+});
+
+/**
+ * Use another stock item instead of this one in every recipe, optionally retiring this one
+ *
+ * Each recipe line keeps its slot, amount and choices; both items must be counted in the same unit. A recipe that already takes the replacement for the same choice is left as it was and listed in skipped.
+ */
+export const replaceStockItemMutation = (options?: Partial<Options<ReplaceStockItemData>>): UseMutationOptions<ReplaceStockItemResponse, AxiosError<ReplaceStockItemError>, Options<ReplaceStockItemData>> => {
+    const mutationOptions: UseMutationOptions<ReplaceStockItemResponse, AxiosError<ReplaceStockItemError>, Options<ReplaceStockItemData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await undoReplaceStockItem({
+            const { data } = await replaceStockItem({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -146,14 +166,14 @@ export const undoReplaceStockItemMutation = (options?: Partial<Options<UndoRepla
 };
 
 /**
- * Use another stock item instead of this one in every recipe, optionally retiring this one
+ * Undo 'use another item instead'
  *
- * Each recipe line keeps its slot, amount and choices; both items must be counted in the same unit. A recipe that already takes the replacement for the same choice is left as it was and listed in skipped.
+ * Every recipe the swap changed and nobody has edited since goes back to this item, which is restored.
  */
-export const replaceStockItemMutation = (options?: Partial<Options<ReplaceStockItemData>>): UseMutationOptions<ReplaceStockItemResponse, AxiosError<ReplaceStockItemError>, Options<ReplaceStockItemData>> => {
-    const mutationOptions: UseMutationOptions<ReplaceStockItemResponse, AxiosError<ReplaceStockItemError>, Options<ReplaceStockItemData>> = {
+export const undoReplaceStockItemMutation = (options?: Partial<Options<UndoReplaceStockItemData>>): UseMutationOptions<UndoReplaceStockItemResponse, AxiosError<UndoReplaceStockItemError>, Options<UndoReplaceStockItemData>> => {
+    const mutationOptions: UseMutationOptions<UndoReplaceStockItemResponse, AxiosError<UndoReplaceStockItemError>, Options<UndoReplaceStockItemData>> = {
         mutationFn: async (fnOptions) => {
-            const { data } = await replaceStockItem({
+            const { data } = await undoReplaceStockItem({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

@@ -36,6 +36,7 @@ import {
   voidTransferMutation,
 } from './api/mutations'
 import {
+  getStockItemReplacementQueryKey,
   getPreviousRecipeQueryKey,
   getPurchaseQueryKey,
   getPurchasesQueryKey,
@@ -207,6 +208,7 @@ export function useInventoryActions() {
     onSuccess: (result) => {
       invalidateItems()
       invalidateRecipes()
+      refresh(getStockItemReplacementQueryKey)
       toast.success(t('replaceUndone', { count: toNumber(result.recipes) }))
     },
     onError: (error) => toast.error(domainMessage(error, t('failedToUndoReplace'))),
@@ -217,6 +219,7 @@ export function useInventoryActions() {
     onSuccess: (result, variables) => {
       invalidateItems()
       invalidateRecipes()
+      refresh(getStockItemReplacementQueryKey)
       const skipped = result.skipped.length
       // The swap touches many recipes at once: the way back is on the toast
       const undo = {
@@ -289,6 +292,8 @@ export function useInventoryActions() {
     bringBackRecipe: (catalogItemId: number) => bringBackRecipe.mutateAsync({ path: { catalogItemId } }),
     isBringingBack: bringBackRecipe.isPending,
     deleteItem: (id: number) => deleteItem.mutateAsync({ path: { id } }),
+    undoReplace: (id: number) => undoReplace.mutateAsync({ path: { id } }),
+    isUndoingReplace: undoReplace.isPending,
     isDeletingItem: deleteItem.isPending,
     receivePurchase: (body: PurchaseRequest) =>
       receivePurchase.mutateAsync({

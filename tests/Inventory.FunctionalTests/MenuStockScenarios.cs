@@ -215,6 +215,7 @@ public sealed class MenuStockScenarios
 
         var replaced = await BackOffice.PostAsync<Replaced>(Url($"/items/{beans}/replace"), new { replacementId = wrong, retire = true });
         Assert.IsTrue(replaced.Retired);
+        Assert.AreEqual(2, (await BackOffice.GetAsync<Undone>(Url($"/items/{beans}/replace"))).Recipes, "the retired item still offers its way back, toast or not");
 
         var undone = await BackOffice.PostAsync<Undone>(Url($"/items/{beans}/replace/undo"), new { });
         Assert.AreEqual(2, undone.Recipes);
@@ -224,6 +225,7 @@ public sealed class MenuStockScenarios
         var (again, why) = await BackOffice.RefusedAsync(HttpMethod.Post, Url($"/items/{beans}/replace/undo"), new { });
         Assert.AreEqual(HttpStatusCode.BadRequest, again, "undone once");
         Assert.Contains("no replacement to undo", why);
+        Assert.AreEqual(0, (await BackOffice.GetAsync<Undone>(Url($"/items/{beans}/replace"))).Recipes, "and offers nothing once undone");
     }
 
     [TestMethod]

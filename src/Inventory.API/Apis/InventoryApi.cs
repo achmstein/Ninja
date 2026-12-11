@@ -48,6 +48,11 @@ public static class InventoryApi
             .WithSummary("Delete a stock item made by mistake")
             .WithDescription("Only one that never moved and that no recipe names; anything with history is retired instead.");
 
+        api.MapGet("/items/{id:int}/replace", GetReplacement)
+            .WithName("GetStockItemReplacement")
+            .WithSummary("How many recipes another item took this one's place in, that can still come back")
+            .WithDescription("Zero when it was never swapped out, or the swap was undone. Lets a retired item offer its way back after the toast has gone.");
+
         api.MapPost("/items/{id:int}/replace/undo", UndoReplaceStockItem)
             .WithName("UndoReplaceStockItem")
             .WithSummary("Undo 'use another item instead'")
@@ -707,6 +712,9 @@ public static class InventoryApi
 
     public static Task<Results<Ok, BadRequest<string>>> DeleteStockItem(int id, [FromServices] IMediator mediator)
         => Done(mediator, new DeleteStockItemCommand(id));
+
+    public static async Task<Ok<UndoneResponse>> GetReplacement(int id, [FromServices] IRecipeHistory history)
+        => TypedResults.Ok(new UndoneResponse((await history.InBatchAsync(ReplaceBatch.For(id))).Count));
 
     public static async Task<Results<Ok<UndoneResponse>, BadRequest<string>>> UndoReplaceStockItem(int id, HttpContext httpContext, [FromServices] IMediator mediator)
     {

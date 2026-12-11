@@ -34,6 +34,7 @@ import { ReorderLevelPopover } from './reorder-level-popover'
 import { ReplaceStockItemDialog } from './replace-stock-item-dialog'
 import { StockItemDialog } from './stock-item-dialog'
 import { CostHistory, Movements, QuickFix, UsedBy } from './stock-item-panel-parts'
+import { SwapBack } from './swap-back'
 
 type StockItemPanelProps = {
   level: StockLevelView
@@ -113,6 +114,7 @@ export function StockItemPanel({ level, onBack, onReceive }: StockItemPanelProps
           </div>
         </div>
         <div className='flex flex-none items-center gap-2'>
+          {!level.isActive && <SwapBack stockItemId={stockItemId} />}
           {!level.isActive && (
             <Button onClick={() => setActive(true)} disabled={isPending}>
               {isPending ? <Spinner /> : <ArchiveRestore />}
