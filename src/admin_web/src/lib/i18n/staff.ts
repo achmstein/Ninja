@@ -31,4 +31,10 @@ export const staffMessages = {
   ownerCreatedSuccess: { en: 'Owner created successfully', ar: 'تم إنشاء المالك بنجاح' },
   validEmailRequired: { en: 'A valid email is required', ar: 'يجب إدخال بريد إلكتروني صحيح' },
   addStaffAccount: { en: 'Add staff account', ar: 'إضافة حساب موظف' },
+  switchOffAccountQuestion: { en: 'Switch off {name}?', ar: 'إيقاف حساب {name}؟' },
+  switchOffAccountConsequence: {
+    en: 'They are signed out everywhere at once and cannot sign in until the account is switched on again.',
+    ar: 'يُسجَّل خروجه من كل الأجهزة فورًا ولا يستطيع الدخول حتى يُعاد تشغيل الحساب.',
+  },
+  switchOff: { en: 'Switch off', ar: 'إيقاف' },
 } satisfies Record<string, Message>

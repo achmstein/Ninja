@@ -11,6 +11,7 @@ import { editablePhone } from '@/lib/phone'
 import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { EntitySheet, SheetActions } from '@/components/entity-sheet'
 import { Field, FieldGrid, SwitchGroup, SwitchRow } from '@/components/field'
 import { fromLocalizedValue, isBlank, LocalizedInput, toLocalizedValue } from '@/components/localized-input'
@@ -77,6 +78,8 @@ function BranchForm({
       ? `${branch.latitude},${branch.longitude}`
       : null
   const [error, setError] = useState('')
+  // What a save would change beyond the fields themselves, read back before it goes
+  const [asking, setAsking] = useState<string[] | null>(null)
 
   const onSuccess = () => {
     queryClient.invalidateQueries({ queryKey: getAllBranchesQueryKey() })
@@ -119,6 +122,19 @@ function BranchForm({
 
   const isSaving = createBranch.isPending || updateBranch.isPending
 
+  // The three edits that reach further than this form: the branch going off,
+  // the day turning over at another hour, and the branch moving away from the
+  // delivery area drawn round it (the server drops an area it no longer fits)
+  const consequences = () => {
+    if (!branch) return []
+    const moved = form.clearLocation || form.location.trim() !== ''
+    return [
+      branch.isActive && !form.isActive && t('branchSaveTurnsOff'),
+      (branch.dayStartTime?.slice(0, 5) ?? '06:00') !== form.dayStartTime && t('branchSaveMovesDayStart'),
+      moved && (branch.deliveryArea?.length ?? 0) > 0 && t('branchSaveMayDropArea'),
+    ].filter((line): line is string => !!line)
+  }
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (isBlank(form.name)) {
@@ -127,6 +143,12 @@ function BranchForm({
     }
     setError('')
 
+    const lines = consequences()
+    if (lines.length > 0) setAsking(lines)
+    else save()
+  }
+
+  const save = () => {
     const name = fromLocalizedValue(form.name)
     const address =
       form.addressEn.trim() || form.addressAr.trim()
@@ -347,6 +369,25 @@ function BranchForm({
           {isEditing ? t('save') : t('create')}
         </Button>
       </SheetActions>
+
+      <ConfirmDialog
+        open={asking != null}
+        onOpenChange={(next) => {
+          if (!next) setAsking(null)
+        }}
+        title={t('branchSaveQuestion')}
+        confirmText={t('save')}
+        handleConfirm={() => {
+          setAsking(null)
+          save()
+        }}
+      >
+        <ul className='text-muted-foreground list-disc space-y-1.5 ps-5 text-start text-sm'>
+          {(asking ?? []).map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </ConfirmDialog>
     </form>
   )
 }

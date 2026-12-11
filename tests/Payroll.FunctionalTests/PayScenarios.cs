@@ -127,6 +127,14 @@ public sealed class PayScenarios
         var (twice, why) = await books.RefusedAsync(HttpMethod.Post, Suite.Url($"/payslips/{payslip.Id}/pay"), new { amount = 650m });
         Assert.AreEqual(HttpStatusCode.BadRequest, twice, "nobody is paid the same month twice");
         Assert.Contains("already paid", why);
+
+        // A day in a paid month no longer changes quietly under the payslip
+        var (late, lateWhy) = await books.RefusedAsync(HttpMethod.Put, Suite.Url("/attendance/2026-03-20"), new
+        {
+            marks = new object[] { new { employeeId = id, status = (int)AttendanceStatus.Present } },
+        });
+        Assert.AreEqual(HttpStatusCode.BadRequest, late, lateWhy);
+        Assert.Contains("already paid", lateWhy);
     }
 
     [TestMethod]

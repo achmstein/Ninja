@@ -205,4 +205,22 @@ export const branchesMessages = {
   deactivateBranchConfirm: { en: 'Deactivate {name}?', ar: 'إيقاف {name}؟' },
   deactivateBranchHint: { en: 'You can activate it again at any time.', ar: 'يمكنك تفعيله مرة أخرى في أي وقت.' },
   branchNotSet: { en: 'Not set', ar: 'غير محدد' },
+  removeConnectorQuestion: { en: 'Remove {name}?', ar: 'إزالة {name}؟' },
+  removeConnectorConsequence: {
+    en: 'Its key stops working at once. To print from that PC again it has to be paired again.',
+    ar: 'يتوقف مفتاحه فورًا. للطباعة من هذا الحاسوب مجددًا يجب ربطه من جديد.',
+  },
+  branchSaveQuestion: { en: 'Save these changes?', ar: 'حفظ هذه التغييرات؟' },
+  branchSaveTurnsOff: {
+    en: 'The branch is switched off: customers and staff no longer see it until it is switched on again.',
+    ar: 'يُوقَف الفرع: لا يراه العملاء ولا الموظفون حتى يُعاد تشغيله.',
+  },
+  branchSaveMovesDayStart: {
+    en: 'The day starts at a new hour: from now on, sales and reports are counted by the new day.',
+    ar: 'يبدأ اليوم في ساعة جديدة: من الآن تُحسب المبيعات والتقارير على اليوم الجديد.',
+  },
+  branchSaveMayDropArea: {
+    en: 'The branch moves: if the new spot is too far from the delivery area you drew, the area is removed and delivery stops until you draw a new one.',
+    ar: 'ينتقل الفرع: إذا كان المكان الجديد بعيدًا عن منطقة التوصيل المرسومة، تُحذف المنطقة ويتوقف التوصيل حتى ترسم منطقة جديدة.',
+  },
 } satisfies Record<string, Message>

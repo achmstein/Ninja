@@ -95,4 +95,14 @@ export const couriersMessages = {
   courierOutcomeShort: { en: 'Collected short: bill open', ar: 'تحصيل ناقص: الفاتورة مفتوحة' },
   courierOutcomeAlreadySettled: { en: 'Bill already settled', ar: 'الفاتورة مسوّاة مسبقًا' },
   courierOutcomeFailed: { en: 'Not delivered: fee only', ar: 'لم يُسلَّم: الرسوم فقط' },
+  courierDisconnectQuestion: { en: 'Disconnect this company?', ar: 'فصل هذه الشركة؟' },
+  courierDisconnectConsequence: {
+    en: 'Its address, key and signing secret are forgotten. Connecting again means entering them again.',
+    ar: 'يُنسى العنوان والمفتاح وسر التوقيع. إعادة الربط تتطلب إدخالها من جديد.',
+  },
+  courierRenewSecretQuestion: { en: 'Renew the signing secret?', ar: 'تجديد سر التوقيع؟' },
+  courierRenewSecretConsequence: {
+    en: "The old secret stops working at once. The company's system must be given the new one before its updates are accepted again.",
+    ar: 'يتوقف السر القديم فورًا. يجب إعطاء نظام الشركة السر الجديد قبل أن تُقبل تحديثاته مجددًا.',
+  },
 } satisfies Record<string, Message>

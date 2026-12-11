@@ -8,6 +8,7 @@ import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { ErrorState } from '@/components/error-state'
 import { Field } from '@/components/field'
 import { newCourierWebhookSecretMutation, setCourierConnectionMutation } from './api/mutations'
@@ -29,6 +30,8 @@ export function CourierConnection({ providerId }: { providerId: number }) {
   const [address, setAddress] = useState<string | null>(null)
   const [apiKey, setApiKey] = useState('')
   const [secret, setSecret] = useState<string | null>(null)
+  // Both forget something the company's system needs to be given again: asked first
+  const [asking, setAsking] = useState<'disconnect' | 'renew' | null>(null)
 
   const refresh = () => {
     queryClient.invalidateQueries({
@@ -122,12 +125,7 @@ export function CourierConnection({ providerId }: { providerId: number }) {
             {view.connected ? t('save') : t('courierConnect')}
           </Button>
           {view.connected && (
-            <Button
-              type='button'
-              variant='ghost'
-              disabled={busy}
-              onClick={() => save.mutate({ path, body: { apiBaseUrl: '' } })}
-            >
+            <Button type='button' variant='ghost' disabled={busy} onClick={() => setAsking('disconnect')}>
               {t('courierDisconnect')}
             </Button>
           )}
@@ -179,7 +177,7 @@ export function CourierConnection({ providerId }: { providerId: number }) {
                 variant='outline'
                 size='sm'
                 disabled={busy}
-                onClick={() => makeSecret.mutate({ path })}
+                onClick={() => (view.hasWebhookSecret ? setAsking('renew') : makeSecret.mutate({ path }))}
               >
                 {makeSecret.isPending && <Spinner />}
                 {t(view.hasWebhookSecret ? 'courierSigningSecretRenew' : 'courierSigningSecretMake')}
@@ -189,6 +187,22 @@ export function CourierConnection({ providerId }: { providerId: number }) {
           <CourierTestKit providerId={providerId} />
         </div>
       )}
+
+      <ConfirmDialog
+        open={asking != null}
+        onOpenChange={(open) => {
+          if (!open) setAsking(null)
+        }}
+        title={t(asking === 'renew' ? 'courierRenewSecretQuestion' : 'courierDisconnectQuestion')}
+        desc={t(asking === 'renew' ? 'courierRenewSecretConsequence' : 'courierDisconnectConsequence')}
+        confirmText={t(asking === 'renew' ? 'courierSigningSecretRenew' : 'courierDisconnect')}
+        destructive
+        handleConfirm={() => {
+          if (asking === 'renew') makeSecret.mutate({ path })
+          else save.mutate({ path, body: { apiBaseUrl: '' } })
+          setAsking(null)
+        }}
+      />
     </div>
   )
 }

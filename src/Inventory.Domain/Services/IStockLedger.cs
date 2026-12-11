@@ -47,6 +47,9 @@ public interface IStockLedger
     Task<Dictionary<int, decimal>> GetOnHandAsync(int branchId, IEnumerable<int> stockItemIds);
 
     /// <summary>Which of these items the branch has ever had a movement of: received, counted, sold.</summary>
+    /// <summary>Whether the item has ever moved at any branch: its history is in the unit it had then.</summary>
+    Task<bool> HasEverMovedAsync(int stockItemId);
+
     Task<HashSet<int>> GetEverMovedAsync(int branchId, IEnumerable<int> stockItemIds);
 
     /// <summary>

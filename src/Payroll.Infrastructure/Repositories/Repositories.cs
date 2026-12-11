@@ -92,6 +92,9 @@ public class PayslipRepository(PayrollContext context) : IPayslipRepository
             .OrderBy(p => p.PeriodStart)
             .FirstOrDefaultAsync();
 
+    public Task<Payslip?> FindPaidCoveringAsync(int employeeId, DateOnly date)
+        => context.Payslips.FirstOrDefaultAsync(p => p.EmployeeId == employeeId && p.Status == PayslipStatus.Paid && p.PeriodStart <= date && p.PeriodEnd >= date);
+
     public Task<Payslip?> FindEndingAsync(int employeeId, DateOnly periodEnd)
         => context.Payslips.FirstOrDefaultAsync(p => p.EmployeeId == employeeId && p.PeriodEnd == periodEnd);
 }

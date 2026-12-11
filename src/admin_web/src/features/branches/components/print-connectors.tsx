@@ -9,6 +9,7 @@ import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { formatWhen } from '@/lib/when'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { createConnectorPairingMutation, deletePrintConnectorMutation } from '../api/mutations'
 import { getPrintConnectorsQueryKey } from '../api/queries'
 
@@ -32,6 +33,8 @@ export function PrintConnectors({ branchId, connectors }: { branchId: number; co
   const queryClient = useQueryClient()
   const scope = { headers: { 'X-Branch-Id': String(branchId) } }
   const [link, setLink] = useState<{ link: string; expiresAt: Date } | null>(null)
+  // Its key stops the moment it is removed, and the PC has to be paired again: asked first
+  const [removing, setRemoving] = useState<PrintConnectorView | null>(null)
 
   const apiUrl = brand?.apiUrl ?? window.location.origin
   const download = brand?.appsUrl ? `${brand.appsUrl}/${CONNECTOR_FILE}` : null
@@ -141,12 +144,7 @@ export function PrintConnectors({ branchId, connectors }: { branchId: number; co
                 size='icon'
                 aria-label={t('delete')}
                 disabled={remove.isPending}
-                onClick={() =>
-                  remove.mutate({
-                    ...scope,
-                    path: { connectorId: Number(connector.id) },
-                  })
-                }
+                onClick={() => setRemoving(connector)}
               >
                 <Trash2 className='h-4 w-4' />
               </Button>
@@ -154,6 +152,21 @@ export function PrintConnectors({ branchId, connectors }: { branchId: number; co
           ))}
         </ul>
       )}
+
+      <ConfirmDialog
+        open={removing != null}
+        onOpenChange={(open) => {
+          if (!open) setRemoving(null)
+        }}
+        title={t('removeConnectorQuestion', { name: removing?.name ?? '' })}
+        desc={t('removeConnectorConsequence')}
+        confirmText={t('remove')}
+        destructive
+        handleConfirm={() => {
+          if (removing) remove.mutate({ ...scope, path: { connectorId: Number(removing.id) } })
+          setRemoving(null)
+        }}
+      />
     </div>
   )
 }

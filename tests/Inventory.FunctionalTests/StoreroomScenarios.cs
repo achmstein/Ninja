@@ -307,6 +307,17 @@ public sealed class StoreroomScenarios
         var (sale, _) = await BackOffice.RefusedAsync(HttpMethod.Post, Url("/movements"), new { stockItemId = id, type = 1, quantity = 1m, reason = "Not by hand" });
         Assert.AreEqual(HttpStatusCode.BadRequest, sale, "a sale comes off the shelf through a recipe, not the back office");
 
+        // A new item's unit is free to put right...
+        var renamed = new { name = new { en = "Beans", ar = "Beans" }, unit = "g", autoSoldOut = true };
+        var (fresh, freshWhy) = await BackOffice.RefusedAsync(HttpMethod.Put, Url($"/items/{id}"), renamed);
+        Assert.AreEqual(HttpStatusCode.OK, fresh, freshWhy);
+
+        // ...but once stock has moved in that unit, nothing would convert it
+        var (moved, movedWhy) = await BackOffice.RefusedAsync(HttpMethod.Post, Url("/movements"), new { stockItemId = id, type = 4, quantity = 500m, reason = "Opening stock" });
+        Assert.AreEqual(HttpStatusCode.OK, moved, movedWhy);
+        var (unit, unitWhy) = await BackOffice.RefusedAsync(HttpMethod.Put, Url($"/items/{id}"), renamed with { unit = "kg" });
+        Assert.AreEqual(HttpStatusCode.BadRequest, unit, "500 g does not become 500 kg");
+        Assert.Contains("already counted in g", unitWhy);
     }
 
     [TestMethod]

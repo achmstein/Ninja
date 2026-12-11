@@ -11,6 +11,7 @@ import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { createAppColumnHelper, DataTable, dataTableFeatures } from '@/components/data-table'
 import { EntityAvatar } from '@/components/entity-avatar'
 import { ErrorState } from '@/components/error-state'
@@ -38,6 +39,8 @@ export function StaffManagement() {
   const [addOpen, setAddOpen] = useState(false)
   const [branchesUser, setBranchesUser] = useState<Customer | null>(null)
   const [editUser, setEditUser] = useState<Customer | null>(null)
+  // Switching an account off signs the person out everywhere at once: asked first (on is not)
+  const [switchingOff, setSwitchingOff] = useState<Customer | null>(null)
 
   const isOwner = getRealmRoles(auth.user).includes('Owner')
 
@@ -96,7 +99,7 @@ export function StaffManagement() {
     <Switch
       checked={user.enabled}
       disabled={!isOwner || user.id === currentUserId || toggleEnabled.isPending}
-      onCheckedChange={() => toggleEnabled.mutate(user.id)}
+      onCheckedChange={() => (user.enabled ? setSwitchingOff(user) : toggleEnabled.mutate(user.id))}
       aria-label={t('toggleAccountFor', { name: getCustomerDisplayName(user) })}
     />
   )
@@ -224,6 +227,21 @@ export function StaffManagement() {
         user={branchesUser}
         onOpenChange={(open) => {
           if (!open) setBranchesUser(null)
+        }}
+      />
+
+      <ConfirmDialog
+        open={switchingOff != null}
+        onOpenChange={(open) => {
+          if (!open) setSwitchingOff(null)
+        }}
+        title={t('switchOffAccountQuestion', { name: switchingOff ? getCustomerDisplayName(switchingOff) : '' })}
+        desc={t('switchOffAccountConsequence')}
+        confirmText={t('switchOff')}
+        destructive
+        handleConfirm={() => {
+          if (switchingOff) toggleEnabled.mutate(switchingOff.id)
+          setSwitchingOff(null)
         }}
       />
     </>

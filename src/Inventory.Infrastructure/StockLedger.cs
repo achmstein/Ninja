@@ -102,6 +102,9 @@ public class StockLedger(InventoryContext context) : IStockLedger
         return known;
     }
 
+    public Task<bool> HasEverMovedAsync(int stockItemId)
+        => context.StockMovements.AnyAsync(m => m.StockItemId == stockItemId);
+
     public async Task<HashSet<int>> GetEverMovedAsync(int branchId, IEnumerable<int> stockItemIds)
     {
         var ids = stockItemIds.Distinct().ToList();

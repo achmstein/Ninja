@@ -362,4 +362,8 @@ export const inventoryMessages = {
     en: 'Every ticked line needs an item or a new item name',
     ar: 'يحتاج كل سطر محدد إلى صنف أو اسم صنف جديد',
   },
+  unitFixedOnceUsed: {
+    en: 'Can be changed only while the item has no stock history and no recipe uses it.',
+    ar: 'يمكن تغييرها فقط ما دام الصنف بلا حركة مخزون ولا تستخدمه أي وصفة.',
+  },
 } satisfies Record<string, Message>

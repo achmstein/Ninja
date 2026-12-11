@@ -211,7 +211,7 @@ function StockItemForm({
         />
 
         <FieldGrid>
-          <Field label={t('unit')} htmlFor='unit' error={errors.unit}>
+          <Field label={t('unit')} htmlFor='unit' error={errors.unit} hint={item ? t('unitFixedOnceUsed') : undefined}>
             <Select
               value={form.unitChoice}
               onValueChange={(value) => {

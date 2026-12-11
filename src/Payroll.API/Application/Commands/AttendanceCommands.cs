@@ -15,6 +15,7 @@ public record MarkAttendanceCommand(int BranchId, DateOnly Date, IReadOnlyList<A
 public class MarkAttendanceCommandHandler(
     IEmployeeRepository employees,
     IAttendanceRepository attendance,
+    IPayslipRepository payslips,
     IPayslipGenerator generator) : IRequestHandler<MarkAttendanceCommand, bool>
 {
     public async Task<bool> Handle(MarkAttendanceCommand command, CancellationToken cancellationToken)
@@ -33,6 +34,17 @@ public class MarkAttendanceCommandHandler(
                 throw new PayrollDomainException($"{employee.Name} was not employed on {command.Date:yyyy-MM-dd}.");
 
             var existing = await attendance.GetAsync(mark.EmployeeId, command.Date);
+
+            // A day already paid for does not change under the payslip: the
+            // grid would show the new mark and the wage would stay as it was.
+            // The whole day is sent each time, so only a mark that differs counts
+            var changes = mark.Status is null
+                ? existing is not null
+                : existing is null || existing.Status != mark.Status.Value
+                    || (mark.OvertimeHours is { } hours && hours != existing.OvertimeHours);
+
+            if (changes && await payslips.FindPaidCoveringAsync(mark.EmployeeId, command.Date) is not null)
+                throw new PayrollDomainException($"{employee.Name} is already paid for {command.Date:yyyy-MM-dd}. Undo that payslip's payment first, then change the day.");
 
             if (mark.Status is null)
             {

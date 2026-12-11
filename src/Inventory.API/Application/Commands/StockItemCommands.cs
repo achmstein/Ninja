@@ -44,6 +44,7 @@ public record UpdateStockItemCommand(
 public class UpdateStockItemCommandHandler(
     IStockItemRepository stockItems,
     IRecipeRepository recipes,
+    IStockLedger ledger,
     IMenuStockStatusService menuStock) : IRequestHandler<UpdateStockItemCommand, bool>
 {
     public async Task<bool> Handle(UpdateStockItemCommand command, CancellationToken cancellationToken)
@@ -52,6 +53,17 @@ public class UpdateStockItemCommandHandler(
             ?? throw new InventoryDomainException("Stock item not found.");
 
         var switched = item.AutoSoldOut != command.AutoSoldOut;
+
+        // Nothing is converted when the unit changes: what is on the shelf,
+        // what it cost and every recipe amount would simply be read in the
+        // new unit (500 g becoming 500 kg). Free while the item is new;
+        // after that it is another item
+        if (!string.IsNullOrWhiteSpace(command.Unit) && item.Unit != command.Unit.Trim()
+            && (await ledger.HasEverMovedAsync(item.Id) || (await recipes.GetUsingAsync([item.Id])).Count > 0))
+        {
+            throw new InventoryDomainException(
+                $"{item.Name.Primary} is already counted in {item.Unit}: its stock, cost and recipes are in that unit. Add a new item in the other unit and use it instead.");
+        }
 
         item.Update(command.Name, command.Unit, command.PackSize, command.PackName, command.AutoSoldOut);
         item.SetActive(command.IsActive);
