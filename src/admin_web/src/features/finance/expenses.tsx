@@ -262,7 +262,8 @@ export function Expenses() {
                             icon: Undo2,
                             destructive: true,
                             disabled: isPending,
-                            hidden: voided,
+                            // A till pay-out is voided on its shift, which takes the expense with it
+                            hidden: voided || toNumber(e.source) === FINANCE_SOURCE.till,
                             onSelect: () => {
                               setVoidReason('')
                               setVoiding(e)

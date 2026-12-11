@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Trash2, Undo2 } from 'lucide-react'
 import { allOf } from '@ninja/web-core/query-keys'
@@ -5,6 +6,7 @@ import { useLocalized, useT } from '@/lib/i18n'
 import { refusalOf } from '@/lib/refusal'
 import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { purgeKitchenStationMutation, restoreKitchenStationMutation } from '../api/mutations'
 import {
   getKitchenStationsQueryKey,
@@ -19,6 +21,8 @@ import {
  */
 export function RemovedStations({ branchId }: { branchId: number }) {
   const t = useT()
+  // Deleting for good cannot be taken back, so it asks first
+  const [purging, setPurging] = useState<{ id: number; name: string } | null>(null)
   const localized = useLocalized()
   const queryClient = useQueryClient()
   // Speaks for the branch the dialog was opened on, not the sidebar's
@@ -74,13 +78,26 @@ export function RemovedStations({ branchId }: { branchId: number }) {
               aria-label={t('deleteForGood')}
               title={t('deleteForGood')}
               disabled={busy}
-              onClick={() => purge.mutate({ ...scope, path: { stationId: Number(station.id) } })}
+              onClick={() => setPurging({ id: Number(station.id), name: localized(station.name) })}
             >
               <Trash2 />
             </Button>
           </li>
         ))}
       </ul>
+      <ConfirmDialog
+        open={purging != null}
+        onOpenChange={(open) => !open && setPurging(null)}
+        destructive
+        title={t('deleteForGoodQuestion', { name: purging?.name ?? '' })}
+        desc={t('cannotBeUndone')}
+        confirmText={t('deleteForGood')}
+        isLoading={purge.isPending}
+        handleConfirm={() => {
+          if (purging) purge.mutate({ ...scope, path: { stationId: purging.id } })
+          setPurging(null)
+        }}
+      />
     </div>
   )
 }

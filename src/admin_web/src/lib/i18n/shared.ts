@@ -63,6 +63,10 @@ export const sharedMessages = {
   },
   nothingDeleted: { en: 'Nothing deleted', ar: 'لا يوجد شيء محذوف' },
   deleteForGood: { en: 'Delete for good', ar: 'حذف نهائي' },
+  removeStationDesc: {
+    en: '"{name}" moves to Removed stations, where it can be restored.',
+    ar: 'تنتقل "{name}" إلى المحطات المحذوفة، ويمكن استرجاعها من هناك.',
+  },
   deleteForGoodQuestion: { en: 'Delete "{name}" for good?', ar: 'حذف "{name}" نهائيًا؟' },
   deletedForGood: { en: 'Deleted for good', ar: 'تم الحذف نهائيًا' },
   deletedPromoCodes: { en: 'Deleted codes', ar: 'الأكواد المحذوفة' },
@@ -302,8 +306,8 @@ export const sharedMessages = {
   counter: { en: 'Counter', ar: 'الكاونتر' },
   keepOrder: { en: 'Keep order', ar: 'الإبقاء على الطلب' },
   cancelledOrderStaysCancelled: {
-    en: 'A cancelled order cannot be brought back; the customer would have to order again.',
-    ar: 'الطلب الملغى لا يمكن استرجاعه، وعلى العميل أن يطلب من جديد.',
+    en: 'The customer is told at once. One cancelled by mistake is brought back from the Orders list, with Bring back.',
+    ar: 'يُبلَّغ العميل فورًا. الطلب الملغى بالخطأ يُسترجع من قائمة الطلبات بزر إرجاع.',
   },
   notes: { en: 'Notes', ar: 'ملاحظات' },
   remove: { en: 'Remove', ar: 'إزالة' },

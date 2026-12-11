@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react'
 import { type TransferView } from '@ninja/api/inventory'
 import { type TranslateParams, type TranslationKey } from '@/lib/i18n'
 import { createAppColumnHelper } from '@/components/data-table'
+import { StatusChip } from '@/components/status-chip'
 import { When } from '@/components/when'
 
 type Translate = (key: TranslationKey, params?: TranslateParams) => string
@@ -31,6 +32,11 @@ export function getTransferColumns({ t, branchName }: TransferColumnsContext) {
           {branchName(row.original.fromBranchId)}
           <ArrowRight className='text-muted-foreground h-3.5 w-3.5 shrink-0 rtl:rotate-180' />
           {branchName(row.original.toBranchId)}
+          {row.original.voidedAt != null && (
+            <StatusChip tone='danger' dot={false}>
+              {t('voidedLabel')}
+            </StatusChip>
+          )}
         </span>
       ),
     }),

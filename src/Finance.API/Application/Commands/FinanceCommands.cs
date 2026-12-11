@@ -103,6 +103,10 @@ public class VoidExpenseCommandHandler(
     {
         var expense = await expenses.GetAsync(command.ExpenseId) ?? throw new FinanceDomainException("Expense not found.");
 
+        // Paid out of the drawer: voided at its cash movement, so the shift's expected cash goes with it
+        if (expense.Source == FinanceSource.Till)
+            throw new FinanceDomainException("This expense was paid from the till. Void its pay-out on the shift (Till, Shifts) and the expense goes with it.");
+
         expense.Void(command.Reason, command.By);
 
         if (expense.PartnerId is { } partnerId)

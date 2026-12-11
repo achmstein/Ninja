@@ -82,9 +82,15 @@ export function StockCounts() {
                 title={<When value={c.countedAt} />}
                 meta={c.note ? <span className='truncate'>{c.note}</span> : undefined}
                 trailingMeta={
-                  <StatusChip tone={off > 0 ? 'danger' : 'success'}>
-                    {off > 0 ? t('countOffSummary', { off, total }) : t('countAllMatched', { total })}
-                  </StatusChip>
+                  c.voidedAt != null ? (
+                    <StatusChip tone='danger' dot={false}>
+                      {t('voidedLabel')}
+                    </StatusChip>
+                  ) : (
+                    <StatusChip tone={off > 0 ? 'danger' : 'success'}>
+                      {off > 0 ? t('countOffSummary', { off, total }) : t('countAllMatched', { total })}
+                    </StatusChip>
+                  )
                 }
               />
             )

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Trash2, Undo2 } from 'lucide-react'
 import { type DeliveryZoneResponse } from '@ninja/api/tenant'
@@ -7,6 +8,7 @@ import { formatEgp } from '@/lib/money'
 import { refusalOf } from '@/lib/refusal'
 import { toast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { purgeDeliveryZoneMutation, restoreDeliveryZoneMutation } from '../api/mutations'
 import {
   getDeliveryZonesQueryKey,
@@ -28,6 +30,8 @@ export function RemovedZones({
   onRestored: (zone: DeliveryZoneResponse) => void
 }) {
   const t = useT()
+  // Deleting for good cannot be taken back, so it asks first
+  const [purging, setPurging] = useState<{ id: number; name: string } | null>(null)
   const localized = useLocalized()
   const queryClient = useQueryClient()
   const removed = useQuery(getRemovedDeliveryZonesOptions({ path: { branchId } }))
@@ -86,13 +90,26 @@ export function RemovedZones({
               aria-label={t('deleteForGood')}
               title={t('deleteForGood')}
               disabled={busy}
-              onClick={() => purge.mutate({ path: { branchId, zoneId: Number(zone.id) } })}
+              onClick={() => setPurging({ id: Number(zone.id), name: localized(zone.name) })}
             >
               <Trash2 />
             </Button>
           </li>
         ))}
       </ul>
+      <ConfirmDialog
+        open={purging != null}
+        onOpenChange={(open) => !open && setPurging(null)}
+        destructive
+        title={t('deleteForGoodQuestion', { name: purging?.name ?? '' })}
+        desc={t('cannotBeUndone')}
+        confirmText={t('deleteForGood')}
+        isLoading={purge.isPending}
+        handleConfirm={() => {
+          if (purging) purge.mutate({ path: { branchId, zoneId: purging.id } })
+          setPurging(null)
+        }}
+      />
     </div>
   )
 }

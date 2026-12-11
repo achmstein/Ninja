@@ -79,6 +79,11 @@ export const paymentsMessages = {
     ar: 'فقط إذا نفذتها من لوحة Paymob: ستُسجل كمنفذة وتُحدّث الفاتورة تبعًا لذلك.',
   },
   payDismiss: { en: 'Dismiss', ar: 'إخفاء' },
+  payDismissQuestion: { en: 'Dismiss this difference?', ar: 'إخفاء هذا الاختلاف؟' },
+  payDismissConfirm: {
+    en: "Only once you have checked it in Paymob's dashboard: it leaves this list and nothing on the bill changes.",
+    ar: 'فقط بعد مراجعته في لوحة Paymob: يُزال من هذه القائمة ولا يتغير شيء في الفاتورة.',
+  },
   payAttentionDone: { en: 'Recorded', ar: 'تم التسجيل' },
   payAttentionStillFailing: { en: 'Paymob still would not do it', ar: 'ما زال Paymob يرفض العملية' },
   paySettingsSaved: { en: 'Payment settings saved', ar: 'تم حفظ إعدادات الدفع' },

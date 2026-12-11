@@ -8,6 +8,7 @@ import { toNumber } from '@/lib/money'
 import { useTableUrlState } from '@/hooks/use-table-url-state'
 import { DataTable, DataTablePagination, dataTableFeatures } from '@/components/data-table'
 import { Dot, ListRow } from '@/components/list-row'
+import { StatusChip } from '@/components/status-chip'
 import { When } from '@/components/when'
 import { getTransfersOptions, getBranchesOptions } from './api/queries'
 import { TransferSheet } from './components/transfer-sheet'
@@ -104,7 +105,15 @@ export function Transfers() {
                 </>
               }
               trailing={
-                <span className='text-muted-foreground tabular-nums'>{t('linesCount', { count: x.lines.length })}</span>
+                x.voidedAt != null ? (
+                  <StatusChip tone='danger' dot={false}>
+                    {t('voidedLabel')}
+                  </StatusChip>
+                ) : (
+                  <span className='text-muted-foreground tabular-nums'>
+                    {t('linesCount', { count: x.lines.length })}
+                  </span>
+                )
               }
             />
           )}

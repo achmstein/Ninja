@@ -322,6 +322,11 @@ public sealed class MonthScenarios
         Assert.AreEqual(PaidFrom.Drawer, expense.PaidFrom, "it came out of the drawer, because the till is the drawer");
         Assert.AreEqual("A new tap", expense.Note);
 
+        // Voided from the expenses page it would leave the drawer short of a pay-out it still shows
+        var (fromExpenses, why) = await books.RefusedAsync(HttpMethod.Post, Suite.Url($"/expenses/{expense.Id}/void"), new { reason = "Keyed twice" });
+        Assert.AreEqual(System.Net.HttpStatusCode.BadRequest, fromExpenses, "a till pay-out is voided on its shift");
+        Assert.Contains("shift", why);
+
         var put = (await owner.GetAsync<PartnerLedgerView>(Suite.Url($"/partners/{partner.Id}/ledger"))).Entries.Single();
         Assert.AreEqual(PartnerEntryType.Contribution, put.Type, "money a partner puts into the drawer is theirs still");
 

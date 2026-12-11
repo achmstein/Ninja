@@ -71,6 +71,7 @@ function AttentionRow({ row }: { row: PaymentAttentionView }) {
   const t = useT()
   const queryClient = useQueryClient()
   const [confirmDone, setConfirmDone] = useState(false)
+  const [confirmDismiss, setConfirmDismiss] = useState(false)
   const refresh = () =>
     queryClient.invalidateQueries({
       queryKey: listPaymentsNeedingAttentionQueryKey(listQuery),
@@ -167,7 +168,7 @@ function AttentionRow({ row }: { row: PaymentAttentionView }) {
             </Button>
           </>
         ) : (
-          <Button type='button' variant='outline' size='sm' disabled={busy} onClick={() => dismiss.mutate(path)}>
+          <Button type='button' variant='outline' size='sm' disabled={busy} onClick={() => setConfirmDismiss(true)}>
             {dismiss.isPending && <Spinner />}
             {t('payDismiss')}
           </Button>
@@ -181,6 +182,15 @@ function AttentionRow({ row }: { row: PaymentAttentionView }) {
         confirmText={t('payMarkDone')}
         isLoading={done.isPending}
         handleConfirm={() => done.mutate(path)}
+      />
+      <ConfirmDialog
+        open={confirmDismiss}
+        onOpenChange={setConfirmDismiss}
+        title={t('payDismissQuestion')}
+        desc={t('payDismissConfirm')}
+        confirmText={t('payDismiss')}
+        isLoading={dismiss.isPending}
+        handleConfirm={() => dismiss.mutate(path)}
       />
     </div>
   )

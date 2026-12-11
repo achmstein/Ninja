@@ -359,7 +359,7 @@ export function StationForm({
           open={confirmDelete}
           onOpenChange={setConfirmDelete}
           title={t('deleteStation')}
-          desc={`${t('deleteItemConfirmation', { name: localized(station.name) })} ${t('cannotBeUndone')}`}
+          desc={t('removeStationDesc', { name: localized(station.name) })}
           destructive
           confirmText={t('delete')}
           isLoading={remove.isPending}

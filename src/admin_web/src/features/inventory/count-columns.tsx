@@ -4,6 +4,7 @@ import { type TranslateParams, type TranslationKey } from '@/lib/i18n'
 import { toNumber } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import { createAppColumnHelper } from '@/components/data-table'
+import { StatusChip } from '@/components/status-chip'
 import { When } from '@/components/when'
 
 type Translate = (key: TranslationKey, params?: TranslateParams) => string
@@ -32,6 +33,13 @@ export function getCountColumns({ t }: CountColumnsContext) {
       id: 'verdict',
       header: t('result'),
       cell: ({ row }) => {
+        // A voided count changed nothing, so its verdict no longer stands
+        if (row.original.voidedAt != null)
+          return (
+            <StatusChip tone='danger' dot={false}>
+              {t('voidedLabel')}
+            </StatusChip>
+          )
         const off = toNumber(row.original.linesOff)
         const total = toNumber(row.original.linesCounted)
         return (
