@@ -4,6 +4,8 @@ export {
   createConnectorPairingMutation,
   createKitchenStationMutation,
   deleteKitchenStationMutation,
+  purgeKitchenStationMutation,
+  restoreKitchenStationMutation,
   deletePrintConnectorMutation,
   testPrintKitchenStationMutation,
   updateKitchenStationMutation,

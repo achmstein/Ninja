@@ -3216,6 +3216,105 @@ export type UpdateKitchenStationResponses = {
 
 export type UpdateKitchenStationResponse = UpdateKitchenStationResponses[keyof UpdateKitchenStationResponses];
 
+export type GetRemovedKitchenStationsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/kitchen/stations/removed';
+};
+
+export type GetRemovedKitchenStationsErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+};
+
+export type GetRemovedKitchenStationsResponses = {
+    /**
+     * OK
+     */
+    200: Array<KitchenStationView>;
+};
+
+export type GetRemovedKitchenStationsResponse = GetRemovedKitchenStationsResponses[keyof GetRemovedKitchenStationsResponses];
+
+export type RestoreKitchenStationData = {
+    body?: never;
+    path: {
+        stationId: number;
+    };
+    query?: never;
+    url: '/api/kitchen/stations/{stationId}/restore';
+};
+
+export type RestoreKitchenStationErrors = {
+    /**
+     * Bad Request
+     */
+    400: string;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type RestoreKitchenStationError = RestoreKitchenStationErrors[keyof RestoreKitchenStationErrors];
+
+export type RestoreKitchenStationResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type RestoreKitchenStationResponse = RestoreKitchenStationResponses[keyof RestoreKitchenStationResponses];
+
+export type PurgeKitchenStationData = {
+    body?: never;
+    path: {
+        stationId: number;
+    };
+    query?: never;
+    url: '/api/kitchen/stations/{stationId}/permanent';
+};
+
+export type PurgeKitchenStationErrors = {
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type PurgeKitchenStationResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PurgeKitchenStationResponse = PurgeKitchenStationResponses[keyof PurgeKitchenStationResponses];
+
 export type TestPrintKitchenStationData = {
     body?: never;
     path: {

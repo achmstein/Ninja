@@ -99,6 +99,7 @@ export const sharedMessages = {
   bringBackPreviousLook: { en: 'Bring back previous look', ar: 'استعادة الشكل السابق' },
   previousLookBack: { en: 'Previous look is back', ar: 'عاد الشكل السابق' },
   resetLookToDefault: { en: 'Reset look to default', ar: 'إعادة الشكل للوضع الافتراضي' },
+  removedStations: { en: 'Removed stations', ar: 'محطات محذوفة' },
   removedAreas: { en: 'Removed areas', ar: 'مناطق محذوفة' },
   priceHistory: { en: 'Price changes', ar: 'تغييرات السعر' },
   putItBack: { en: 'Put it back', ar: 'إرجاعه' },

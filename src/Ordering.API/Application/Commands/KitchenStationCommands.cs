@@ -101,7 +101,8 @@ public class DeleteKitchenStationCommandHandler(IKitchenStationRepository statio
 
         // Paper for a printer that is no longer anyone's would wait a day for nothing
         await jobs.DropUnprintedAsync(station.Id);
-        stations.Remove(station);
+        // Kept, hidden: a station removed by mistake comes back with its printer and its categories
+        station.MarkRemoved();
         await stations.UnitOfWork.SaveEntitiesAsync(cancellationToken);
         return true;
     }
@@ -144,4 +145,56 @@ public class SetOrderStationReadyIdentifiedCommandHandler(
     : IdentifiedCommandHandler<SetOrderStationReadyCommand, bool>(mediator, requestManager, logger)
 {
     protected override bool CreateResultForDuplicateRequest() => true; // A retried tap already landed
+}
+
+/// <summary>Put a removed station back; false when the id names no removed station of this branch.</summary>
+public record RestoreKitchenStationCommand(int BranchId, int StationId) : IRequest<bool>;
+
+/// <summary>
+/// The station comes back as it was. A category another station took in the
+/// meantime stays there, and a print connector that has since been unpaired
+/// is refused, since the station would print to nothing.
+/// </summary>
+public class RestoreKitchenStationCommandHandler(IKitchenStationRepository stations, IPrintConnectorRepository connectors)
+    : IRequestHandler<RestoreKitchenStationCommand, bool>
+{
+    public async Task<bool> Handle(RestoreKitchenStationCommand command, CancellationToken cancellationToken)
+    {
+        var station = await stations.GetRemovedOneAsync(command.StationId);
+        if (station is null || station.BranchId != command.BranchId)
+        {
+            return false;
+        }
+
+        if (station.ConnectorId is { } connectorId
+            && (await connectors.GetAsync(connectorId))?.BranchId != command.BranchId)
+        {
+            throw new OrderingDomainException("Its print connector is no longer paired with this branch. Add the station again instead.");
+        }
+
+        var branchStations = await stations.GetForBranchAsync(command.BranchId);
+        station.Restore(KitchenRouting.TakenCategories(branchStations, station.Id, station.CategoryIds));
+        await stations.UnitOfWork.SaveEntitiesAsync(cancellationToken);
+        return true;
+    }
+}
+
+/// <summary>Delete a removed station for good; false when the id names no removed station of this branch.</summary>
+public record PurgeKitchenStationCommand(int BranchId, int StationId) : IRequest<bool>;
+
+public class PurgeKitchenStationCommandHandler(IKitchenStationRepository stations)
+    : IRequestHandler<PurgeKitchenStationCommand, bool>
+{
+    public async Task<bool> Handle(PurgeKitchenStationCommand command, CancellationToken cancellationToken)
+    {
+        var station = await stations.GetRemovedOneAsync(command.StationId);
+        if (station is null || station.BranchId != command.BranchId)
+        {
+            return false;
+        }
+
+        stations.Remove(station);
+        await stations.UnitOfWork.SaveEntitiesAsync(cancellationToken);
+        return true;
+    }
 }

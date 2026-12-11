@@ -41,6 +41,22 @@ public static class KitchenApi
             .WithDescription("The default station cannot be removed, nor one with orders still on its screen. Its categories go to the default station from the next order, and its unprinted tickets are dropped.")
             .RequireAuthorization("Admin");
 
+        api.MapGet("/stations/removed", GetRemovedStationsAsync)
+            .WithName("GetRemovedKitchenStations")
+            .WithSummary("The branch's removed kitchen stations, newest first (admin)")
+            .RequireAuthorization("Admin");
+
+        api.MapPost("/stations/{stationId:int}/restore", RestoreStationAsync)
+            .WithName("RestoreKitchenStation")
+            .WithSummary("Put a removed kitchen station back (admin)")
+            .WithDescription("It comes back with its printer and its categories; a category another station took in the meantime stays there. Refused when its print connector is no longer paired.")
+            .RequireAuthorization("Admin");
+
+        api.MapDelete("/stations/{stationId:int}/permanent", PurgeStationAsync)
+            .WithName("PurgeKitchenStation")
+            .WithSummary("Delete a removed kitchen station for good (admin)")
+            .RequireAuthorization("Admin");
+
         api.MapPost("/stations/{stationId:int}/test-print", TestPrintAsync)
             .WithName("TestPrintKitchenStation")
             .WithSummary("Queue a test page for a station's printer (admin)")
@@ -142,6 +158,36 @@ public static class KitchenApi
             return TypedResults.BadRequest(ex.Message);
         }
     }
+
+    public static async Task<Ok<List<KitchenStationView>>> GetRemovedStationsAsync(
+        HttpContext httpContext,
+        IKitchenStationRepository stations)
+        => TypedResults.Ok((await stations.GetRemovedAsync(httpContext.GetRequiredBranchId())).Select(KitchenStationView.From).ToList());
+
+    public static async Task<Results<NoContent, BadRequest<string>, NotFound>> RestoreStationAsync(
+        int stationId,
+        HttpContext httpContext,
+        IMediator mediator)
+    {
+        try
+        {
+            return await mediator.Send(new RestoreKitchenStationCommand(httpContext.GetRequiredBranchId(), stationId))
+                ? TypedResults.NoContent()
+                : TypedResults.NotFound();
+        }
+        catch (OrderingDomainException ex)
+        {
+            return TypedResults.BadRequest(ex.Message);
+        }
+    }
+
+    public static async Task<Results<NoContent, NotFound>> PurgeStationAsync(
+        int stationId,
+        HttpContext httpContext,
+        IMediator mediator)
+        => await mediator.Send(new PurgeKitchenStationCommand(httpContext.GetRequiredBranchId(), stationId))
+            ? TypedResults.NoContent()
+            : TypedResults.NotFound();
 
     public static async Task<Results<NoContent, BadRequest<string>, NotFound>> DeleteStationAsync(
         int stationId,

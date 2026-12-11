@@ -239,6 +239,9 @@ namespace Ordering.Infrastructure.Migrations
                     b.Property<bool>("PrintsTickets")
                         .HasColumnType("boolean");
 
+                    b.Property<DateTime?>("RemovedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<bool>("ShowsOnScreen")
                         .HasColumnType("boolean");
 

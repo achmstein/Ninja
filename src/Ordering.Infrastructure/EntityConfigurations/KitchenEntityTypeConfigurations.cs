@@ -8,6 +8,9 @@ class KitchenStationEntityTypeConfiguration : IEntityTypeConfiguration<KitchenSt
     {
         builder.ToTable("kitchenstations");
 
+        // A removed station is kept for restoring, and read by nothing else
+        builder.HasQueryFilter(s => s.RemovedAt == null);
+
         builder.Ignore(s => s.DomainEvents);
 
         builder.Property(s => s.Id)

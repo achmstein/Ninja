@@ -4,6 +4,8 @@ export { listCategoriesOptions } from '@ninja/api/catalog/@tanstack/react-query.
 export {
   getKitchenStationsOptions,
   getKitchenStationsQueryKey,
+  getRemovedKitchenStationsOptions,
+  getRemovedKitchenStationsQueryKey,
   getPrintConnectorsOptions,
   getPrintConnectorsQueryKey,
 } from '@ninja/api/ordering/@tanstack/react-query.gen'

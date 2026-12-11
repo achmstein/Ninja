@@ -44,6 +44,26 @@ public class KitchenStation : Entity, IAggregateRoot
 
     public int DisplayOrder { get; private set; }
 
+    /// <summary>
+    /// When it was removed. A removed station is kept, hidden from routing
+    /// and every screen, so one removed by mistake comes back with its
+    /// printer and its categories.
+    /// </summary>
+    public DateTime? RemovedAt { get; private set; }
+
+    public void MarkRemoved() => RemovedAt = DateTime.UtcNow;
+
+    /// <summary>
+    /// Back among the branch's stations. A category another station took in
+    /// the meantime stays where it is now: one station makes a category.
+    /// </summary>
+    public void Restore(IEnumerable<int> categoriesTakenSince)
+    {
+        var taken = categoriesTakenSince.ToHashSet();
+        CategoryIds = CategoryIds.Where(id => !taken.Contains(id)).ToList();
+        RemovedAt = null;
+    }
+
     protected KitchenStation() { }
 
     public KitchenStation(int branchId, LocalizedText name, IEnumerable<int> categoryIds, bool showsOnScreen, bool printsTickets,

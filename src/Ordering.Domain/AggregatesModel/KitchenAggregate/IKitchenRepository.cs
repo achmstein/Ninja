@@ -16,6 +16,12 @@ public interface IKitchenStationRepository : IRepository<KitchenStation>
 
     void Remove(KitchenStation station);
 
+    /// <summary>The branch's removed stations, newest first: kept so one comes back.</summary>
+    Task<List<KitchenStation>> GetRemovedAsync(int branchId);
+
+    /// <summary>One removed station, or null when the id names none.</summary>
+    Task<KitchenStation?> GetRemovedOneAsync(int stationId);
+
     /// <summary>Whether any order still on a kitchen screen has a part at this station waiting.</summary>
     Task<bool> HasOpenPartsAsync(int stationId);
 }

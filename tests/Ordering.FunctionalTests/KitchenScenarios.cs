@@ -92,6 +92,28 @@ public sealed class KitchenScenarios
             Station("Bar", [20], screen: true, printer: false));
         using var removed = await BackOffice(branch).RawAsync(HttpMethod.Delete, $"{Kitchen}/stations/{bar.Id}?{Version}");
         Assert.AreEqual(HttpStatusCode.NoContent, removed.StatusCode);
+
+        // Removed by mistake: it is off every screen, kept, and comes back with its id and its categories
+        Assert.HasCount(1, await Till(branch).GetAsync<List<KitchenStationView>>($"{Kitchen}/stations?{Version}"));
+        var kept2 = await BackOffice(branch).GetAsync<List<KitchenStationView>>($"{Kitchen}/stations/removed?{Version}");
+        Assert.AreEqual(bar.Id, kept2.Single().Id);
+
+        // Meanwhile another station took one of its categories: that one stays where it is now
+        var grill = await BackOffice(branch).PostAsync<KitchenStationView>($"{Kitchen}/stations?{Version}",
+            Station("Grill", [20], screen: true, printer: false));
+        using var back = await BackOffice(branch).RawAsync(HttpMethod.Post, $"{Kitchen}/stations/{bar.Id}/restore?{Version}");
+        Assert.AreEqual(HttpStatusCode.NoContent, back.StatusCode);
+        var now = await Till(branch).GetAsync<List<KitchenStationView>>($"{Kitchen}/stations?{Version}");
+        Assert.IsEmpty(now.Single(s => s.Id == bar.Id).CategoryIds);
+        CollectionAssert.AreEqual(new[] { 20 }, now.Single(s => s.Id == grill.Id).CategoryIds.ToArray());
+
+        // Deleting for good is only for a removed one
+        using var early = await BackOffice(branch).RawAsync(HttpMethod.Delete, $"{Kitchen}/stations/{bar.Id}/permanent?{Version}");
+        Assert.AreEqual(HttpStatusCode.NotFound, early.StatusCode);
+        using var again = await BackOffice(branch).RawAsync(HttpMethod.Delete, $"{Kitchen}/stations/{bar.Id}?{Version}");
+        using var gone = await BackOffice(branch).RawAsync(HttpMethod.Delete, $"{Kitchen}/stations/{bar.Id}/permanent?{Version}");
+        Assert.AreEqual(HttpStatusCode.NoContent, gone.StatusCode);
+        Assert.IsEmpty(await BackOffice(branch).GetAsync<List<KitchenStationView>>($"{Kitchen}/stations/removed?{Version}"));
     }
 
     [TestMethod]

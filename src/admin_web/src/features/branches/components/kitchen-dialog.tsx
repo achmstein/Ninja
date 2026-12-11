@@ -18,6 +18,7 @@ import {
   listCategoriesOptions,
 } from '../api/queries'
 import { PrintConnectors } from './print-connectors'
+import { RemovedStations } from './removed-stations'
 import { StationForm } from './station-form'
 
 interface KitchenDialogProps {
@@ -206,6 +207,7 @@ export function KitchenDialog({ branch, onOpenChange }: KitchenDialogProps) {
               {t('addStation')}
             </Button>
           </SheetActions>
+          <RemovedStations branchId={branchId} />
           <PrintConnectors branchId={branchId} connectors={connectors} />
         </>
       )}

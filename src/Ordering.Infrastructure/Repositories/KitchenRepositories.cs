@@ -32,6 +32,16 @@ public class KitchenStationRepository(OrderingContext context) : IKitchenStation
 
     public void Remove(KitchenStation station) => context.KitchenStations.Remove(station);
 
+    public Task<List<KitchenStation>> GetRemovedAsync(int branchId) =>
+        context.KitchenStations.IgnoreQueryFilters()
+            .Where(s => s.BranchId == branchId && s.RemovedAt != null)
+            .OrderByDescending(s => s.RemovedAt)
+            .ToListAsync();
+
+    public Task<KitchenStation?> GetRemovedOneAsync(int stationId) =>
+        context.KitchenStations.IgnoreQueryFilters()
+            .FirstOrDefaultAsync(s => s.Id == stationId && s.RemovedAt != null);
+
     public Task<bool> HasOpenPartsAsync(int stationId)
     {
         // The kitchen board's own window: older cards are history, not work
