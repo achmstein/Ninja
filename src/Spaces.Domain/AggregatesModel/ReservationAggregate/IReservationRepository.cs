@@ -19,6 +19,9 @@ public interface IReservationRepository : IRepository<Reservation>
     /// <summary>Whether the place has any open reservation at all.</summary>
     Task<bool> HasOpenAsync(int placeId);
 
+    /// <summary>Whether the place was ever reserved, whatever came of it.</summary>
+    Task<bool> HasAnyAsync(int placeId);
+
     /// <summary>Open reservations whose time to arrive has run out.</summary>
     Task<List<Reservation>> GetLapsedAsync(DateTime now);
 

@@ -72,6 +72,26 @@ public class Place : Entity, IAggregateRoot
     }
 
     /// <summary>
+    /// The place was made as the wrong kind, or under the wrong branch.
+    /// Only while nothing has happened here: the caller checks that no stay
+    /// and no reservation was ever made at it.
+    /// </summary>
+    public void Reclassify(PlaceKind kind, int branchId)
+    {
+        if (!Enum.IsDefined(kind))
+            throw new SpacesDomainException("Unknown kind of place");
+        if (branchId <= 0)
+            throw new SpacesDomainException("A place belongs to a branch");
+        if (PhysicalStatus == PlaceStatus.Occupied)
+            throw new SpacesDomainException("This place is in use");
+        if (Kind == kind && BranchId == branchId)
+            return;
+        Kind = kind;
+        BranchId = branchId;
+        AddDomainEvent(new PlaceChangedDomainEvent(this));
+    }
+
+    /// <summary>
     /// Give, change or take away the tariff. Taking it away is refused while
     /// a stay may be running here — the caller checks the stays first. A
     /// place that gets a tariff becomes reservable, as timed places always

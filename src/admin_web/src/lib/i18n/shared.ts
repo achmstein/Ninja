@@ -104,6 +104,11 @@ export const sharedMessages = {
     en: 'Undone for {count} of {total}. The rest have stock history by now and were kept.',
     ar: 'تم التراجع عن {count} من {total}. الباقي له حركة مخزون الآن فتم الإبقاء عليه.',
   },
+  placeBranch: { en: 'Branch', ar: 'الفرع' },
+  placeKindBranchHint: {
+    en: 'Can be changed only while the place has never been used.',
+    ar: 'يمكن تغييره فقط ما دام المكان لم يُستخدم من قبل.',
+  },
   correctStayStart: { en: 'Correct start', ar: 'تصحيح وقت البدء' },
   correctStayStartHint: {
     en: 'When the party really sat down. The time billed runs from then.',

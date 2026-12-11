@@ -277,6 +277,66 @@
         ]
       }
     },
+    "/api/places/{id}/kind": {
+      "put": {
+        "tags": [
+          "Places"
+        ],
+        "summary": "Change a place's kind or move it to another branch (Admin)",
+        "description": "For a place made by mistake as the wrong kind or under the wrong branch. Refused once a stay or a reservation was ever made at it.",
+        "operationId": "ReclassifyPlace",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The place ID",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReclassifyPlaceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          { }
+        ]
+      }
+    },
     "/api/places/{id}/tariff": {
       "put": {
         "tags": [
@@ -2897,6 +2957,30 @@
               "string"
             ],
             "format": "double"
+          }
+        }
+      },
+      "ReclassifyPlaceRequest": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PlaceKind"
+              }
+            ]
+          },
+          "branchId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },

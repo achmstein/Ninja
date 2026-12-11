@@ -16,6 +16,7 @@ export {
   changeReservationMutation,
   changeStayCustomerMutation,
   correctStayStartMutation,
+  reclassifyPlaceMutation,
   reopenStayMutation,
   reservePlaceMutation,
   seatReservationMutation,

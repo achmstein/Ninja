@@ -88,6 +88,7 @@ internal sealed class InMemorySpaces : IUnitOfWork
             => Task.FromResult(Open.Any(r => r.PlaceId == placeId
                 && (exceptReservationId is null || r.Id != exceptReservationId)
                 && Math.Abs((r.EffectiveFor - at).TotalMinutes) < Reservation.SlotMinutes));
+        public Task<bool> HasAnyAsync(int placeId) => Task.FromResult(db.Reservations.Any(r => r.PlaceId == placeId));
         public Task<bool> HasOpenAsync(int placeId) => Task.FromResult(Open.Any(r => r.PlaceId == placeId));
         public Task<List<Reservation>> GetLapsedAsync(DateTime now) => Task.FromResult(Open.Where(r => r.IsExpired(now)).ToList());
         public Task<Reservation?> GetSeatedAtAsync(int placeId)
@@ -113,6 +114,7 @@ internal sealed class InMemorySpaces : IUnitOfWork
         public Task<List<Stay>> GetOpenStaysAsync() => Task.FromResult(Running.ToList());
         public Task<List<Stay>> GetCustomerStaysAsync(string customerId, int? limit = null)
             => Task.FromResult(db.Stays.Where(s => s.CustomerId == customerId).ToList());
+        public Task<bool> HasAnyAsync(int placeId) => Task.FromResult(db.Stays.Any(s => s.PlaceId == placeId));
         public Task<bool> HasOpenStayAsync(int placeId) => Task.FromResult(Running.Any(s => s.PlaceId == placeId));
         public Task<Stay?> GetWithMembersAsync(int id) => GetAsync(id);
         public Task<Stay?> GetWithSegmentsAsync(int id) => GetAsync(id);

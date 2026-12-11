@@ -135,6 +135,11 @@ export type RateOptionViewModel = {
     hourlyRate?: number | string;
 };
 
+export type ReclassifyPlaceRequest = {
+    kind?: null | PlaceKind;
+    branchId?: null | number | string;
+};
+
 export type ReservationPreviewViewModel = {
     reservationId?: number | string;
     placeId?: number | string;
@@ -493,6 +498,46 @@ export type UpdatePlaceErrors = {
 export type UpdatePlaceError = UpdatePlaceErrors[keyof UpdatePlaceErrors];
 
 export type UpdatePlaceResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type ReclassifyPlaceData = {
+    body: ReclassifyPlaceRequest;
+    path: {
+        /**
+         * The place ID
+         */
+        id: number;
+    };
+    query?: never;
+    url: '/api/places/{id}/kind';
+};
+
+export type ReclassifyPlaceErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: unknown;
+    /**
+     * Forbidden
+     */
+    403: unknown;
+    /**
+     * Not Found
+     */
+    404: unknown;
+};
+
+export type ReclassifyPlaceError = ReclassifyPlaceErrors[keyof ReclassifyPlaceErrors];
+
+export type ReclassifyPlaceResponses = {
     /**
      * OK
      */

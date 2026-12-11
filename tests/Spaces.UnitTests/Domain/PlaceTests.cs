@@ -138,4 +138,17 @@ public sealed class PlaceTests
 
         Assert.AreEqual(4, place.DomainEvents!.OfType<PlaceChangedDomainEvent>().Count());
     }
+
+    [TestMethod]
+    public void A_place_made_as_the_wrong_kind_or_under_the_wrong_branch_is_put_right()
+    {
+        var place = Place.Table(new LocalizedText("T1", "ط١"), branchId: 1);
+
+        place.Reclassify(PlaceKind.Room, 2);
+        Assert.AreEqual(PlaceKind.Room, place.Kind);
+        Assert.AreEqual(2, place.BranchId);
+
+        Assert.ThrowsExactly<SpacesDomainException>(() => place.Reclassify((PlaceKind)99, 2));
+        Assert.ThrowsExactly<SpacesDomainException>(() => place.Reclassify(PlaceKind.Room, 0));
+    }
 }

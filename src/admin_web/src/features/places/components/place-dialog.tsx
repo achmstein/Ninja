@@ -22,6 +22,7 @@ import {
 import { FormFillButton, localizedFields, mergeLocalized } from '@/features/assistant/public'
 import {
   createPlaceMutation,
+  reclassifyPlaceMutation,
   setPlaceReservableMutation,
   setPlaceTariffMutation,
   updatePlaceMutation,
@@ -29,6 +30,7 @@ import {
 import { listPlacesQueryKey } from '../api/queries'
 import { PLACE_ROOM, placeKindKey, placeKinds, tariffOptions } from '../status'
 import { problemDetail } from '../use-places'
+import { PlaceBranchField } from './place-branch-field'
 import {
   DEFAULT_ROUNDING,
   type OptionDraft,
@@ -47,7 +49,8 @@ import { PlaceKindIcon } from './place-kind-icon'
  * with the rates as a plain list of name and price, the code derived from
  * the name, and the rounding as a choice rather than a number. Mounted only
  * while open, so the fields always start from the current place without
- * syncing state in an effect. The kind is fixed once created.
+ * syncing state in an effect. The kind and the branch can be put right
+ * only while the place has never been used.
  */
 export function PlaceDialog({ place, places, open, onOpenChange }: PlaceDialogProps) {
   const t = useT()
@@ -56,6 +59,7 @@ export function PlaceDialog({ place, places, open, onOpenChange }: PlaceDialogPr
   const isEditing = place !== null
 
   const [kind, setKind] = useState<number>(() => Number(place?.kind ?? PLACE_ROOM))
+  const [branchId, setBranchId] = useState<number>(() => Number(place?.branchId ?? 0))
   const [name, setName] = useState<LocalizedValue>(() => toLocalizedValue(place?.name))
   const [description, setDescription] = useState<LocalizedValue>(() => toLocalizedValue(place?.description))
   // With the clock or the bookings off (not in the plan, or switched off on
@@ -80,6 +84,7 @@ export function PlaceDialog({ place, places, open, onOpenChange }: PlaceDialogPr
 
   const create = useMutation(createPlaceMutation())
   const update = useMutation(updatePlaceMutation())
+  const reclassify = useMutation(reclassifyPlaceMutation())
   const setTariff = useMutation(setPlaceTariffMutation())
   const setReservableFlag = useMutation(setPlaceReservableMutation())
   const isSaving = create.isPending || update.isPending || setTariff.isPending || setReservableFlag.isPending
@@ -136,6 +141,10 @@ export function PlaceDialog({ place, places, open, onOpenChange }: PlaceDialogPr
     try {
       if (isEditing) {
         const id = Number(place.id)
+        // First, so a place that has been used refuses before anything else is saved
+        if (kind !== Number(place.kind) || branchId !== Number(place.branchId)) {
+          await reclassify.mutateAsync({ path: { id }, body: { kind, branchId } })
+        }
         await update.mutateAsync({ path: { id }, body: details })
         // Only the tariff route knows about a running stay, so it is sent
         // apart and only when something about the rates changed; likewise
@@ -213,27 +222,26 @@ export function PlaceDialog({ place, places, open, onOpenChange }: PlaceDialogPr
         <div className='space-y-5'>
           {/* The kind first: it decides what the rest of the form is */}
           <div className='space-y-4'>
-            {!isEditing && (
-              <Field label={t('kind')}>
-                {/* The same segmented strip the dashboard and the stock
+            <Field label={t('kind')} hint={isEditing ? t('placeKindBranchHint') : undefined}>
+              {/* The same segmented strip the dashboard and the stock
                       panel use, three equal segments wide */}
-                <ToggleGroup
-                  type='single'
-                  variant='outline'
-                  value={String(kind)}
-                  onValueChange={(value) => value && changeKind(Number(value))}
-                  className='w-full'
-                  aria-label={t('kind')}
-                >
-                  {placeKinds.map(({ kind: value }) => (
-                    <ToggleGroupItem key={value} value={String(value)} className='flex-1 px-3'>
-                      <PlaceKindIcon kind={value} className='size-4' />
-                      {t(placeKindKey[value])}
-                    </ToggleGroupItem>
-                  ))}
-                </ToggleGroup>
-              </Field>
-            )}
+              <ToggleGroup
+                type='single'
+                variant='outline'
+                value={String(kind)}
+                onValueChange={(value) => value && changeKind(Number(value))}
+                className='w-full'
+                aria-label={t('kind')}
+              >
+                {placeKinds.map(({ kind: value }) => (
+                  <ToggleGroupItem key={value} value={String(value)} className='flex-1 px-3'>
+                    <PlaceKindIcon kind={value} className='size-4' />
+                    {t(placeKindKey[value])}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            </Field>
+            {isEditing && <PlaceBranchField value={branchId} onChange={setBranchId} />}
 
             <LocalizedInput id='place-name' label={t('name')} value={name} onChange={setName} autoFocus={!isEditing} />
 

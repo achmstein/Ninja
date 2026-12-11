@@ -54,6 +54,9 @@ public class StayRepository : IStayRepository
             : await query.ToListAsync();
     }
 
+    public async Task<bool> HasAnyAsync(int placeId)
+        => await _context.Stays.AnyAsync(s => s.PlaceId == placeId);
+
     public async Task<bool> HasOpenStayAsync(int placeId)
         => await _context.Stays
             .Where(s => s.PlaceId == placeId)

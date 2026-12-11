@@ -49,6 +49,9 @@ public class ReservationRepository : IReservationRepository
             .AnyAsync();
     }
 
+    public async Task<bool> HasAnyAsync(int placeId)
+        => await _context.Reservations.AnyAsync(r => r.PlaceId == placeId);
+
     public async Task<bool> HasOpenAsync(int placeId)
         => await OpenOnes.Where(r => r.PlaceId == placeId).AnyAsync();
 

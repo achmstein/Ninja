@@ -18,6 +18,9 @@ public interface IStayRepository : IRepository<Stay>
     /// <summary>Whether a stay is running at the place.</summary>
     Task<bool> HasOpenStayAsync(int placeId);
 
+    /// <summary>Whether anyone ever sat here on the clock: running, ended or cancelled.</summary>
+    Task<bool> HasAnyAsync(int placeId);
+
     Task<Stay?> GetWithMembersAsync(int stayId);
     Task<Stay?> GetWithSegmentsAsync(int stayId);
 

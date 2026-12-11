@@ -45,6 +45,10 @@ public static class PlacesApi
         places.MapPut("/{id:int}", UpdatePlace).WithName("UpdatePlace")
             .WithSummary("Rename a place or change its description (Admin)")
             .RequireAuthorization("Admin");
+        places.MapPut("/{id:int}/kind", ReclassifyPlace).WithName("ReclassifyPlace")
+            .WithSummary("Change a place's kind or move it to another branch (Admin)")
+            .WithDescription("For a place made by mistake as the wrong kind or under the wrong branch. Refused once a stay or a reservation was ever made at it.")
+            .RequireAuthorization("Admin");
         places.MapPut("/{id:int}/tariff", SetPlaceTariff).WithName("SetPlaceTariff")
             .WithSummary("Give a place a tariff, change it, or take it away (Admin)")
             .WithDescription("A place with a tariff is timed and becomes reservable; without one it only takes orders. Refused while a stay runs there.")
@@ -147,6 +151,31 @@ public static class PlacesApi
         try
         {
             place.UpdateDetails(request.Name, request.Description);
+            places.Update(place);
+            await places.UnitOfWork.SaveEntitiesAsync();
+            return TypedResults.Ok();
+        }
+        catch (SpacesDomainException ex)
+        {
+            return TypedResults.BadRequest<ProblemDetails>(new() { Detail = ex.Message });
+        }
+    }
+
+    public static async Task<Results<Ok, NotFound, BadRequest<ProblemDetails>>> ReclassifyPlace(
+        [FromServices] IPlaceRepository places,
+        [FromServices] IStayRepository stays,
+        [FromServices] IReservationRepository reservations,
+        [Description("The place ID")] int id,
+        ReclassifyPlaceRequest request)
+    {
+        var place = await places.GetAsync(id);
+        if (place is null) return TypedResults.NotFound();
+
+        if (await stays.HasAnyAsync(id) || await reservations.HasAnyAsync(id))
+            return TypedResults.BadRequest<ProblemDetails>(new() { Detail = "This place has been used; its kind and branch stay as they are" });
+        try
+        {
+            place.Reclassify(request.Kind ?? place.Kind, request.BranchId ?? place.BranchId);
             places.Update(place);
             await places.UnitOfWork.SaveEntitiesAsync();
             return TypedResults.Ok();
@@ -376,6 +405,8 @@ public record UpdatePlaceRequest(LocalizedText Name, LocalizedText? Description 
 
 /// <summary>Null tariff: the place stops being timed and only takes orders.</summary>
 public record SetPlaceTariffRequest(TariffRequest? Tariff);
+
+public record ReclassifyPlaceRequest(PlaceKind? Kind = null, int? BranchId = null);
 
 public record SetPlaceReservableRequest(bool Reservable);
 
