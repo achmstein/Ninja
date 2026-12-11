@@ -74,6 +74,23 @@ void main() {
     expect(sent, ['a', 'b']);
   });
 
+  test('a server that cannot take it just now (restarting) is waited for, not taken as a refusal', () async {
+    final outbox = make();
+    failWith = DioException(
+      requestOptions: RequestOptions(path: 'x'),
+      response: Response(requestOptions: RequestOptions(path: 'x'), statusCode: 503),
+      type: DioExceptionType.badResponse,
+    );
+    await outbox.add(_entry('a'));
+    await outbox.deliver();
+    expect(refused, isEmpty);
+    expect(outbox.entries.value, hasLength(1));
+
+    failWith = null;
+    await outbox.deliver();
+    expect(sent, ['a']);
+  });
+
   test('is kept on the device: a restart while offline loses nothing', () async {
     failWith = _offline();
     final before = make();

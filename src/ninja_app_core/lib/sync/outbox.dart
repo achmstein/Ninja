@@ -95,8 +95,9 @@ class Outbox {
         await _send(entry);
       } catch (error) {
         final failure = AppFailure.from(error);
-        // Not reached, or the sign-in is being renewed: it waits, and so does everything after it
-        if (failure is OfflineFailure || failure is SignedOutFailure) return;
+        // Not reached, the sign-in is being renewed, or the server could not take it just now (a
+        // restart, a busy gateway): it waits, and so does everything after it
+        if (_waits(failure)) return;
         await _drop(entry);
         _outcomes.add(OutboxOutcome(entry, failure));
         continue;
@@ -105,6 +106,12 @@ class Outbox {
       _outcomes.add(OutboxOutcome(entry));
     }
   }
+
+  static bool _waits(AppFailure failure) => switch (failure) {
+    OfflineFailure() || SignedOutFailure() => true,
+    ServerFailure(:final status) => status == null || status == 408 || status == 429 || status >= 500,
+    UnknownFailure() => false,
+  };
 
   void _onNetwork() {
     if (networkStatus.online.value) unawaited(deliver());
