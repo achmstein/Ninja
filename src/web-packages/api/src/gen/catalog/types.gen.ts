@@ -1660,7 +1660,7 @@ export type GetPriceChangesData = {
     };
     query?: {
         /**
-         * How many, newest first; 20 at most
+         * How many, newest first; 100 at most
          */
         take?: number | string;
     };

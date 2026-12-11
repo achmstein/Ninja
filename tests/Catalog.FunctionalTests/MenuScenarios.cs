@@ -290,6 +290,13 @@ public sealed class MenuScenarios
         Assert.AreEqual(55m, (await Customer.GetAsync<ItemView>(Items($"/{item.Id}"))).Price);
         Assert.AreEqual(2, (await Admin.GetAsync<List<PriceChangeView>>(History())).Count, "putting it back is on record too");
 
+        // Two changes later, the price from before both is gone back to from the older one
+        await Admin.RefusedAsync(HttpMethod.Put, Items($"/{item.Id}"), Edit(60m));
+        await Admin.RefusedAsync(HttpMethod.Put, Items($"/{item.Id}"), Edit(70m));
+        var older = (await Admin.GetAsync<List<PriceChangeView>>(History())).First(c => c.Now == 60m);
+        await Admin.RefusedAsync(HttpMethod.Post, History($"/{older.Id}/revert"));
+        Assert.AreEqual(55m, (await Customer.GetAsync<ItemView>(Items($"/{item.Id}"))).Price, "an older change is gone back to, not only the newest");
+
         // An offer set and ended is a change of its own
         var (offered, _) = await Admin.RefusedAsync(HttpMethod.Put, Items($"/{item.Id}"), new
         {

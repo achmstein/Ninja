@@ -25,4 +25,6 @@ export const menuBulkMessages = {
     en: '{count} of {total} deleted for good; the rest are still in the list',
     ar: 'حُذف {count} من {total} نهائيًا؛ الباقي ما زال في القائمة',
   },
+  backToPrice: { en: 'Back to {amount}', ar: 'العودة إلى {amount}' },
+  olderPriceChanges: { en: 'Older changes', ar: 'تغييرات أقدم' },
 } satisfies Record<string, Message>

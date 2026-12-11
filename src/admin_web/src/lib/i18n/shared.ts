@@ -161,7 +161,6 @@ export const sharedMessages = {
   removedStations: { en: 'Removed stations', ar: 'محطات محذوفة' },
   removedAreas: { en: 'Removed areas', ar: 'مناطق محذوفة' },
   priceHistory: { en: 'Price changes', ar: 'تغييرات السعر' },
-  putItBack: { en: 'Put it back', ar: 'إرجاعه' },
   pricePutBack: { en: 'Price put back', ar: 'تم إرجاع السعر' },
   noOffer: { en: 'no offer', ar: 'بدون عرض' },
   keptInDeletedList: {

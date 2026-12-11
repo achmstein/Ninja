@@ -31,12 +31,12 @@ public static class PriceHistoryApi
     public static async Task<Ok<List<PriceChangeDto>>> GetPriceChanges(
         CatalogContext context,
         [Description("The menu item id")] int id,
-        [Description("How many, newest first; 20 at most")] int take = 10)
+        [Description("How many, newest first; 100 at most")] int take = 10)
     {
         var changes = await context.PriceChanges.AsNoTracking()
             .Where(c => c.CatalogItemId == id)
             .OrderByDescending(c => c.At).ThenByDescending(c => c.Id)
-            .Take(Math.Clamp(take, 1, 20))
+            .Take(Math.Clamp(take, 1, 100))
             .ToListAsync();
 
         var optionIds = changes.Where(c => c.OptionId != null).Select(c => c.OptionId!.Value).Distinct().ToList();
