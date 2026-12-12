@@ -74,6 +74,16 @@ void main() {
     expect(sent, ['a', 'b']);
   });
 
+  test('an entry is reported while still listed, so a screen never sees it missing from both', () async {
+    final outbox = make();
+    final listedWhenSaid = <bool>[];
+    outbox.outcomes.listen((o) => listedWhenSaid.add(outbox.entries.value.any((e) => e.id == o.entry.id)));
+    await outbox.add(_entry('a'));
+    await outbox.deliver();
+    expect(listedWhenSaid, [true]);
+    expect(outbox.entries.value, isEmpty);
+  });
+
   test('a server that cannot take it just now (restarting) is waited for, not taken as a refusal', () async {
     final outbox = make();
     failWith = DioException(

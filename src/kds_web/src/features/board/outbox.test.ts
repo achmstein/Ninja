@@ -58,6 +58,16 @@ describe('the kitchen outbox', () => {
     expect(sent).toEqual(['a'])
   })
 
+  it('a press is reported while still listed, so the board never sees it missing from both', async () => {
+    const outbox = make()
+    const listedWhenSaid: boolean[] = []
+    outbox.onOutcome((o) => listedWhenSaid.push(outbox.entries().some((p) => p.id === o.press.id)))
+    outbox.add(press('a'))
+    await outbox.deliver()
+    expect(listedWhenSaid).toEqual([true])
+    expect(outbox.entries()).toEqual([])
+  })
+
   it('a refusal is taken out and reported, and the rest still go', async () => {
     let first = true
     const outbox = createOutbox('mixed', async (p) => {

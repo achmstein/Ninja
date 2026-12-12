@@ -70,7 +70,7 @@ class Outbox {
 
   final _outcomes = StreamController<OutboxOutcome>.broadcast(sync: true);
 
-  /// Each entry as it leaves: taken by the server, or turned down with why
+  /// Each entry as it leaves, while it is still in [entries]: taken by the server, or turned down with why
   Stream<OutboxOutcome> get outcomes => _outcomes.stream;
 
   /// What the server has not had yet, oldest first
@@ -98,12 +98,14 @@ class Outbox {
         // Not reached, the sign-in is being renewed, or the server could not take it just now (a
         // restart, a busy gateway): it waits, and so does everything after it
         if (_waits(failure)) return;
-        await _drop(entry);
         _outcomes.add(OutboxOutcome(entry, failure));
+        await _drop(entry);
         continue;
       }
-      await _drop(entry);
+      // Said before it leaves the list: a screen that lays entries over its own state takes it
+      // over first, so it is never missing from both for a moment (a card flicking back)
       _outcomes.add(OutboxOutcome(entry));
+      await _drop(entry);
     }
   }
 

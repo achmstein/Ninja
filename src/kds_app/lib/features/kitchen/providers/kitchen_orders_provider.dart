@@ -140,6 +140,8 @@ class KitchenOrdersNotifier extends AsyncNotifier<List<KitchenOrder>> {
     final failure = outcome.failure;
     if (failure == null) {
       _taken[outcome.entry.id] = (outcome.entry, DateTime.now());
+      // Laid over at once, before it leaves the outbox: the card stays where the press put it
+      if (state.hasValue) state = AsyncData(_board());
     } else {
       ref
           .read(kitchenRefusalProvider.notifier)

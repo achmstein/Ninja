@@ -278,6 +278,42 @@ void main() {
     },
   );
 
+  test(
+    'Bring back then Ready: once Ready is pressed the card never comes back while it is sent',
+    () async {
+      kitchen.orders = [
+        order(7, minutesAgo: 3).withReadyAt(DateTime.now().toUtc()),
+      ];
+      await container.read(kitchenOrdersProvider.future);
+      final notifier = container.read(kitchenOrdersProvider.notifier);
+
+      await notifier.setReady(7, false);
+      await delivered(container);
+      await notifier.refresh();
+      expect(
+        container.read(kitchenOrdersProvider).value!.single.isReady,
+        isFalse,
+      );
+
+      // Every board the screen is given from the Ready press on
+      final seen = <bool>[];
+      final sub = container.listen(kitchenOrdersProvider, (_, next) {
+        if (next.hasValue) seen.add(next.requireValue.single.isReady);
+      });
+      addTearDown(sub.close);
+      await notifier.setReady(7, true);
+      await delivered(container);
+      await notifier.refresh();
+
+      expect(seen, isNotEmpty);
+      expect(
+        seen,
+        everyElement(isTrue),
+        reason: 'the card never flicks back onto the board',
+      );
+    },
+  );
+
   test('a refusal puts the card back and says why', () async {
     kitchen.orders = [order(9, minutesAgo: 3)];
     await container.read(kitchenOrdersProvider.future);

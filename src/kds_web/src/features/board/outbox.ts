@@ -57,10 +57,12 @@ export function createOutbox(storageKey: string, send: (press: Press) => Promise
       const press = entries[0]
       const result = await send(press)
       if (result.kind === 'wait') return
-      drop(press)
       const outcome: Outcome =
         result.kind === 'sent' ? { press, refused: false } : { press, refused: true, reason: result.reason }
+      // Said before it leaves the list: the board takes it over first, so it is never missing
+      // from both for a moment (a card flicking back onto the board)
       outcomeListeners.forEach((listener) => listener(outcome))
+      drop(press)
     }
   }
 
