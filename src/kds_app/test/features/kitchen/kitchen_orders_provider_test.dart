@@ -22,6 +22,9 @@ class _FakeKitchen implements KitchenRepository {
   final List<(int, bool, String)> calls = [];
   final List<DateTime?> pressedAt = [];
 
+  /// Holds the next board fetch open until completed
+  Completer<void>? holdBoard;
+
   /// The station each board fetch and each tap was for; null is the pass
   final List<int?> boardsFor = [];
   final List<int?> tapsFor = [];
@@ -29,7 +32,12 @@ class _FakeKitchen implements KitchenRepository {
   @override
   Future<List<KitchenOrder>> getKitchenOrders({int? stationId}) async {
     boardsFor.add(stationId);
-    return List.of(orders);
+    // Read now, answered when let go: an answer that arrives late is the board as it was
+    final asItWas = List.of(orders);
+    final hold = holdBoard;
+    holdBoard = null;
+    if (hold != null) await hold.future;
+    return asItWas;
   }
 
   @override
@@ -310,6 +318,46 @@ void main() {
         seen,
         everyElement(isTrue),
         reason: 'the card never flicks back onto the board',
+      );
+    },
+  );
+
+  test(
+    'a board answer that arrives late never takes back a card brought back since',
+    () async {
+      kitchen.orders = [
+        order(7, minutesAgo: 3).withReadyAt(DateTime.now().toUtc()),
+      ];
+      await container.read(kitchenOrdersProvider.future);
+      final notifier = container.read(kitchenOrdersProvider.notifier);
+
+      // A poll asked before the press, still on its way (a slow line, another connection)
+      final slow = kitchen.holdBoard = Completer<void>();
+      final poll = notifier.refresh();
+      await Future<void>.delayed(Duration.zero);
+
+      final seen = <bool>[];
+      final sub = container.listen(kitchenOrdersProvider, (_, next) {
+        if (next.hasValue) seen.add(next.requireValue.single.isReady);
+      });
+      addTearDown(sub.close);
+      await notifier.setReady(7, false);
+      await delivered(container);
+      await notifier.refresh();
+
+      // The old answer lands last, with the order still ready on it
+      slow.complete();
+      await poll;
+
+      expect(seen, isNotEmpty);
+      expect(
+        seen,
+        everyElement(isFalse),
+        reason: 'the card stays on the board',
+      );
+      expect(
+        container.read(kitchenOrdersProvider).value!.single.isReady,
+        isFalse,
       );
     },
   );

@@ -70,8 +70,15 @@ class KitchenOrdersNotifier extends AsyncNotifier<List<KitchenOrder>> {
   /// The board as the server last answered it
   List<KitchenOrder> _server = const [];
 
-  /// Presses the server has taken, with when: laid over until a fetch begun after them answers
-  final Map<String, (OutboxEntry, DateTime)> _taken = {};
+  /// Board fetches are numbered as they are asked. Answers can arrive in any order (two connections,
+  /// a slow line): only one asked after the newest already shown is shown, so an older answer never
+  /// puts the board back to what it was.
+  int _asked = 0;
+  int _shown = 0;
+
+  /// Presses the server has taken, each with the number of the last fetch asked before it was taken:
+  /// laid over until a fetch asked after that answers (only such a fetch is sure to have the press)
+  final Map<String, (OutboxEntry, int)> _taken = {};
 
   Outbox get _outbox => ref.read(kitchenOutboxProvider);
 
@@ -96,7 +103,10 @@ class KitchenOrdersNotifier extends AsyncNotifier<List<KitchenOrder>> {
       unawaited(outcomes.cancel());
     });
     unawaited(outbox.deliver());
-    _server = await _fetch();
+    // Another branch or station: whatever was asked for the one before is not shown
+    final asked = _shown = ++_asked;
+    final fetched = await _fetch();
+    if (asked >= _shown) _show(asked, fetched);
     return _board();
   }
 
@@ -111,12 +121,20 @@ class KitchenOrdersNotifier extends AsyncNotifier<List<KitchenOrder>> {
   Future<void> refresh() async {
     if (!ref.read(featuresProvider).kds) return;
     unawaited(_outbox.deliver());
-    final began = DateTime.now();
+    final asked = ++_asked;
     final result = await AsyncValue.guard(_fetch);
-    if (!ref.mounted || !result.hasValue) return;
-    _server = result.requireValue;
-    _taken.removeWhere((_, taken) => taken.$2.isBefore(began));
+    // Overtaken by a newer answer: this one is the board from before it
+    if (!ref.mounted || !result.hasValue || asked < _shown) return;
+    _show(asked, result.requireValue);
     state = AsyncData(_board());
+  }
+
+  /// The answer to fetch number [asked] becomes the server's board, and the presses it is sure to
+  /// have (taken before it was asked) stop being laid over
+  void _show(int asked, List<KitchenOrder> orders) {
+    _shown = asked;
+    _server = orders;
+    _taken.removeWhere((_, taken) => taken.$2 < asked);
   }
 
   /// Ready / Bring back: kept on the tablet and shown at once, sent when the server can be reached.
@@ -139,7 +157,7 @@ class KitchenOrdersNotifier extends AsyncNotifier<List<KitchenOrder>> {
   void _settled(OutboxOutcome outcome) {
     final failure = outcome.failure;
     if (failure == null) {
-      _taken[outcome.entry.id] = (outcome.entry, DateTime.now());
+      _taken[outcome.entry.id] = (outcome.entry, _asked);
       // Laid over at once, before it leaves the outbox: the card stays where the press put it
       if (state.hasValue) state = AsyncData(_board());
     } else {
