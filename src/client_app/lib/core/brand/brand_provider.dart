@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../providers/locale_provider.dart';
+import 'brand_image.dart';
 import 'brand_repository.dart';
 import 'tenant_brand.dart';
 
@@ -41,6 +42,7 @@ class BrandNotifier extends Notifier<TenantBrand> {
       final brand = await ref.read(tenantRepositoryProvider).getBrand();
       state = brand;
       _initialBrand = brand;
+      keepBrandImages(brand);
       await _save(brand);
     } catch (e) {
       debugPrint('Failed to load the brand: $e');

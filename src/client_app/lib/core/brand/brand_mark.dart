@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../ui/ui.dart';
 import '../widgets/app_text.dart';
+import 'brand_image.dart';
 import 'brand_provider.dart';
 import 'brand_theme.dart';
 
@@ -23,16 +24,7 @@ class BrandMark extends ConsumerWidget {
     final brand = ref.watch(brandProvider);
     final logoUrl = brand.logoFor(brightness ?? Theme.of(context).brightness);
     if (logoUrl != null) {
-      return Image.network(
-        logoUrl,
-        width: size,
-        height: size,
-        fit: BoxFit.contain,
-        // On the web the browser draws it, as the web app does: shrunk by the canvas it comes out jagged
-        webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
-        filterQuality: FilterQuality.high,
-        errorBuilder: (_, _, _) => _tile(context, ref),
-      );
+      return brandImage(logoUrl, width: size, height: size, orElse: (context) => _tile(context, ref));
     }
     return _tile(context, ref);
   }
@@ -95,15 +87,7 @@ class BrandWordmark extends ConsumerWidget {
       constraints: BoxConstraints(maxHeight: height, maxWidth: maxWidth ?? double.infinity),
       child: AspectRatio(
         aspectRatio: wordmark.aspectRatio,
-        child: Image.network(
-          wordmark.url,
-          fit: BoxFit.contain,
-          // On the web the browser draws it, as the web app does: shrunk by the canvas from the uploaded
-          // size (often ten times bigger) its edges come out jagged and its thin strokes broken
-          webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
-          filterQuality: FilterQuality.high,
-          errorBuilder: (context, _, _) => _standIn(context, ref),
-        ),
+        child: brandImage(wordmark.url, orElse: (context) => _standIn(context, ref)),
       ),
     );
   }

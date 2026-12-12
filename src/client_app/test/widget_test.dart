@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -247,8 +248,9 @@ void main() {
 
     final box = tester.widget<AspectRatio>(find.byType(AspectRatio));
     expect(box.aspectRatio, 5.0);
-    final image = tester.widget<Image>(find.byType(Image));
-    expect((image.image as NetworkImage).url, _wordmark.url);
+    // Kept on the phone once seen, so it shows with the line down
+    final image = tester.widget<CachedNetworkImage>(find.byType(CachedNetworkImage));
+    expect(image.imageUrl, _wordmark.url);
     // No taller than asked, as wide as the ratio makes it
     expect(tester.getSize(find.byType(AspectRatio)), const Size(280, 56));
   });

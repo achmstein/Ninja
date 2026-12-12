@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/ui/ui.dart';
 import 'package:intl/intl.dart' show DateFormat;
+import '../../../core/brand/brand_image.dart';
 import '../../../core/brand/brand_mark.dart';
+import '../../../core/brand/tenant_brand.dart';
 import '../../../core/brand/brand_provider.dart';
 import 'package:ninja_app_core/models/localized_text.dart';
 import '../../../core/widgets/app_text.dart';
@@ -51,12 +53,16 @@ class ReceiptBrand extends ConsumerWidget {
       maxWidth: 136,
       brightness: Brightness.light,
       fallback: switch (brand.logoUrl) {
-        final logoUrl? => Image.network(logoUrl, width: 136),
-        null => AppText(brand.displayName(Localizations.localeOf(context)),
-            style: const TextStyle(fontSize: 20, color: Colors.black, height: 1.3, fontWeight: FontWeight.w700)),
+        final logoUrl? => brandImage(logoUrl, width: 136, orElse: (context) => _name(context, brand)),
+        null => _name(context, brand),
       },
     );
   }
+
+  Widget _name(BuildContext context, TenantBrand brand) => AppText(
+    brand.displayName(Localizations.localeOf(context)),
+    style: const TextStyle(fontSize: 20, color: Colors.black, height: 1.3, fontWeight: FontWeight.w700),
+  );
 }
 
 /// The bill as the slip the till would print: every line on the ticket
