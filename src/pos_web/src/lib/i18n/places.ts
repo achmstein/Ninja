@@ -15,6 +15,11 @@ export const placesMessages = {
   seatedSince: { en: 'Since {time}', ar: 'منذ الساعة {time}' },
   partyLeft: { en: 'Party left', ar: 'غادر العملاء' },
   tableCleared: { en: 'Table cleared', ar: 'تم إخلاء الطاولة' },
+  partyBack: { en: 'The party is back at its table', ar: 'رجع الضيوف للطاولة' },
+  failedToBringPartyBack: {
+    en: 'Could not put the party back: someone sat there since',
+    ar: 'تعذّر إرجاع الضيوف: جلس أحد على الطاولة',
+  },
   failedToClearTable: { en: 'Failed to clear the table', ar: 'تعذّر إخلاء الطاولة' },
   startsOnConfirm: { en: 'Timer starts on confirm', ar: 'يبدأ الوقت عند التأكيد' },
   startSession: { en: 'Start session', ar: 'ابدأ الوقت' },

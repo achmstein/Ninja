@@ -9,5 +9,8 @@ export const requestsMessages = {
   requestForOrder: { en: 'Order #{orderId}', ar: 'طلب #{orderId}' },
   requestChangeOption: { en: 'Switch to {option}', ar: 'يريد التحويل إلى {option}' },
   acknowledgeRequest: { en: 'Acknowledge', ar: 'تم الاستلام' },
+  requestDone: { en: 'Request done', ar: 'تم تنفيذ الطلب' },
+  requestBack: { en: 'Request back on the list', ar: 'رجع الطلب للقائمة' },
+  undo: { en: 'Undo', ar: 'تراجع' },
   failedToUpdateRequest: { en: 'Could not update the request', ar: 'تعذّر تحديث الطلب' },
 }

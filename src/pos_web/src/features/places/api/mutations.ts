@@ -11,6 +11,7 @@ export {
   confirmReservationMutation,
   endStayMutation,
   removeStayMemberMutation,
+  reseatReservationMutation,
   reservePlaceMutation,
   seatReservationMutation,
   startWalkInMutation,

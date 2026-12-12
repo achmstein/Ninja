@@ -11,6 +11,7 @@ import {
   assignStayCustomerMutation,
   cancelReservationMutation,
   completeReservationMutation,
+  reseatReservationMutation,
   cancelStayMutation,
   changeStayOptionMutation,
   confirmReservationMutation,
@@ -193,7 +194,12 @@ export function useStayActions() {
   // The party left a plain table: it is free again
   const completeReservation = useMutation({
     ...completeReservationMutation(),
-    ...feedback('tableCleared', 'failedToClearTable'),
+    ...feedback(null, 'failedToClearTable'),
+  })
+  // Undo for "party left" tapped by mistake, while nobody sat there since
+  const reseat = useMutation({
+    ...reseatReservationMutation(),
+    ...feedback('partyBack', 'failedToBringPartyBack'),
   })
   const changeOption = useMutation({
     ...changeStayOptionMutation(),
@@ -228,6 +234,7 @@ export function useStayActions() {
     cancelStay.isPending ||
     cancelReservation.isPending ||
     completeReservation.isPending ||
+    reseat.isPending ||
     changeOption.isPending ||
     assignCustomer.isPending ||
     assignReservationCustomer.isPending ||
@@ -264,7 +271,18 @@ export function useStayActions() {
     cancelReservation: (reservationId: number, done?: Done) =>
       cancelReservation.mutate({ path: { id: reservationId } }, done),
     completeReservation: (reservationId: number, done?: Done) =>
-      completeReservation.mutate({ path: { id: reservationId } }, done),
+      completeReservation.mutate(
+        { path: { id: reservationId } },
+        {
+          onSuccess: () => {
+            toast.success(t('tableCleared'), {
+              action: { label: t('undo'), onClick: () => reseat.mutate({ path: { id: reservationId } }) },
+              duration: 8000,
+            })
+            done?.onSuccess?.()
+          },
+        }
+      ),
     changeOption: (stayId: number, optionCode: string) =>
       changeOption.mutate({ path: { id: stayId }, body: { optionCode } }),
     assignCustomer: (stayId: number, customerId: string, customerName: string) =>

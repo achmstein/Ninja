@@ -1,4 +1,4 @@
-import { Banknote, Check, Minus, Plus, User } from 'lucide-react'
+import { Banknote, Check, CreditCard, Minus, Plus, Smartphone, User } from 'lucide-react'
 import { Button } from '@ninja/ui/button'
 import { Input } from '@ninja/ui/input'
 import { useLocalized, useT } from '@/lib/i18n'
@@ -11,7 +11,8 @@ const label = 'text-muted-foreground type-label pt-4 pb-1'
 /**
  * Refunding a receipt: the lines left to give back (a tap ticks one, and all that is left of it
  * comes back; one of several shows its count to give back fewer), why (mandatory, it is the audit
- * trail; the usual reasons are a tap), and where the money goes back: the drawer, or a tab that paid
+ * trail; the usual reasons are a tap), and where the money goes back: the drawer, a tab that paid,
+ * or the card or InstaPay the bill was paid by
  */
 export function RefundForm({ making }: { making: ReturnType<typeof useRefund> }) {
   const t = useT()
@@ -119,9 +120,15 @@ export function RefundForm({ making }: { making: ReturnType<typeof useRefund> })
         autoComplete='off'
       />
 
-      {/* Where the money goes back: the drawer, or a tab that paid */}
+      {/* Where the money goes back: the drawer, a tab that paid, or the card or InstaPay the bill was paid by */}
       <h3 className={label}>{t('refundGoesTo')}</h3>
-      <div className={cn('grid gap-2', making.offerAccount && 'grid-cols-2')}>
+      <div
+        className={cn(
+          'grid gap-2',
+          [making.offerAccount, ...making.paidBy].filter(Boolean).length > 0 && 'grid-cols-2',
+          [making.offerAccount, ...making.paidBy].filter(Boolean).length > 1 && 'sm:grid-cols-3'
+        )}
+      >
         <Button
           variant={making.tender === 'Cash' ? 'default' : 'outline'}
           className='h-12 text-base'
@@ -130,6 +137,17 @@ export function RefundForm({ making }: { making: ReturnType<typeof useRefund> })
           <Banknote className='size-5' />
           {t('cash')}
         </Button>
+        {making.paidBy.map((paid) => (
+          <Button
+            key={paid}
+            variant={making.tender === paid ? 'default' : 'outline'}
+            className='h-12 text-base'
+            onClick={() => making.setTender(paid)}
+          >
+            {paid === 'Card' ? <CreditCard className='size-5' /> : <Smartphone className='size-5' />}
+            {t(paid === 'Card' ? 'card' : 'instapay')}
+          </Button>
+        ))}
         {making.offerAccount && (
           <Button
             variant={making.tender === 'Account' ? 'default' : 'outline'}

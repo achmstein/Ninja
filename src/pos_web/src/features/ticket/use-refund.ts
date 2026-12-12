@@ -20,6 +20,9 @@ type RefundHolder = { id: string; name: string }
 /** A line that can still come back: what is left of it, and how much of that is picked */
 export type RefundEntry = { line: TicketLineView; id: number; left: number; picked: number }
 
+/** Where a refund's money goes */
+export type RefundTender = 'Cash' | 'Card' | 'InstaPay' | 'Account'
+
 /**
  * A credit note against a settled ticket, as it is being made: which lines
  * come back and how many of each, why, and where the money goes. Lines are
@@ -27,7 +30,8 @@ export type RefundEntry = { line: TicketLineView; id: number; left: number; pick
  * each gives back what the customer paid for it, service and VAT included;
  * the preview mirrors the server's arithmetic, the server's answer is the one
  * printed. Cash comes out of the drawer; a tab that paid can be credited
- * instead. The reason is mandatory: it is the audit trail.
+ * instead, and a bill paid by card or InstaPay can be paid back the same way
+ * (outside the drawer: the card machine or the transfer). The reason is mandatory: it is the audit trail.
  *
  * One making for wherever a refund is made from: the bill's own pop-up, and
  * the receipts page, where it is made beside the list.
@@ -40,7 +44,7 @@ export function useRefund(ticket: TicketDetail, onDone: () => void) {
 
   const [qtyByLine, setQtyByLine] = useState<Record<number, number>>({})
   const [reason, setReason] = useState('')
-  const [tender, setTender] = useState<'Cash' | 'Account'>('Cash')
+  const [tender, setTender] = useState<RefundTender>('Cash')
   const [holderId, setHolderId] = useState<string | null>(null)
 
   const reset = () => {
@@ -97,6 +101,10 @@ export function useRefund(ticket: TicketDetail, onDone: () => void) {
     }
   }
   const holder = holders.find((h) => h.id === holderId) ?? holders[0]
+  // Back by card or InstaPay only where the bill was paid that way (the server holds to the same)
+  const paidBy = BASE_TENDERS.filter(
+    (tender) => tender.name !== 'Cash' && (ticket.payments ?? []).some((payment) => payment.tender === tender.name)
+  ).map((tender) => tender.name as RefundTender)
   // Back to a tab only where the business runs tabs, or a tab paid this bill (it can still be paid back)
   const offerAccount = features.tabs || holders.length > 0
 
@@ -129,7 +137,7 @@ export function useRefund(ticket: TicketDetail, onDone: () => void) {
   const pickEverything = () => setQtyByLine(Object.fromEntries(lines.map((entry) => [entry.id, entry.left])))
 
   const canRefund =
-    preview > 0 && reason.trim().length > 0 && (tender === 'Cash' || holder != null) && !refund.isPending
+    preview > 0 && reason.trim().length > 0 && (tender !== 'Account' || holder != null) && !refund.isPending
 
   const submit = () =>
     refund.mutate({
@@ -139,7 +147,7 @@ export function useRefund(ticket: TicketDetail, onDone: () => void) {
       body: {
         lines: lines.filter((entry) => entry.picked > 0).map((entry) => ({ lineId: entry.id, qty: entry.picked })),
         reason: reason.trim(),
-        tender: tender === 'Account' ? ACCOUNT_TENDER.value : BASE_TENDERS[0].value,
+        tender: tender === 'Account' ? ACCOUNT_TENDER.value : BASE_TENDERS.find((b) => b.name === tender)!.value,
         customerId: tender === 'Account' ? holder?.id : null,
         customerName: tender === 'Account' ? holder?.name : null,
       },
@@ -161,6 +169,7 @@ export function useRefund(ticket: TicketDetail, onDone: () => void) {
     holder,
     setHolderId,
     offerAccount,
+    paidBy,
     canRefund,
     pending: refund.isPending,
     submit,

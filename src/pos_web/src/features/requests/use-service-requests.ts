@@ -9,7 +9,8 @@ const KEY = [{ _id: 'serviceRequestsPending' }]
  * The room requests waiting on staff — call a waiter, change a controller,
  * bring the bill, switch player mode. Kept live by the hub's
  * ServiceRequestCreated nudge (see use-pos-notifications); the interval is
- * only a fallback. Acknowledge marks one as seen; Done clears it.
+ * only a fallback. Acknowledge marks one as seen; Done clears it, with Undo
+ * on its toast for a Done tapped by mistake.
  */
 export function useServiceRequests() {
   const t = useT()
@@ -29,16 +30,31 @@ export function useServiceRequests() {
     onError: () => toast.error(t('failedToUpdateRequest')),
   })
 
+  const reopen = useMutation({
+    mutationFn: (id: number) => serviceRequestsService.reopen(id),
+    onSuccess: () => {
+      invalidate()
+      toast.success(t('requestBack'))
+    },
+    onError: () => toast.error(t('failedToUpdateRequest')),
+  })
+
   const complete = useMutation({
     mutationFn: (id: number) => serviceRequestsService.complete(id),
-    onSuccess: invalidate,
+    onSuccess: (_, id) => {
+      invalidate()
+      toast.success(t('requestDone'), {
+        action: { label: t('undo'), onClick: () => reopen.mutate(id) },
+        duration: 8000,
+      })
+    },
     onError: () => toast.error(t('failedToUpdateRequest')),
   })
 
   return {
     requests: query.data ?? [],
     isLoading: query.isLoading,
-    isActing: acknowledge.isPending || complete.isPending,
+    isActing: acknowledge.isPending || complete.isPending || reopen.isPending,
     acknowledge: (id: number) => acknowledge.mutate(id),
     complete: (id: number) => complete.mutate(id),
   }
